@@ -1,0 +1,334 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+/* Dark mode: the `dark` class on <html>, set before first paint from the saved choice or the system (index.html). */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+ * Design system v0.4 §2: warm neutrals (fixed) + brand colour (configurable). Names follow shadcn's CSS variables.
+ * Only --primary / --accent* follow the community's brand colour (see `[data-brand]` below); everything else is fixed
+ * so any brand colour stays readable. Components use these tokens only, never raw hex values.
+ */
+:root {
+  color-scheme: light;
+  --radius: 0.625rem;
+  --background: #ffffff;
+  --foreground: #1b1a17;
+  --card: #ffffff;
+  --card-foreground: #1b1a17;
+  --popover: #ffffff;
+  --muted: #f3f1ec;
+  --muted-foreground: #66625a;
+  --secondary: #f3f1ec;
+  --secondary-foreground: #1b1a17;
+  --sidebar: #f8f6f2;
+  --border: #e8e5de;
+  --input: #ddd9d0;
+  --primary: #3354e8;
+  --primary-foreground: #ffffff;
+  --accent: #e8edff;
+  --accent-foreground: #2440b8;
+  --ring: #3354e8;
+  --destructive: #c62828;
+  --destructive-foreground: #ffffff;
+  /* The quiet agent mark in lists: grey square avatar and badge text (v0.4: no amber in lists). */
+  --agent-mark: #4a4740;
+  /* Amber: only approval cards and agent profile headers (design system §5). */
+  --agent: #8a4304;
+  --agent-surface: #fff4e5;
+  --agent-border: #f0c48a;
+  --success: #1a6a40;
+  --success-surface: #e6f4ec;
+  --warning: #b45309;
+  --event: #c2410c;
+  --event-surface: #fde9d9;
+  --event-foreground: #9a3412;
+  /* Member tags carry their own pale background; their text stays dark in both modes. */
+  --tag-foreground: #4a4740;
+  --overlay: rgb(27 26 23 / 0.32);
+}
+
+.dark {
+  color-scheme: dark;
+  --background: #111216;
+  --foreground: #ececf0;
+  --card: #111216;
+  --card-foreground: #ececf0;
+  --popover: #17181d;
+  --muted: #22232a;
+  --muted-foreground: #9a9cab;
+  --secondary: #22232a;
+  --secondary-foreground: #ececf0;
+  --sidebar: #17181d;
+  --border: #2a2b33;
+  --input: #33343d;
+  --primary: #6f86f5;
+  --primary-foreground: #0d1030;
+  --accent: #1e2546;
+  --accent-foreground: #b9c6fa;
+  --ring: #6f86f5;
+  --destructive: #f07167;
+  --destructive-foreground: #1b0b0a;
+  --agent-mark: #c9c5bc;
+  --agent: #f5b66b;
+  --agent-surface: #2e1f0e;
+  --agent-border: #6b4518;
+  --success: #6fd39b;
+  --success-surface: #15301f;
+  --warning: #f5b66b;
+  --event: #fb923c;
+  --event-surface: #3a2213;
+  --event-foreground: #fdba8c;
+  --overlay: rgb(0 0 0 / 0.55);
+}
+
+/*
+ * A community brand colour (admin settings, contrast-checked against white text) replaces the default blue.
+ * The accent tints are mixed from it so the selected nav and mentions follow along in both modes.
+ */
+:root[data-brand] {
+  --primary: var(--brand);
+  --ring: var(--brand);
+  --accent: color-mix(in oklab, var(--brand) 12%, white);
+  --accent-foreground: color-mix(in oklab, var(--brand) 78%, black);
+}
+:root[data-brand].dark {
+  --primary: color-mix(in oklab, var(--brand) 62%, white);
+  --ring: color-mix(in oklab, var(--brand) 62%, white);
+  --accent: color-mix(in oklab, var(--brand) 26%, #111216);
+  --accent-foreground: color-mix(in oklab, var(--brand) 35%, white);
+}
+
+@theme inline {
+  /* Fonts (design system §3): Geist + Noto Sans SC for the interface, serif for headings. */
+  --font-sans: "Geist", "Noto Sans SC", "PingFang SC", system-ui, sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, monospace;
+  --font-display: "Newsreader", "Noto Serif SC", Georgia, serif;
+
+  /* Type scale (design system §3). The minimum is 12px; nothing outside this scale. */
+  --text-xs: 12px;
+  --text-xs--line-height: 16px;
+  --text-meta: 13px;
+  --text-meta--line-height: 20px;
+  --text-sm: 14px;
+  --text-sm--line-height: 20px;
+  --text-body: 15px;
+  --text-body--line-height: 24px;
+  --text-h2: 18px;
+  --text-h2--line-height: 26px;
+  --text-title-sm: 21px;
+  --text-title-sm--line-height: 30px;
+  --text-title: 26px;
+  --text-title--line-height: 34px;
+  --text-title-lg: 30px;
+  --text-title-lg--line-height: 40px;
+  --text-display: 36px;
+  --text-display--line-height: 44px;
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-sidebar: var(--sidebar);
+  --color-agent-mark: var(--agent-mark);
+  --color-agent: var(--agent);
+  --color-agent-surface: var(--agent-surface);
+  --color-agent-border: var(--agent-border);
+  --color-success: var(--success);
+  --color-success-surface: var(--success-surface);
+  --color-warning: var(--warning);
+  --color-event: var(--event);
+  --color-event-surface: var(--event-surface);
+  --color-event-foreground: var(--event-foreground);
+  --color-tag-foreground: var(--tag-foreground);
+  --color-overlay: var(--overlay);
+
+  /* Radii (design system §4): sm 6 (tags), md 8 (buttons), lg 10 (inputs), xl 16 (cards). */
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 10px;
+  --radius-xl: 16px;
+  --radius-2xl: 16px;
+
+  /* Layout (design system §4): top bar 56, sidebar 260, feed column 680, post 760, right rail 320. */
+  --spacing-topbar: 56px;
+  --spacing-sidebar: 260px;
+  --spacing-feed: 680px;
+  --spacing-post: 760px;
+  --spacing-rail: 320px;
+}
+
+/* Serif headings (v0.4): page titles, post titles, dialog titles and key moments. */
+@utility font-heading {
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    @apply bg-background;
+  }
+  body {
+    @apply bg-background font-sans text-foreground antialiased;
+  }
+  h1 {
+    @apply font-heading;
+  }
+}
+
+/*
+ * Rich text (posts, comments, messages, lessons, rules, About): the read-only view and the editor share these styles,
+ * so what is written looks the same once published. Body 15/24, serif headings (v0.4), accent-tinted mentions.
+ */
+@layer components {
+  .rich-text {
+    font-size: var(--text-body);
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+  }
+  .rich-text > * + * {
+    margin-top: 0.75em;
+  }
+  .rich-text-compact {
+    line-height: var(--text-body--line-height);
+  }
+  .rich-text-compact > * + * {
+    margin-top: 0.35em;
+  }
+  .rich-text :is(h1, h2, h3, h4) {
+    font-family: var(--font-display);
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+  .rich-text :is(h1, h2) {
+    font-size: var(--text-title-sm);
+    line-height: var(--text-title-sm--line-height);
+  }
+  .rich-text :is(h3, h4) {
+    font-size: var(--text-h2);
+    line-height: var(--text-h2--line-height);
+  }
+  .rich-text > :is(h1, h2, h3, h4):not(:first-child) {
+    margin-top: 1.1em;
+  }
+  .rich-text ul {
+    list-style: disc;
+    padding-left: 1.4em;
+  }
+  .rich-text ol {
+    list-style: decimal;
+    padding-left: 1.4em;
+  }
+  .rich-text li + li,
+  .rich-text li > * + * {
+    margin-top: 0.2em;
+  }
+  .rich-text blockquote {
+    border-left: 3px solid var(--border);
+    padding-left: 0.9em;
+    color: var(--muted-foreground);
+  }
+  .rich-text code {
+    font-family: var(--font-mono);
+    font-size: 0.88em;
+    background: var(--muted);
+    border-radius: 4px;
+    padding: 0.1em 0.3em;
+  }
+  .rich-text pre {
+    background: var(--muted);
+    border-radius: 10px;
+    padding: 0.75em 1em;
+    overflow-x: auto;
+    font-size: 13px;
+    line-height: 1.6;
+    white-space: pre;
+  }
+  .rich-text pre code {
+    background: none;
+    padding: 0;
+    font-size: inherit;
+  }
+  .rich-text a:not(.mention, .rt-file, .rt-link-card) {
+    color: var(--accent-foreground);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+  .rt-link-card-description {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+  }
+  .rich-text hr {
+    border-color: var(--border);
+  }
+  .rich-text .mention {
+    color: var(--accent-foreground);
+    background: var(--accent);
+    border-radius: 4px;
+    padding: 0 0.2em;
+    font-weight: 500;
+  }
+  .rich-text a.mention:hover {
+    text-decoration: underline;
+  }
+  /* Feed cards: long posts fade out at the bottom. */
+  .rich-text-cut {
+    mask-image: linear-gradient(to bottom, black 70%, transparent);
+  }
+
+  /* The editor: the same look, plus a placeholder, selected media and players that do not take the click. */
+  .rich-text.ProseMirror {
+    outline: none;
+    white-space: pre-wrap;
+  }
+  .rich-text.ProseMirror p.is-editor-empty:first-child::before {
+    content: attr(data-placeholder);
+    color: var(--muted-foreground);
+    float: left;
+    height: 0;
+    pointer-events: none;
+  }
+  .rich-text.ProseMirror img {
+    border-radius: 12px;
+    max-height: 20rem;
+  }
+  .rich-text.ProseMirror .rt-embed iframe {
+    pointer-events: none;
+    aspect-ratio: 16 / 9;
+    width: 100%;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+  }
+  .rich-text.ProseMirror .rt-file {
+    display: inline-flex;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 0.4em 0.75em;
+    font-size: var(--text-sm);
+  }
+  .rich-text.ProseMirror .ProseMirror-selectednode {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+    border-radius: 12px;
+  }
+}

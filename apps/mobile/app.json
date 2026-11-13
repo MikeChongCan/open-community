@@ -1,0 +1,73 @@
+{
+  "expo": {
+    "name": "Terminus",
+    "slug": "terminus",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "automatic",
+    "ios": {
+      "supportsTablet": true,
+      "infoPlist": {
+        "NSCameraUsageDescription": "允许 Terminus 使用相机，以便你在活动直播中出镜。",
+        "NSMicrophoneUsageDescription": "允许 Terminus 使用麦克风，以便你在活动直播中发言。",
+        "CFBundleDevelopmentRegion": "zh-Hans",
+        "CFBundleLocalizations": [
+          "zh-Hans"
+        ],
+        "UIBackgroundModes": [
+          "audio"
+        ]
+      }
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#E6F4FE",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": true,
+      "permissions": [
+        "android.permission.CAMERA",
+        "android.permission.RECORD_AUDIO",
+        "android.permission.MODIFY_AUDIO_SETTINGS"
+      ],
+      "blockedPermissions": [
+        "android.permission.SYSTEM_ALERT_WINDOW"
+      ]
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "scheme": "terminus",
+    "plugins": [
+      "expo-router",
+      "expo-secure-store",
+      "expo-notifications",
+      "expo-image",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "允许 Terminus 访问你的相册，以便上传头像和帖子图片。",
+          "cameraPermission": "允许 Terminus 使用相机，以便你在活动直播中出镜。",
+          "microphonePermission": "允许 Terminus 使用麦克风，以便你在活动直播中发言。"
+        }
+      ],
+      [
+        "expo-video",
+        {
+          "supportsBackgroundPlayback": false,
+          "supportsPictureInPicture": true
+        }
+      ],
+      "./plugins/with-scene-lifecycle",
+      "./plugins/with-material3-theme",
+      "./plugins/with-predictive-back",
+      "@livekit/react-native-expo-plugin"
+    ],
+    "experiments": {
+      "typedRoutes": true
+    }
+  }
+}

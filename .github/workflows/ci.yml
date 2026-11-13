@@ -1,0 +1,181 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+env:
+  BUN_VERSION: 1.4.4
+  DATABASE_URL: postgres://terminus:terminus@localhost:5432/terminus
+  REDIS_URL: redis://localhost:6379
+
+jobs:
+  check:
+    name: Typecheck, boundaries, unit tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: ${{ env.BUN_VERSION }}
+      - uses: actions/cache@v4
+        with:
+          path: ~/.bun/install/cache
+          key: bun-${{ runner.os }}-${{ hashFiles('bun.lock') }}
+          restore-keys: bun-${{ runner.os }}-
+      - run: bun install --frozen-lockfile
+      - run: bun run typecheck
+      - run: bun run check:boundaries
+      # Packages and the mobile app's pure logic; no database.
+      - run: bun run test --filter='./packages/*' --filter=@terminus/mobile
+
+  api:
+    name: API end-to-end and integration tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_USER: terminus
+          POSTGRES_PASSWORD: terminus
+          POSTGRES_DB: terminus
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U terminus"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+      # Live chat events and sign-in rate limits across API processes (apps/api/test/scaling.test.ts, chat.test.ts).
+      redis:
+        image: redis:7-alpine
+        ports: ["6379:6379"]
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: ${{ env.BUN_VERSION }}
+      - uses: actions/cache@v4
+        with:
+          path: ~/.bun/install/cache
+          key: bun-${{ runner.os }}-${{ hashFiles('bun.lock') }}
+          restore-keys: bun-${{ runner.os }}-
+      - run: bun install --frozen-lockfile
+      - run: bun run db:migrate
+      # Module tables (newsletter) are migrated by the edition, as in production.
+      - run: bun --filter @terminus/edition-hosted migrate
+      # paywall-stripe is not in the hosted edition yet; its tests need its tables.
+      - run: bun -e 'import { runMigrations } from "./apps/api/src/server.ts"; import paywallStripe from "./modules/paywall-stripe/src/index.ts"; await runMigrations([paywallStripe]); process.exit(0)'
+      - name: API end-to-end test
+        working-directory: apps/api
+        run: bun test test/e2e.test.ts
+      # One suite at a time: they share the database and its outbox, and each drains events with its own handlers.
+      - name: API and module integration tests
+        run: bun run test --concurrency=1 --filter=@terminus/api --filter='./modules/*'
+
+  web-qa:
+    name: Web QA screenshots
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_USER: terminus
+          POSTGRES_PASSWORD: terminus
+          POSTGRES_DB: terminus
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U terminus"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+      redis:
+        image: redis:7-alpine
+        ports: ["6379:6379"]
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      PORT: 3000
+      BETTER_AUTH_URL: http://localhost:3000
+      BETTER_AUTH_SECRET: ci-only-not-a-secret-ci-only-not-a-secret
+      WEB_ORIGINS: http://localhost:3000
+      COMMUNITY_SLUG: demo
+    steps:
+      - uses: actions/checkout@v5
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: ${{ env.BUN_VERSION }}
+      - uses: actions/cache@v4
+        with:
+          path: ~/.bun/install/cache
+          key: bun-${{ runner.os }}-${{ hashFiles('bun.lock') }}
+          restore-keys: bun-${{ runner.os }}-
+      - run: bun install --frozen-lockfile
+      - run: bun run db:migrate
+      - run: bun --filter @terminus/api seed
+      - run: bun --filter @terminus/web build
+      - name: Start the API (serves the built web app)
+        run: |
+          nohup bun --filter @terminus/api start > "$RUNNER_TEMP/api.log" 2>&1 &
+          for _ in $(seq 1 60); do
+            curl -fsS http://localhost:3000/ready && exit 0
+            sleep 1
+          done
+          cat "$RUNNER_TEMP/api.log"
+          exit 1
+      - name: Install Playwright
+        run: |
+          mkdir -p "$RUNNER_TEMP/qa"
+          cp .github/qa/screenshots.mjs "$RUNNER_TEMP/qa/"
+          cd "$RUNNER_TEMP/qa"
+          npm init -y > /dev/null
+          npm install --no-audit --no-fund playwright@1.49.1
+          npx playwright install --with-deps chromium
+      - name: Take screenshots
+        env:
+          BASE_URL: http://localhost:3000
+          OUT_DIR: ${{ runner.temp }}/screenshots
+        run: node "$RUNNER_TEMP/qa/screenshots.mjs"
+      - name: API log
+        if: always()
+        run: cat "$RUNNER_TEMP/api.log" || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: web-screenshots
+          path: ${{ runner.temp }}/screenshots
+          if-no-files-found: warn
+
+  docker:
+    name: Docker image
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: docker/setup-buildx-action@v3
+      - name: Build (no push)
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: false
+          tags: terminus:ci
+          cache-from: type=gha
+          cache-to: type=gha,mode=max

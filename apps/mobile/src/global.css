@@ -1,0 +1,100 @@
+@import "tailwindcss";
+@import "uniwind";
+
+/*
+ * Design system v0.4 tokens, the same names as the web (apps/web/src/styles.css): warm neutrals, the brand blue,
+ * grey agent marks, amber only for approval cards. Light and dark follow the system theme (Uniwind adaptive themes).
+ */
+@layer theme {
+  :root {
+    @variant light {
+      --color-background: #ffffff;
+      --color-foreground: #1b1a17;
+      --color-card: #ffffff;
+      --color-muted: #f3f1ec;
+      --color-muted-foreground: #66625a;
+      --color-sidebar: #f8f6f2;
+      --color-border: #e8e5de;
+      --color-input: #ddd9d0;
+      --color-primary: #3354e8;
+      --color-primary-foreground: #ffffff;
+      --color-accent: #e8edff;
+      --color-accent-foreground: #2440b8;
+      --color-destructive: #c62828;
+      --color-success: #1a6a40;
+      --color-success-surface: #e6f4ec;
+      --color-event: #c2410c;
+      --color-agent-mark: #4a4740;
+      --color-agent: #8a4304;
+      --color-agent-surface: #fff4e5;
+      --color-agent-border: #f0c48a;
+    }
+    @variant dark {
+      --color-background: #111216;
+      --color-foreground: #ececf0;
+      --color-card: #17181d;
+      --color-muted: #22232a;
+      --color-muted-foreground: #9a9cab;
+      --color-sidebar: #17181d;
+      --color-border: #2a2b33;
+      --color-input: #33343d;
+      --color-primary: #6f86f5;
+      --color-primary-foreground: #0d1030;
+      --color-accent: #1e2546;
+      --color-accent-foreground: #b9c6fa;
+      --color-destructive: #f07167;
+      --color-success: #6fd39b;
+      --color-success-surface: #15301f;
+      --color-event: #fb923c;
+      --color-agent-mark: #c9c5bc;
+      --color-agent: #f5b66b;
+      --color-agent-surface: #2e1f0e;
+      --color-agent-border: #6b4518;
+    }
+  }
+}
+
+@theme {
+  /* Light values as the defaults; the dark variant above overrides them. */
+  --color-background: #ffffff;
+  --color-foreground: #1b1a17;
+  --color-card: #ffffff;
+  --color-muted: #f3f1ec;
+  --color-muted-foreground: #66625a;
+  --color-sidebar: #f8f6f2;
+  --color-border: #e8e5de;
+  --color-input: #ddd9d0;
+  --color-primary: #3354e8;
+  --color-primary-foreground: #ffffff;
+  --color-accent: #e8edff;
+  --color-accent-foreground: #2440b8;
+  --color-destructive: #c62828;
+  --color-success: #1a6a40;
+  --color-success-surface: #e6f4ec;
+  --color-event: #c2410c;
+  --color-agent-mark: #4a4740;
+  --color-agent: #8a4304;
+  --color-agent-surface: #fff4e5;
+  --color-agent-border: #f0c48a;
+  /* Type scale (design system §3), minimum 12px. Headings also take the serif from `lib/theme.ts`. */
+  --text-xs: 12px;
+  --text-xs--line-height: 16px;
+  --text-meta: 13px;
+  --text-meta--line-height: 20px;
+  --text-sm: 14px;
+  --text-sm--line-height: 20px;
+  --text-body: 15px;
+  --text-body--line-height: 24px;
+  --text-h2: 18px;
+  --text-h2--line-height: 26px;
+  --text-title-sm: 21px;
+  --text-title-sm--line-height: 30px;
+  --text-title: 26px;
+  --text-title--line-height: 34px;
+  /* Radii: sm 6 (tags), md 8 (buttons), lg 10 (inputs), xl/2xl 16 (cards). */
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 10px;
+  --radius-xl: 16px;
+  --radius-2xl: 16px;
+}

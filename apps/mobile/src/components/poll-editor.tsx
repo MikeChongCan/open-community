@@ -1,0 +1,72 @@
+import { Pressable, Text, TextInput, View } from "react-native";
+import { Symbol } from "@/components/symbol";
+import { Chip, ChipRow } from "@/components/ui";
+import { useColors } from "@/lib/colors";
+
+/** A poll being written: question, 2–5 options, a deadline in days from now (or none), whether members see results. */
+export type PollDraft = { question: string; options: string[]; days: number | null; membersSeeResults: boolean };
+export const emptyPoll = (): PollDraft => ({ question: "", options: ["", ""], days: null, membersSeeResults: true });
+
+/** The draft as the API takes it, or null while incomplete. */
+export function pollInput(d: PollDraft) {
+  const options = d.options.map((o) => o.trim()).filter(Boolean);
+  if (!d.question.trim() || options.length < 2) return null;
+  return { question: d.question.trim(), options, closesAt: d.days ? new Date(Date.now() + d.days * 86_400_000).toISOString() : null, membersSeeResults: d.membersSeeResults };
+}
+
+const DEADLINES: [number | null, string][] = [
+  [null, "不截止"],
+  [1, "1 天"],
+  [3, "3 天"],
+  [7, "7 天"],
+];
+
+/** The composer's poll part (design v0.4 composer board). On phones the deadline is a few presets. */
+export function PollEditor({ value, onChange, onRemove }: { value: PollDraft; onChange: (d: PollDraft) => void; onRemove: () => void }) {
+  const c = useColors();
+  const set = (patch: Partial<PollDraft>) => onChange({ ...value, ...patch });
+  const input = "h-11 rounded-lg border border-input bg-background px-3 text-body text-foreground";
+  return (
+    <View className="gap-2 rounded-xl border border-border bg-sidebar p-3">
+      <View className="flex-row items-center gap-2">
+        <TextInput className={`${input} flex-1 font-medium`} placeholder="投票问题" placeholderTextColor="#8f8a80" maxLength={300} value={value.question} onChangeText={(question) => set({ question })} />
+        <Pressable accessibilityRole="button" accessibilityLabel="移除投票" hitSlop={8} onPress={onRemove} className="size-11 items-center justify-center">
+          <Symbol name="xmark" size={18} color={c.secondaryLabel} />
+        </Pressable>
+      </View>
+      {value.options.map((o, i) => (
+        <View key={i} className="flex-row items-center gap-2">
+          <TextInput
+            className={`${input} flex-1`}
+            placeholder={`选项 ${i + 1}`}
+            placeholderTextColor="#8f8a80"
+            maxLength={100}
+            value={o}
+            onChangeText={(t) => set({ options: value.options.map((x, j) => (j === i ? t : x)) })}
+          />
+          {value.options.length > 2 && (
+            <Pressable accessibilityRole="button" accessibilityLabel={`删除选项 ${i + 1}`} onPress={() => set({ options: value.options.filter((_, j) => j !== i) })} className="size-11 items-center justify-center">
+              <Symbol name="xmark" size={18} color={c.secondaryLabel} />
+            </Pressable>
+          )}
+        </View>
+      ))}
+      {value.options.length < 5 && (
+        <Pressable accessibilityRole="button" onPress={() => set({ options: [...value.options, ""] })} className="h-9 flex-row items-center gap-1 self-start">
+          <Symbol name="plus" size={16} color={c.tint} />
+          <Text className="text-sm text-accent-foreground">添加选项</Text>
+        </Pressable>
+      )}
+      <Text className="text-meta text-muted-foreground">截止</Text>
+      <ChipRow>
+        {DEADLINES.map(([days, label]) => (
+          <Chip key={label} label={label} selected={value.days === days} onPress={() => set({ days })} />
+        ))}
+      </ChipRow>
+      <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: value.membersSeeResults }} onPress={() => set({ membersSeeResults: !value.membersSeeResults })} className="min-h-11 flex-row items-center gap-2">
+        <Symbol name={value.membersSeeResults ? "checkmark.square.fill" : "square"} fallback={value.membersSeeResults ? "checkbox" : "square-outline"} size={20} color={c.label} />
+        <Text className="text-sm text-foreground">成员可见结果</Text>
+      </Pressable>
+    </View>
+  );
+}

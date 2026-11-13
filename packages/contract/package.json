@@ -1,0 +1,27 @@
+{
+  "name": "@terminus/contract",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./notification-types": "./src/notification-types.ts",
+    "./reactions": "./src/reactions.ts",
+    "./brand": "./src/brand.ts",
+    "./uploads": "./src/uploads.ts",
+    "./errors": "./src/errors.ts",
+    "./richtext": "./src/richtext.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc",
+    "test": "bun test"
+  },
+  "dependencies": {
+    "@orpc/contract": "^1.15.6",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.4.3",
+    "typescript": "^7.0.2"
+  }
+}

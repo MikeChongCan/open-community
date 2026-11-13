@@ -1,0 +1,15 @@
+node_modules
+dist
+.turbo
+.env
+*.log
+.expo
+.tanstack
+# Local uploads (UPLOAD_DIR default)
+data/uploads
+
+# Local uploads (UPLOAD_DIR default in development)
+apps/api/data/
+# Local Expo module build output
+apps/mobile/modules/*/android/build/
+apps/mobile/modules/*/android/.cxx/

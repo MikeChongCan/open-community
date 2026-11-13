@@ -1,0 +1,79 @@
+# Production stack for Yoho. Local development uses ../docker-compose.yml instead.
+# All secrets are generated once on the server; nothing secret lives in the repo.
+x-app: &app
+  build: { context: .., dockerfile: Dockerfile }
+  environment: &env
+    NODE_ENV: production
+    DATABASE_URL: postgres://terminus@db:5432/terminus
+    DATABASE_PASSWORD_FILE: /run/secrets/DATABASE_PASSWORD
+    BETTER_AUTH_SECRET_FILE: /run/secrets/BETTER_AUTH_SECRET
+    BETTER_AUTH_URL: https://community.example.com   # TODO: public URL
+    WEB_ORIGINS: https://community.example.com      # the API serves the web app on this same origin
+    COMMUNITY_SLUG: main
+    # Email (sign-in codes, magic links, invitations, notifications, digests). Put the API key in .yoho/secrets (never here).
+    # For SMTP instead: EMAIL_PROVIDER: smtp, SMTP_URL_FILE: /run/secrets/SMTP_URL, and SMTP_URL in the secrets lists below.
+    EMAIL_PROVIDER: resend
+    EMAIL_FROM: "Community <noreply@community.example.com>"   # TODO: a sender on a domain verified with the provider
+    RESEND_API_KEY_FILE: /run/secrets/RESEND_API_KEY
+    # Live chat events and sign-in rate limits shared by every API process (needed to run more than one).
+    REDIS_URL: redis://redis:6379
+    REDIS_PASSWORD_FILE: /run/secrets/REDIS_PASSWORD
+  depends_on: [db, redis]
+
+services:
+  api:
+    <<: *app
+    environment:
+      <<: *env
+      COMMUNITY_NAME: Community                       # used on first deploy only
+      ADMIN_EMAIL: ""                                  # TODO: whoever signs up with this email becomes admin
+      # Uploads (avatars, images, attachments) on this server's disk, served by the API after its access checks.
+      # For S3-compatible storage (Cloudflare R2, S3, MinIO) instead: set S3_ENDPOINT, S3_BUCKET (and S3_REGION,
+      # S3_PUBLIC_URL if wanted), S3_ACCESS_KEY_ID_FILE / S3_SECRET_ACCESS_KEY_FILE pointing at /run/secrets/…, and add
+      # S3_ACCESS_KEY_ID and S3_SECRET_ACCESS_KEY to this service's secrets below.
+      UPLOAD_DIR: /data/uploads
+    volumes: [uploads:/data/uploads]
+    healthcheck: { test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3000/health"], interval: 5s }
+    x-yoho:
+      # The proxy waits for /ready (database reachable) before sending traffic to a new release; Docker's check is /health.
+      proxy: { hosts: [community.example.com], port: 3000, health_path: /ready }   # TODO: domain
+      secrets: [DATABASE_PASSWORD:POSTGRES_PASSWORD, BETTER_AUTH_SECRET, RESEND_API_KEY, REDIS_PASSWORD]
+      generate: { BETTER_AUTH_SECRET: hex32 }
+      release_command: ["migrate"]
+
+  worker:
+    <<: *app
+    command: ["worker"]
+    healthcheck: { disable: true }
+    x-yoho:
+      secrets: [DATABASE_PASSWORD:POSTGRES_PASSWORD, BETTER_AUTH_SECRET, RESEND_API_KEY, REDIS_PASSWORD]
+
+  db:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_USER: terminus
+      POSTGRES_DB: terminus
+      POSTGRES_PASSWORD_FILE: /run/secrets/POSTGRES_PASSWORD
+    healthcheck: { test: ["CMD", "pg_isready", "-U", "terminus"], interval: 5s }
+    volumes: [pgdata:/var/lib/postgresql/data]
+    x-yoho:
+      stateful: true
+      secrets: [POSTGRES_PASSWORD]
+      generate: { POSTGRES_PASSWORD: password32 }
+      backup:
+        dump: [pg_dump, -U, terminus, terminus]
+        volumes: [pgdata]
+
+  # Pub/sub and short-lived counters only (nothing to back up or persist); reachable on the private network only.
+  redis:
+    image: redis:7-alpine
+    command: ["sh", "-c", 'exec redis-server --requirepass "$$(cat /run/secrets/REDIS_PASSWORD)" --save "" --appendonly no --maxmemory 128mb --maxmemory-policy volatile-ttl']
+    healthcheck: { test: ["CMD-SHELL", 'REDISCLI_AUTH="$$(cat /run/secrets/REDIS_PASSWORD)" redis-cli ping | grep -q PONG'], interval: 5s }
+    x-yoho:
+      stateful: true
+      secrets: [REDIS_PASSWORD]
+      generate: { REDIS_PASSWORD: hex32 }
+
+volumes:
+  pgdata:
+  uploads:

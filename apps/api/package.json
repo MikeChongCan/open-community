@@ -1,0 +1,40 @@
+{
+  "name": "@terminus/api",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "bun --watch src/index.ts",
+    "start": "bun src/index.ts",
+    "seed": "bun src/seed.ts",
+    "worker": "bun src/worker.ts",
+    "migrate": "bun src/migrate.ts",
+    "typecheck": "tsc",
+    "test": "bun test"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.1",
+    "@orpc/openapi": "^1.15.6",
+    "@orpc/server": "^1.15.6",
+    "@orpc/zod": "^1.15.6",
+    "@terminus/contract": "workspace:*",
+    "@terminus/core": "workspace:*",
+    "@terminus/db": "workspace:*",
+    "@terminus/sdk": "workspace:*",
+    "drizzle-orm": "^0.45.4",
+    "hono": "^4.13.13",
+    "postgres": "^3.4.9",
+    "zod": "^4.6.7",
+    "@terminus/auth": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.4.3",
+    "typescript": "^7.0.2"
+  },
+  "exports": {
+    "./app": "./src/app.ts",
+    "./seed": "./src/seed.ts",
+    "./modules": "./src/modules.ts",
+    "./server": "./src/server.ts"
+  }
+}

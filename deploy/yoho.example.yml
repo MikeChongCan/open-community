@@ -1,0 +1,42 @@
+# yaml-language-server: $schema=https://yohobuild.com/schema/yoho.schema.json
+# Sample production deploy of the hosted edition with Yoho (https://github.com/yoho-build/yoho).
+# Copy it to yoho.yml, replace every TODO, then from this directory:
+#   yoho config check -> yoho setup --plan -> yoho plan -> yoho apply
+# Or keep the name and pass it explicitly: yoho -c yoho.example.yml config check
+app: terminus
+
+servers:
+  primary:
+    ssh: deploy@203.0.113.10      # TODO: your server ([user@]host[:port]); 203.0.113.0/24 is a documentation range
+
+destinations:
+  production:
+    servers: [primary]
+
+builder:
+  location: local
+  platforms: [linux/amd64]
+
+proxy:
+  http_port: 80
+  https_port: 443
+
+# Nightly encrypted Backups of the db service (its x-yoho.backup in compose.yaml: a pg_dump plus the pgdata volume)
+# with restic. Put BACKUP_PASSWORD (the restic repository password; keep a copy off the server, without it the
+# Backups cannot be read) and the storage keys in .yoho/secrets. Then `yoho backup run` once to check it, and
+# `yoho schedule install` to put the nightly job on the server.
+backups:
+  targets:
+    offsite:
+      type: restic
+      # The repository location is plain config (it cannot be a secret reference); it grants no access by itself.
+      repository: "s3:https://s3.example.com/your-bucket/terminus-backups"   # TODO: s3:, b2:, sftp:, rclone: or a path
+      password_secret: BACKUP_PASSWORD
+      env_secrets: [AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY]
+      keep_last: 30
+  jobs:
+    nightly:
+      destination: production
+      services: [db]
+      target: offsite
+      schedule: "*-*-* 03:30:00"

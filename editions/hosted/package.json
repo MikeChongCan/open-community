@@ -1,0 +1,22 @@
+{
+  "name": "@terminus/edition-hosted",
+  "version": "0.0.0",
+  "private": true,
+  "description": "The hosted deployment: open-source core plus private modules.",
+  "type": "module",
+  "scripts": {
+    "dev": "bun --watch src/server.ts",
+    "start": "bun src/server.ts",
+    "worker": "bun src/worker.ts",
+    "migrate": "bun src/migrate.ts",
+    "typecheck": "tsc"
+  },
+  "dependencies": {
+    "@terminus/api": "workspace:*",
+    "@terminus/newsletter": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.4.3",
+    "typescript": "^7.0.2"
+  }
+}

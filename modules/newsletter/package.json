@@ -1,0 +1,30 @@
+{
+  "name": "@terminus/newsletter",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Example optional module: newsletter subscriptions and weekly digest queue. Not part of the open-source core.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./contract": "./src/contract.ts"
+  },
+  "scripts": {
+    "generate": "drizzle-kit generate",
+    "typecheck": "tsc",
+    "test": "bun test"
+  },
+  "dependencies": {
+    "@orpc/contract": "^1.15.6",
+    "@terminus/core": "workspace:*",
+    "@terminus/db": "workspace:*",
+    "@terminus/sdk": "workspace:*",
+    "drizzle-orm": "^0.45.4",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.4.3",
+    "drizzle-kit": "^0.31.11",
+    "typescript": "^7.0.2",
+    "@terminus/api": "workspace:*"
+  }
+}

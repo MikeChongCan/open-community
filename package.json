@@ -1,0 +1,28 @@
+{
+  "name": "terminus",
+  "private": true,
+  "packageManager": "bun@1.4.4",
+  "workspaces": [
+    "apps/*",
+    "packages/*",
+    "modules/*",
+    "editions/*"
+  ],
+  "scripts": {
+    "dev": "turbo run dev",
+    "build": "turbo run build",
+    "typecheck": "turbo run typecheck",
+    "test": "turbo run test",
+    "db:up": "docker compose up -d",
+    "db:generate": "bun --filter @terminus/db generate",
+    "db:migrate": "bun --filter @terminus/db migrate",
+    "check:boundaries": "bun scripts/check-boundaries.ts"
+  },
+  "devDependencies": {
+    "turbo": "^2.11.7",
+    "typescript": "^7.0.2"
+  },
+  "patchedDependencies": {
+    "react-native-enriched-html@1.1.1": "patches/react-native-enriched-html@1.1.1.patch"
+  }
+}

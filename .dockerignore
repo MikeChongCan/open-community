@@ -1,0 +1,11 @@
+**/node_modules
+**/dist
+**/.turbo
+**/.expo
+.git
+**/.yoho
+**/.env
+**/.env.*
+!**/.env.example
+# Local uploads (UPLOAD_DIR default in development)
+apps/api/data

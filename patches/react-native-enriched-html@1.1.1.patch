@@ -1,0 +1,52 @@
+diff --git a/ios/EnrichedTextInputView.mm b/ios/EnrichedTextInputView.mm
+index a899aa6296e2308bc63cf542fdaa48cb5844a52f..436873a5e5b47137412d6be9a59744b4608b7afc 100644
+--- a/ios/EnrichedTextInputView.mm
++++ b/ios/EnrichedTextInputView.mm
+@@ -126,6 +126,17 @@ Class<RCTComponentViewProtocol> EnrichedTextInputViewCls(void) {
+   return self;
+ }
+ 
++// Like React Native's <TextInput>: accessibility props go to the text view, which
++// is the accessibility element itself (a text area VoiceOver and UI tests can
++// focus and type into), not the host view around it.
++- (NSObject *)accessibilityElement {
++  return textView;
++}
++
++- (BOOL)isAccessibilityElement {
++  return NO;
++}
++
+ - (void)setDefaults {
+   _componentViewHeightUpdateCounter = 0;
+   _activeStyles = [[NSMutableSet alloc] init];
+diff --git a/ios/enrichedInputTextView/EnrichedInputTextView.mm b/ios/enrichedInputTextView/EnrichedInputTextView.mm
+index 4e8dd50ba0659a88592560b3f7af3d405a61cc48..cf0b7594a767ba4397b0d34bb177d8499710dc05 100644
+--- a/ios/enrichedInputTextView/EnrichedInputTextView.mm
++++ b/ios/enrichedInputTextView/EnrichedInputTextView.mm
+@@ -9,6 +9,25 @@
+ 
+ @implementation EnrichedInputTextView
+ 
++// React Native's <InputAccessoryView nativeID="..."> finds its text field by
++// asking every view in the window for `inputAccessoryViewID`. Answering with
++// the host component's `nativeID` lets an <InputAccessoryView> ride on the
++// keyboard of this rich text input, as it does for <TextInput>.
++- (NSString *)inputAccessoryViewID {
++  UIView *input = (UIView *)_input;
++  if (input != nil && [input respondsToSelector:@selector(nativeId)]) {
++    return [input valueForKey:@"nativeId"];
++  }
++  return nil;
++}
++
++- (void)setInputAccessoryView:(UIView *)inputAccessoryView {
++  [super setInputAccessoryView:inputAccessoryView];
++  if (self.isFirstResponder) {
++    [self reloadInputViews];
++  }
++}
++
+ - (void)layoutSubviews {
+   [super layoutSubviews];
+   // UITextView resets contentSize during its own layout pass (triggered when
