@@ -36,8 +36,8 @@ jobs:
       - run: bun run typecheck
       - run: bun run check:boundaries
       - run: bun run check:i18n
-      # Packages and the mobile app's pure logic; no database.
-      - run: bun run test --filter='./packages/*' --filter=@terminus/mobile
+      # Pure logic only, no database: packages without the core database tests, plus the web and mobile apps.
+      - run: bun run test --filter='./packages/*' --filter='!@terminus/core' --filter=@terminus/web --filter=@terminus/mobile
 
   api:
     name: API end-to-end and integration tests
@@ -85,8 +85,9 @@ jobs:
         working-directory: apps/api
         run: bun test test/e2e.test.ts
       # One suite at a time: they share the database and its outbox, and each drains events with its own handlers.
+      # @terminus/core runs here because its tests need the migrated PostgreSQL database.
       - name: API and module integration tests
-        run: bun run test --concurrency=1 --filter=@terminus/api --filter='./modules/*'
+        run: bun run test --concurrency=1 --filter=@terminus/api --filter=@terminus/core --filter='./modules/*'
 
   web-qa:
     name: Web QA screenshots
