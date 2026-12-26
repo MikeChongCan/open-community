@@ -1,6 +1,6 @@
 /**
  * Hermes on Android does not know the region-only tags "zh-CN" / "zh-TW": dates and numbers silently fall back to the
- * device locale ("October 26", "10:01 AM") instead of "10月26日", "10:01". The script-qualified tags it does know give
+ * device locale ("October 26", "10:01 AM") instead of the Chinese month-day format and 24-hour clock. The script-qualified tags it does know give
  * the same zh-CN output, so every Intl call made with the app's language tags is mapped to them. Import this first.
  */
 const TAGS: Record<string, string> = { "zh-CN": "zh-Hans-CN", "zh-TW": "zh-Hant-TW" };

@@ -1,38 +1,50 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
-import type { Client } from "@terminus/client";
+import { plural, t } from "@lingui/core/macro";
+import { Trans, useLingui } from "@lingui/react/macro";
+import { formatNumber, intlTag, type Client, formatShortTime } from "@terminus/client";
 import { ActorAvatar } from "@/components/actor";
 import { inputClass } from "@/components/members";
 import { Button } from "@/components/ui/button";
 import { orpc } from "@/lib/api";
+import { QueryState, EmptyState, SkeletonList } from "@/components/ui/states";
+import { Send } from "lucide-react";
 
 type Stats = Awaited<ReturnType<Client["agents"]["analytics"]>>["totals"];
 type Connection = Awaited<ReturnType<Client["agents"]["list"]>>["connection"];
 
-const percent = (r: number | null) => (r == null ? "—" : `${Math.round(r * 100)}%`);
-const duration = (minutes: number) => (minutes < 60 ? `${minutes} 分钟` : `${(minutes / 60).toFixed(minutes < 600 ? 1 : 0)} 小时`);
+const percent = (r: number | null) => (r == null ? "—" : formatNumber(r, { style: "percent", maximumFractionDigits: 0 }));
+function duration(minutes: number) {
+  if (minutes < 60) return t`${minutes} min`;
+  const hours = formatNumber(minutes / 60, { maximumFractionDigits: minutes < 600 ? 1 : 0 });
+  return t`${hours} hr`;
+}
 
 /** The agent dashboard's numbers: answers, helpful and hand-off rates, time saved. */
 export function AgentStatsCards({ stats, minutesPerAnswer }: { stats: Stats; minutesPerAnswer: number }) {
+  const { t } = useLingui();
+  const { conversationAnswers, commentAnswers, handoffs, conversations, actions } = stats;
   const tiles = [
-    { label: "回答", value: String(stats.answers), hint: `对话 ${stats.conversationAnswers} · 评论 ${stats.commentAnswers}` },
-    { label: "有帮助率", value: percent(stats.helpfulRate), hint: `👍 ${stats.helpful} · 👎 ${stats.unhelpful}` },
-    { label: "转人工率", value: percent(stats.handoffRate), hint: `${stats.handoffs} / ${stats.conversations} 个对话` },
-    { label: "估计节省", value: duration(stats.minutesSaved), hint: `写操作 ${stats.actions} 次` },
+    { label: t`Answers`, value: formatNumber(stats.answers), hint: t`Chats ${conversationAnswers} · Comments ${commentAnswers}` },
+    { label: t`Helpful rate`, value: percent(stats.helpfulRate), hint: `👍 ${stats.helpful} · 👎 ${stats.unhelpful}` },
+    { label: t`Handoff rate`, value: percent(stats.handoffRate), hint: t`${handoffs} / ${conversations} chats` },
+    { label: t`Time saved (est.)`, value: duration(stats.minutesSaved), hint: plural(actions, { one: "# write action", other: "# write actions" }) },
   ];
   return (
     <div className="space-y-2">
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        {tiles.map((t) => (
-          <div key={t.label} className="rounded-2xl border p-4">
-            <p className="text-xs text-muted-foreground">{t.label}</p>
-            <p className="mt-1 font-heading text-title tabular-nums">{t.value}</p>
-            <p className="mt-0.5 text-xs text-muted-foreground">{t.hint}</p>
+      <div className="grid grid-cols-[repeat(auto-fit,minmax(9.5rem,1fr))] gap-3 lg:grid-cols-4">
+        {tiles.map((tile) => (
+          <div key={tile.label} className="min-w-0 rounded-xl border p-4">
+            <p className="text-meta text-muted-foreground">{tile.label}</p>
+            <p className="mt-1 font-sans font-semibold text-title break-words tabular-nums">{tile.value}</p>
+            <p className="mt-0.5 text-meta break-words text-muted-foreground">{tile.hint}</p>
           </div>
         ))}
       </div>
-      <p className="text-xs text-muted-foreground">
-        估计节省 = （没有被点「没帮助」、也没有转人工的对话回答 + Agent 在帖子下的回答）× {minutesPerAnswer} 分钟。
+      <p className="text-meta text-muted-foreground">
+        <Trans>
+          Time saved (est.) = (chat answers not marked "Not helpful" and not handed off + Agent answers under posts) × {minutesPerAnswer} min.
+        </Trans>
       </p>
     </div>
   );
@@ -40,9 +52,10 @@ export function AgentStatsCards({ stats, minutesPerAnswer }: { stats: Stats; min
 
 /** Approval cards (amber, design v0.4 §5 rule 5): agent DMs that wait for a person. Send as written or edited, or not at all. */
 export function AgentApprovalCards() {
+  const { t } = useLingui();
   const cards = useQuery(orpc.agents.dmRequests.queryOptions({ input: { status: "pending", limit: 20 } }));
-  if (cards.isError) return null;
-  if (cards.data?.items.length === 0) return <p className="rounded-2xl border p-5 text-center text-sm text-muted-foreground">没有等待审批的私信。</p>;
+  if (!cards.data) return <QueryState query={cards} skeleton={<SkeletonList count={1} />} />;
+  if (cards.data.items.length === 0) return <EmptyState icon={Send} title={t`No messages waiting for approval`} noAction="Cards arrive when an agent asks" />;
   return (
     <div className="space-y-3">
       {cards.data?.items.map((card) => (
@@ -53,29 +66,38 @@ export function AgentApprovalCards() {
 }
 
 function ApprovalCard({ card }: { card: Awaited<ReturnType<Client["agents"]["dmRequests"]>>["items"][number] }) {
+  const { t } = useLingui();
   const queryClient = useQueryClient();
   const [text, setText] = useState(card.text);
   const decide = useMutation(orpc.agents.decideDmRequest.mutationOptions({ onSuccess: () => queryClient.invalidateQueries({ queryKey: orpc.agents.key() }) }));
-  const names = card.recipients.map((r) => r.displayName).join("、") + (card.recipientCount > card.recipients.length ? ` 等 ${card.recipientCount} 人` : "");
+  const listed = new Intl.ListFormat(intlTag(), { style: "short", type: "conjunction" }).format(card.recipients.map((r) => r.displayName));
+  const count = card.recipientCount;
+  const names = count > card.recipients.length ? plural(count, { one: `${listed} (# person in total)`, other: `${listed} (# people in total)` }) : listed;
+  const agentName = card.agent.displayName;
+  const token = "{name}";
   return (
-    <div className="space-y-3 rounded-2xl border border-agent-border bg-agent-surface p-4">
+    <div className="space-y-3 rounded-xl border border-agent-border bg-agent-surface p-4">
       <div className="flex items-center gap-2.5">
         <ActorAvatar actor={card.agent} size={32} />
         <p className="min-w-0 flex-1 text-sm">
-          <span className="font-medium text-agent">{card.agent.displayName}</span> 想给 <span className="font-medium">{names}</span> 发私信
-          {card.reason && <span className="block text-xs text-muted-foreground">{card.reason}</span>}
+          <Trans>
+            <span className="font-medium text-agent">{agentName}</span> wants to send a message to <span className="font-medium">{names}</span>
+          </Trans>
+          {card.reason && <span className="block text-meta text-muted-foreground">{card.reason}</span>}
         </p>
-        <span className="text-xs text-muted-foreground">{new Date(card.createdAt).toLocaleString("zh-CN", { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" })}</span>
+        <span className="shrink-0 text-meta text-muted-foreground">{formatShortTime(new Date(card.createdAt))}</span>
       </div>
-      <textarea className={`${inputClass} bg-background`} rows={3} value={text} onChange={(e) => setText(e.target.value)} aria-label="私信内容" />
-      <p className="text-xs text-muted-foreground">{"{名字}"} 会换成每位成员的名字；拒收 Agent 私信的成员会被跳过。</p>
+      <textarea className={`${inputClass} bg-background`} rows={3} value={text} onChange={(e) => setText(e.target.value)} aria-label={t`Message text`} />
+      <p className="text-meta text-muted-foreground">
+        <Trans>{token} is replaced with each member's name. Members who don't accept Agent messages are skipped.</Trans>
+      </p>
       {decide.error && <p className="text-sm text-destructive">{decide.error.message}</p>}
-      <div className="flex gap-2">
+      <div className="flex flex-wrap gap-2">
         <Button size="sm" disabled={decide.isPending || !text.trim()} onClick={() => decide.mutate({ requestId: card.id, decision: "send", text })}>
-          发送
+          <Trans>Send</Trans>
         </Button>
         <Button size="sm" variant="ghost" disabled={decide.isPending} onClick={() => decide.mutate({ requestId: card.id, decision: "dismiss" })}>
-          不发送
+          <Trans>Don't send</Trans>
         </Button>
       </div>
     </div>
@@ -84,20 +106,28 @@ function ApprovalCard({ card }: { card: Awaited<ReturnType<Client["agents"]["dmR
 
 /** How an admin connects an external agent: the MCP endpoint, the key header, wake-ups and their signature. */
 export function ConnectionInfo({ connection }: { connection: Connection }) {
+  const { t } = useLingui();
   const origin = window.location.origin;
   const rows = [
-    ["MCP 端点", `${origin}${connection.mcpPath}`],
-    ["传输", connection.transport],
-    ["认证", connection.auth],
-    ["工具命名", connection.toolNaming],
-    ["事件流（SSE）", `${origin}${connection.eventsPath}`],
-    ["Webhook 签名", connection.signatureHeader],
+    [t`MCP endpoint`, `${origin}${connection.mcpPath}`],
+    [t`Transport`, connection.transport],
+    [t`Authentication`, connection.auth],
+    [t`Tool naming`, connection.toolNaming],
+    [t`Event stream (SSE)`, `${origin}${connection.eventsPath}`],
+    [t`Webhook signature`, connection.signatureHeader],
   ];
   return (
-    <section className="space-y-3 rounded-2xl border p-5">
-      <h2 className="text-body font-semibold">连接外部 Agent（MCP）</h2>
-      <p className="text-sm text-muted-foreground">MCP 只对管理员、版主和 Agent 开放。给 Agent 签发 API Key 后，用下面的地址连接；被 @、收到私信、有新帖时，可以通过事件流或 Webhook 唤醒它。</p>
-      <dl className="grid gap-x-4 gap-y-2 text-sm sm:grid-cols-[8rem_1fr]">
+    <section className="space-y-3 rounded-xl border p-5">
+      <h2 className="text-body font-semibold">
+        <Trans>Connect an external Agent (MCP)</Trans>
+      </h2>
+      <p className="text-sm text-muted-foreground">
+        <Trans>
+          MCP is open only to admins, moderators and Agents. Issue the Agent an API key, then connect with the addresses below. When it's @mentioned, gets a
+          message or a new post comes in, you can wake it through the event stream or a webhook.
+        </Trans>
+      </p>
+      <dl className="grid gap-x-4 gap-y-2 text-sm sm:grid-cols-[minmax(8rem,auto)_1fr]">
         {rows.map(([k, v]) => (
           <div key={k} className="contents">
             <dt className="text-muted-foreground">{k}</dt>

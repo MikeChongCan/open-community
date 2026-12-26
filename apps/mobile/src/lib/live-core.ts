@@ -14,13 +14,6 @@ export const mediaErrorKind = (error: unknown): "denied" | "unavailable" => {
     ? "denied"
     : "unavailable";
 };
-export const liveStatus = (room: LiveRoom) =>
-  room.state === "live"
-    ? `直播中 · ${room.participants.length}/${room.maxParticipants} 人`
-    : room.state === "ended"
-      ? "直播已结束"
-      : "直播未开始";
-
 type Deps = {
   api: Pick<Client["live"], "heartbeat" | "leave" | "signal" | "signals" | "events">;
   rtc: {
@@ -29,6 +22,8 @@ type Deps = {
     getUserMedia: (video: boolean) => Promise<MediaStream>;
   };
   setSpeaker: (on: boolean) => void;
+  /** The message shown when this member joined the room on another device (translated by the app; see live-session.ts). */
+  joinedElsewhere: () => string;
   heartbeatIntervalMs?: number;
 };
 type Peer = {
@@ -134,7 +129,9 @@ export class LiveSessionCore {
   }
   async heartbeat() {
     if (!this.room.roomId || this.#abort.signal.aborted) return;
-    const room = await this.deps.api.heartbeat({ roomId: this.room.roomId }).catch(() => null);
+    const room = await this.deps.api.heartbeat({ roomId: this.room.roomId }).catch((error) =>
+      (error as { code?: string } | null)?.code === "NOT_FOUND" ? { ...this.room, state: "ended" as const, me: null } : null,
+    );
     if (room) await this.sync(room);
     void this.#pull();
   }
@@ -147,7 +144,7 @@ export class LiveSessionCore {
     this.room = room;
     const me = room.me;
     if (!me || room.state !== "live" || me.participantId !== this.participantId) {
-      if (me && me.participantId !== this.participantId) this.error = "你在别处进入了这场直播，这里已断开";
+      if (me && me.participantId !== this.participantId) this.error = this.deps.joinedElsewhere();
       this.room = { ...room, me: null };
       this.close();
       this.#changed();

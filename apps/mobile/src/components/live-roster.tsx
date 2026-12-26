@@ -1,3 +1,5 @@
+import { msg, plural } from "@lingui/core/macro";
+import { useLingui } from "@lingui/react/macro";
 import { useMutation } from "@tanstack/react-query";
 import { errorMessage } from "@terminus/client";
 import { Modal, Pressable, ScrollView, StyleSheet, Text, View, type ColorValue } from "react-native";
@@ -6,11 +8,12 @@ import { Image } from "@/components/photo";
 import { client, fileSource } from "@/lib/api";
 import { useColors } from "@/lib/colors";
 import { confirmAction } from "@/lib/confirm";
-import type { LiveRoom, LiveSession } from "@/lib/live-session";
-import { m3Palettes } from "@/lib/material";
+import type { LiveRoom, LiveRoomSession } from "@/lib/live-session";
 import { useM3 } from "@/lib/theme";
+import { RADIUS, RIPPLE } from "@/lib/style";
 
-const roles = { host: "主持人", guest: "嘉宾", viewer: "观众" } as const;
+/** Role names in the live room. */
+const roles = { host: msg`Host`, guest: msg`Guest`, viewer: msg`Viewer` } as const;
 
 function TextButton({
   label,
@@ -24,7 +27,7 @@ function TextButton({
   color: ColorValue;
 }) {
   return (
-    <Pressable
+    <Pressable android_ripple={RIPPLE}
       accessibilityRole="button"
       accessibilityLabel={label}
       disabled={disabled}
@@ -55,16 +58,16 @@ export function LiveRoster({
   onClose,
   refresh,
 }: {
-  session: LiveSession;
+  session: LiveRoomSession;
   visible: boolean;
   onClose: () => void;
   refresh: (room: LiveRoom) => void;
 }) {
+  const { t } = useLingui();
   const room = session.room;
   const insets = useSafeAreaInsets();
   const colors = useColors();
-  const palette = useM3();
-  const m = m3Palettes?.dark ?? palette;
+  const m = useM3("dark");
   const android = process.env.EXPO_OS === "android";
   const tint = android ? (m?.primary ?? "#d0bcff") : colors.tint;
   const act = useMutation({
@@ -75,7 +78,7 @@ export function LiveRoster({
     },
   });
   const roomId = room.roomId!;
-  const hasGuest = room.participants.some((p) => p.role === "guest");
+  const stageFull = room.participants.filter((p) => p.role === "guest").length >= room.maxGuests;
   return (
     <Modal
       visible={visible}
@@ -86,7 +89,7 @@ export function LiveRoster({
     >
       <View style={[styles.modal, android ? styles.androidModal : styles.iosModal]}>
         {android && (
-          <Pressable accessibilityRole="button" accessibilityLabel="关闭" onPress={onClose} style={styles.scrim} />
+          <Pressable accessibilityRole="button" accessibilityLabel={t`Close`} onPress={onClose} style={styles.scrim} />
         )}
         <View
           style={
@@ -100,27 +103,29 @@ export function LiveRoster({
         >
           {android && <View style={styles.handle} />}
           <View style={android ? styles.header : styles.iosHeader}>
-            <Text style={android ? styles.title : styles.iosTitle}>在线 {room.participants.length} 人</Text>
+            <Text numberOfLines={1} style={android ? styles.title : styles.iosTitle}>{plural(room.participants.length, { one: "# online", other: "# online" })}</Text>
             <View style={android ? undefined : styles.iosDone}>
-              <TextButton label="完成" onPress={onClose} color={tint} />
+              <TextButton label={t`Done`} onPress={onClose} color={tint} />
             </View>
           </View>
           {!android && <View style={styles.separator} />}
           {act.error && <Text style={styles.error}>{errorMessage(act.error)}</Text>}
           <ScrollView contentContainerStyle={!android ? styles.iosList : undefined}>
-            {room.participants.map((participant) => (
+            {room.participants.map((participant) => {
+              const name = participant.actor.displayName;
+              const role = t(roles[participant.role]);
+              return (
               <View key={participant.id} style={styles.row}>
                 <RosterAvatar actor={participant.actor} />
                 <Text style={styles.name}>
-                  {participant.actor.displayName}
-                  {participant.id === session.participantId ? "（我）" : ""} · {roles[participant.role]}
+                  {participant.id === session.participantId ? t`${name} (you) · ${role}` : t`${name} · ${role}`}
                 </Text>
                 {room.canHost && participant.role !== "host" && (
                   <>
                     <TextButton
-                      label={participant.role === "guest" ? "下麦" : "邀请上麦"}
+                      label={participant.role === "guest" ? t`Remove from stage` : t`Invite to stage`}
                       color={tint}
-                      disabled={act.isPending || (participant.role === "viewer" && hasGuest)}
+                      disabled={act.isPending || (participant.role === "viewer" && stageFull)}
                       onPress={() =>
                         act.mutate(() =>
                           client.live.setRole({
@@ -132,11 +137,11 @@ export function LiveRoster({
                       }
                     />
                     <TextButton
-                      label="移出"
+                      label={t({ message: "Remove", context: "live room" })}
                       color="#ff6975"
                       disabled={act.isPending}
                       onPress={() =>
-                        confirmAction("移出直播间？", `确定移出 ${participant.actor.displayName}？`, "移出", () =>
+                        confirmAction(t`Remove from the live room?`, t`Remove ${name}?`, t({ message: "Remove", context: "live room" }), () =>
                           act.mutate(() => client.live.remove({ roomId, actorId: participant.actor.id })),
                         )
                       }
@@ -144,16 +149,17 @@ export function LiveRoster({
                   </>
                 )}
               </View>
-            ))}
+              );
+            })}
             {room.canHost && room.removed.length > 0 && (
               <>
-                <Text style={styles.removedTitle}>已移出</Text>
+                <Text style={styles.removedTitle}>{t`Removed`}</Text>
                 {room.removed.map((actor) => (
                   <View key={actor.id} style={styles.row}>
                     <RosterAvatar actor={actor} />
                     <Text style={styles.name}>{actor.displayName}</Text>
                     <TextButton
-                      label="允许进入"
+                      label={t`Allow back in`}
                       color={tint}
                       disabled={act.isPending}
                       onPress={() => act.mutate(() => client.live.allow({ roomId, actorId: actor.id }))}
@@ -182,7 +188,7 @@ const styles = StyleSheet.create({
   avatar: {
     width: 32,
     height: 32,
-    borderRadius: 16,
+    borderRadius: RADIUS.full,
     overflow: "hidden",
     alignItems: "center",
     justifyContent: "center",
@@ -196,8 +202,8 @@ const styles = StyleSheet.create({
   header: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
   title: { color: "white", fontSize: 20, fontWeight: "600" },
   error: { color: "#ff6975" },
-  row: { flexDirection: "row", alignItems: "center", gap: 8, paddingVertical: 10 },
-  name: { color: "white", flex: 1 },
+  row: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 8, paddingVertical: 10 },
+  name: { color: "white", flex: 1, minWidth: 120 },
   removedTitle: { color: "white", marginTop: 20 },
   button: { padding: 10 },
   disabled: { opacity: 0.4 },

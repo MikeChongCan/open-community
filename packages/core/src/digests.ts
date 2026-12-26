@@ -1,14 +1,17 @@
-import { actorLanguages, type EmailLanguage } from "./email-language";
+import { translate, translateAll } from "@terminus/i18n/server";
+import { previewText } from "@terminus/contract/richtext";
+import { actorLanguages, viewerLanguage, type EmailLanguage } from "./email-language";
 import { and, desc, eq, gte, inArray, isNull, lte, ne, notExists, sql } from "drizzle-orm";
 import { schema, type Db } from "@terminus/db";
-import { DIGEST_RULES, NOTIFICATION_TABS, notificationText } from "@terminus/contract/notification-types";
+import { DIGEST_RULES, NOTIFICATION_TABS } from "@terminus/contract/notification-types";
 import { DomainError, type Ctx } from "./context";
 import { audit } from "./audit";
 import { assertAdmin, assertScope } from "./permissions";
 import { loadActorSummaries } from "./actors";
 import { settingsOf } from "./notification-channels";
-import { emailAddresses, emailFooter, oneClickUnsubscribeUrl, type DeliveryDeps } from "./notification-delivery";
+import { emailAddresses, emailFooter, notificationHeadline, oneClickUnsubscribeUrl, someone, type DeliveryDeps } from "./notification-delivery";
 import { visibleNotifications } from "./notifications";
+import { moderatedSpaceIds, seesAuthor, seesLikes } from "./post-privacy";
 import { upcomingEventsForDigest } from "./community-events";
 import { absoluteWebLink } from "./web-links";
 
@@ -21,7 +24,8 @@ const { actors, comments, communities, digestDeliveries, notifications, posts, r
  * feed are kept out of digests; members still onboarding (pending) get neither.
  *
  * Hot posts are ranked by an explainable score, the same whoever (or whatever agent) writes the intro:
- * score = 2 × comments + likes, plus a boost for pinned posts (`DIGEST_RULES`).
+ * score = 2 × comments + likes, plus a boost for pinned posts (`DIGEST_RULES`). It counts only what the member may see:
+ * hidden likes and hidden comment sections add nothing, so neither the score nor the order gives them away.
  */
 
 const DAY = 86_400_000;
@@ -31,9 +35,19 @@ export const DIGEST_HOUR_UTC = 8;
 export type DigestSections = { hotPosts: boolean; hotComments: boolean; events: boolean; newMembers: boolean; stats: boolean };
 export type DigestSettings = { enabled: boolean; title: string; intro: string; introById: string | null; sections: DigestSections };
 
+const DEFAULT_TITLE = /* i18n */ { id: "This week in the community", comment: "Default title of the weekly digest email" };
+/** The default title saved before the product spoke other languages. */
+const LEGACY_DEFAULT_TITLE = "本周社区精选";
+
+/** A title admins never changed: the default in any language (it is shown translated, so it may be saved back that way). */
+const isDefaultTitle = (title: string) => title === LEGACY_DEFAULT_TITLE || Object.values(translateAll(DEFAULT_TITLE)).includes(title);
+
+/** The digest's title in a language: the default one translated, an admin's own as written. */
+export const digestTitle = (title: string, language: EmailLanguage) => (isDefaultTitle(title) ? translate(language, DEFAULT_TITLE) : title);
+
 export const DEFAULT_DIGEST_SETTINGS: DigestSettings = {
   enabled: true,
-  title: "本周社区精选",
+  title: DEFAULT_TITLE.id,
   intro: "",
   introById: null,
   sections: { hotPosts: true, hotComments: true, events: true, newMembers: true, stats: true },
@@ -63,7 +77,7 @@ async function readDigestSettings(db: Db, communityId: string): Promise<DigestSe
 async function presentSettings(ctx: Ctx, settings: DigestSettings) {
   const by = settings.introById ? (await loadActorSummaries(ctx, [settings.introById])).get(settings.introById) : undefined;
   const { introById: _, ...rest } = settings;
-  return { ...rest, introBy: by ?? null, rules: DIGEST_RULES };
+  return { ...rest, title: digestTitle(rest.title, await viewerLanguage(ctx)), introBy: by ?? null, rules: DIGEST_RULES };
 }
 
 /** The weekly digest's switches, title and intro. Admins, or agents with `digest.read`. */
@@ -112,6 +126,7 @@ const excerpt = (text: string, n = 120) => (text.length > n ? `${text.slice(0, n
 export async function buildWeeklyDigest(db: Db, member: Member, now = new Date()) {
   const since = new Date(now.getTime() - 7 * DAY);
   const settings = await readDigestSettings(db, member.communityId);
+  const language = (await actorLanguages(db, [member.id])).get(member.id) ?? "en";
   const joined = await db
     .select({ id: spaces.id, name: spaces.name, type: spaces.type })
     .from(spaceMembers)
@@ -128,6 +143,9 @@ export async function buildWeeklyDigest(db: Db, member: Member, now = new Date()
         .orderBy(desc(posts.publishedAt))
     : [];
   const ids = recent.map((p) => p.id);
+  const ctx: Ctx = { db, viewer: { id: member.id, communityId: member.communityId, kind: member.kind, role: member.role } };
+  const moderated = await moderatedSpaceIds(ctx, spaceIds);
+  const seesComments = (p: { spaceId: string; commentsHidden: boolean }) => !p.commentsHidden || moderated.has(p.spaceId);
   const [commentCounts, likeCounts] = await Promise.all([
     ids.length
       ? db
@@ -148,27 +166,28 @@ export async function buildWeeklyDigest(db: Db, member: Member, now = new Date()
   const likesOf = new Map(likeCounts.map((c) => [c.postId, c.n]));
   const scored = recent
     .map((p) => {
-      const c = commentsOf.get(p.id) ?? 0;
-      const l = likesOf.get(p.id) ?? 0;
+      const c = seesComments(p) ? (commentsOf.get(p.id) ?? 0) : 0;
+      const l = seesLikes(ctx, p, moderated) ? (likesOf.get(p.id) ?? 0) : null;
       const pinned = p.pinnedAt !== null;
       return {
         post: p,
         comments: c,
         likes: l,
         pinned,
-        score: DIGEST_RULES.commentWeight * c + DIGEST_RULES.likeWeight * l + (pinned ? DIGEST_RULES.pinnedBoost : 0),
+        score: DIGEST_RULES.commentWeight * c + DIGEST_RULES.likeWeight * (l ?? 0) + (pinned ? DIGEST_RULES.pinnedBoost : 0),
       };
     })
     .sort((a, b) => b.score - a.score || b.post.publishedAt!.getTime() - a.post.publishedAt!.getTime());
 
   // Comments of the week on included posts, ranked by likes.
-  const weekComments = spaceIds.length
+  const weekRows = spaceIds.length
     ? await db
-        .select({ comment: comments, postTitle: posts.title, spaceId: posts.spaceId })
+        .select({ comment: comments, postTitle: posts.title, spaceId: posts.spaceId, commentsHidden: posts.commentsHidden })
         .from(comments)
         .innerJoin(posts, eq(posts.id, comments.postId))
         .where(and(included, isNull(comments.deletedAt), eq(comments.status, "published"), gte(comments.createdAt, since), lte(comments.createdAt, now)))
     : [];
+  const weekComments = weekRows.filter(seesComments);
   const commentLikes = weekComments.length
     ? await db
         .select({ id: reactions.subjectId, n: sql<number>`count(*)::int` })
@@ -189,7 +208,6 @@ export async function buildWeeklyDigest(db: Db, member: Member, now = new Date()
     .where(and(eq(actors.communityId, member.communityId), eq(actors.status, "active"), eq(actors.kind, "human"), eq(actors.showInDirectory, true), ne(actors.id, member.id), gte(actors.joinedAt, since)))
     .orderBy(desc(actors.joinedAt));
 
-  const ctx: Ctx = { db, viewer: { id: member.id, communityId: member.communityId, kind: member.kind, role: member.role } };
   const people = await loadActorSummaries(ctx, [
     ...scored.slice(0, MAX_HOT_POSTS).map((s) => s.post.authorId),
     ...hotComments.map((c) => c.comment.authorId),
@@ -198,10 +216,10 @@ export async function buildWeeklyDigest(db: Db, member: Member, now = new Date()
   const postItem = (s: (typeof scored)[number]) => ({
     id: s.post.id,
     title: s.post.title,
-    excerpt: excerpt(s.post.bodyText),
+    excerpt: excerpt(previewText(s.post.bodyText)),
     spaceId: s.post.spaceId,
     spaceName: spaceById.get(s.post.spaceId)?.name ?? "",
-    author: s.post.authorHidden ? null : (people.get(s.post.authorId) ?? null),
+    author: seesAuthor(ctx, s.post, moderated) ? (people.get(s.post.authorId) ?? null) : null,
     publishedAt: s.post.publishedAt!,
     comments: s.comments,
     likes: s.likes,
@@ -226,7 +244,7 @@ export async function buildWeeklyDigest(db: Db, member: Member, now = new Date()
     period: weeklyPeriod(now),
     since,
     until: now,
-    title: settings.title,
+    title: digestTitle(settings.title, language),
     intro: settings.intro,
     introBy: settings.introById ? ((await loadActorSummaries(ctx, [settings.introById])).get(settings.introById) ?? null) : null,
     rules: DIGEST_RULES,
@@ -238,7 +256,7 @@ export async function buildWeeklyDigest(db: Db, member: Member, now = new Date()
           id: c.comment.id,
           postId: c.comment.postId,
           postTitle: c.postTitle,
-          excerpt: excerpt(c.comment.bodyText),
+          excerpt: excerpt(previewText(c.comment.bodyText)),
           author: people.get(c.comment.authorId) ?? null,
           likes: c.likes,
           score: c.likes,
@@ -266,36 +284,60 @@ export async function previewDigest(ctx: Ctx, input: { actorId?: string }) {
   return buildWeeklyDigest(ctx.db, member);
 }
 
-function digestEmail(d: WeeklyDigest, webUrl?: string, language: EmailLanguage = "zh-CN") {
-  const lines = [language === "en" && d.title === DEFAULT_DIGEST_SETTINGS.title ? "This week in the community" : d.title];
+function digestEmail(d: WeeklyDigest, webUrl?: string, language: EmailLanguage = "en") {
+  const t = (descriptor: Parameters<typeof translate>[1], values?: Record<string, unknown>) => translate(language, descriptor, values);
+  const lines = [d.title];
   if (d.intro) lines.push("", d.intro);
   if (d.hotPosts?.length) {
-    lines.push("", language === "en" ? `Popular this week (score = ${d.rules.commentWeight}×comments + likes, pinned +${d.rules.pinnedBoost})` : `本周热门（评分 = ${d.rules.commentWeight}×评论 + 点赞，置顶 +${d.rules.pinnedBoost}）`);
+    lines.push("", t(/* i18n */ { id: "Popular this week (score = {commentWeight}×comments + likes, pinned +{pinnedBoost})", comment: "Weekly digest section heading explaining how posts are ranked" }, { commentWeight: d.rules.commentWeight, pinnedBoost: d.rules.pinnedBoost }));
     d.hotPosts.forEach((p, i) => {
       const link = absoluteWebLink(webUrl, `/posts/${p.id}`);
-      lines.push(language === "en" ? `${i + 1}. ${p.title ?? p.excerpt} — ${p.spaceName} · ${p.comments} comments · ${p.likes} likes · score ${p.score}` : `${i + 1}. ${p.title ?? p.excerpt} — ${p.spaceName} · ${p.comments} 评论 · ${p.likes} 赞 · 评分 ${p.score}`);
+      const values = { rank: i + 1, title: p.title ?? p.excerpt, space: p.spaceName, comments: p.comments, score: p.score };
+      lines.push(
+        p.likes === null
+          ? t(/* i18n */ { id: "{rank}. {title} — {space} · {comments, plural, one {# comment} other {# comments}} · score {score}", comment: "A popular post in the weekly digest, when its likes are hidden" }, values)
+          : t(/* i18n */ { id: "{rank}. {title} — {space} · {comments, plural, one {# comment} other {# comments}} · {likes, plural, one {# like} other {# likes}} · score {score}", comment: "A popular post in the weekly digest" }, { ...values, likes: p.likes }),
+      );
       if (link) lines.push(`   ${link}`);
     });
   }
   if (d.hotComments?.length) {
-    lines.push("", language === "en" ? "Popular comments" : "热门评论");
+    lines.push("", t(/* i18n */ { id: "Popular comments", comment: "Weekly digest section heading" }));
     for (const c of d.hotComments) {
       const link = absoluteWebLink(webUrl, `/posts/${c.postId}`);
-      lines.push(language === "en" ? `- ${c.author?.displayName ?? "Member"}: ${c.excerpt} (${c.likes} likes)${link ? ` ${link}` : ""}` : `- ${c.author?.displayName ?? "成员"}：${c.excerpt}（${c.likes} 赞）${link ? ` ${link}` : ""}`);
+      const name = c.author?.displayName ?? t(/* i18n */ { id: "Member", comment: "Stands in for a member whose name is unknown" });
+      lines.push(`${t(/* i18n */ { id: "- {name}: {excerpt} ({likes, plural, one {# like} other {# likes}})", comment: "A popular comment in the weekly digest" }, { name, excerpt: c.excerpt, likes: c.likes })}${link ? ` ${link}` : ""}`);
     }
   }
   if (d.events?.length) {
-    lines.push("", language === "en" ? "Upcoming events" : "即将开始的活动");
+    lines.push("", t(/* i18n */ { id: "Upcoming events", comment: "Weekly digest section heading" }));
     for (const e of d.events) {
       const link = absoluteWebLink(webUrl, `/events/${e.id}`);
-      lines.push(`- ${e.when} ${e.title}${e.rsvp === "going" ? (language === "en" ? " (registered)" : "（已报名）") : ""}${link ? ` ${link}` : ""}`);
+      const line = e.rsvp === "going" ? t(/* i18n */ { id: "- {when} {event} (registered)", comment: "An upcoming event the member registered for, in the weekly digest" }, { when: e.when, event: e.title }) : `- ${e.when} ${e.title}`;
+      lines.push(`${line}${link ? ` ${link}` : ""}`);
     }
   }
   if (d.newMembers?.count) {
-    const names = d.newMembers.people.map((p) => p.displayName).join(language === "en" ? ", " : "、");
-    lines.push("", language === "en" ? `New members: ${names}${d.newMembers.count > d.newMembers.people.length ? ` and others (${d.newMembers.count} total)` : ""}` : `新成员：${names}${d.newMembers.count > d.newMembers.people.length ? ` 等 ${d.newMembers.count} 人` : ""}`);
+    const names = d.newMembers.people.map((p) => p.displayName).join(t(/* i18n */ { id: ", ", comment: "Separator between names in a list" }));
+    lines.push(
+      "",
+      d.newMembers.count > d.newMembers.people.length
+        ? t(/* i18n */ { id: "New members: {names} and others ({count} total)" }, { names, count: d.newMembers.count })
+        : t(/* i18n */ { id: "New members: {names}" }, { names }),
+    );
   }
-  if (d.stats) lines.push("", language === "en" ? `This week: ${d.stats.newPosts} new posts, ${d.stats.newComments} comments, ${d.stats.newMembers} new members` : `本周数据：${d.stats.newPosts} 篇新帖、${d.stats.newComments} 条评论、${d.stats.newMembers} 位新成员`);
+  if (d.stats) {
+    lines.push(
+      "",
+      t(
+        /* i18n */ {
+          id: "This week: {posts, plural, one {# new post} other {# new posts}}, {comments, plural, one {# comment} other {# comments}}, {members, plural, one {# new member} other {# new members}}",
+          comment: "Weekly digest statistics",
+        },
+        { posts: d.stats.newPosts, comments: d.stats.newComments, members: d.stats.newMembers },
+      ),
+    );
+  }
   return lines.join("\n");
 }
 
@@ -365,7 +407,7 @@ export async function sendWeeklyDigests(db: Db, deps: DeliveryDeps, opts: RunOpt
   const languages = await actorLanguages(db, members.map((m) => m.id));
   const counts = { sent: 0, skipped: 0 };
   for (const m of members) {
-    const language = languages.get(m.id) ?? "zh-CN";
+    const language = languages.get(m.id) ?? "en";
     const s = settings(m.id);
     let reason: string | null = m.status === "pending" ? "onboarding" : optedOut(s, s.weeklyDigest, addresses.get(m.id));
     const digest = reason ? null : await buildWeeklyDigest(db, m, now);
@@ -375,7 +417,7 @@ export async function sendWeeklyDigests(db: Db, deps: DeliveryDeps, opts: RunOpt
       await deps.sendEmail?.({
         to: addresses.get(m.id)!,
         language,
-        subject: language === "en" && digest!.title === DEFAULT_DIGEST_SETTINGS.title ? "This week in the community" : digest!.title,
+        subject: digest!.title,
         text: `${digestEmail(digest!, deps.webUrl, language)}\n\n${emailFooter(deps, m.id, "weekly", language)}`,
         communityId: m.communityId,
         unsubscribeUrl: oneClickUnsubscribeUrl(deps, m.id, "weekly"),
@@ -398,7 +440,7 @@ export async function sendDailySummaries(db: Db, deps: DeliveryDeps, opts: RunOp
   const languages = await actorLanguages(db, members.map((m) => m.id));
   const counts = { sent: 0, skipped: 0 };
   for (const m of members) {
-    const language = languages.get(m.id) ?? "zh-CN";
+    const language = languages.get(m.id) ?? "en";
     const s = settings(m.id);
     let reason: string | null = m.status === "pending" ? "onboarding" : optedOut(s, s.dailySummary, addresses.get(m.id));
     let text = "";
@@ -428,13 +470,20 @@ export async function sendDailySummaries(db: Db, deps: DeliveryDeps, opts: RunOp
       if (likes + commentCount + mentions === 0) reason = "nothing_unread";
       else {
         const people = await loadActorSummaries(ctx, unread.slice(0, 5).map((n) => n.actorId));
-        subject = language === "en" ? `You have ${likes + commentCount + mentions} unread: ${likes} likes, ${commentCount} comments, ${mentions} mentions` : `你有 ${likes + commentCount + mentions} 条未读：${likes} 个赞、${commentCount} 条评论、${mentions} 次提及`;
+        subject = translate(
+          language,
+          /* i18n */ {
+            id: "You have {total} unread: {likes, plural, one {# like} other {# likes}}, {comments, plural, one {# comment} other {# comments}}, {mentions, plural, one {# mention} other {# mentions}}",
+            comment: "Daily summary email subject",
+          },
+          { total: likes + commentCount + mentions, likes, comments: commentCount, mentions },
+        );
         const notificationsUrl = absoluteWebLink(deps.webUrl, "/notifications");
         text = [
           subject,
           "",
-          ...unread.slice(0, 5).map((n) => `- ${(n.actorId && people.get(n.actorId)?.displayName) || (language === "en" ? "Someone" : "有人")} ${notificationText(n.type, n.data, language)}`),
-          ...(notificationsUrl ? ["", language === "en" ? `View all: ${notificationsUrl}` : `查看全部：${notificationsUrl}`] : []),
+          ...unread.slice(0, 5).map((n) => `- ${notificationHeadline(language, (n.actorId && people.get(n.actorId)?.displayName) || someone(language), n.type, n.data)}`),
+          ...(notificationsUrl ? ["", translate(language, /* i18n */ { id: "View all: {link}" }, { link: notificationsUrl })] : []),
           "",
           emailFooter(deps, m.id, "daily", language),
         ].join("\n");

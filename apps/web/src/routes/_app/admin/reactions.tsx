@@ -1,7 +1,9 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
+import { Trans, useLingui } from "@lingui/react/macro";
 import { useReactionSet } from "@/components/reactions";
 import { orpc } from "@/lib/api";
+import { toast } from "@/components/ui/toast";
 
 export const Route = createFileRoute("/_app/admin/reactions")({ component: ReactionsAdmin });
 
@@ -10,10 +12,11 @@ export const Route = createFileRoute("/_app/admin/reactions")({ component: React
  * insightful, funny). Turning one off keeps the reactions already given; chat and DMs keep every emoji.
  */
 function ReactionsAdmin() {
+  const { t } = useLingui();
   const queryClient = useQueryClient();
   const set = useReactionSet();
   const save = useMutation(
-    orpc.reactions.updateSettings.mutationOptions({ onSuccess: () => queryClient.invalidateQueries({ queryKey: orpc.reactions.key() }), onError: (e: Error) => alert(e.message) }),
+    orpc.reactions.updateSettings.mutationOptions({ onSuccess: () => queryClient.invalidateQueries({ queryKey: orpc.reactions.key() }), onError: (e: Error) => toast({ message: e.message, tone: "error" }) }),
   );
   const reactions = set.data?.reactions ?? [];
   const enabled = reactions.filter((r) => r.enabled).map((r) => r.key);
@@ -22,28 +25,34 @@ function ReactionsAdmin() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="font-heading text-title">回应表情</h1>
+        <h1 className="font-sans font-semibold text-title">
+          <Trans>Reactions</Trans>
+        </h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          帖子和评论使用固定的一组回应。关掉的回应不能再添加，已有的会保留；聊天和私信仍然可以用任何表情。每位成员对同一内容的回应只计 1 分。
+          <Trans>
+            Posts and comments use a fixed set of reactions. A reaction you turn off can't be added anymore, but existing ones stay; chat and direct messages can still use any emoji. Each member's reactions to the same content count for 1 point.
+          </Trans>
         </p>
       </div>
-      <section className="divide-y rounded-2xl border">
+      <section className="divide-y rounded-xl border">
         {reactions.map((r) => (
           <label key={r.key} className="flex items-center gap-3 px-5 py-3">
             <span className="text-2xl">{r.emoji}</span>
-            <span className="flex-1 text-sm font-medium">{r.label}</span>
+            <span className="min-w-0 flex-1 text-sm font-medium">{r.label}</span>
             <input
               type="checkbox"
               className="size-4"
               checked={r.enabled}
               disabled={save.isPending || (r.enabled && enabled.length === 1)}
               onChange={(e) => toggle(r.key, e.target.checked)}
-              aria-label={`${r.label}：${r.enabled ? "已开启" : "已关闭"}`}
+              aria-label={r.enabled ? t`${r.label}: on` : t`${r.label}: off`}
             />
           </label>
         ))}
       </section>
-      <p className="text-meta text-muted-foreground">管理员和版主在帖子或评论的「查看回应」里能看到每种回应的人数和回应的人。</p>
+      <p className="text-meta text-muted-foreground">
+        <Trans>Admins and moderators can see how many people used each reaction, and who, under "View reactions" on a post or comment.</Trans>
+      </p>
     </div>
   );
 }

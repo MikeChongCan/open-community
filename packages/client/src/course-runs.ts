@@ -1,18 +1,54 @@
-/** Course runs (cohorts) in the words members see. Shared by web and mobile. */
+import { i18n } from "@lingui/core";
+import { formatDate } from "./format";
+import { translatedLabels } from "./labels";
 
-export const ADMISSION_LABELS = { open: "开放报名", application: "申请制", invite: "仅限邀请（企业 / 私享班）" } as const;
-export const PHASE_LABELS = { upcoming: "即将开课", active: "进行中", ended: "已结课" } as const;
-export const RUN_STATUS_LABELS = { applied: "待审核", waitlisted: "候补中", enrolled: "已加入", rejected: "未通过", removed: "已移出", withdrawn: "已退出" } as const;
-export const RUN_SOURCE_LABELS = { self: "自己报名", manual: "讲师添加", application: "申请加入", seat: "企业席位", waitlist: "候补转正" } as const;
-export const FORM_LABELS = { goals: "开课目标", midpoint: "中期反思", final: "结课总结", survey: "结课问卷" } as const;
+/** Course runs (cohorts) in the words members see, translated when read. Shared by web and mobile. */
 
-const md = (d: Date) => `${d.getMonth() + 1}月${d.getDate()}日`;
-/** "10月20日 – 11月17日" */
+export const ADMISSION_LABELS = translatedLabels({
+  open: /* i18n */ { id: "Open enrollment", comment: "How people join a cohort" },
+  application: /* i18n */ { id: "By application", comment: "How people join a cohort" },
+  invite: /* i18n */ { id: "Invite only (company / private cohort)", comment: "How people join a cohort" },
+});
+export const PHASE_LABELS = translatedLabels({
+  upcoming: /* i18n */ { id: "Starting soon", comment: "Cohort phase" },
+  active: /* i18n */ { id: "In progress", comment: "Cohort phase" },
+  ended: /* i18n */ { id: "Ended", comment: "Cohort phase" },
+});
+export const RUN_STATUS_LABELS = translatedLabels({
+  applied: /* i18n */ { id: "Pending review", comment: "A member's status in a cohort" },
+  waitlisted: /* i18n */ { id: "Waitlisted", comment: "A member's status in a cohort" },
+  enrolled: /* i18n */ { id: "Enrolled", comment: "A member's status in a cohort" },
+  rejected: /* i18n */ { id: "Not accepted", comment: "A member's status in a cohort" },
+  removed: /* i18n */ { id: "Removed", comment: "A member's status in a cohort" },
+  withdrawn: /* i18n */ { id: "Withdrawn", comment: "A member's status in a cohort" },
+});
+export const RUN_SOURCE_LABELS = translatedLabels({
+  self: /* i18n */ { id: "Signed up", comment: "How a member got into a cohort" },
+  manual: /* i18n */ { id: "Added by instructor", comment: "How a member got into a cohort" },
+  application: /* i18n */ { id: "Applied", comment: "How a member got into a cohort" },
+  seat: /* i18n */ { id: "Company seat", comment: "How a member got into a cohort" },
+  waitlist: /* i18n */ { id: "From the waitlist", comment: "How a member got into a cohort" },
+});
+export const FORM_LABELS = translatedLabels({
+  goals: /* i18n */ { id: "Course goals", comment: "Cohort form" },
+  midpoint: /* i18n */ { id: "Midpoint reflection", comment: "Cohort form" },
+  final: /* i18n */ { id: "Final summary", comment: "Cohort form" },
+  survey: /* i18n */ { id: "Final survey", comment: "Cohort form" },
+});
+
+const md = (d: Date) => formatDate(d, { month: "short", day: "numeric" });
+/** "Oct 20 – Nov 17" */
 export const runDates = (r: { startsAt: Date; endsAt: Date }) => `${md(r.startsAt)} – ${md(new Date(r.endsAt.getTime() - 1))}`;
 export const weekDates = (w: { startsAt: Date; endsAt: Date }) => `${md(w.startsAt)} – ${md(new Date(w.endsAt.getTime() - 86_400_000))}`;
 
-/** "12 / 30 人"、"已满 · 3 人候补" */
+/** "3 seats left", "Full · 3 on the waitlist" */
 export function seatsText(r: { capacity: number | null; enrolledCount: number; waitlistCount: number; full: boolean }) {
-  const base = r.capacity === null ? `${r.enrolledCount} 位学员` : r.full ? "名额已满" : `剩 ${r.capacity - r.enrolledCount} 个名额`;
-  return `${base}${r.waitlistCount ? ` · ${r.waitlistCount} 人候补` : ""}`;
+  const base =
+    r.capacity === null
+      ? i18n._(/* i18n */ { id: "{count, plural, one {# student} other {# students}}", values: { count: r.enrolledCount } })
+      : r.full
+        ? i18n._(/* i18n */ { id: "Full", comment: "A cohort with no seats left" })
+        : i18n._(/* i18n */ { id: "{count, plural, one {# seat left} other {# seats left}}", values: { count: r.capacity - r.enrolledCount } });
+  if (!r.waitlistCount) return base;
+  return `${base} · ${i18n._(/* i18n */ { id: "{count, plural, one {# on the waitlist} other {# on the waitlist}}", values: { count: r.waitlistCount } })}`;
 }

@@ -151,7 +151,7 @@ test("space files: uploading needs write access; a secret space's image is not s
     coverUrl: cover.url,
   });
   expect(post.status).toBe(200);
-  expect(post.json.bodyText).toBe("[图片]\n[附件] 讲义.pdf");
+  expect(post.json.bodyText).toBe("[Image]\n[File] 讲义.pdf");
   // The paths are kept as they are, so the post's images and files follow the API to a new host.
   expect(post.json.coverUrl).toBe(cover.url);
   expect(post.json.body.content.map((n: any) => n.attrs.src ?? n.attrs.url)).toEqual([cover.url, file.url]);

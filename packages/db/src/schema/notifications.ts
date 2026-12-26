@@ -64,6 +64,20 @@ export const pushTokens = pgTable(
   (t) => [index().on(t.actorId)],
 );
 
+/**
+ * Expo push tickets waiting for their receipt (Expo keeps receipts for 24 hours): the worker reads them after 15
+ * minutes and forgets devices Apple or Google report as no longer registered.
+ */
+export const pushTickets = pgTable(
+  "push_tickets",
+  {
+    id: text().primaryKey(),
+    token: text().notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [index().on(t.createdAt)],
+);
+
 /** One row per member per period: the daily summary and weekly digest go out (or are skipped, with why) once. */
 export const digestDeliveries = pgTable(
   "digest_deliveries",

@@ -1,4 +1,4 @@
-import { and, desc, eq, inArray, isNotNull, isNull, lt } from "drizzle-orm";
+import { and, desc, eq, inArray, isNotNull, isNull, lt, or, sql } from "drizzle-orm";
 import { schema } from "@terminus/db";
 import {
   NOTIFICATION_FILTERS,
@@ -11,10 +11,15 @@ import {
   type NotificationFilter,
   type NotificationTab,
 } from "@terminus/contract/notification-types";
+import { previewText } from "@terminus/contract/richtext";
 import { DomainError, type Ctx } from "./context";
+import { translate } from "@terminus/i18n/server";
+import { viewerLanguage } from "./email-language";
 import { assertScope, viewableSpaceIds } from "./permissions";
 import { loadActorSummaries } from "./actors";
 import { readableMessageIds } from "./chat";
+import { blockedByViewer, closedEvents, silencedByBlocks } from "./blocks";
+import { namingHiddenAuthor, withoutActor } from "./post-privacy";
 
 const { chatMessages, comments, notifications, posts } = schema;
 
@@ -46,7 +51,7 @@ async function subjectSpaces(ctx: Ctx, rows: NotificationRow[]) {
 const inTab = (tab: NotificationTab = "all") =>
   and(eq(notifications.inApp, true), tab === "all" ? undefined : inArray(notifications.category, [...NOTIFICATION_TABS[tab]]));
 
-/** The rows under a filter chip (types from the registry; module types show under 全部 only). */
+/** The rows under a filter chip (types from the registry; module types show under "All" only). */
 const inFilter = (filter: NotificationFilter = "all") => {
   const types = notificationFilterTypes(filter);
   return types ? inArray(notifications.type, types) : undefined;
@@ -91,30 +96,47 @@ async function previews(ctx: Ctx, rows: NotificationRow[]) {
         .where(and(inArray(posts.id, allPostIds), isNull(posts.deletedAt)))
     : [];
   const postOf = new Map(postRows.map((p) => [p.id, p]));
+  const closed = await closedEventsIn(ctx, rows);
   const out = new Map<string, Preview>();
-  for (const p of postRows) out.set(p.id, { postId: p.id, postTitle: p.title, excerpt: excerptOf(p.bodyText) });
+  // A closed event is named (the reader holds a place there) and not quoted.
+  for (const p of postRows) out.set(p.id, { postId: p.id, postTitle: p.title, excerpt: closed.has(`${ctx.viewer.id}:${p.id}`) ? null : excerptOf(previewText(p.bodyText)) });
   for (const c of commentRows) {
     const post = postOf.get(c.postId);
-    if (post) out.set(c.id, { postId: post.id, postTitle: post.title, excerpt: excerptOf(c.bodyText) });
+    if (post) out.set(c.id, { postId: post.id, postTitle: post.title, excerpt: excerptOf(previewText(c.bodyText)) });
   }
   for (const m of messageRows) out.set(m.id, { postId: null, postTitle: null, excerpt: excerptOf(m.bodyText) });
   return out;
 }
 
+const closedEventsIn = (ctx: Ctx, rows: NotificationRow[]) =>
+  closedEvents(ctx.db, rows.filter((n) => n.subjectType === "event").map((n) => ({ readerId: ctx.viewer.id, eventId: n.subjectId })));
+
 /**
  * Of the given notifications, those the viewer may still see: never activity from a space they can no
- * longer read (left, removed, deleted, made secret), nor chat messages from a conversation they left.
+ * longer read (left, removed, deleted, made secret), nor chat messages from a conversation they left, nor what
+ * someone they blocked did. When a post's author is hidden from them, what the author did about it (published it,
+ * mentioned them in it) keeps no name and stays whoever they blocked (going away would say who it was), and "someone
+ * you follow posted" goes: it says who by being there. About an event a block closes to them, only the rows about a
+ * place they hold stay.
  */
 export async function visibleNotifications(ctx: Ctx, rows: NotificationRow[]) {
+  const secret = await namingHiddenAuthor(ctx, rows);
   const spaceOf = await subjectSpaces(ctx, rows);
   const viewable = await viewableSpaceIds(ctx, [...spaceOf.values(), ...rows.flatMap((n) => (n.spaceId ? [n.spaceId] : []))]);
   const messages = await readableMessageIds(ctx, rows.filter((n) => n.subjectType === "message").map((n) => n.subjectId));
-  return rows.filter((n) => {
+  const blocked = await blockedByViewer(ctx);
+  const closed = await closedEventsIn(ctx, rows);
+  const visible = rows.filter((n) => {
+    const place = n.subjectType === "event" ? closed.get(`${ctx.viewer.id}:${n.subjectId}`) : undefined;
+    if (place === null || place === "not_going") return false;
+    if (secret.has(n.id) && n.type === "member.posted") return false;
+    if (n.actorId && !secret.has(n.id) && blocked.has(n.actorId) && silencedByBlocks(n.category as NotificationCategory)) return false;
     if (n.subjectType === "message") return messages.has(n.subjectId);
     if (n.spaceId && !viewable.has(n.spaceId)) return false;
     const spaceId = spaceOf.get(n.subjectId);
     return spaceId === undefined || viewable.has(spaceId);
   });
+  return visible.map((n) => (secret.has(n.id) ? withoutActor(n) : n));
 }
 
 export async function listNotifications(ctx: Ctx, input: { cursor?: string; limit: number; tab?: NotificationTab; filter?: NotificationFilter }) {
@@ -147,18 +169,23 @@ export async function listNotifications(ctx: Ctx, input: { cursor?: string; limi
 }
 
 /**
- * Unread in-app notifications per notification-center tab. Counts only what the list can show: rows about content the
- * viewer can no longer see (left or deleted spaces, chats they left) are left out, exactly as `listNotifications` does.
+ * The viewer's unread in-app notifications, only those the list can show: rows about content they can no longer see
+ * (left or deleted spaces, chats they left) are left out, exactly as `listNotifications` does. Every count uses this.
  */
-export async function notificationCounts(ctx: Ctx) {
-  assertScope(ctx, "notifications.read");
+export async function unreadNotifications(ctx: Ctx) {
   const unread = await ctx.db
     .select()
     .from(notifications)
     .where(and(eq(notifications.recipientId, ctx.viewer.id), eq(notifications.inApp, true), isNull(notifications.readAt)));
+  return visibleNotifications(ctx, unread);
+}
+
+/** Unread in-app notifications per notification-center tab. */
+export async function notificationCounts(ctx: Ctx) {
+  assertScope(ctx, "notifications.read");
   const by = new Map<string, number>();
   const filters = Object.fromEntries(NOTIFICATION_FILTERS.map((f) => [f, 0])) as Record<NotificationFilter, number>;
-  for (const n of await visibleNotifications(ctx, unread)) {
+  for (const n of await unreadNotifications(ctx)) {
     by.set(n.category, (by.get(n.category) ?? 0) + 1);
     filters.all += 1;
     const f = notificationFilterOf(n.type);
@@ -193,6 +220,23 @@ export async function markNotificationsRead(ctx: Ctx, input: { ids?: string[]; t
   return { ok: true as const };
 }
 
+/** What opening a post reads: the notifications about the post itself, and about comments on it. */
+export async function markPostNotificationsRead(ctx: Ctx, postId: string) {
+  assertScope(ctx, "notifications.read");
+  await ctx.db
+    .update(notifications)
+    .set({ readAt: new Date() })
+    .where(
+      and(
+        eq(notifications.recipientId, ctx.viewer.id),
+        isNull(notifications.readAt),
+        // A comment's notification carries its post in `data`, as `notificationPostId` reads it.
+        or(and(eq(notifications.subjectType, "post"), eq(notifications.subjectId, postId)), sql`${notifications.data}->>'postId' = ${postId}`),
+      ),
+    );
+  return { ok: true as const };
+}
+
 /** Outbox events hold IDs, not foreign keys; delivery safely skips deleted rows. */
 export async function deleteNotification(ctx: Ctx, id: string) {
   assertScope(ctx, "notifications.read");
@@ -211,7 +255,13 @@ export async function deleteReadNotifications(ctx: Ctx) {
   return { count: deleted.length };
 }
 
-/** The type registry, for clients and agents: which category each type is in and whether it can be turned off. */
-export function listNotificationTypes() {
-  return { items: Object.keys(NOTIFICATION_TYPES).map((type) => ({ type, ...notificationTypeInfo(type) })) };
+/** The type registry, for clients and agents: which category each type is in, its label in the viewer's language, and whether it can be turned off. */
+export async function listNotificationTypes(ctx: Ctx) {
+  const language = await viewerLanguage(ctx);
+  return {
+    items: Object.keys(NOTIFICATION_TYPES).map((type) => {
+      const info = notificationTypeInfo(type);
+      return { type, ...info, label: translate(language, info.label) };
+    }),
+  };
 }

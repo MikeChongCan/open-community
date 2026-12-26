@@ -1,4 +1,5 @@
 import { NOTIFICATION_CHANNEL_LABELS } from "@terminus/client";
+import { useLingui } from "@lingui/react/macro";
 import { Lock } from "lucide-react";
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
@@ -16,12 +17,12 @@ export type MatrixRow = {
   locked?: Channel[];
   /** "Mixed" state for a row that sets several others (all spaces, a space group). */
   mixed?: Channel[];
-  /** Shown after the label, e.g. "默认" when the row is inherited. */
+  /** Shown after the label, e.g. "Default" when the row is inherited. */
   note?: ReactNode;
   emphasis?: boolean;
 };
 
-/** The preference matrix (design: 通知矩阵): rows × 站内 / 邮件 / 推送, used by members and by admins for defaults. */
+/** The preference matrix: rows × in-app / email / push, used by members and by admins for defaults. */
 export function NotificationMatrix({
   rows,
   disabled,
@@ -31,29 +32,31 @@ export function NotificationMatrix({
   disabled?: boolean;
   onChange: (row: MatrixRow, channel: Channel, value: boolean) => void;
 }) {
+  const { t } = useLingui();
   return (
-    <div className="overflow-hidden rounded-2xl border" role="table">
-      <div role="row" className="grid grid-cols-[1fr_repeat(3,56px)] items-center gap-2 border-b bg-sidebar px-4 py-2 text-meta text-muted-foreground">
+    <div className="overflow-hidden rounded-xl border" role="table">
+      <div role="row" className="grid grid-cols-[minmax(0,1fr)_repeat(3,4rem)] items-center gap-2 border-b bg-sidebar px-4 py-2 text-meta text-muted-foreground">
         <span role="columnheader" />
         {CHANNELS.map((c) => (
-          <span key={c} role="columnheader" className="text-center">
+          <span key={c} role="columnheader" className="text-center leading-tight break-words">
             {NOTIFICATION_CHANNEL_LABELS[c]}
           </span>
         ))}
       </div>
       {rows.map((row) => (
-        <div key={row.key} role="row" className={cn("grid grid-cols-[1fr_repeat(3,56px)] items-center gap-2 border-b px-4 py-3 last:border-b-0", row.emphasis && "bg-muted/50")}>
+        <div key={row.key} role="row" className={cn("grid grid-cols-[minmax(0,1fr)_repeat(3,4rem)] items-center gap-2 border-b px-4 py-3 last:border-b-0", row.emphasis && "bg-muted/50")}>
           <div role="cell" className="min-w-0 text-sm">
             <span className={cn(row.emphasis ? "font-semibold" : "font-medium")}>{row.label}</span>
-            {row.note && <span className="ml-2 text-xs text-muted-foreground">{row.note}</span>}
+            {row.note && <span className="ml-2 text-meta text-muted-foreground">{row.note}</span>}
             {row.description && <span className="block text-meta text-muted-foreground">{row.description}</span>}
           </div>
           {CHANNELS.map((c) => {
             const locked = row.locked?.includes(c);
+            const channel = NOTIFICATION_CHANNEL_LABELS[c];
             return (
-              <label key={c} role="cell" className="flex h-11 items-center justify-center" title={locked ? "系统通知不能关闭" : undefined}>
+              <label key={c} role="cell" className="flex h-11 items-center justify-center" title={locked ? t`System notifications can't be turned off` : undefined}>
                 {locked ? (
-                  <Lock className="size-4 text-muted-foreground" aria-label={`${NOTIFICATION_CHANNEL_LABELS[c]}：不能关闭`} />
+                  <Lock className="size-4 text-muted-foreground" aria-label={t`${channel}: can't be turned off`} />
                 ) : (
                   <input
                     type="checkbox"

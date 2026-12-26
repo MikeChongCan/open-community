@@ -2,8 +2,12 @@ import { afterAll, beforeAll, expect, test } from "bun:test";
 import { and, eq, inArray } from "drizzle-orm";
 import { buildWeeklyDigest, eventCalendarToken, formatEventTime, issueApiKey, reconcileEventInvitations, sendEventReminders, syncEventMembership } from "@terminus/core";
 import { createDb, schema } from "@terminus/db";
+import { translate } from "@terminus/i18n/server";
 import { createApp } from "../src/app";
 import { seed } from "../src/seed";
+
+/** Server text as members of the test community read it (its default language, zh-CN), whatever the catalogs hold. */
+const zh = (id: string, values?: Record<string, unknown>) => translate("zh-CN", { id }, values);
 
 /**
  * Events (#15, with #14's invitation rules): capacity and the waitlist, invitations only on publish (late joiners
@@ -159,6 +163,25 @@ test("invitations: sent only on publish, late joiners are invited, leavers lose 
   expect(await notificationsOf(quiet.id, "event.invited")).toHaveLength(1);
 });
 
+test("a host or hand-picked guest who can no longer see the space does not keep a seat", async () => {
+  for (const [visibility, kept] of [["private", false], ["open", true]] as const) {
+    const spaceId = await eventSpace();
+    const guest = await member("Picked");
+    const next = await member("Next");
+    for (const m of [guest, next]) await call(m.key, "POST", `/spaces/${spaceId}/join`);
+    const ev = await createEvent(spaceId, { capacity: 1 });
+    await db.insert(schema.eventInvitations).values({ eventId: ev.id, actorId: guest.id, source: "manual" });
+    expect((await call(guest.key, "POST", `/events/${ev.id}/rsvp`, { status: "going" })).json.status).toBe("going");
+    expect((await call(next.key, "POST", `/events/${ev.id}/rsvp`, { status: "going" })).json.status).toBe("waitlist");
+    await db.update(schema.spaces).set({ visibility }).where(eq(schema.spaces.id, spaceId));
+    await db.delete(schema.spaceMembers).where(and(eq(schema.spaceMembers.spaceId, spaceId), eq(schema.spaceMembers.actorId, guest.id)));
+    // The sweep and the outbox handler answer alike.
+    await reconcileEventInvitations(db, { spaceId });
+    expect((await call(next.key, "GET", `/events/${ev.id}`)).json.viewer.rsvp).toBe(kept ? "waitlist" : "going");
+    expect((await syncEventMembership(db, spaceId, guest.id)).withdrawn).toBe(0);
+  }
+});
+
 test("auto-RSVP marks space members going while seats last", async () => {
   const spaceId = await eventSpace({ rsvpMode: "auto" });
   const people = [await member("Auto1"), await member("Auto2"), await member("Auto3")];
@@ -204,7 +227,7 @@ test("restricted RSVP: visible to all, RSVP only for an access group or level; h
   expect(seen.status).toBe(200);
   expect(seen.json.rsvpGate.code).toBe("restricted");
   expect(seen.json.rsvpGate.reason).toContain(group!.name);
-  expect(seen.json.rsvpGate.reason).toContain("第 3 级");
+  expect(seen.json.rsvpGate.reason).toBe(zh("Only members of {groups} or members at level {level} and above can register", { groups: group!.name, level: 3 }));
   expect((await call(low.key, "POST", `/events/${ev.id}/rsvp`, { status: "going" })).status).toBe(403);
   expect((await call(vip.key, "POST", `/events/${ev.id}/rsvp`, { status: "going" })).json.status).toBe("going");
   expect((await call(guest.key, "GET", `/events/${ev.id}`)).json.rsvpGate).toBeNull();
@@ -250,12 +273,12 @@ test("reminders: default 24h and custom ones, rendered in each member's time zon
   expect(await sendEventReminders(db, { now: at })).toBe(2);
   expect(await sendEventReminders(db, { now: at })).toBe(0);
   const [nyReminder] = await notificationsOf(ny.id, "event.reminder");
-  expect(nyReminder!.data.subject).toContain("活动提醒");
-  expect(String(nyReminder!.data.body)).toContain(formatEventTime(start, "America/New_York"));
-  expect(formatEventTime(start, "America/New_York")).toMatch(/^3月3日 周. 07:00$/);
+  expect(nyReminder!.data.subject).toContain(zh("Event reminder: {event}", { event: "" }).trim());
+  expect(String(nyReminder!.data.body)).toContain(formatEventTime(start, "America/New_York", { locale: "zh-CN" }));
+  expect(formatEventTime(start, "America/New_York", { locale: "zh-CN" })).toMatch(/^3月3日 周. 07:00$/);
   const [shReminder] = await notificationsOf(sh.id, "event.reminder");
-  expect(String(shReminder!.data.body)).toContain(formatEventTime(start, "Asia/Shanghai"));
-  expect(formatEventTime(start, "Asia/Shanghai")).toMatch(/^3月3日 周. 20:00$/);
+  expect(String(shReminder!.data.body)).toContain(formatEventTime(start, "Asia/Shanghai", { locale: "zh-CN" }));
+  expect(formatEventTime(start, "Asia/Shanghai", { locale: "zh-CN" })).toMatch(/^3月3日 周. 20:00$/);
   expect(await notificationsOf(no.id, "event.reminder")).toHaveLength(0);
 
   // An hour before: the custom one, to people not going.

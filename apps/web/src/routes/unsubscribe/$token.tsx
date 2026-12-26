@@ -1,22 +1,34 @@
+import type { MessageDescriptor } from "@lingui/core";
+import { msg } from "@lingui/core/macro";
+import { Trans, useLingui } from "@lingui/react/macro";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
-import { Skeleton } from "@/components/ui/states";
+import { Skeleton, QueryState } from "@/components/ui/states";
 
 export const Route = createFileRoute("/unsubscribe/$token")({ component: Unsubscribe });
 
 type List = "email" | "daily" | "weekly";
 type Preview = { list: List; communityName: string };
 
-const WHAT: Record<List, string> = {
-  email: "所有可选的通知邮件",
-  daily: "每日未读汇总",
-  weekly: "每周精选",
+/** What the link unsubscribes from: the page title. */
+const TITLES: Record<List, MessageDescriptor> = {
+  email: msg`Unsubscribe from all optional notification emails`,
+  daily: msg`Unsubscribe from the daily unread digest`,
+  weekly: msg`Unsubscribe from the weekly highlights`,
+};
+
+/** After unsubscribing: what no longer comes. */
+const DONE: Record<List, MessageDescriptor> = {
+  email: msg`You will no longer get optional notification emails. System emails such as moderation results and join decisions still arrive as usual.`,
+  daily: msg`You will no longer get the daily unread digest. System emails such as moderation results and join decisions still arrive as usual.`,
+  weekly: msg`You will no longer get the weekly highlights. System emails such as moderation results and join decisions still arrive as usual.`,
 };
 
 /** One-click unsubscribe from an email link: no sign-in, the link itself says who and which emails. */
 function Unsubscribe() {
   const { token } = Route.useParams();
+  const { t } = useLingui();
   const url = `/api/public/unsubscribe/${encodeURIComponent(token)}`;
   const preview = useQuery({
     queryKey: ["unsubscribe", token],
@@ -30,36 +42,40 @@ function Unsubscribe() {
   const confirm = useMutation({
     mutationFn: async () => {
       const res = await fetch(url, { method: "POST" });
-      if (!res.ok) throw new Error("退订没有成功，请稍后再试。");
+      if (!res.ok) throw new Error(t`Couldn't unsubscribe. Please try again later.`);
     },
   });
   return (
     <div className="mx-auto mt-24 max-w-sm space-y-4 p-6">
-      {preview.isPending && <Skeleton className="h-24 rounded-2xl" />}
+      {preview.isPending && <QueryState query={preview} skeleton={<Skeleton className="h-24 rounded-xl" />} />}
       {preview.isError && (
-        <div className="space-y-2 rounded-2xl border p-6">
-          <h1 className="font-heading text-title">链接不可用</h1>
-          <p className="text-sm text-muted-foreground">这个退订链接无效。可以登录后在通知设置里调整。</p>
+        <div className="space-y-2 rounded-xl border p-6">
+          <h1 className="font-heading text-title">
+            <Trans>Link unavailable</Trans>
+          </h1>
+          <p className="text-sm text-muted-foreground">
+            <Trans>This unsubscribe link is not valid. You can sign in and change this in your notification settings.</Trans>
+          </p>
         </div>
       )}
       {preview.data && (
-        <div className="space-y-4 rounded-2xl border p-6">
+        <div className="space-y-4 rounded-xl border p-6">
           <p className="text-sm text-muted-foreground">{preview.data.communityName}</p>
           {confirm.isSuccess ? (
             <>
-              <h1 className="font-heading text-title">已退订</h1>
-              <p className="text-sm text-muted-foreground">
-                你不会再收到{WHAT[preview.data.list]}。审核结果、入群决定等系统邮件仍会照常发送。
-              </p>
+              <h1 className="font-heading text-title">
+                <Trans>Unsubscribed</Trans>
+              </h1>
+              <p className="text-sm text-muted-foreground">{t(DONE[preview.data.list])}</p>
               <Link to="/settings/notifications" className="text-sm text-accent-foreground hover:underline">
-                登录后管理通知设置
+                <Trans>Sign in to manage notification settings</Trans>
               </Link>
             </>
           ) : (
             <>
-              <h1 className="font-heading text-title">退订{WHAT[preview.data.list]}</h1>
+              <h1 className="font-heading text-title">{t(TITLES[preview.data.list])}</h1>
               <Button className="w-full" disabled={confirm.isPending} onClick={() => confirm.mutate()}>
-                确认退订
+                <Trans>Confirm unsubscribe</Trans>
               </Button>
               {confirm.error && <p className="text-sm text-destructive">{confirm.error.message}</p>}
             </>

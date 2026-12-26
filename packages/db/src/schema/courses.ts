@@ -13,10 +13,11 @@ import { events } from "./events";
  * - private: only members granted it, by hand (an enrollment an instructor or admin made) or through an access
  *   group that covers the course's space;
  * - level: members at gamification level `minLevel` or above;
- * - time: members of the community for `minDaysSinceJoin` days or more.
- * Paid access (buy the course) will be another mode.
+ * - time: members of the community for `minDaysSinceJoin` days or more;
+ * - paid: members who bought it (a `purchase` enrollment, written by a payment module such as commerce-stripe), or who
+ *   were granted it like a private course. Joining the community stays free; only the course is sold.
  */
-export const courseAccess = pgEnum("course_access", ["open", "private", "level", "time"]);
+export const courseAccess = pgEnum("course_access", ["open", "private", "level", "time", "paid"]);
 /**
  * Which date "N days" drip counts from: the member's enrollment in the course, their admission to the community
  * (Skool), or the start of the run (cohort) they are in (Maven; members outside a run count from their enrollment).
@@ -26,9 +27,10 @@ export const courseDripFrom = pgEnum("course_drip_from", ["enrollment", "communi
 export const courseRole = pgEnum("course_role", ["instructor", "ta", "student"]);
 /**
  * self: enrolled themselves; manual: granted by an instructor or admin; access_group: through an access group covering
- * the course space; run: through a run (cohort) of the course, and only while they are in it.
+ * the course space; run: through a run (cohort) of the course, and only while they are in it; purchase: bought it (a
+ * payment module grants it, and takes only these away again on a full refund or a dispute).
  */
-export const courseEnrollmentSource = pgEnum("course_enrollment_source", ["self", "manual", "access_group", "import", "run"]);
+export const courseEnrollmentSource = pgEnum("course_enrollment_source", ["self", "manual", "access_group", "import", "run", "purchase"]);
 /** Section drip: none (open with the course), `days` after the drip date (enrollment or admission), or a fixed `date`. */
 export const sectionDrip = pgEnum("section_drip", ["none", "days", "date"]);
 export const lessonStatus = pgEnum("lesson_status", ["draft", "published"]);
@@ -59,7 +61,17 @@ export type QuizQuestion = {
  */
 export type LessonBlock =
   | { id: string; type: "text"; doc: RichText }
-  | { id: string; type: "video"; url: string; title?: string | null; durationSeconds?: number | null; transcript?: string | null }
+  | {
+      id: string;
+      type: "video";
+      /** A video file or page (YouTube, Vimeo, Bilibili); empty when the block plays a hosted video (`videoId`). */
+      url: string;
+      /** A hosted video (see `videos`): clients ask the API for a short-lived address to play it. */
+      videoId?: string | null;
+      title?: string | null;
+      durationSeconds?: number | null;
+      transcript?: string | null;
+    }
   | { id: string; type: "embed"; url: string; title?: string | null; transcript?: string | null }
   | { id: string; type: "file"; url: string; title: string; sizeBytes?: number | null }
   | {
@@ -77,6 +89,9 @@ export type LessonBlock =
 
 /** Links and files attached to a lesson (Skool: resource links and resource files). */
 export type LessonResource = { id: string; kind: "link" | "file"; title: string; url: string };
+
+/** A question and its answer on a course's public sales page. */
+export type CourseFaqItem = { question: string; answer: string };
 
 /** A course is a space of type `course`; this row holds its course settings. Its id is the space's id. */
 export const courses = pgTable(
@@ -101,10 +116,21 @@ export const courses = pgTable(
     notifyOnUnlock: boolean().notNull().default(true),
     /** Issue a certificate when a student completes every published lesson and passes every quiz. */
     issueCertificates: boolean().notNull().default(true),
+    // Public sales page (/learn/<slug>): what visitors who are not signed in see. Never lesson bodies or video URLs.
+    /** The course's address on the public sales page; unique within its community (checked by the core). */
+    slug: text(),
+    /** Shown to visitors only when on (and the course space is not secret). */
+    publicSalesPage: boolean().notNull().default(false),
+    subtitle: text(),
+    previewVideoUrl: text(),
+    /** "What you will learn": one line each. */
+    outcomes: jsonb().$type<string[]>().notNull().default([]),
+    instructorBio: text(),
+    faq: jsonb().$type<CourseFaqItem[]>().notNull().default([]),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },
-  (t) => [check("courses_watch_threshold", sql`${t.watchThreshold} between 1 and 100`)],
+  (t) => [check("courses_watch_threshold", sql`${t.watchThreshold} between 1 and 100`), index().on(t.slug)],
 );
 
 export const courseSections = pgTable(

@@ -55,7 +55,7 @@ export function normalizeSubscription(
   };
 }
 
-async function completeSubscriptionItems(
+export async function completeSubscriptionItems(
   stripe: Stripe,
   subscription: Stripe.Subscription,
 ): Promise<Stripe.SubscriptionItem[]> {

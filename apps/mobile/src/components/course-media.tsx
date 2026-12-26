@@ -3,6 +3,7 @@ import { Text, View } from "react-native";
 import { Symbol } from "@/components/symbol";
 import { fileSource } from "@/lib/api";
 import { useColors } from "@/lib/colors";
+import { RADIUS } from "@/lib/style";
 
 /** "4:07", "12:30", "1:02:03" for a length in seconds. */
 export function formatDuration(totalSeconds: number) {
@@ -13,15 +14,15 @@ export function formatDuration(totalSeconds: number) {
   return h ? `${h}:${String(m).padStart(2, "0")}:${sec}` : `${m}:${sec}`;
 }
 
-/** A course's cover: 16:9, full width by default or a fixed width (list thumbnails). Without a picture, the placeholder tile. */
-export function CourseCover({ url, width, radius = 12, placeholder = true }: { url?: string | null; width?: number; radius?: number; placeholder?: boolean }) {
+/** A course's cover: full width by default (16:9 on detail, 2.4:1 on list cards) or a fixed width (lesson thumbs). */
+export function CourseCover({ url, width, radius = 14, aspectRatio = 16 / 9, placeholder = true }: { url?: string | null; width?: number; radius?: number; aspectRatio?: number; placeholder?: boolean }) {
   const c = useColors();
   if (!url && !placeholder) return null;
-  const style = { width: width ?? ("100%" as const), aspectRatio: 16 / 9, borderRadius: radius, backgroundColor: c.tertiarySystemFill, overflow: "hidden" as const };
+  const style = { width: width ?? ("100%" as const), aspectRatio, borderRadius: radius, borderCurve: "continuous" as const, backgroundColor: c.surfaceSecondary, overflow: "hidden" as const };
   if (!url) {
     return (
       <View style={[style, { alignItems: "center", justifyContent: "center" }]}>
-        <Symbol name="book.fill" size={width ? Math.round(width / 3) : 28} color={c.tertiaryLabel} />
+        <Symbol name="book.fill" size={width ? Math.round(width / 3) : 28} color={c.secondaryLabel} />
       </View>
     );
   }
@@ -34,7 +35,7 @@ export function LessonThumb({ url, fallbackUrl, seconds, width = 72 }: { url?: s
     <View style={{ width }}>
       <CourseCover url={url ?? fallbackUrl} width={width} radius={6} />
       {!!seconds && (
-        <View style={{ position: "absolute", right: 3, bottom: 3, borderRadius: 4, paddingHorizontal: 4, backgroundColor: "rgba(0,0,0,0.65)" }}>
+        <View style={{ position: "absolute", right: 3, bottom: 3, borderRadius: RADIUS.label, paddingHorizontal: 4, backgroundColor: "rgba(0,0,0,0.65)" }}>
           <DurationText seconds={seconds} />
         </View>
       )}

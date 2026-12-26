@@ -9,6 +9,7 @@
     "seed": "bun src/seed.ts",
     "worker": "bun src/worker.ts",
     "migrate": "bun src/migrate.ts",
+    "admin": "bun src/admin.ts",
     "typecheck": "tsc",
     "test": "bun test"
   },
@@ -17,15 +18,17 @@
     "@orpc/openapi": "^1.15.6",
     "@orpc/server": "^1.15.6",
     "@orpc/zod": "^1.15.6",
+    "@terminus/auth": "workspace:*",
+    "@terminus/config": "workspace:*",
     "@terminus/contract": "workspace:*",
     "@terminus/core": "workspace:*",
     "@terminus/db": "workspace:*",
+    "@terminus/i18n": "workspace:*",
     "@terminus/sdk": "workspace:*",
     "drizzle-orm": "^0.45.4",
     "hono": "^4.13.13",
     "postgres": "^3.4.9",
-    "zod": "^4.6.7",
-    "@terminus/auth": "workspace:*"
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@types/bun": "^1.4.3",
@@ -35,6 +38,7 @@
     "./app": "./src/app.ts",
     "./seed": "./src/seed.ts",
     "./modules": "./src/modules.ts",
+    "./mcp": "./src/mcp.ts",
     "./server": "./src/server.ts"
   }
 }

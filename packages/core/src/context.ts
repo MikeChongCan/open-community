@@ -1,9 +1,14 @@
+import type { Brand } from "@terminus/config/brand";
 import type { ErrorParams, ErrorReason } from "@terminus/contract/errors";
 import type { Db, schema } from "@terminus/db";
+import type { Locale } from "@terminus/i18n";
 import type { Ai } from "./ai";
 import type { SendEmail } from "./email";
+import type { LiveProvider } from "./live";
 import type { Realtime } from "./realtime";
+import type { SettingsStore } from "./settings";
 import type { FilesDeps } from "./uploads";
+import type { VideoHosting } from "./videos";
 
 export type ApiKeyScopes = { actions: string[]; spaceIds?: string[] };
 
@@ -33,6 +38,22 @@ export type Viewer = {
   agent?: AgentPolicy;
 };
 
+/** A paid course's price, as the payment module offers it (amount in minor units, currency ISO 4217 lowercase). */
+/**
+ * One way to buy a course: its one-time price (`planId` null) or a recurring plan (`month` / `year`) a payment module
+ * sells as a subscription. Checkout names the plan.
+ */
+export type CoursePurchaseOption = { planId: string | null; interval: "one_time" | "month" | "year"; amount: number; currency: string; priceDisplay: string };
+/** `amount`/`priceDisplay` are the headline price (the one-time price, else the first plan); `options` lists every way to buy. */
+export type CoursePurchaseOffer = { amount: number; currency: string; priceDisplay: string; purchasable: boolean; options?: CoursePurchaseOption[] };
+
+/**
+ * Supplied by a payment module (e.g. commerce-stripe, through `TerminusModule.coursePurchase`): the offers for paid
+ * courses of a community. Courses it does not sell are left out. The core never knows the provider.
+ */
+/** `communitySlug` is the deployment's main community (COMMUNITY_SLUG), filled in by the API. */
+export type CoursePurchaseProvider = (db: Db, input: { communityId: string; courseIds: string[]; communitySlug?: string }) => Promise<Map<string, CoursePurchaseOffer>>;
+
 /** The signed-in person behind a human session (Better Auth), as opposed to their member in one community. */
 export type SessionUser = { id: string; name: string; email: string; image: string | null };
 
@@ -43,17 +64,47 @@ export type Ctx = {
   session?: { id: string; user: SessionUser };
   /** Delivers emails (invitations, seats). Absent in contexts that never send mail (then they are logged). */
   sendEmail?: SendEmail;
+  /** The language of the app that made the request (X-Terminus-Locale); labels the API translates for the viewer use it first. */
+  locale?: Locale;
   /** Public URL of the web app, for links in emails. */
   webUrl?: string;
   /** Auth secret used to sign public links, when configured. */
   secret?: string;
   /** Live chat updates. Absent where nobody listens (workers, scripts). */
   realtime?: Realtime;
-  /** Embeddings and text generation (search, "问知了", summaries); absent: configured from the environment. */
+  /** Embeddings and text generation (search, Ask, summaries); absent: configured from the environment. */
   ai?: Ai;
   /** File storage for uploads (API only). */
   files?: FilesDeps;
+  /** Lesson video hosting (Cloudflare Stream or the file storage; API and importers). */
+  videos?: VideoHosting;
+  /** Prices of paid courses, from the payment module when one is loaded. */
+  coursePurchase?: CoursePurchaseProvider;
+  /** The deployment's community (COMMUNITY_SLUG): its admins manage instance settings. */
+  communitySlug?: string;
+  /** How the request came in: an MCP tool call, the operator's admin CLI on the server, or the apps and REST/RPC (absent). */
+  via?: "mcp" | "cli";
+  /** The OAuth client (an MCP app) whose access token authenticated the request. */
+  oauthClientId?: string;
+  /**
+   * Whether the browser that sent this request passed the deployment's human check (Turnstile). Absent when there is
+   * none, and for callers that are not a signed-in browser (API keys, MCP, the CLI); see `requireHuman`.
+   */
+  verifyHuman?: () => Promise<boolean>;
+  /** Runtime settings (email, storage, payments, brand, live); default: `settingsFor(db)`. */
+  settings?: SettingsStore;
+  /** A media server for live rooms, from a module (e.g. live-livekit); live rooms use the built-in mesh without one. */
+  liveProvider?: LiveProvider;
+  /** The deployment's brand as pages show it (BRAND_* > settings center > default); default: `settingsBrand` of the settings. */
+  brand?: () => Promise<Brand>;
+  /** A module subscribes confirmed waitlist sign-ups who tick "also send me the newsletter" (it handles `waitlist.confirmed`). */
+  newsletterSignup?: boolean;
 };
+
+/** Refuses a signed-in browser that did not pass the deployment's human check, on deployments that have one. */
+export async function requireHuman(ctx: Pick<Ctx, "verifyHuman">) {
+  if (ctx.verifyHuman && !(await ctx.verifyHuman())) throw new DomainError("FORBIDDEN", "Could not verify that you are human", "CAPTCHA_FAILED");
+}
 
 /**
  * A refusal the API reports as `code` with an English `message` (for API and MCP consumers). `reason` is the stable

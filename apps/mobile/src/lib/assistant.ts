@@ -4,14 +4,23 @@ import { useLocalSearchParams } from "expo-router";
 import { useEffect, useRef, useState } from "react";
 import { orpc } from "@/lib/api";
 import { haptics } from "@/lib/haptics";
+import { t } from "@lingui/core/macro";
 
 export type AssistantConversation = Awaited<ReturnType<Client["assistant"]["start"]>>;
 export type AssistantMessage = AssistantConversation["messages"][number];
 
 /** What members see while a person handles the conversation. */
-export const ASSISTANT_STATUS = { ai: null, handed_off: "已转人工", human: "AI 已暂停" } as const;
+export const ASSISTANT_STATUS = {
+  ai: null,
+  get handed_off() {
+    return t`Handed off to a person`;
+  },
+  get human() {
+    return t`AI paused`;
+  },
+} as const;
 
-/** 有帮助 / 没帮助 on an answer (pressing the chosen one again clears it). */
+/** Helpful / Not helpful on an answer (pressing the chosen one again clears it). */
 export function useRateAnswer() {
   const queryClient = useQueryClient();
   const rate = useMutation(orpc.assistant.rate.mutationOptions({ onSuccess: () => queryClient.invalidateQueries({ queryKey: orpc.assistant.key() }) }));
@@ -23,7 +32,7 @@ export function useRateAnswer() {
 }
 
 /**
- * 问知了: the agent's info, my history, the open conversation, asking (a new conversation or a follow-up), and handing
+ * Ask the assistant: the agent's info, my history, the open conversation, asking (a new conversation or a follow-up), and handing
  * off to a person. Opened from search with `q`: asks it right away.
  */
 export function useAssistant() {

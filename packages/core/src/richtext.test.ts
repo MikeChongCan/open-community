@@ -1,6 +1,7 @@
 import { expect, test } from "bun:test";
 import { DomainError } from "./context";
 import { groupMentions, mentionedActorIds, slugify, toPlainText, validateRichText } from "./richtext";
+import { previewText } from "@terminus/contract/richtext";
 
 const doc = {
   type: "doc" as const,
@@ -144,4 +145,26 @@ test("validateRichText refuses unknown nodes, marks and attributes, unsafe URLs,
   let deep: unknown = { type: "paragraph" };
   for (let i = 0; i < 30; i++) deep = { type: "blockquote", content: [deep] };
   expect(reason({ type: "doc", content: [deep] })).toBe("RICH_TEXT_INVALID");
+});
+
+test("previews and titles leave out the image marker that keeps an image-only post non-empty", () => {
+  const image = { type: "image", attrs: { src: "/files/a.png" } };
+  const words = { type: "paragraph", content: [{ type: "text", text: "Photos from Friday" }] };
+  const only = toPlainText({ type: "doc", content: [image] });
+  expect(only).toBe("[Image]");
+  expect(previewText(only)).toBe("");
+  expect(previewText(toPlainText({ type: "doc", content: [image, words, image] }))).toBe("Photos from Friday");
+});
+
+test("previews leave out what is stored for attachments", () => {
+  const body = toPlainText({
+    type: "doc",
+    content: [
+      { type: "file", attrs: { src: "/files/a/plan.pdf", name: "plan.pdf" } },
+      { type: "embed", attrs: { url: "https://youtu.be/abcdef123" } },
+      { type: "paragraph", content: [{ type: "text", text: "See you there" }] },
+    ],
+  });
+  expect(previewText(body)).toBe("plan.pdf\nSee you there");
+  expect(previewText("[Video] https://youtu.be/abcdef123")).toBe("");
 });

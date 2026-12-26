@@ -1,4 +1,6 @@
+import { useLingui } from "@lingui/react/macro";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { formatDate } from "@terminus/client";
 import { Redirect, router } from "expo-router";
 import { useEffect, useState } from "react";
 import { Pressable, ScrollView, Text, TextInput, View } from "react-native";
@@ -11,10 +13,9 @@ import { haptics } from "@/lib/haptics";
 
 const ios = process.env.EXPO_OS === "ios";
 
-const date = (d: Date) => d.toLocaleDateString("zh-CN", { year: "numeric", month: "long", day: "numeric" });
-
-/** Before someone is a member: join questions, "等待审批", a rejection with the admin's note, or a ban. */
+/** Before someone is a member: join questions, "Waiting for approval", a rejection with the admin's note, or a ban. */
 export default function Pending() {
+  const { t } = useLingui();
   const session = authClient.useSession();
   const queryClient = useQueryClient();
   const status = useQuery({ ...orpc.join.status.queryOptions(), retry: false, refetchInterval: 60_000 });
@@ -37,26 +38,29 @@ export default function Pending() {
 
   let body: React.ReactNode = null;
   if ((status.error as { code?: string } | null)?.code === "BANNED") {
-    body = <Notice icon="nosign" title="你已无法访问这个社区" text="管理员已将你移出社区，无法再次申请加入。" />;
+    body = <Notice icon="nosign" title={t`You no longer have access to this community`} text={t`An admin removed you from the community. You can't apply to join again.`} />;
   } else if (status.error) {
-    body = ios ? <EmptyState icon="exclamationmark.triangle" title="没能加载出来" description={status.error.message} /> : <Text className="text-destructive">{status.error.message}</Text>;
+    body = ios ? <EmptyState icon="exclamationmark.triangle" title={t`Couldn't load this`} description={status.error.message} /> : <Text className="text-destructive">{status.error.message}</Text>;
   } else if (status.data) {
     const { policy, questions, request } = status.data;
     const canReapply = request?.status === "rejected" && request.reapplyAfter !== null && request.reapplyAfter <= new Date();
     if (request?.status === "pending") {
-      body = <Notice icon="hourglass" title="等待审批" text={`你的入群申请已于 ${date(request.createdAt)} 提交，管理员审核后会通知你。`} />;
+      const submitted = formatDate(request.createdAt);
+      body = <Notice icon="hourglass" title={t`Waiting for approval`} text={t`You sent your join request on ${submitted}. We'll let you know once an admin has reviewed it.`} />;
     } else if (request?.status === "rejected" && !canReapply) {
+      const note = request.reviewNote;
+      const after = request.reapplyAfter ? formatDate(request.reapplyAfter) : null;
       body = (
         <Notice
           icon="xmark.circle"
-          title="申请未通过"
-          text={[request.reviewNote && `管理员备注：${request.reviewNote}`, request.reapplyAfter ? `你可以在 ${date(request.reapplyAfter)} 之后重新申请。` : "这个社区不再接受你的申请。"]
+          title={t`Request not approved`}
+          text={[note && t`Note from the admin: ${note}`, after ? t`You can apply again after ${after}.` : t`This community no longer accepts applications from you.`]
             .filter(Boolean)
             .join("\n")}
         />
       );
     } else if (policy === "invite") {
-      body = <Notice icon="envelope" title="仅限邀请加入" text="这个社区只接受受邀成员。请向管理员索取邀请链接。" />;
+      body = <Notice icon="envelope" title={t`Invite only`} text={t`This community only accepts invited members. Ask an admin for an invite link.`} />;
     } else {
       body = <ApplyForm questions={questions} />;
     }
@@ -74,8 +78,8 @@ export default function Pending() {
       >
         {body}
         <View style={{ alignItems: "center" }}>
-          {switchable && <Button small variant="secondary" label="切换社区" onPress={() => router.push("/communities")} />}
-          <Button small variant="ghost" label="退出登录" onPress={signOut} />
+          {switchable && <Button small variant="secondary" label={t`Switch community`} onPress={() => router.push("/communities")} />}
+          <Button small variant="ghost" label={t`Sign out`} onPress={signOut} />
         </View>
       </ScrollView>
     );
@@ -83,9 +87,9 @@ export default function Pending() {
   return (
     <ScrollView className="flex-1 bg-background" contentContainerClassName="flex-grow justify-center gap-6 p-6">
       {body}
-      {switchable && <Button variant="outline" label="切换社区" onPress={() => router.push("/communities")} />}
+      {switchable && <Button variant="outline" label={t`Switch community`} onPress={() => router.push("/communities")} />}
       <Pressable onPress={signOut}>
-        <Text className="text-center text-sm text-muted-foreground">退出登录</Text>
+        <Text className="text-center text-sm text-muted-foreground">{t`Sign out`}</Text>
       </Pressable>
     </ScrollView>
   );
@@ -105,6 +109,7 @@ function Notice({ title, text, icon }: { title: string; text: string; icon: stri
 type Question = { id: string; kind: "text" | "choice" | "email"; prompt: string; options: string[]; required: boolean };
 
 function ApplyForm({ questions }: { questions: Question[] }) {
+  const { t } = useLingui();
   const queryClient = useQueryClient();
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const apply = useMutation(orpc.join.apply.mutationOptions({ onSuccess: () => queryClient.invalidateQueries() }));
@@ -112,19 +117,21 @@ function ApplyForm({ questions }: { questions: Question[] }) {
   const input = "rounded-md border border-input bg-background px-3 py-2 text-body text-foreground";
   const c = useColors();
   const submit = () => apply.mutate({ answers: questions.map((q) => ({ questionId: q.id, answer: answers[q.id] ?? "" })) });
+  const intro = questions.length > 0 ? t`This community needs admin approval. Please answer a few questions first.` : t`This community needs admin approval.`;
+  const optional = t`(optional)`;
   if (ios) {
     return (
       <View style={{ gap: 24 }}>
         <View style={{ gap: 6, paddingHorizontal: 20 }}>
           <Text accessibilityRole="header" dynamicTypeRamp="largeTitle" style={{ fontSize: 34, fontWeight: "700", color: c.label }}>
-            申请加入社区
+            {t`Ask to join the community`}
           </Text>
           <Text dynamicTypeRamp="subheadline" style={{ fontSize: 15, color: c.secondaryLabel }}>
-            这个社区需要管理员审批。{questions.length > 0 && "请先回答几个问题。"}
+            {intro}
           </Text>
         </View>
         {questions.map((q) => (
-          <InsetGroup key={q.id} header={`${q.prompt}${q.required ? "" : "（选填）"}`}>
+          <InsetGroup key={q.id} header={q.required ? q.prompt : `${q.prompt} ${optional}`}>
             {q.kind === "choice" ? (
               q.options.map((o, i) => (
                 <Pressable
@@ -147,14 +154,14 @@ function ApplyForm({ questions }: { questions: Question[] }) {
             ) : (
               <TextInput
                 accessibilityLabel={q.prompt}
-                placeholder={q.kind === "email" ? "邮箱" : "你的回答"}
+                placeholder={q.kind === "email" ? t`Email` : t`Your answer`}
                 placeholderTextColor={c.placeholderText}
                 multiline={q.kind === "text"}
                 autoCapitalize={q.kind === "email" ? "none" : "sentences"}
                 keyboardType={q.kind === "email" ? "email-address" : "default"}
                 maxLength={2000}
                 value={answers[q.id] ?? ""}
-                onChangeText={(t) => set(q.id, t)}
+                onChangeText={(text) => set(q.id, text)}
                 style={{ minHeight: q.kind === "text" ? 88 : 44, paddingHorizontal: 16, paddingTop: q.kind === "text" ? 11 : 0, paddingBottom: q.kind === "text" ? 11 : 0, fontSize: 17, color: c.label, textAlignVertical: q.kind === "text" ? "top" : "center" }}
               />
             )}
@@ -166,7 +173,7 @@ function ApplyForm({ questions }: { questions: Question[] }) {
           </Text>
         )}
         <View style={{ paddingHorizontal: 16 }}>
-          <Button label="提交申请" disabled={apply.isPending} onPress={submit} />
+          <Button label={t`Submit request`} disabled={apply.isPending} onPress={submit} />
         </View>
       </View>
     );
@@ -174,14 +181,14 @@ function ApplyForm({ questions }: { questions: Question[] }) {
   return (
     <View className="gap-4">
       <View className="gap-1">
-        <Heading className="text-title-sm">申请加入社区</Heading>
-        <Text className="text-muted-foreground">这个社区需要管理员审批。{questions.length > 0 && "请先回答几个问题。"}</Text>
+        <Heading className="text-title-sm">{t`Ask to join the community`}</Heading>
+        <Text className="text-muted-foreground">{intro}</Text>
       </View>
       {questions.map((q) => (
         <View key={q.id} className="gap-1.5">
           <Text className="font-medium text-foreground">
             {q.prompt}
-            {!q.required && <Text className="font-normal text-muted-foreground">（选填）</Text>}
+            {!q.required && <Text className="font-normal text-muted-foreground"> {optional}</Text>}
           </Text>
           {q.kind === "choice" ? (
             <View className="flex-row flex-wrap gap-2">
@@ -199,7 +206,7 @@ function ApplyForm({ questions }: { questions: Question[] }) {
               keyboardType={q.kind === "email" ? "email-address" : "default"}
               maxLength={2000}
               value={answers[q.id] ?? ""}
-              onChangeText={(t) => set(q.id, t)}
+              onChangeText={(text) => set(q.id, text)}
             />
           )}
         </View>
@@ -210,7 +217,7 @@ function ApplyForm({ questions }: { questions: Question[] }) {
         disabled={apply.isPending}
         onPress={submit}
       >
-        <Text className="font-medium text-primary-foreground">提交申请</Text>
+        <Text className="font-medium text-primary-foreground">{t`Submit request`}</Text>
       </Pressable>
     </View>
   );

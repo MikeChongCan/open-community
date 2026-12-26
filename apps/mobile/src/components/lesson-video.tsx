@@ -1,11 +1,15 @@
+import { useLingui } from "@lingui/react/macro";
+import { useQuery } from "@tanstack/react-query";
 import { useEventListener } from "expo";
 import { useFocusEffect } from "expo-router";
-import { useVideoPlayer, VideoView } from "expo-video";
+import { useVideoPlayer, VideoView, type VideoPlayer } from "expo-video";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { Text, View } from "react-native";
-import { fileSource } from "@/lib/api";
+import { errorMessage } from "@terminus/client";
+import { fileSource, orpc } from "@/lib/api";
 import { useColors } from "@/lib/colors";
 import { getPref, setPref } from "@/lib/prefs";
+import { RADIUS } from "@/lib/style";
 
 const ios = process.env.EXPO_OS === "ios";
 
@@ -19,6 +23,11 @@ export function isVideoPage(url: string) {
  * reports how far it got every 10 points, on pause and at the end (which completes the lesson); the position is kept
  * on this device so reopening the lesson resumes there. A file the player cannot open falls back to `fallback`.
  */
+/** Seeks the native player (an imperative object owned by expo-video, not React state). */
+function seekTo(player: VideoPlayer, seconds: number) {
+  player.currentTime = seconds;
+}
+
 export function LessonVideo({
   lessonId,
   blockId,
@@ -41,6 +50,7 @@ export function LessonVideo({
   fallback: ReactNode;
 }) {
   const c = useColors();
+  const { t } = useLingui();
   const positionKey = `lesson-video.${lessonId}.${blockId}`;
   const player = useVideoPlayer(fileSource(url), (p) => {
     p.timeUpdateEventInterval = 1;
@@ -94,7 +104,7 @@ export function LessonVideo({
       resumed.current = true;
       if (needsLength && onProgress && player.duration > 0 && Number.isFinite(player.duration)) onProgress(Math.max(0, sent.current), false, Math.round(player.duration));
       const at = resumeAt.current ?? 0;
-      if (at > 5 && at < player.duration - 5) player.currentTime = at;
+      if (at > 5 && at < player.duration - 5) seekTo(player, at);
     }
   });
   useEventListener(player, "timeUpdate", ({ currentTime }) => {
@@ -120,7 +130,7 @@ export function LessonVideo({
     return (
       <View style={{ gap: 8 }}>
         <Text accessibilityRole="alert" className={ios ? undefined : "text-sm text-muted-foreground"} style={ios ? { fontSize: 15, color: c.secondaryLabel } : undefined}>
-          视频无法播放，可以在浏览器里打开：
+          {t`The video can't play here. You can open it in your browser:`}
         </Text>
         {fallback}
       </View>
@@ -141,9 +151,62 @@ export function LessonVideo({
         allowsPictureInPicture
         // Android: a TextureView, so the rounded corners clip the picture (a SurfaceView draws outside the clip).
         surfaceType="textureView"
-        accessibilityLabel={title || "课时视频"}
-        style={{ width: "100%", aspectRatio: 16 / 9, borderRadius: 12, borderCurve: "continuous", overflow: "hidden", backgroundColor: "#000" }}
+        accessibilityLabel={title || t`Lesson video`}
+        style={{ width: "100%", aspectRatio: 16 / 9, borderRadius: RADIUS.container, borderCurve: "continuous", overflow: "hidden", backgroundColor: "#000" }}
       />
     </View>
+  );
+}
+
+/**
+ * A hosted video (an uploaded lesson video, or one imported into the deployment): the address to play is asked from
+ * the API first, which checks access (paid courses: buyers and grantees; free previews: everyone who sees the course)
+ * and lasts about an hour. Stream videos are HLS, storage ones the file itself; expo-video plays both. An expired
+ * address that fails is asked for again once.
+ */
+export function HostedLessonVideo({
+  videoId,
+  lessonId,
+  ...props
+}: Omit<Parameters<typeof LessonVideo>[0], "url" | "lessonId" | "fallback"> & {
+  videoId: string;
+  /** The lesson that shows it; absent for a video opened from a link (then the course itself must be the viewer's). */
+  lessonId?: string;
+  fallback?: ReactNode;
+}) {
+  const c = useColors();
+  const { t } = useLingui();
+  const playback = useQuery({
+    ...orpc.videos.playback.queryOptions({ input: { videoId, lessonId } }),
+    retry: (count, error) => count < 3 && (error as { code?: string }).code === "CONFLICT",
+    retryDelay: 10_000,
+    staleTime: Infinity,
+  });
+  const p = playback.data;
+  // eslint-disable-next-line react-hooks/purity -- whether the signed URL has expired is a question about now, re-asked on each render (e.g. after playback fails); a frozen time would keep the wrong hint.
+  const expired = !!p && new Date(p.expiresAt).getTime() < Date.now();
+  if (playback.isError || !p) {
+    return (
+      <View style={{ width: "100%", aspectRatio: 16 / 9, borderRadius: RADIUS.container, borderCurve: "continuous", alignItems: "center", justifyContent: "center", padding: 16, backgroundColor: playback.isError ? c.secondarySystemBackground : "#000" }}>
+        <Text accessibilityRole={playback.isError ? "alert" : undefined} style={{ fontSize: 15, textAlign: "center", color: playback.isError ? c.secondaryLabel : "#fff" }}>
+          {playback.isError ? errorMessage(playback.error) : t`Loading video…`}
+        </Text>
+      </View>
+    );
+  }
+  return (
+    <LessonVideo
+      key={p.url}
+      {...props}
+      lessonId={lessonId ?? videoId}
+      url={p.url}
+      fallback={
+        props.fallback ?? (
+          <Text onPress={() => void playback.refetch()} style={{ fontSize: 15, color: c.tint }}>
+            {expired ? t`The playback link expired. Tap to refresh.` : t`Tap to try again`}
+          </Text>
+        )
+      }
+    />
   );
 }

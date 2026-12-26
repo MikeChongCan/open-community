@@ -2,14 +2,16 @@ import path from "node:path";
 import { drizzle } from "drizzle-orm/postgres-js";
 import { migrate } from "drizzle-orm/postgres-js/migrator";
 import postgres from "postgres";
-import { CLIENT_IP_HEADER, createAuth } from "@terminus/auth";
+import { CLIENT_IP_HEADER } from "@terminus/auth";
 import {
   agentEventHandlers,
   aiFromEnv,
   bootstrapCommunity,
+  deploymentBrand,
   drainOutbox,
   eventEventHandlers,
   expoPushSender,
+  checkPushReceipts,
   logPushSender,
   mailerFromEnv,
   mergeEventHandlers,
@@ -17,22 +19,25 @@ import {
   notifyClosedPolls,
   onboardingEventHandlers,
   publishScheduledPosts,
+  purchaseEventHandlers,
   purgeAbandonedUploads,
+  refreshProcessingVideos,
   recordWorkerHeartbeat,
+  pruneOutbox,
   purgeDeletedSpaces,
+  pruneWaitlistAttempts,
   realtimeFor,
   reconcileEventInvitations,
   redisFromEnv,
-  redisRateLimit,
   runEventEndedWorkflows,
   runScheduledDigests,
   sendAssignmentDueReminders,
   sendCourseUnlockNotices,
   sendEventReminders,
   suggestBehindScheduleNudges,
-  storageFromEnv,
   syncSearchIndex,
   withJobLock,
+  waitlistEventHandlers,
   workflowEventHandlers,
   type DeliveryDeps,
   type SendEmail,
@@ -40,46 +45,25 @@ import {
 import { connectionOptions, createDb, readSecret } from "@terminus/db";
 import type { TerminusModule } from "@terminus/sdk";
 import { createApp } from "./app";
+import { authSecret, deploymentServices, webOrigins, webUrl } from "./deployment";
 import { composeEventHandlers } from "./modules";
 import { defaultWebDist } from "./static";
+import { turnstileFromEnv } from "./turnstile";
 import { clientAddress, errorReporterFromEnv, log, reportProcessErrors } from "./observability";
 
+export { runAdminCli } from "./admin-cli";
+
 /** Entry points shared by the core (no modules) and every edition (core + chosen modules). */
-
-const webOrigins = () => (process.env.WEB_ORIGINS ?? "http://localhost:5173,http://localhost:8081").split(",").map((s) => s.trim());
-const webUrl = () => process.env.WEB_URL ?? webOrigins()[0];
-
-/** Signs sessions and unsubscribe links; API and worker must share it. */
-function authSecret() {
-  const secret = readSecret("BETTER_AUTH_SECRET");
-  if (!secret && process.env.NODE_ENV === "production") throw new Error("BETTER_AUTH_SECRET is required in production");
-  return secret ?? "dev-only-4f8a1c9e7b2d6053a1e9c4b7f2d8e6a0-not-for-production";
-}
 
 export function startServer(modules: TerminusModule[] = [], port = Number(process.env.PORT ?? 3000)) {
   const reporter = errorReporterFromEnv("api");
   reportProcessErrors(reporter);
-  const db = createDb();
-  const secret = authSecret();
-  const mail = mailerFromEnv(db, undefined, webUrl());
-  const publicUrl = process.env.BETTER_AUTH_URL ?? `http://localhost:${port}`;
-  // Uploads: S3-compatible storage when S3_BUCKET is set (or STORAGE=s3), else files on this server's disk (UPLOAD_DIR).
-  const files = { storage: storageFromEnv({ baseUrl: publicUrl, secret }), baseUrl: publicUrl };
-  // With REDIS_URL, live chat events and sign-in rate limits are shared by every API process (required for more than one).
-  const redis = redisFromEnv();
+  const { db, mail, redis, auth, files, videos, brand, procedureOptions } = deploymentServices(port);
   const realtime = realtimeFor(redis, (e) => reporter.capture(e, { task: "realtime" }));
-  const auth = createAuth({
-    db,
-    baseURL: publicUrl,
-    secret,
-    trustedOrigins: [...webOrigins(), "terminus://"],
-    communitySlug: process.env.COMMUNITY_SLUG,
-    sendEmail: mail.sendEmail,
-    rateLimit: { storage: redis && redisRateLimit(redis) },
-  });
   // The web app is served from the same origin when it has been built (`bun run build`, or the Docker image).
   const webDist = defaultWebDist();
-  const app = createApp(db, modules, { auth, corsOrigins: webOrigins(), webUrl: webUrl(), secret, communitySlug: process.env.COMMUNITY_SLUG, webDist, reporter, logRequests: true, files, realtime });
+  const turnstile = turnstileFromEnv();
+  const app = createApp(db, modules, { ...procedureOptions, corsOrigins: webOrigins(), webDist, reporter, logRequests: true, realtime, turnstile });
   const server = Bun.serve({
     port,
     // The client's address for sign-in rate limits (a header from the client itself is replaced, never trusted).
@@ -96,19 +80,26 @@ export function startServer(modules: TerminusModule[] = [], port = Number(proces
   // One API process at a time when there are several.
   const purge = () => withJobLock(db, "purge uploads", () => purgeAbandonedUploads(db, files.storage)).catch((e) => reporter.capture(e, { task: "purge uploads" }));
   setInterval(purge, 3_600_000).unref();
-  log.info("api listening", { url: `http://localhost:${server.port}`, modules: modules.map((m) => m.id), webDist: webDist ?? null, email: mail.transport.name, storage: files.storage.name, realtime: redis ? "redis" : "in-process" });
+  // Stream videos still processing are checked every five minutes (a webhook, when configured, reports sooner).
+  if (videos.stream) {
+    const refresh = () => withJobLock(db, "refresh videos", () => refreshProcessingVideos(db, videos)).catch((e) => reporter.capture(e, { task: "refresh videos" }));
+    setInterval(refresh, 300_000).unref();
+  }
+  log.info("api listening", { url: `http://localhost:${server.port}`, modules: modules.map((m) => m.id), brand: brand.name, webDist: webDist ?? null, email: mail.transport.name, storage: files.storage.name, videos: videos.primary.provider, realtime: redis ? "redis" : "in-process", turnstile: !!turnstile, mcpOAuth: auth.mcpResource });
   return server;
 }
 
 /**
- * Delivers domain events: notification email and push and the welcome DM (core), then module handlers. Also publishes scheduled
+ * Delivers domain events: notification email and push, the welcome DM and course purchase confirmations (core), then module handlers. Also publishes scheduled
  * posts, purges the space trash, announces dripped course sections, reminds students of assignments due within 24 hours,
  * suggests reminders for students behind schedule (for instructors to send), sends event reminders, keeps event invitations in line
  * with space membership (outbox events from a trigger, plus a sweep), sends the daily summaries and weekly digests, tells
  * creators when their polls close, and keeps the semantic search index in sync (embedding new and changed posts, comments
  * and lessons; removing held, hidden and deleted ones). Agents are woken from the outbox (their event streams and signed
  * webhooks, retried with backoff), and workflows run there too (plus a sweep for ended events).
- * Email goes out through EMAIL_PROVIDER (see `emailTransportFromEnv`); push goes through Expo when EXPO_PUSH=1 (EXPO_ACCESS_TOKEN optional) and is logged otherwise.
+ * Waitlist emails (confirmation, invitation, "we're open") go out from the outbox; old waitlist rate-limit attempts are pruned hourly.
+ * Email goes out through EMAIL_PROVIDER (see `emailTransportFromEnv`); push goes through Expo when EXPO_PUSH=1 (EXPO_ACCESS_TOKEN optional) and is logged otherwise;
+ * Expo's push receipts are read 15 minutes later and devices reported as unregistered are forgotten.
  * Task failures and events given up on go to the error reporter; the last drain is recorded for `/ready` (WORKER_NAME, default
  * "worker"; give each worker its own name when running several).
  * Several workers may run: they drain the outbox together (each event is locked by the worker handling it), and each
@@ -134,25 +125,40 @@ export async function runWorker(modules: TerminusModule[] = [], opts: { sendEmai
   const ai = aiFromEnv();
   const handlers = composeEventHandlers(
     modules,
-    mergeEventHandlers(notificationEventHandlers(deps), onboardingEventHandlers(), eventEventHandlers(deps), agentEventHandlers(), workflowEventHandlers({ ai })),
+    mergeEventHandlers(notificationEventHandlers(deps), onboardingEventHandlers(), eventEventHandlers(deps), purchaseEventHandlers(deps), waitlistEventHandlers(deps), agentEventHandlers(), workflowEventHandlers({ ai })),
   );
   let nextPurge = 0;
   let nextDigests = 0;
+  let nextPushReceipts = 0;
   let nextUnlockNotices = 0;
   let nextBehind = 0;
   let nextInvitationSweep = 0;
   let nextIndexSync = 0;
   let nextHeartbeat = 0;
   const { embedder } = ai;
+  // Modules' periodic jobs (e.g. commerce-stripe ending past-due access after its grace period).
+  const moduleJobs = modules.flatMap((m) => (m.scheduled ?? []).map((j) => ({ ...j, task: `${m.id}: ${j.name}`, next: 0 })));
   for (;;) {
+    for (const j of moduleJobs) {
+      if (Date.now() < j.next) continue;
+      await job(j.task, () => j.run({ db, sendEmail: deps.sendEmail, webUrl: deps.webUrl, secret: deps.secret }));
+      j.next = Date.now() + j.everyMs;
+    }
+    // Push receipts: devices Apple or Google no longer deliver to are forgotten (checked every 15 minutes).
+    if (Date.now() >= nextPushReceipts) {
+      await job("push receipts", () => checkPushReceipts(db, deps.push!));
+      nextPushReceipts = Date.now() + 900_000;
+    }
     // Daily summaries and weekly digests (idempotent per member and period), checked every 10 minutes.
     if (Date.now() >= nextDigests) {
       await job("digests", () => runScheduledDigests(db, deps));
       nextDigests = Date.now() + 600_000;
     }
-    // Spaces left in the trash past the restore window are removed for good (checked hourly).
+    // Spaces left in the trash past the restore window, and old delivered outbox events, are removed for good (checked hourly).
     if (Date.now() >= nextPurge) {
       await job("purge deleted spaces", () => purgeDeletedSpaces(db));
+      await job("prune outbox", () => pruneOutbox(db));
+      await job("prune waitlist attempts", () => pruneWaitlistAttempts(db));
       nextPurge = Date.now() + 3_600_000;
     }
     // Scheduled posts go out as soon as their time comes (the outbox then carries their events).
@@ -216,7 +222,16 @@ export async function runMigrations(modules: TerminusModule[] = []) {
   const slug = process.env.COMMUNITY_SLUG;
   if (slug) {
     const db = createDb();
-    const r = await bootstrapCommunity(db, { slug, name: process.env.COMMUNITY_NAME, adminEmail: process.env.ADMIN_EMAIL });
+    // A new community starts with the deployment brand's name, logo and colour unless COMMUNITY_NAME says otherwise.
+    const brand = deploymentBrand();
+    const r = await bootstrapCommunity(db, {
+      slug,
+      name: process.env.COMMUNITY_NAME || (process.env.BRAND_NAME ? brand.name : undefined),
+      adminEmail: process.env.ADMIN_EMAIL,
+      logoUrl: brand.logoUrl,
+      brandColor: process.env.BRAND_COLOR ? brand.color : null,
+      language: brand.defaultLocale,
+    });
     console.log(`community ${slug}: ${r.created ? "created" : "exists"}${r.adminCreated ? ", admin invited" : ""}`);
     await db.$client.end();
   }

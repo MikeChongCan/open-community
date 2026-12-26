@@ -1,6 +1,8 @@
-import { and, count, eq, gte, inArray, sql } from "drizzle-orm";
+import { and, count, eq, gte, inArray, ne, sql } from "drizzle-orm";
 import { schema, type Db } from "@terminus/db";
-import { notificationTypeInfo } from "@terminus/contract/notification-types";
+import { notificationTypeInfo, type NotificationChannel } from "@terminus/contract/notification-types";
+import { closedEvents, silencedByBlocks } from "./blocks";
+import { namingHiddenAuthorTo } from "./post-privacy";
 import { deliveryChannels } from "./notification-channels";
 import { DomainError, type Ctx } from "./context";
 
@@ -15,18 +17,27 @@ export async function audit(
   payload: Record<string, unknown> = {},
 ) {
   await assertAgentQuota(ctx, tx);
-  await tx.insert(schema.auditLog).values({
-    communityId: ctx.viewer.communityId,
-    actorId: ctx.viewer.id,
-    viaAgentId: ctx.viewer.viaAgentId,
-    action,
-    subjectType,
-    subjectId,
-    payload,
-  });
+  await recordAudit(tx, { communityId: ctx.viewer.communityId, actorId: ctx.viewer.id, viaAgentId: ctx.viewer.viaAgentId, via: ctx.via }, action, subjectType, subjectId, payload);
+}
+
+/**
+ * The audit row and its outbox event, for a write made by `who`: a member (`actorId`), or the deployment's operator
+ * (`actorId: null`, `via: "cli"`), who acts from the server as nobody in the community. Procedures go through `audit`
+ * (which also counts an agent's quota); the operator's own writes (see operator.ts) come here directly.
+ */
+export async function recordAudit(
+  tx: Tx,
+  who: { communityId: string; actorId: string | null; viaAgentId?: string | null; via?: "mcp" | "cli" | null },
+  action: string,
+  subjectType: string,
+  subjectId: string,
+  payload: Record<string, unknown> = {},
+) {
+  const via = who.via ?? null;
+  await tx.insert(schema.auditLog).values({ communityId: who.communityId, actorId: who.actorId, viaAgentId: who.viaAgentId, via, action, subjectType, subjectId, payload });
   await tx.insert(schema.outboxEvents).values({
     type: action,
-    payload: { ...payload, subjectType, subjectId, actorId: ctx.viewer.id, communityId: ctx.viewer.communityId },
+    payload: { ...payload, subjectType, subjectId, actorId: who.actorId, communityId: who.communityId, ...(via ? { via } : {}) },
   });
 }
 
@@ -57,24 +68,52 @@ export async function notify(
   tx: Tx,
   input: {
     recipientIds: string[];
-    actorId: string;
+    /** Null: the system (nobody did it). */
+    actorId: string | null;
     type: string;
     subjectType: string;
     subjectId: string;
     data?: Record<string, unknown>;
     spaceId?: string;
+    /** Channels this notification never uses (e.g. email, when the caller already sent its own). */
+    without?: NotificationChannel[];
   },
 ) {
-  const ids = [...new Set(input.recipientIds)].filter((id) => id !== input.actorId);
+  const { category } = notificationTypeInfo(input.type);
+  let ids = [...new Set(input.recipientIds)].filter((id) => id !== input.actorId);
+  if (input.actorId && ids.length && silencedByBlocks(category)) {
+    const blockers = await tx
+      .select({ id: schema.actors.id, kind: schema.actors.kind, role: schema.actors.role })
+      .from(schema.actorBlocks)
+      .innerJoin(schema.actors, eq(schema.actors.id, schema.actorBlocks.blockerId))
+      .where(and(eq(schema.actorBlocks.blockedId, input.actorId), inArray(schema.actorBlocks.blockerId, ids)));
+    // Whoever may not know that the actor wrote the post hears about it anyway: silence would tell them.
+    const unaware = await namingHiddenAuthorTo(tx, blockers.map((b) => ({ id: b.id, reader: b, actorId: input.actorId, subjectType: input.subjectType, subjectId: input.subjectId })));
+    const silenced = new Set(blockers.map((b) => b.id).filter((id) => !unaware.has(id)));
+    ids = ids.filter((id) => !silenced.has(id));
+  }
+  // An event closed to someone by a block sends them nothing, unless it is about a place they hold.
+  if (input.subjectType === "event" && ids.length) {
+    const closed = await closedEvents(tx, ids.map((readerId) => ({ readerId, eventId: input.subjectId })));
+    ids = ids.filter((id) => {
+      const rsvp = closed.get(`${id}:${input.subjectId}`);
+      return rsvp === undefined || rsvp === "going" || rsvp === "waitlist";
+    });
+  }
   if (ids.length === 0) return;
   const recipients = await tx
     .select({ id: schema.actors.id, communityId: schema.actors.communityId, kind: schema.actors.kind })
     .from(schema.actors)
-    .where(inArray(schema.actors.id, ids));
+    // A deactivated member (a deleted account) hears about nothing any more.
+    .where(and(inArray(schema.actors.id, ids), ne(schema.actors.status, "deactivated")));
+  if (recipients.length === 0) return;
   const channels = await deliveryChannels(tx, recipients, input.type, input.spaceId);
-  const { category } = notificationTypeInfo(input.type);
+  const off = new Set(input.without ?? []);
   const rows = recipients
-    .map((r) => ({ recipient: r, ...channels.get(r.id)! }))
+    .map((r) => {
+      const c = channels.get(r.id)!;
+      return { recipient: r, inApp: c.inApp && !off.has("inApp"), email: c.email && !off.has("email"), push: c.push && !off.has("push") };
+    })
     .filter((r) => r.inApp || r.email || r.push)
     .map(({ recipient, inApp, email, push }) => ({
       recipientId: recipient.id,

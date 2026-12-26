@@ -2,8 +2,14 @@ import { eventIterator, oc } from "@orpc/contract";
 import { z } from "zod";
 import { brandColorReadable } from "./brand";
 import * as s from "./schemas";
+import { landingContract } from "./landing";
+import { oauthAppsContract, settingsContract } from "./settings";
+import { waitlistContract } from "./waitlist";
 
 export * from "./schemas";
+export * from "./settings";
+export * from "./landing";
+export * from "./waitlist";
 export {
   DIGEST_RULES,
   FIRST_REPLY_LABEL,
@@ -20,7 +26,7 @@ export {
   notificationTypeInfo,
 } from "./notification-types";
 export { REACTIONS, REACTION_KEYS, reactionOf, type ReactionKey } from "./reactions";
-export { brandColorReadable, contrastRatio, DEFAULT_BRAND_COLOR, HEX_COLOR, luminance, MIN_BRAND_CONTRAST } from "./brand";
+export { brandColorReadable, brandContrast, brandTokens, contrastRatio, DEFAULT_BRAND_COLOR, HERE_CONTRAST, HEX_COLOR, luminance, MIN_BRAND_CONTRAST, mixOklab, oklabToHex, pageBrandTokens, toOklab, type BrandTokens } from "./brand";
 
 /** A yes/no flag that also reads from REST query strings ("true" / "false"). */
 const Flag = z.union([z.boolean(), z.enum(["true", "false"]).transform((v) => v === "true")]);
@@ -74,6 +80,19 @@ export const contract = {
       .route({ method: "PUT", path: "/me/active-community", summary: "Work in another community I belong to, on this device only (signed-in people only)" })
       .input(z.object({ communityId: s.Uuid }))
       .output(s.ActiveCommunity),
+    accountDeletion: oc
+      .route({ method: "GET", path: "/me/account-deletion", summary: "What deleting my account would do: my sign-in email and the communities where I am the only admin (signed-in people only)", tags: ["web-only"] })
+      .output(s.AccountDeletionCheck),
+    deleteAccount: oc
+      .route({
+        method: "POST",
+        path: "/me/account-deletion",
+        summary:
+          "Delete my account for good (signed-in people only): signs out every device, removes my sign-in methods, profile, devices and preferences in every community; my posts, comments and messages stay, shown as a deleted member; orders are kept for the law with my email removed. Refused while I am a community's only admin",
+        tags: ["web-only"],
+      })
+      .input(z.object({ confirmEmail: z.string().trim().min(1).max(320).describe("My sign-in email, typed again to confirm") }))
+      .output(z.object({ deleted: z.literal(true) })),
   },
   communities: {
     join: oc
@@ -87,7 +106,7 @@ export const contract = {
   },
   bookmarks: {
     save: oc
-      .route({ method: "PUT", path: "/me/bookmarks/{kind}/{id}", summary: "Save a post, comment, event or lesson I can read (private to me; saving twice is fine)" })
+      .route({ method: "PUT", path: "/me/bookmarks/{kind}/{id}", summary: "Save a post, comment, event, lesson or chat message I can read (private to me; saving twice is fine)" })
       .input(z.object({ kind: s.SavedKind, id: s.Uuid }))
       .output(z.object({ bookmarked: z.boolean() })),
     unsave: oc
@@ -363,7 +382,7 @@ export const contract = {
           visibility: s.SpaceVisibility.default("open"),
           groupId: s.Uuid.nullable().optional(),
           coverUrl: s.FileUrl.nullable().optional(),
-        }),
+        }).merge(s.CourseSalesPageInput),
       )
       .output(s.CourseDetail),
     update: oc
@@ -375,7 +394,7 @@ export const contract = {
           description: z.string().max(2000).nullable().optional(),
           emoji: z.string().max(16).nullable().optional(),
           coverUrl: s.FileUrl.nullable().optional(),
-        }),
+        }).merge(s.CourseSalesPageInput),
       )
       .output(s.CourseDetail),
     enroll: oc
@@ -457,7 +476,7 @@ export const contract = {
       .input(z.object({ lessonId: s.Uuid, spaceId: s.Uuid }))
       .output(s.LessonDetail),
     complete: oc
-      .route({ method: "POST", path: "/course-lessons/{lessonId}/complete", summary: "Mark a lesson complete (完成并继续); returns the next lesson" })
+      .route({ method: "POST", path: "/course-lessons/{lessonId}/complete", summary: "Mark a lesson complete (\"Complete and continue\"); returns the next lesson" })
       .input(z.object({ lessonId: s.Uuid }))
       .output(s.LessonProgressResult),
     uncomplete: oc
@@ -849,7 +868,7 @@ export const contract = {
       .route({
         method: "POST",
         path: "/members/imported/reveal",
-        summary: "List those members in the directory, marked 未认领 (human admins only, audited; members the source explicitly hid stay hidden, and members decide for themselves once they claim)",
+        summary: "List those members in the directory, marked \"Unclaimed\" (human admins only, audited; members the source explicitly hid stay hidden, and members decide for themselves once they claim)",
       })
       .input(z.object({}))
       .output(z.object({ revealed: z.number().int() })),
@@ -979,7 +998,7 @@ export const contract = {
           logoUrl: s.FileUrl.nullable().optional(),
           brandColor: z
             .string()
-            .refine(brandColorReadable, "The brand colour needs at least 4.5:1 contrast with white text (#RRGGBB)")
+            .refine(brandColorReadable, "The brand colour needs at least 4.5:1 contrast as text on the light page and cards (#RRGGBB)")
             .nullable()
             .optional()
             .describe("#RRGGBB; null restores the default blue"),
@@ -1068,7 +1087,7 @@ export const contract = {
   feed: {
     home: oc
       .route({ method: "GET", path: "/feed", summary: "Home feed across joined spaces (minus spaces and posts kept out of it)" })
-      .input(s.Cursor.extend({ sort: s.PostSort.default("latest"), bookmarked: Flag.optional().describe("Only my bookmarked posts (\"已收藏\"), from any space I can read") }))
+      .input(s.Cursor.extend({ sort: s.PostSort.default("latest"), bookmarked: Flag.optional().describe("Only my bookmarked posts (\"Saved\"), from any space I can read") }))
       .output(s.page(s.Post).extend({ sort: s.PostSort })),
     trending: oc
       .route({ method: "GET", path: "/feed/trending", summary: "Posts pinned to the sidebar's trending list" })
@@ -1123,6 +1142,7 @@ export const contract = {
           publishAt: s.DateTimeInput.optional(),
           /** A poll in the post: 2–5 options, single choice, optional deadline. */
           poll: s.PollInput.optional(),
+          clientKey: s.ClientKey.optional(),
         }),
       )
       .output(s.Post),
@@ -1234,7 +1254,7 @@ export const contract = {
       .input(z.object({ postId: s.Uuid }))
       .output(z.object({ filename: z.string(), csv: z.string() })),
   },
-  /** Global search, recent searches and "问知了" answers, always limited to what the viewer can open. */
+  /** Global search, recent searches and "Ask" answers, always limited to what the viewer can open. */
   search: {
     query: oc
       .route({
@@ -1265,7 +1285,7 @@ export const contract = {
       .output(z.object({ items: z.array(z.object({ query: z.string(), searchedAt: z.date() })) })),
     clearRecent: oc.route({ method: "DELETE", path: "/search/recent", summary: "Forget my recent searches" }).output(z.object({ ok: z.literal(true) })),
     ask: oc
-      .route({ method: "POST", path: "/ask", summary: "问知了: an answer with citations, only from content I can see" })
+      .route({ method: "POST", path: "/ask", summary: "Ask: an answer with citations, only from content I can see" })
       .input(z.object({ q: z.string().trim().min(2).max(500) }))
       .output(s.AskAnswer),
   },
@@ -1302,7 +1322,7 @@ export const contract = {
       .output(s.page(s.Comment).extend({ sort: s.CommentSort })),
     create: oc
       .route({ method: "POST", path: "/posts/{postId}/comments" })
-      .input(z.object({ postId: s.Uuid, parentId: s.Uuid.optional(), body: s.RichText }))
+      .input(z.object({ postId: s.Uuid, parentId: s.Uuid.optional(), body: s.RichText, clientKey: s.ClientKey.optional() }))
       .output(s.Comment),
     update: oc
       .route({ method: "PATCH", path: "/comments/{commentId}", summary: "Edit a comment's text (its author); it is marked edited" })
@@ -1512,12 +1532,37 @@ export const contract = {
       .output(s.page(s.ChatMessage)),
     send: oc
       .route({ method: "POST", path: "/conversations/{roomId}/messages", summary: "Send a message, or a thread reply with parentId" })
-      .input(z.object({ roomId: s.Uuid, parentId: s.Uuid.optional(), body: s.RichText }))
+      .input(z.object({ roomId: s.Uuid, parentId: s.Uuid.optional(), body: s.RichText, clientKey: s.ClientKey.optional() }))
       .output(s.ChatMessage),
     thread: oc
       .route({ method: "GET", path: "/messages/{messageId}/thread", summary: "A message's thread: the message and its replies, oldest first" })
       .input(s.Cursor.extend({ messageId: s.Uuid }))
-      .output(s.page(s.ChatMessage).extend({ root: s.ChatMessage })),
+      .output(s.page(s.ChatMessage).extend({ root: s.ChatMessage, following: z.boolean().describe("I follow this thread (it is in my thread inbox)") })),
+    threads: oc
+      .route({
+        method: "GET",
+        path: "/chat/threads",
+        summary: "My thread inbox: threads I started, replied in, was mentioned in or followed, across all conversations I can read, latest reply first",
+      })
+      .input(
+        z.object({
+          filter: z.enum(["all", "unread"]).default("all"),
+          cursor: s.Uuid.optional().describe("lastReply.id of the last thread on the previous page"),
+          limit: z.coerce.number().int().min(1).max(50).default(20),
+        }),
+      )
+      .output(z.object({ items: z.array(s.ChatThread), nextCursor: s.Uuid.nullable(), unreadThreads: z.number().int().describe("Threads with unread replies") })),
+    unreadThreads: oc
+      .route({ method: "GET", path: "/chat/threads/unread", summary: "How many followed threads have unread replies" })
+      .output(z.object({ unreadThreads: z.number().int() })),
+    followThread: oc
+      .route({ method: "PUT", path: "/messages/{messageId}/follow", summary: "Follow or unfollow a thread (my thread inbox and reply notifications)" })
+      .input(z.object({ messageId: s.Uuid, following: z.boolean() }))
+      .output(z.object({ following: z.boolean() })),
+    markThreadRead: oc
+      .route({ method: "POST", path: "/messages/{messageId}/thread/read", summary: "Mark a thread I follow read up to its latest reply" })
+      .input(z.object({ messageId: s.Uuid }))
+      .output(z.object({ ok: z.literal(true), previous: s.Uuid.nullable() })),
     edit: oc
       .route({ method: "PATCH", path: "/messages/{messageId}", summary: "Edit my message" })
       .input(z.object({ messageId: s.Uuid, body: s.RichText }))
@@ -1537,7 +1582,7 @@ export const contract = {
     markRead: oc
       .route({ method: "POST", path: "/conversations/{roomId}/read", summary: "Mark read up to a message (default: all)" })
       .input(z.object({ roomId: s.Uuid, messageId: s.Uuid.optional() }))
-      .output(z.object({ ok: z.literal(true) })),
+      .output(z.object({ ok: z.literal(true), previous: s.Uuid.nullable() })),
     markUnread: oc
       .route({ method: "POST", path: "/conversations/{roomId}/unread", summary: "Mark a message and everything after it unread" })
       .input(z.object({ roomId: s.Uuid, messageId: s.Uuid }))
@@ -1550,7 +1595,7 @@ export const contract = {
       .route({ method: "GET", path: "/chat/blocks", summary: "People I blocked" })
       .output(z.object({ items: z.array(z.object({ actor: s.ActorSummary, createdAt: z.date() })) })),
     block: oc
-      .route({ method: "POST", path: "/chat/blocks", summary: "Block a member or agent from 1:1 DMs (not admins or moderators; they are not told)" })
+      .route({ method: "POST", path: "/chat/blocks", summary: "Block a member or agent (not admins or moderators; they are not told): no 1:1 DMs either way, and their posts, comments, chat messages and notifications are hidden from me" })
       .input(z.object({ actorId: s.Uuid }))
       .output(z.object({ ok: z.literal(true) })),
     unblock: oc
@@ -1580,7 +1625,10 @@ export const contract = {
       .route({ method: "GET", path: "/chat/events", summary: "Live chat updates (server-sent events)", tags: ["realtime"] })
       .output(eventIterator(s.ChatEvent)),
   },
-  /** An event's small live video room (WebRTC between participants, at most 6; the host and one guest send video). */
+  /**
+   * An event's live video room: the host and the guests on stage send video, viewers watch. Peer-to-peer (at most 6, one
+   * guest) unless the deployment has a LiveKit server (`transport: "livekit"`, larger rooms and stage).
+   */
   live: {
     get: oc
       .route({ method: "GET", path: "/events/{eventId}/live", summary: "An event's live room: state, who is in, and my place in it" })
@@ -1619,9 +1667,13 @@ export const contract = {
       .input(z.object({ roomId: s.Uuid, actorId: s.Uuid }))
       .output(s.LiveRoom),
     signal: oc
-      .route({ method: "POST", path: "/live/{roomId}/signals", summary: "Send a WebRTC offer, answer or ICE candidate to another participant of the room" })
+      .route({ method: "POST", path: "/live/{roomId}/signals", summary: "Send a WebRTC offer, answer or ICE candidate to another participant of a peer-to-peer room" })
       .input(z.object({ roomId: s.Uuid, to: s.Uuid.describe("The recipient's participant id"), payload: s.LiveSignalPayload }))
       .output(z.object({ id: s.Uuid })),
+    token: oc
+      .route({ method: "POST", path: "/live/{roomId}/token", summary: "Connect my place in the room to its media: a LiveKit token whose grants follow my role (viewers subscribe only), or ICE servers for a peer-to-peer room. Participants only" })
+      .input(z.object({ roomId: s.Uuid }))
+      .output(s.LiveConnection),
     signals: oc
       .route({ method: "GET", path: "/live/{roomId}/signals", summary: "Signals waiting for my connection to the room, oldest first (after `after`, plus the last few seconds)" })
       .input(z.object({ roomId: s.Uuid, after: s.Uuid.optional() }))
@@ -1774,7 +1826,7 @@ export const contract = {
           coverUrl: s.FileUrl.nullable().optional(),
           topicIds: z.array(s.Uuid).max(5).optional(),
           recurrence: s.RecurrenceRule.nullable().optional().describe("With scope following: replaces the later occurrences"),
-          recordingUrl: z.url().max(2000).nullable().optional().describe("The recording, for after the event (this occurrence only): the card's 加入 becomes 看回放"),
+          recordingUrl: z.url().max(2000).nullable().optional().describe("The recording, for after the event (this occurrence only): the card's \"Join\" becomes \"Watch recording\""),
         }),
       )
       .output(s.EventDetail),
@@ -1785,7 +1837,8 @@ export const contract = {
     rsvp: oc
       .route({ method: "POST", path: "/events/{eventId}/rsvp", summary: "RSVP going or not going; a full event puts me on the waitlist" })
       .input(z.object({ eventId: s.Uuid, status: z.enum(["going", "not_going"]) }))
-      .output(z.object({ status: s.EventRsvpStatus, event: s.EventDetail })),
+      // Null: the event is closed to the viewer (they blocked its author) and only their answer was taken.
+      .output(z.object({ status: s.EventRsvpStatus, event: s.EventDetail.nullable() })),
     attendees: oc
       .route({ method: "GET", path: "/events/{eventId}/attendees", summary: "Who is going, waiting or not going (and public guests)" })
       .input(z.object({ eventId: s.Uuid, status: s.EventRsvpStatus.optional() }))
@@ -1803,7 +1856,7 @@ export const contract = {
       .input(z.object({ eventId: s.Uuid }))
       .output(z.object({ items: z.array(s.EventReminder) })),
     createReminder: oc
-      .route({ method: "POST", path: "/events/{eventId}/reminders", summary: "Add a reminder or recap; one added by an agent is sent as that agent (\"由 X 发送\")" })
+      .route({ method: "POST", path: "/events/{eventId}/reminders", summary: "Add a reminder or recap; one added by an agent is sent as that agent (\"Sent by X\")" })
       .input(s.EventReminderInput.extend({ eventId: s.Uuid }))
       .output(z.object({ items: z.array(s.EventReminder) })),
     updateReminder: oc
@@ -1928,9 +1981,9 @@ export const contract = {
       .input(z.object({ after: s.Uuid.optional() }))
       .output(eventIterator(s.Wakeup)),
   },
-  /** "问知了": members' conversations with the community agent, hand-off to a person, and the AI inbox. */
+  /** "Ask": members' conversations with the community agent, hand-off to a person, and the AI inbox. */
   assistant: {
-    get: oc.route({ method: "GET", path: "/assistant", summary: "The community agent behind 问知了: bio, suggested questions, owner" }).output(s.Assistant),
+    get: oc.route({ method: "GET", path: "/assistant", summary: "The community agent behind Ask: bio, suggested questions, owner" }).output(s.Assistant),
     conversations: oc
       .route({ method: "GET", path: "/assistant/conversations", summary: "My conversations with the community agent, newest first" })
       .input(s.Cursor)
@@ -1940,7 +1993,7 @@ export const contract = {
       .input(z.object({ conversationId: s.Uuid }))
       .output(s.AssistantConversation),
     start: oc
-      .route({ method: "POST", path: "/assistant/conversations", summary: "新对话: ask the community agent; it answers from what you can see, citing sources" })
+      .route({ method: "POST", path: "/assistant/conversations", summary: "New conversation: ask the community agent; it answers from what you can see, citing sources" })
       .input(z.object({ question: z.string().trim().min(1).max(2000) }))
       .output(s.AssistantConversation),
     send: oc
@@ -1952,11 +2005,11 @@ export const contract = {
       .input(z.object({ messageId: s.Uuid, helpful: z.boolean().nullable() }))
       .output(z.object({ messageId: s.Uuid, helpful: z.boolean().nullable() })),
     handOff: oc
-      .route({ method: "POST", path: "/assistant/conversations/{conversationId}/handoff", summary: "没帮助 → 转负责人: the agent stops and its owner hears about it" })
+      .route({ method: "POST", path: "/assistant/conversations/{conversationId}/handoff", summary: "Not helpful → hand off to the owner: the agent stops and its owner hears about it" })
       .input(z.object({ conversationId: s.Uuid, note: z.string().max(1000).nullable().optional() }))
       .output(s.AssistantConversation),
     takeOver: oc
-      .route({ method: "POST", path: "/assistant/conversations/{conversationId}/takeover", summary: "Take the conversation over; the member sees AI 已暂停 (admins, moderators, the agent's owner)" })
+      .route({ method: "POST", path: "/assistant/conversations/{conversationId}/takeover", summary: "Take the conversation over; the member sees \"AI paused\" (admins, moderators, the agent's owner)" })
       .input(z.object({ conversationId: s.Uuid }))
       .output(s.AssistantConversation),
     handBack: oc
@@ -2000,7 +2053,7 @@ export const contract = {
       .input(z.object({ id: s.Uuid }))
       .output(z.object({ ok: z.literal(true) })),
     list: oc
-      .route({ method: "GET", path: "/notifications", summary: "My notifications, newest first, optionally one notification-center tab and/or filter chip (提及 / 评论 / 回复 / 点赞 / 活动 / 私信)" })
+      .route({ method: "GET", path: "/notifications", summary: "My notifications, newest first, optionally one notification-center tab and/or filter chip (Mentions / Comments / Replies / Likes / Events / Messages)" })
       .input(s.Cursor.extend({ tab: s.NotificationTab.default("all"), filter: s.NotificationFilter.default("all") }))
       .output(s.page(s.Notification)),
     counts: oc
@@ -2019,6 +2072,12 @@ export const contract = {
     markRead: oc
       .route({ method: "POST", path: "/notifications/read" })
       .input(z.object({ ids: z.array(s.Uuid).optional().describe("Omit to mark all as read"), tab: s.NotificationTab.optional(), filter: s.NotificationFilter.optional() }))
+      .output(z.object({ ok: z.literal(true) })),
+    // Its own route, not an input of `markRead`: a server that does not know it answers 404, where one that does not
+    // know a `postId` input would drop it and mark everything read.
+    markPostRead: oc
+      .route({ method: "POST", path: "/posts/{postId}/notifications/read", summary: "Mark read my notifications about one post and its comments" })
+      .input(z.object({ postId: s.Uuid }))
       .output(z.object({ ok: z.literal(true) })),
     types: oc
       .route({ method: "GET", path: "/notifications/types", summary: "Every notification type: category and whether members can turn it off" })
@@ -2073,6 +2132,37 @@ export const contract = {
       .input(z.object({ actorId: s.Uuid.optional() }))
       .output(s.WeeklyDigest),
   },
+  videos: {
+    createUpload: oc
+      .route({ method: "POST", path: "/videos", summary: "Start a lesson video upload (those who edit the course): where to send the bytes (a signed PUT, or a tus upload on Cloudflare Stream). Then complete it" })
+      .input(
+        z.object({
+          courseId: s.Uuid,
+          filename: z.string().min(1).max(255),
+          contentType: z.string().min(3).max(200).describe("video/mp4, video/quicktime, video/webm or video/x-m4v"),
+          size: z.number().int().min(1).describe("Bytes"),
+        }),
+      )
+      .output(s.VideoUploadTicket),
+    complete: oc
+      .route({ method: "POST", path: "/videos/{videoId}/complete", summary: "Finish a video upload once the bytes are sent; storage videos are ready at once, Stream ones after processing" })
+      .input(
+        z.object({
+          videoId: s.Uuid,
+          durationSeconds: z.number().min(0).max(100_000).nullable().optional().describe("The length the browser read from the file (storage videos; Stream measures its own)"),
+          thumbnailUrl: s.FileUrl.nullable().optional().describe("A poster frame the browser uploaded (purpose cover), for storage videos"),
+        }),
+      )
+      .output(s.Video),
+    get: oc
+      .route({ method: "GET", path: "/videos/{videoId}", summary: "A lesson video's processing state (those who edit the course)" })
+      .input(z.object({ videoId: s.Uuid }))
+      .output(s.Video),
+    playback: oc
+      .route({ method: "GET", path: "/videos/{videoId}/playback", summary: "A short-lived address to play a video, after the access check (paid courses: buyers and grantees; free previews: anyone who can see the course). 403 with the course lock otherwise" })
+      .input(z.object({ videoId: s.Uuid, lessonId: s.Uuid.optional().describe("The lesson that shows it (needed for free previews)") }))
+      .output(s.VideoPlayback),
+  },
   uploads: {
     create: oc
       .route({
@@ -2098,6 +2188,10 @@ export const contract = {
       .input(z.object({ uploadId: s.Uuid }))
       .output(s.Upload),
   },
+  settings: settingsContract,
+  oauthApps: oauthAppsContract,
+  landing: landingContract,
+  waitlist: waitlistContract,
 };
 
 export type Contract = typeof contract;

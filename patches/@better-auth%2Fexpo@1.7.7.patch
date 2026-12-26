@@ -1,0 +1,12 @@
+diff --git a/dist/client.js b/dist/client.js
+index 4b4f4e8f1d21a10e1d8a88a680c448930327d11c..30493cfc2a5121066d2c10272411f88a806997fe 100644
+--- a/dist/client.js
++++ b/dist/client.js
+@@ -673,6 +673,7 @@ getCookie: async () => {
+ 					const proxyURL = `${context.request.baseURL}/expo-authorization-proxy?${params.toString()}`;
+ 					const result = await Browser.openAuthSessionAsync(proxyURL, to, opts?.webBrowserOptions);
+ 					if (result.type !== "success") return;
++					globalThis.__betterAuthExpoResultURL = result.url;
+ 					const cookie = new URL(result.url).searchParams.get("cookie");
+ 					if (!cookie) return;
+ 					if (await storage.updateItemAsync(cookieName, (currentValue) => getSetCookie(cookie, currentValue ?? void 0))) store?.notify("$sessionSignal");

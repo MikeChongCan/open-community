@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 import { validateRichText } from "../../../../packages/core/src/richtext";
-import { BLOCK_INDICATOR, caretOnEmptyLine, decodeEntities, endListAtEnd, docHasContent, docImageSources, docToEditor, editorToDoc, parseHtml, type EditorImages } from "./rich-html";
+import { BLOCK_INDICATOR, caretOnEmptyLine, decodeEntities, endListAtEnd, docHasContent, docImageSources, docToEditor, editorToDoc, parseHtml, type ChipLabels, type EditorImages } from "./rich-html";
 
 type N = Record<string, unknown>;
 const doc = (...content: N[]) => ({ type: "doc" as const, content });
@@ -16,10 +16,11 @@ const mention = (label = "mia", id = MIA) => ({ type: "mention", attrs: { id, la
 const IMG = "/files/abc/photo.jpg";
 const image = { type: "image", attrs: { src: IMG, alt: "photo.jpg" } };
 const photos: EditorImages = { [IMG]: { uri: "file:///cache/editor/abc.jpg", width: 343, height: 257 } };
+const labels: ChipLabels = { linkCard: "Link", file: "Attachment", other: "Content" };
 
 /** doc → editor HTML → doc (nothing edited) gives the same document back, and it passes the API's checks. */
 function trips(d: ReturnType<typeof doc>, withPhotos = photos) {
-  const e = docToEditor(d, withPhotos);
+  const e = docToEditor(d, withPhotos, labels);
   const back = editorToDoc(e.html, e);
   expect(back).toEqual(d as never);
   expect(validateRichText(back as never)).toEqual(back as never);
@@ -88,7 +89,8 @@ test("an image without a local copy, and everything the editor cannot show, stay
   const e = trips(d, {});
   expect(Object.keys(e.blocks)).toHaveLength(8);
   expect(e.html).toContain(`indicator="${BLOCK_INDICATOR}" block="2"`);
-  expect(e.html).toContain('text="🔗 链接 A  quoted   title"');
+  expect(e.html).toContain('text="🔗 Link A  quoted   title"');
+  expect(e.html).toContain('text="📎 Attachment report.pdf"');
   // Chip labels go into attributes the native side does not escape: no markup characters in them.
   for (const m of e.html.matchAll(/<mention text="([^"]*)" indicator="¶"/g)) expect(m[1]).not.toMatch(/[<>&"]/);
   expect([...e.html.matchAll(/indicator="¶"/g)]).toHaveLength(8);

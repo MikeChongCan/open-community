@@ -16,3 +16,7 @@ export * from "./live";
 export * from "./interactions";
 export * from "./agents";
 export * from "./uploads";
+export * from "./videos";
+export * from "./settings";
+export * from "./oauth";
+export * from "./site";

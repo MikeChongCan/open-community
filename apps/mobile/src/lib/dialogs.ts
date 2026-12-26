@@ -9,6 +9,8 @@ export type DialogRequest = {
   confirm: string;
   cancel?: string;
   destructive?: boolean;
+  /** A second action beside the confirm one (delete a draft). */
+  neutral?: { label: string; destructive?: boolean; onPress?: () => void };
   onConfirm?: () => void;
 };
 

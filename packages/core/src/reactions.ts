@@ -2,9 +2,12 @@ import { and, asc, eq, inArray, sql } from "drizzle-orm";
 import { REACTIONS, reactionOf, type ReactionKey } from "@terminus/contract/reactions";
 import { schema, type Conn } from "@terminus/db";
 import { DomainError, type Ctx } from "./context";
+import { translate } from "@terminus/i18n/server";
+import { viewerLanguage } from "./email-language";
 import { assertAdmin, assertScope, moderatesSpace } from "./permissions";
 import { audit, notify } from "./audit";
-import { getPostRow } from "./posts";
+import { getPostRow, ownReactions } from "./posts";
+import { moderatedSpaceIds, seesLikes } from "./post-privacy";
 import { loadActorSummaries } from "./actors";
 import { messageForReaction, publishReaction } from "./chat";
 import { recordLike } from "./gamification";
@@ -18,7 +21,8 @@ type Subject = (typeof reactions.$inferSelect)["subjectType"];
  *   turn single ones off. Turning one off stops new ones; existing reactions stay and can still be taken back.
  * - Chat messages and DMs take any emoji.
  * - Gamification is unchanged: any reaction from a person counts as one like per post or comment (#10).
- * - Everyone who can read a post sees the counts per reaction; who reacted is for admins and moderators.
+ * - Everyone who can read a post sees the counts per reaction, unless its likes are hidden (see post-privacy.ts); who
+ *   reacted is for admins and moderators.
  */
 
 export async function disabledReactions(db: Conn, communityId: string) {
@@ -26,10 +30,10 @@ export async function disabledReactions(db: Conn, communityId: string) {
   return new Set(c?.disabled ?? []);
 }
 
-/** The reaction set and which reactions are on (everyone: the apps show only those). */
+/** The reaction set (names in the viewer's language) and which reactions are on (everyone: the apps show only those). */
 export async function getReactionSettings(ctx: Ctx) {
-  const disabled = await disabledReactions(ctx.db, ctx.viewer.communityId);
-  return { reactions: REACTIONS.map((r) => ({ ...r, enabled: !disabled.has(r.key) })) };
+  const [disabled, language] = await Promise.all([disabledReactions(ctx.db, ctx.viewer.communityId), viewerLanguage(ctx)]);
+  return { reactions: REACTIONS.map(({ message, ...r }) => ({ ...r, label: translate(language, message), enabled: !disabled.has(r.key) })) };
 }
 
 /** Admins choose which reactions members can use on posts and comments (at least one). */
@@ -73,7 +77,10 @@ export async function summarizeReactions(ctx: Ctx, subjectType: Subject, ids: st
 export async function toggleReaction(ctx: Ctx, request: { subjectType: Subject; subjectId: string; emoji: string }) {
   assertScope(ctx, "reactions.create");
   const message = request.subjectType === "message" ? await messageForReaction(ctx, request.subjectId) : null;
-  const ownerId = message ? message.authorId : (await subjectOf(ctx, request.subjectType, request.subjectId)).ownerId;
+  const subject = message ? null : await subjectOf(ctx, request.subjectType, request.subjectId);
+  const ownerId = message ? message.authorId : subject!.ownerId;
+  // Points are public. Liking a post whose author is hidden and watching whose points move would name them.
+  const earnsPoints = !subject?.post?.authorHidden;
   let input = request;
   if (!message) {
     const reaction = reactionOf(request.emoji);
@@ -98,12 +105,12 @@ export async function toggleReaction(ctx: Ctx, request: { subjectType: Subject; 
     );
     const removed = await tx.delete(reactions).where(key).returning();
     if (removed.length > 0) {
-      await recordLike(ctx, tx, { ...input, ownerId, added: false });
+      if (earnsPoints) await recordLike(ctx, tx, { ...input, ownerId, added: false });
       return { reacted: false };
     }
     await tx.insert(reactions).values({ ...input, actorId: ctx.viewer.id });
     // Points for likes go into the ledger in the same transaction as the reaction.
-    await recordLike(ctx, tx, { ...input, ownerId, added: true });
+    if (earnsPoints) await recordLike(ctx, tx, { ...input, ownerId, added: true });
     await audit(ctx, tx, "reactions.create", input.subjectType, input.subjectId, { emoji: input.emoji });
     if (ownerId) {
       await notify(tx, {
@@ -121,11 +128,11 @@ export async function toggleReaction(ctx: Ctx, request: { subjectType: Subject; 
   return result;
 }
 
-/** A post or comment the viewer can see: its author and its post's space. */
+/** A post or comment the viewer can see: its author and its post's space (and the post itself, when it is one). */
 async function subjectOf(ctx: Ctx, type: Subject, id: string) {
   if (type === "post") {
     const post = await getPostRow(ctx, id);
-    return { ownerId: post.authorId, spaceId: post.spaceId };
+    return { ownerId: post.authorId, spaceId: post.spaceId, post };
   }
   if (type === "comment") {
     const [c] = await ctx.db.select({ authorId: comments.authorId, postId: comments.postId, status: comments.status, deletedAt: comments.deletedAt }).from(comments).where(eq(comments.id, id));
@@ -133,17 +140,18 @@ async function subjectOf(ctx: Ctx, type: Subject, id: string) {
     const post = await getPostRow(ctx, c.postId); // visibility check
     const moderator = await moderatesSpace(ctx, post.spaceId);
     if ((post.commentsHidden || c.status !== "published") && !moderator && c.authorId !== ctx.viewer.id) throw new DomainError("NOT_FOUND", "Comment not found", "COMMENT_NOT_FOUND");
-    return { ownerId: c.authorId, spaceId: post.spaceId };
+    return { ownerId: c.authorId, spaceId: post.spaceId, post: null };
   }
   throw new DomainError("BAD_REQUEST", "Unknown subject", "UNKNOWN_SUBJECT");
 }
 
 /**
  * The reaction breakdown of a post or comment: the count of each reaction, and for admins and moderators of
- * its space (people), who reacted with what.
+ * its space (people), who reacted with what. A post's hidden likes: the viewer's own reactions, without any count.
  */
 export async function reactionBreakdown(ctx: Ctx, input: { subjectType: "post" | "comment"; subjectId: string }) {
-  const { spaceId } = await subjectOf(ctx, input.subjectType, input.subjectId);
+  const { spaceId, post } = await subjectOf(ctx, input.subjectType, input.subjectId);
+  const showLikes = !post || seesLikes(ctx, post, await moderatedSpaceIds(ctx, [spaceId]));
   const canSeePeople = ctx.viewer.kind === "human" && (await moderatesSpace(ctx, spaceId));
   const rows = await ctx.db
     .select({ emoji: reactions.emoji, actorId: reactions.actorId })
@@ -151,6 +159,7 @@ export async function reactionBreakdown(ctx: Ctx, input: { subjectType: "post" |
     .where(and(eq(reactions.subjectType, input.subjectType), eq(reactions.subjectId, input.subjectId)))
     .orderBy(asc(reactions.createdAt));
   const people = canSeePeople ? await loadActorSummaries(ctx, rows.map((r) => r.actorId)) : new Map();
+  const language = await viewerLanguage(ctx);
   const byEmoji = new Map<string, typeof rows>();
   for (const r of rows) byEmoji.set(r.emoji, [...(byEmoji.get(r.emoji) ?? []), r]);
   const items = [...byEmoji].map(([emoji, list]) => {
@@ -158,12 +167,13 @@ export async function reactionBreakdown(ctx: Ctx, input: { subjectType: "post" |
     return {
       key: reaction?.key ?? null,
       emoji,
-      label: reaction?.label ?? emoji,
+      label: reaction ? translate(language, reaction.message) : emoji,
       count: list.length,
       reactedByMe: list.some((r) => r.actorId === ctx.viewer.id),
       people: canSeePeople ? list.flatMap((r) => people.get(r.actorId) ?? []) : null,
     };
   });
+  if (!showLikes) return { total: null, canSeePeople, items: ownReactions(items) };
   items.sort((a, b) => b.count - a.count);
   return { total: new Set(rows.map((r) => r.actorId)).size, canSeePeople, items };
 }

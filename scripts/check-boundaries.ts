@@ -30,8 +30,24 @@ for await (const f of new Glob("{apps,packages}/*/{src,test,app}/**/*.{ts,tsx,js
   }
 }
 
-if (violations.length) {
-  console.error("Core must not depend on modules:\n" + violations.map((v) => `  - ${v}`).join("\n"));
-  process.exit(1);
+/**
+ * Clients show every date and time in the member's saved time zone, through `@terminus/client` (time-zone.ts,
+ * calendar.ts, format.ts). These read the device's zone instead, so nothing else may call them.
+ */
+const deviceZoneRe = /\.(?:toLocale(?:Date|Time)?String|toDateString|getTimezoneOffset|(?:get|set)(?:FullYear|Month|Date|Day|Hours|Minutes))\s*\(/;
+const zoneViolations: string[] = [];
+for await (const f of new Glob("{apps/web,apps/mobile,packages/client}/src/**/*.{ts,tsx}").scan(root)) {
+  if (/\.test\.tsx?$|^packages\/client\/src\/(?:format|time-zone)\.ts$/.test(f)) continue;
+  const lines = (await Bun.file(path.join(root, f)).text()).split("\n");
+  lines.forEach((line, i) => {
+    if (deviceZoneRe.test(line)) zoneViolations.push(`${f}:${i + 1}: ${line.trim()}`);
+  });
 }
-console.log(`ok: core does not depend on any of ${modulePackages.size} module/edition package(s)`);
+
+const failed = [
+  ["Core must not depend on modules:", violations],
+  ["Dates must use the viewer's time zone (@terminus/client), not the device's:", zoneViolations],
+] as const;
+for (const [title, found] of failed) if (found.length) console.error(`${title}\n` + found.map((v) => `  - ${v}`).join("\n"));
+if (violations.length || zoneViolations.length) process.exit(1);
+console.log(`ok: core does not depend on any of ${modulePackages.size} module/edition package(s); dates use the viewer's time zone`);

@@ -1,4 +1,5 @@
 import type { UseInfiniteQueryResult } from "@tanstack/react-query";
+import { Trans } from "@lingui/react/macro";
 import { useEffect, useRef } from "react";
 import { Button } from "@/components/ui/button";
 
@@ -21,7 +22,7 @@ export function LoadMore({ query, className }: { query: Pick<UseInfiniteQueryRes
   return (
     <div ref={sentinel} className={className ?? "flex justify-center py-2"}>
       <Button variant="ghost" size="sm" disabled={isFetchingNextPage} onClick={() => void fetchNextPage()}>
-        {isFetchingNextPage ? "加载中…" : isFetchNextPageError ? "加载失败，点此重试" : "加载更多"}
+        {isFetchingNextPage ? <Trans>Loading…</Trans> : isFetchNextPageError ? <Trans>Couldn't load. Tap to try again</Trans> : <Trans>Load more</Trans>}
       </Button>
     </div>
   );

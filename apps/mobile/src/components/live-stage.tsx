@@ -1,21 +1,25 @@
+import { msg } from "@lingui/core/macro";
+import { Trans, useLingui } from "@lingui/react/macro";
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from "react-native";
 import { Symbol } from "@/components/symbol";
 import { haptics } from "@/lib/haptics";
-import { publishes, type LiveSession } from "@/lib/live-session";
-import { m3Palettes } from "@/lib/material";
+import { publishes, type LiveRoomSession } from "@/lib/live-session";
 import { useM3 } from "@/lib/theme";
 import { RTCView } from "@/lib/webrtc";
+import { PRESSED_OPACITY, RADIUS } from "@/lib/style";
 
-const roles = { host: "主持人", guest: "嘉宾", viewer: "观众" } as const;
+/** Role names in the live room. */
+const roles = { host: msg`Host`, guest: msg`Guest`, viewer: msg`Viewer` } as const;
 
 /** Keeps video full bleed while captions clear the controls only on the bottom tile. */
-export function LiveStage({ session, bottom }: { session: LiveSession; bottom: number }) {
+export function LiveStage({ session, bottom }: { session: LiveRoomSession; bottom: number }) {
+  const { t } = useLingui();
   const speakers = session.room.participants.filter((p) => publishes(p.role));
   return (
     <View style={styles.stage}>
       {speakers.length === 0 ? (
         <View style={styles.center}>
-          <Text style={styles.empty}>主持人暂时离开了，回来后画面会自动恢复。</Text>
+          <Text style={styles.empty}><Trans>The host stepped away. The video comes back automatically when they return.</Trans></Text>
         </View>
       ) : (
         speakers.map((participant, index) => {
@@ -23,10 +27,12 @@ export function LiveStage({ session, bottom }: { session: LiveSession; bottom: n
           const stream = mine ? session.local : session.remoteStream(participant.id);
           const off = mine && !!stream && !session.enabled("video");
           const captionBottom = index === speakers.length - 1 ? bottom + 110 : 12;
+          const name = participant.actor.displayName;
+          const role = t(roles[participant.role]);
           return (
             <View
               key={participant.id}
-              accessibilityLabel={`${roles[participant.role]} ${participant.actor.displayName} 的画面`}
+              accessibilityLabel={t`${name}'s video (${role})`}
               style={styles.tile}
             >
               {stream && !off && (
@@ -44,18 +50,18 @@ export function LiveStage({ session, bottom }: { session: LiveSession; bottom: n
                   {off ? (
                     <>
                       <Text style={styles.initial}>{participant.actor.displayName.slice(0, 1)}</Text>
-                      <Text style={styles.white}>摄像头已关闭</Text>
+                      <Text style={styles.white}><Trans>Camera off</Trans></Text>
                     </>
                   ) : (
                     <>
                       <ActivityIndicator color="white" />
-                      <Text style={styles.white}>连接中…</Text>
+                      <Text style={styles.white}><Trans>Connecting…</Trans></Text>
                     </>
                   )}
                 </View>
               )}
               <Text style={[styles.caption, { bottom: captionBottom }]}>
-                {participant.actor.displayName} · {roles[participant.role]}
+                {name} · {role}
               </Text>
             </View>
           );
@@ -71,12 +77,12 @@ export function LiveControls({
   onLeave,
   bottom,
 }: {
-  session: LiveSession;
+  session: LiveRoomSession;
   onLeave: () => void;
   bottom: number;
 }) {
-  const palette = useM3();
-  const m = m3Palettes?.dark ?? palette;
+  const { t } = useLingui();
+  const m = useM3("dark");
   const android = process.env.EXPO_OS === "android";
   const audioEnabled = session.enabled("audio");
   const videoEnabled = session.enabled("video");
@@ -104,10 +110,10 @@ export function LiveControls({
       >
         {({ pressed }) => (
           <>
-            <View style={[styles.controlButton, { backgroundColor, opacity: !android && pressed ? 0.6 : 1 }]}>
+            <View style={[styles.controlButton, { backgroundColor, opacity: !android && pressed ? PRESSED_OPACITY : 1 }]}>
               <Symbol name={name} size={24} color={color} />
             </View>
-            <Text accessible={false} importantForAccessibility="no" style={styles.controlLabel}>
+            <Text accessible={false} importantForAccessibility="no" numberOfLines={2} style={styles.controlLabel}>
               {label}
             </Text>
           </>
@@ -121,23 +127,23 @@ export function LiveControls({
         <>
           {button(
             audioEnabled ? "mic" : "mic.slash",
-            audioEnabled ? "静音" : "取消静音",
+            audioEnabled ? t`Mute` : t`Unmute`,
             () => toggle("audio"),
             !audioEnabled,
           )}
           {button(
             videoEnabled ? "video" : "video.slash",
-            videoEnabled ? "关闭摄像头" : "打开摄像头",
+            videoEnabled ? t`Camera off` : t`Camera on`,
             () => toggle("video"),
             !videoEnabled,
           )}
-          {button("arrow.triangle.2.circlepath.camera", "翻转", () => {
+          {button("arrow.triangle.2.circlepath.camera", t`Flip`, () => {
             haptics.selection();
             void session.switchCamera();
           })}
         </>
       )}
-      {button("phone.down.fill", "离开", onLeave, false, true)}
+      {button("phone.down.fill", t({ message: "Leave", context: "live room" }), onLeave, false, true)}
     </View>
   );
 }
@@ -164,12 +170,13 @@ const styles = StyleSheet.create({
     position: "absolute",
     left: 12,
     overflow: "hidden",
-    borderRadius: 12,
+    borderRadius: RADIUS.container,
     backgroundColor: "rgba(0,0,0,0.6)",
     padding: 7,
   },
-  controls: { position: "absolute", left: 0, right: 0, flexDirection: "row", justifyContent: "center", gap: 22 },
-  control: { alignItems: "center", gap: 5 },
+  controls: { position: "absolute", left: 0, right: 0, flexDirection: "row", justifyContent: "center", gap: 10 },
+  // Fixed width so longer labels wrap under their button instead of pushing the row off screen.
+  control: { width: 76, alignItems: "center", gap: 5 },
   controlButton: { width: 56, height: 56, borderRadius: 28, alignItems: "center", justifyContent: "center" },
-  controlLabel: { color: "white", fontSize: 12, fontWeight: "500" },
+  controlLabel: { color: "white", fontSize: 12, fontWeight: "500", textAlign: "center" },
 });

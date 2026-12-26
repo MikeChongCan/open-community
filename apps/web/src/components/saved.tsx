@@ -1,35 +1,21 @@
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useLingui } from "@lingui/react/macro";
 import { Bookmark, BookmarkCheck } from "lucide-react";
-import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { toast, undoToast } from "@/components/ui/toast";
-import { client, orpc } from "@/lib/api";
+import { useSetSaved, type SavedKind } from "@/lib/toggles";
 
-export type SavedKind = "post" | "comment" | "event" | "lesson";
+export type { SavedKind };
 
+/** Whether a thing is saved, and the press that changes it (shown at once). */
 export function useSaved(kind: SavedKind, id: string, bookmarked: boolean) {
-  const queryClient = useQueryClient();
-  const [optimistic, setOptimistic] = useState<boolean | null>(null);
-  const refresh = () =>
-    Promise.all([orpc.bookmarks, orpc.comments, orpc.events, orpc.courses, orpc.posts, orpc.feed].map((r) => queryClient.invalidateQueries({ queryKey: r.key() })));
-  const toggle = useMutation({
-    mutationFn: (on: boolean) => (on ? client.bookmarks.save({ kind, id }) : client.bookmarks.unsave({ kind, id })),
-    onMutate: (on) => setOptimistic(on),
-    onSuccess: (r) => {
-      if (r.bookmarked) undoToast("已收藏", () => client.bookmarks.unsave({ kind, id }).then(refresh));
-      else toast({ message: "已取消收藏" });
-    },
-    onError: (e) => toast({ message: e.message, tone: "error" }),
-    onSettled: () => refresh().finally(() => setOptimistic(null)),
-  });
-  const on = optimistic ?? bookmarked;
-  return { on, toggle: () => toggle.mutate(!on), pending: toggle.isPending };
+  const set = useSetSaved(kind, id);
+  return { on: bookmarked, toggle: () => void set(!bookmarked) };
 }
 
 export function SaveButton({ kind, id, bookmarked }: { kind: SavedKind; id: string; bookmarked: boolean }) {
   const saved = useSaved(kind, id, bookmarked);
+  const { t } = useLingui();
   return (
-    <Button variant="ghost" size="icon" aria-label={saved.on ? "取消收藏" : "收藏"} aria-pressed={saved.on} disabled={saved.pending} onClick={saved.toggle}>
+    <Button variant="ghost" size="icon" aria-label={saved.on ? t`Unsave` : t({ message: "Save", context: "bookmark" })} aria-pressed={saved.on} onClick={saved.toggle}>
       {saved.on ? <BookmarkCheck className="text-primary" /> : <Bookmark />}
     </Button>
   );

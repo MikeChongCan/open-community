@@ -110,6 +110,24 @@ export function absoluteSrc(src: unknown, base: string): string | null {
   return new URL(`${b.pathname.replace(/\/+$/, "")}${safe}`, b.origin).href;
 }
 
+/**
+ * What `bodyText`, the stored plain-text projection, holds where the document has an uploaded image, so a post of only
+ * images is not empty. A fixed English token: the text is stored once for every reader.
+ */
+export const IMAGE_MARKER = "[Image]";
+
+/**
+ * `bodyText` as a preview or a title shows it, without what stands in it for attachments: an image and an embedded
+ * video (its link) are not words; a file is called by its name. Empty when there are no words at all.
+ */
+export const previewText = (bodyText: string): string =>
+  bodyText
+    .replaceAll(`${IMAGE_MARKER}\n`, "")
+    .replaceAll(IMAGE_MARKER, "")
+    .replace(/^\[Video\] https?:\S*$\n?/gm, "")
+    .replace(/^\[File\] ?/gm, "")
+    .trim();
+
 /** The providers whose players may be embedded (the iframe allowlist). */
 export const EMBED_PROVIDERS = ["YouTube", "Vimeo", "Bilibili", "Loom"] as const;
 
@@ -143,4 +161,52 @@ export function embedSrc(url: unknown): string | null {
     return v ? `https://www.loom.com/embed/${v}` : null;
   }
   return null;
+}
+
+export type RichNode = { type?: string; text?: string; content?: RichNode[]; attrs?: Record<string, unknown>; marks?: { type: string; attrs?: Record<string, unknown> }[] };
+
+/** A node as plain text. Mentions read back as "@handle". */
+export const nodeText = (node: RichNode): string =>
+  node.type === "text"
+    ? (node.text ?? "")
+    : node.type === "mention"
+      ? `@${String(node.attrs?.label ?? "")}`
+      : node.type === "hardBreak"
+        ? "\n"
+        : node.type === "linkCard"
+          ? [node.attrs?.title, node.attrs?.description].filter((value): value is string => typeof value === "string" && !!value.trim()).join("\n") || String(node.attrs?.url ?? "")
+        : (node.content ?? []).map(nodeText).join(node.type === "bulletList" || node.type === "orderedList" ? "\n" : "");
+
+const EXCERPT_CHARS = 280;
+/** The blocks whose words are the post's own prose: not headings, code, images, files, videos or link cards. */
+const PROSE = new Set(["paragraph", "blockquote", "bulletList", "orderedList", "listItem"]);
+
+/**
+ * The opening of a post as a feed shows it: the text of its paragraphs, quotes and lists, joined by spaces and cut at
+ * a word. A heading would read as part of the next sentence, so it is left out. `cut` says that prose was left off, so
+ * the card can offer the rest.
+ */
+export function postExcerpt(doc: { content?: unknown[] } | null | undefined): { text: string; cut: boolean } {
+  const lines: string[] = [];
+  const walk = (node: RichNode) => {
+    if (!PROSE.has(node.type ?? "")) return;
+    if (node.type === "paragraph") lines.push(nodeText(node));
+    else node.content?.forEach(walk);
+  };
+  ((doc?.content ?? []) as RichNode[]).forEach(walk);
+  return clipExcerpt(lines.join(" "));
+}
+
+/** Text as an excerpt: one line, at most 280 characters, cut at a word with an ellipsis; `cut` says text was left off. */
+export function clipExcerpt(value: string): { text: string; cut: boolean } {
+  const text = value.replace(/\s+/g, " ").trim();
+  // By code point, so an emoji is never cut in half.
+  const chars = Array.from(text);
+  if (chars.length <= EXCERPT_CHARS) return { text, cut: false };
+  const head = chars.slice(0, EXCERPT_CHARS + 1).join("");
+  const space = head.lastIndexOf(" ");
+  // Text without spaces near the limit (Chinese, a long address) is cut at the limit itself.
+  const cut = space > head.length - 40 ? head.slice(0, space) : chars.slice(0, EXCERPT_CHARS).join("");
+  // A sentence's own stop before the ellipsis reads as four dots.
+  return { text: `${cut.replace(/[\s.,;:!?…。，、；：！？]+$/u, "")}…`, cut: true };
 }

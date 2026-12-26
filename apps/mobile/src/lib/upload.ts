@@ -1,6 +1,7 @@
 import { uploadFile, type UploadTarget } from "@terminus/client";
 import * as ImagePicker from "expo-image-picker";
 import { client } from "./api";
+import { mimeType } from "./files";
 
 /**
  * Pick a photo from the library and upload it for `target` (a post, an avatar, a submission). Resolves to the
@@ -9,7 +10,7 @@ import { client } from "./api";
  */
 export async function pickAndUploadImage(target: UploadTarget) {
   // No library permission: the system photo picker (iOS 14+, Android's photo picker) hands over only the chosen
-  // photo. Asking for full access first was a needless prompt, and after a 不允许 photos could never be added.
+  // photo. Asking for full access first was a needless prompt, and after a "Don't Allow" photos could never be added.
   // `Compatible` hands over iPhone photos (HEIC) as JPEG, a type the server accepts.
   const picked = await ImagePicker.launchImageLibraryAsync({
     mediaTypes: ["images"],
@@ -29,4 +30,12 @@ export async function pickAndUploadImage(target: UploadTarget) {
   // The size of the bytes actually sent: with `quality` the picker re-encodes, so `fileSize` (the original's) differs
   // and the server refuses the upload.
   return uploadFile(client, { body, contentType, size: (body as Blob).size ?? asset.fileSize, name: asset.fileName ?? `photo.${ext}` }, target);
+}
+
+/** Upload a picture already on the device (a copy of one in a draft) for another target. */
+export async function uploadLocalImage(uri: string, name: string, target: UploadTarget) {
+  const raw = await (await fetch(uri)).blob();
+  const contentType = mimeType(uri.split(/[?#]/)[0]!);
+  const body = raw.type === contentType ? raw : new Blob([raw], { type: contentType });
+  return uploadFile(client, { body, contentType, size: (body as Blob).size, name }, target);
 }

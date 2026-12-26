@@ -1,3 +1,4 @@
+import { LOCALES } from "@terminus/i18n";
 import { z } from "zod";
 import { NOTIFICATION_CATEGORIES, NOTIFICATION_FILTERS } from "./notification-types";
 import { safeSrc } from "./richtext";
@@ -7,8 +8,20 @@ export const Uuid = z.uuid();
  * An image address for an avatar, cover, logo or tag: a URL, or an uploaded file as a same-origin path (`/files/…`,
  * how imported copies are stored), so an edit can send back what it was given.
  */
-export const FileUrl = z.union([z.url().max(2000), z.string().max(2000).startsWith("/files/").refine((v) => safeSrc(v) === v, "Not a usable file path")]);
+export const FileUrl = z.union([
+  z.url().max(2000),
+  z
+    .string()
+    .max(2000)
+    .refine((v) => (v.startsWith("/files/") || v.startsWith("/api/videos/")) && safeSrc(v) === v, "Not a usable file path"),
+]);
 export const RichText = z.object({ type: z.literal("doc"), content: z.array(z.unknown()).optional() });
+
+/**
+ * Makes sending something safe to retry: the first request with a key creates it, later ones by the same author return
+ * what that one created and do nothing else. One key per content: changed text sent with a used key is not saved.
+ */
+export const ClientKey = Uuid.describe("Makes a retry safe: a random UUID per thing sent. The same key again returns what the first request created, and nothing is sent twice");
 
 /** A time sent as ISO 8601 text (also from MCP tools, whose schemas cannot describe a Date); handlers get a Date. */
 export const DateTimeInput = z.iso.datetime({ offset: true }).pipe(z.coerce.date());
@@ -43,9 +56,9 @@ export const ActorSummary = z.object({
   tags: z.array(MemberTagRef).optional(),
   /** Gamification level (1–9), shown at the bottom-right of the avatar; null for agents, which never earn points. */
   level: z.number().int().nullable().optional(),
-  /** Community role; human admins and moderators cannot be blocked, so clients hide 屏蔽 for them. */
+  /** Community role; human admins and moderators cannot be blocked, so clients hide Block for them. */
   role: z.enum(["admin", "moderator", "member"]).optional(),
-  /** True for a person imported from another platform who has not signed in yet: clients mark them 未认领, with no presence and no DM button. */
+  /** True for a person imported from another platform who has not signed in yet: clients mark them "Unclaimed", with no presence and no DM button. */
   unclaimed: z.boolean().optional(),
 });
 
@@ -82,8 +95,8 @@ export const ProfileField = z.object({
   position: z.number().int(),
 });
 
-/** Languages the apps and emails come in (BCP 47). */
-export const CommunityLanguage = z.enum(["zh-CN", "en"]);
+/** Languages the apps and emails come in (BCP 47): @terminus/i18n LOCALES. */
+export const CommunityLanguage = z.enum(LOCALES);
 export type Language = z.infer<typeof CommunityLanguage>;
 
 export const Me = ActorSummary.extend({
@@ -97,6 +110,8 @@ export const Me = ActorSummary.extend({
   timezone: z.string().nullable(),
   /** The language to show: the member's own, else the community's default. */
   language: CommunityLanguage,
+  /** The language the member picked themselves (null: none; the apps then follow the browser or device). */
+  memberLanguage: CommunityLanguage.nullable(),
 });
 
 /** A community I belong to, as the community switcher lists it. */
@@ -112,6 +127,13 @@ export const MyCommunity = z.object({
   hasUnread: z.boolean(),
 });
 
+/** Before deleting my account: the email to type again, and the communities I must first give another admin. */
+export const AccountDeletionCheck = z.object({
+  email: z.string(),
+  /** Communities where I am the only active admin: deletion is refused until someone else is made admin. */
+  soleAdminOf: z.array(z.object({ id: Uuid, name: z.string() })),
+});
+
 /** The community a session works in after switching or joining, and who I am there. */
 export const ActiveCommunity = z.object({
   activeCommunityId: Uuid,
@@ -125,23 +147,30 @@ export const SpaceType = z.enum(["posts", "chat", "events", "course", "images", 
 
 /** Popular = most comments; likes = most reactions; activity = latest comment; top_7d / top_30d = most likes + comments in that window. */
 export const PostSort = z.enum(["latest", "oldest", "popular", "likes", "activity", "alphabetical", "top_7d", "top_30d"]);
-export const SavedKind = z.enum(["post", "comment", "event", "lesson"]);
+export const SavedKind = z.enum(["post", "comment", "event", "lesson", "message"]);
 export const SavedItem = z.object({
   id: Uuid,
   kind: SavedKind,
-  /** The saved post, comment, event (its post id) or lesson. */
+  /** The saved post, comment, event (its post id), lesson or chat message. */
   subjectId: Uuid,
-  /** The post's or event's title; for a comment the post it is under; for a lesson its title. */
+  /**
+   * The post's or event's title; for a comment the post it is under; for a lesson its title; for a chat message its
+   * conversation (the chat space's name, a group DM's name, or the other people's names).
+   */
   title: z.string(),
   excerpt: z.string(),
-  /** Author of the saved post, comment or event; null for lessons. */
+  /** Author of the saved post, comment, event or message; null for lessons. */
   author: ActorSummary.nullable(),
-  /** Where it lives: the space, or the course for a lesson. */
-  spaceId: Uuid,
-  spaceName: z.string(),
-  /** The post to open (a comment's post, an event's post); null for a lesson. */
+  /** Where it lives: the space, or the course for a lesson; null for a message in a DM or group DM. */
+  spaceId: Uuid.nullable(),
+  spaceName: z.string().nullable(),
+  /** The post to open (a comment's post, an event's post); null for a lesson or message. */
   postId: Uuid.nullable(),
   courseId: Uuid.nullable(),
+  /** Messages: the conversation to open. */
+  roomId: Uuid.nullable(),
+  /** Messages: the thread to open (the reply's top-level message, or the message itself when it has replies). */
+  threadId: Uuid.nullable(),
   /** Events: when it starts. */
   startsAt: z.date().nullable(),
   createdAt: z.date(),
@@ -211,6 +240,8 @@ export const SpaceGroup = z.object({
 export const SidebarGroup = SpaceGroup.extend({ inSidebar: z.boolean() });
 
 export const ReactionSummary = z.object({ emoji: z.string(), count: z.number().int(), reactedByMe: z.boolean() });
+/** A post's reactions. While its likes are hidden from the viewer: only their own, with a null count. */
+export const PostReaction = ReactionSummary.extend({ count: z.number().int().nullable() });
 
 export const SpaceJoinRequest = z.object({
   id: Uuid,
@@ -243,7 +274,7 @@ export const SpaceDetail = SpaceInfo.extend({
       contacts: z.array(ActorSummary),
     })
     .nullable(),
-  /** Set when the viewer could write here but their level is too low yet ("第 3 级解锁"). */
+  /** Set when the viewer could write here but their level is too low yet ("Unlocks at level 3"). */
   levelLock: z.object({ requiredLevel: z.number().int(), level: z.number().int() }).nullable(),
 });
 
@@ -294,6 +325,16 @@ export const EventRsvpStatus = z.enum(["going", "not_going", "waitlist"]);
 export const EventLocationType = z.enum(["in_person", "online", "tbd"]);
 const EventLocation = z.object({ type: EventLocationType, address: z.string().nullable(), url: z.string().nullable(), urlHidden: z.boolean() });
 
+/**
+ * Who has been replying under a post, for its card in a list. Only replies this viewer could read under the post: never
+ * deleted or held ones, a blocked person's, or a hidden post author's own.
+ */
+export const Discussion = z.object({
+  /** At most three people, the latest to reply first. */
+  people: z.array(ActorSummary).min(1).max(3),
+  lastReply: z.object({ author: ActorSummary, excerpt: z.string(), createdAt: z.date() }),
+});
+
 export const Post = z.object({
   id: Uuid,
   spaceId: Uuid,
@@ -302,7 +343,9 @@ export const Post = z.object({
   body: RichText,
   bodyText: z.string(),
   coverUrl: z.string().nullable(),
-  author: ActorSummary,
+  /** Null: the author is hidden (`authorHidden`) and the viewer is neither the author nor someone who moderates the space. */
+  author: ActorSummary.nullable(),
+  /** The agent that posted for the author; null as well while the author is hidden from the viewer. */
   viaAgent: ActorSummary.nullable(),
   /** draft, scheduled and held (pending review, rejected) posts are seen only by their author and moderators. */
   status: z.enum(["draft", "scheduled", "pending", "published", "rejected"]),
@@ -318,15 +361,19 @@ export const Post = z.object({
   commentsClosed: z.boolean(),
   /** Comment section hidden from members (commentCount is 0 for them). */
   commentsHidden: z.boolean(),
-  /** Display settings: do not show the like count, or the author and time. */
+  /** Hidden from members: the likes, or the author and time. What the viewer may not see is null in this post. */
   likesHidden: z.boolean(),
   authorHidden: z.boolean(),
   excludeFromFeed: z.boolean(),
   /** The comment marked as the answer (by the author or a moderator). */
   acceptedCommentId: Uuid.nullable(),
   topics: z.array(TopicRef),
+  /** Sent in lists of posts (a space, the home feed, Saved). Null or absent: no reply to show. */
+  discussion: Discussion.nullable().optional(),
   commentCount: z.number().int(),
-  reactions: z.array(ReactionSummary),
+  /** All reactions on the post. Null: hidden (`likesHidden`) from the viewer, which is not the same as none. */
+  likeCount: z.number().int().nullable(),
+  reactions: z.array(PostReaction),
   poll: Poll.nullable(),
   /** Event details for event posts. */
   event: z.object({ startsAt: z.date(), endsAt: z.date(), timezone: z.string(), location: EventLocation, rsvp: EventRsvpStatus.nullable() }).nullable(),
@@ -370,9 +417,9 @@ export const Comment = z.object({
   author: ActorSummary.nullable(),
   viaAgent: ActorSummary.nullable(),
   createdAt: z.date(),
-  /** Set when its author changed the text ("已编辑"). */
+  /** Set when its author changed the text ("Edited"). */
   editedAt: z.date().nullable(),
-  /** Deleted, shown as "该评论已删除" because replies hang under it; body and author are empty. */
+  /** Deleted, shown as "This comment was deleted" because replies hang under it; body and author are empty. */
   deleted: z.boolean(),
   reactions: z.array(ReactionSummary),
   /** The viewer saved it. */
@@ -388,7 +435,7 @@ export const NotificationCategory = z.enum(NOTIFICATION_CATEGORIES);
 /** Notification center tabs; `all` shows everything. */
 export const NotificationTab = z.enum(["inbox", "content", "mentions", "following", "moderation", "all"]);
 
-/** Notification center filter chips: 全部 / 提及 / 评论 / 回复 / 点赞 / 活动 / 私信 (labels in NOTIFICATION_FILTER_LABELS). */
+/** Notification center filter chips: All / Mentions / Comments / Replies / Likes / Events / Messages (labels in NOTIFICATION_FILTER_LABELS). */
 export const NotificationFilter = z.enum(NOTIFICATION_FILTERS);
 
 /** What a notification is about, inline in the list: the post's title and an excerpt of the post, comment or message. */
@@ -405,7 +452,7 @@ export const Notification = z.object({
   id: Uuid,
   type: z.string(),
   category: NotificationCategory,
-  /** The filter chip it shows under besides 全部; null: 全部 only (system, moderation, new posts…). */
+  /** The filter chip it shows under besides All; null: All only (system, moderation, new posts…). */
   filter: NotificationFilter.exclude(["all"]).nullable(),
   /** Who did it; `actor.kind` (human / agent) picks the avatar badge. Null for system notifications. */
   actor: ActorSummary.nullable(),
@@ -471,7 +518,7 @@ export const JoinRequestForReview = JoinRequest.extend({
   reviewedBy: ActorSummary.nullable(),
 });
 
-export const AccessGrantSource = z.enum(["manual", "default", "invite", "import", "paywall"]);
+export const AccessGrantSource = z.enum(["manual", "default", "invite", "import", "paywall", "self", "purchase"]);
 
 /** Bundles spaces on top of their own visibility; grants no roles. */
 export const AccessGroup = z.object({
@@ -552,6 +599,8 @@ export const InviteLink = z.object({
   /** Goes into the link: /invite/{token}. */
   token: z.string(),
   label: z.string().nullable(),
+  /** Only an account with this email may use the link (waitlist invitations); null: anyone with the link. */
+  email: z.string().nullable(),
   accessGroups: z.array(z.object({ id: Uuid, name: z.string() })),
   /** Member tags everyone who joins through the link gets. */
   tags: z.array(z.object({ id: Uuid, name: z.string(), emoji: z.string().nullable() })),
@@ -646,17 +695,33 @@ export const ChatMessage = z.object({
   reactions: z.array(ReactionSummary),
   canEdit: z.boolean(),
   canDelete: z.boolean(),
+  /** The viewer saved it. */
+  bookmarked: z.boolean(),
+});
+
+/**
+ * A thread in the viewer's cross-room thread inbox: one they started, replied in, were @mentioned in, or followed,
+ * in a conversation they can still read.
+ */
+export const ChatThread = z.object({
+  /** The thread's top-level message (its id is the thread's id). */
+  root: ChatMessage,
+  conversation: Conversation,
+  replyCount: z.number().int(),
+  lastReply: z.object({ id: Uuid, author: ActorSummary, excerpt: z.string(), createdAt: z.date() }),
+  /** Replies by others after the viewer last read the thread. */
+  unreadCount: z.number().int(),
 });
 
 /**
  * A live update on the app's one stream; clients refetch what it touches. `post.created`: a post was published in a
- * space the viewer can read (bump that space's unread count; `actorId` is the author, `roomId` repeats the space id
- * for older clients). Clients ignore types they do not know.
+ * space the viewer can read (bump that space's unread count; `actorId` is the author, or null when they are hidden,
+ * and `roomId` repeats the space id for older clients). Clients ignore types they do not know.
  */
 export const ChatEvent = z.object({
   type: z.enum(["message.created", "message.updated", "message.deleted", "reaction", "read", "room.updated", "typing", "post.created"]),
   roomId: Uuid,
-  actorId: Uuid,
+  actorId: Uuid.nullable(),
   messageId: Uuid.optional(),
   parentId: Uuid.nullable().optional(),
   spaceId: Uuid.optional(),
@@ -862,9 +927,10 @@ const DigestPost = z.object({
   author: ActorSummary.nullable(),
   publishedAt: z.date(),
   comments: z.number().int(),
-  likes: z.number().int(),
+  /** Null: the post's likes are hidden from this member. */
+  likes: z.number().int().nullable(),
   pinned: z.boolean(),
-  /** commentWeight × comments + likeWeight × likes (+ pinnedBoost when pinned). */
+  /** commentWeight × comments + likeWeight × likes (+ pinnedBoost when pinned), of what the member may see. */
   score: z.number(),
 });
 
@@ -937,7 +1003,7 @@ export const MemberProfile = z.object({
   /** For agents: what they are for and who is responsible. */
   agent: z.object({ description: z.string().nullable(), owner: ActorSummary.nullable() }).nullable(),
   /** Gamification level and points; null for agents. */
-  level: z.object({ level: z.number().int(), name: z.string(), points: z.number().int() }).nullable(),
+  level: z.object({ level: z.number().int(), name: z.string(), renamed: z.boolean(), points: z.number().int() }).nullable(),
 });
 
 export const MyProfile = z.object({
@@ -1014,8 +1080,11 @@ export const ActivityHeatmap = z.object({
 
 // --- Gamification ---------------------------------------------------------------------------------
 
-/** One of the nine levels: its number, name (admins can rename) and the points it takes. */
-export const Level = z.object({ level: z.number().int(), name: z.string(), minPoints: z.number().int() });
+/**
+ * One of the nine levels: its number, name and the points it takes. `renamed` says an admin chose the name; otherwise
+ * it is the default one, in the viewer's language.
+ */
+export const Level = z.object({ level: z.number().int(), name: z.string(), renamed: z.boolean(), minPoints: z.number().int() });
 
 /** What reaching a level unlocks: writing in a space or taking a course (only ones the viewer can see), or starting DMs. */
 export const LevelUnlock = z.discriminatedUnion("kind", [
@@ -1057,7 +1126,7 @@ export const WelcomeDmSettings = z.object({
   senderId: Uuid.nullable(),
   /** Minutes after admission. */
   delayMinutes: z.number().int().min(1).max(5),
-  /** Plain text with `{名字}` and `{社区名}`. */
+  /** Plain text with the variables `{名字}` (the member's name) and `{社区名}` (the community's name). */
   template: z.string().min(1).max(2000),
 });
 
@@ -1167,13 +1236,16 @@ export const SidebarLink = z.object({ id: Uuid, label: z.string(), url: z.string
 
 // --- Courses (#12) ----------------------------------------------------------------------------------
 
-export const CourseAccess = z.enum(["open", "private", "level", "time"]);
+export const CourseAccess = z.enum(["open", "private", "level", "time", "paid"]);
 export const CourseRole = z.enum(["instructor", "ta", "student"]);
 export const SectionDrip = z.enum(["none", "days", "date"]);
 
 /** A course's rules: who may take it, sequence, the watch rule and where drip counts from. */
 export const CourseSettings = z.object({
-  /** open: every member who can see it; private: granted members (by hand or an access group); level: level ≥ minLevel; time: minDaysSinceJoin days in the community. */
+  /**
+   * open: every member who can see it; private: granted members (by hand or an access group); level: level ≥ minLevel; time: minDaysSinceJoin days in the
+   * community; paid: members who bought it (sold on the web only, by a payment module) or were granted it.
+   */
   access: CourseAccess,
   minLevel: z.number().int().min(1).max(9),
   minDaysSinceJoin: z.number().int().min(0).max(999),
@@ -1193,6 +1265,8 @@ export const CourseSettings = z.object({
 /** Why something in a course is closed to the viewer (shown as a RestrictedAction). */
 export const CourseLock = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("private") }),
+  /** A paid course the viewer has not bought (see `purchase` on the course). */
+  z.object({ kind: z.literal("paid") }),
   z.object({ kind: z.literal("level"), requiredLevel: z.number().int(), level: z.number().int() }),
   z.object({ kind: z.literal("time"), requiredDays: z.number().int(), days: z.number().int() }),
   /** unlockAt null: opens `days` days after the member starts the course (not started yet). */
@@ -1221,8 +1295,8 @@ export const QuizState = z.object({
 
 export const CourseEnrollment = z.object({
   role: CourseRole,
-  /** run: through a run (cohort); it lasts while they are in the run. */
-  source: z.enum(["self", "manual", "access_group", "import", "run"]),
+  /** run: through a run (cohort); it lasts while they are in the run. purchase: bought it (a full refund or dispute takes it away). */
+  source: z.enum(["self", "manual", "access_group", "import", "run", "purchase"]),
   /** The run (cohort) the member takes the course in. */
   runId: Uuid.nullable(),
   /** An admin or instructor released everything for this member. */
@@ -1235,6 +1309,50 @@ export const CourseEnrollment = z.object({
 const BlockId = z.string().min(1).max(64);
 const Url = z.string().trim().min(1).max(2000);
 const Transcript = z.string().max(200_000).nullable().optional().describe("Pasted or uploaded transcript text; it is searchable");
+
+/** uploading: waiting for the bytes; processing: the host is preparing it (Stream transcodes); ready: playable; error: the host gave up. */
+export const VideoStatus = z.enum(["uploading", "processing", "ready", "error"]);
+/** A hosted lesson video (Cloudflare Stream or the deployment's file storage). Its address is issued per playback, never stored. */
+export const Video = z.object({
+  id: Uuid,
+  /** The course (or, for imported videos, the space of the post) it belongs to. */
+  spaceId: Uuid,
+  provider: z.enum(["stream", "storage"]),
+  status: VideoStatus,
+  filename: z.string(),
+  contentType: z.string(),
+  size: z.number().int().nullable(),
+  durationSeconds: z.number().int().nullable(),
+  thumbnailUrl: z.string().nullable(),
+  error: z.string().nullable(),
+  createdAt: z.date(),
+  readyAt: z.date().nullable(),
+});
+/**
+ * Where the browser sends a video's bytes. `put`: one PUT of the whole file with `headers` (storage). `tus`: a tus 1.0
+ * upload already created on Cloudflare Stream; send PATCH requests of `chunkSize` bytes with `Upload-Offset` (resumable).
+ */
+export const VideoUploadTicket = z.object({
+  video: Video,
+  upload: z.discriminatedUnion("protocol", [
+    z.object({ protocol: z.literal("put"), url: z.string(), headers: z.record(z.string(), z.string()) }),
+    z.object({ protocol: z.literal("tus"), url: z.string(), headers: z.record(z.string(), z.string()), chunkSize: z.number().int() }),
+  ]),
+  expiresAt: z.date(),
+});
+/**
+ * Where to play a video, for about an hour (longer for long videos): `hls` is an HLS manifest (Stream), `file` the file
+ * itself (storage; a same-origin `/api/videos/stream/…` path on the API's disk). Ask again after `expiresAt`.
+ */
+export const VideoPlayback = z.object({
+  videoId: Uuid,
+  kind: z.enum(["hls", "file"]),
+  url: z.string(),
+  contentType: z.string(),
+  expiresAt: z.date(),
+  durationSeconds: z.number().int().nullable(),
+  thumbnailUrl: z.string().nullable(),
+});
 
 /**
  * A quiz question: single choice (one right option), multiple choice (exactly the right set) or short answer (one
@@ -1258,7 +1376,8 @@ const lessonBlocks = <I extends z.ZodType<string | undefined>>(id: I) =>
     z.object({
       id,
       type: z.literal("video"),
-      url: Url,
+      url: z.string().trim().max(2000).default("").describe("A video file or a YouTube, Vimeo or Bilibili link; empty when `videoId` is set"),
+      videoId: Uuid.nullable().optional().describe("A hosted video of this course (POST /videos); play it through GET /videos/{videoId}/playback"),
       title: z.string().max(300).nullable().optional(),
       durationSeconds: z.number().int().min(0).max(100_000).nullable().optional(),
       transcript: Transcript,
@@ -1331,9 +1450,70 @@ export const CourseSection = z.object({
 
 export const SectionInfo = z.object({ id: Uuid, courseId: Uuid, title: z.string(), position: z.number().int(), drip: SectionDrip, dripDays: z.number().int().nullable(), dripAt: z.date().nullable() });
 
+export const CourseSlug = z
+  .string()
+  .trim()
+  .toLowerCase()
+  .min(1)
+  .max(80)
+  .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "Lowercase letters, digits and single hyphens");
+export const CourseFaqItem = z.object({ question: z.string().trim().min(1).max(300), answer: z.string().trim().min(1).max(4000) });
+
+/** What the public sales page (/learn/<slug>) shows besides the card and the outline titles. */
+export const CourseSalesPage = z.object({
+  /** Visitors who are not signed in see it (never for courses in secret spaces). */
+  publicSalesPage: z.boolean(),
+  subtitle: z.string().nullable(),
+  previewVideoUrl: z.string().nullable(),
+  outcomes: z.array(z.string()),
+  instructorBio: z.string().nullable(),
+  faq: z.array(CourseFaqItem),
+});
+
+/** The sales-page fields as course create/update input. */
+export const CourseSalesPageInput = z.object({
+  slug: CourseSlug.optional(),
+  publicSalesPage: z.boolean().optional(),
+  subtitle: z.string().trim().max(300).nullable().optional(),
+  previewVideoUrl: z.url().max(2000).nullable().optional(),
+  outcomes: z.array(z.string().trim().min(1).max(300)).max(30).optional(),
+  instructorBio: z.string().trim().max(4000).nullable().optional(),
+  faq: z.array(CourseFaqItem).max(30).optional(),
+});
+
+/**
+ * Buying a paid course (null for courses that are not `paid`). Courses are sold on the web only: the mobile apps
+ * never show a buy button (App Store 3.1.1) and only open courses the member owns.
+ * - priceDisplay: formatted price such as "$49.00" (null when no price is set);
+ * - purchasable: a price is on sale and the viewer does not own the course: the web may show "Buy";
+ * - owned: the viewer may take the course (bought, granted, or teaches it).
+ */
+/** One way to buy a course: the one-time price (`planId` null) or a monthly / yearly subscription plan. */
+export const CoursePurchaseOption = z.object({
+  planId: z.string().nullable(),
+  interval: z.enum(["one_time", "month", "year"]),
+  amount: z.number().int(),
+  currency: z.string(),
+  priceDisplay: z.string(),
+});
+
+export const CoursePurchase = z.object({
+  priceDisplay: z.string().nullable(),
+  /** Minor units (cents). */
+  amount: z.number().int().nullable(),
+  /** ISO 4217, lowercase. */
+  currency: z.string().nullable(),
+  purchasable: z.boolean(),
+  owned: z.boolean(),
+  /** Every way to buy (one-time price and/or subscription plans); empty when nothing is on sale. */
+  options: z.array(CoursePurchaseOption),
+});
+
 const CourseInfo = z.object({
   /** A course's id is its space's id. */
   id: Uuid,
+  /** Address of its public sales page (/learn/<slug>). */
+  slug: z.string().nullable(),
   name: z.string(),
   emoji: z.string().nullable(),
   description: z.string().nullable(),
@@ -1346,6 +1526,7 @@ const CourseInfo = z.object({
 export const CourseCard = CourseInfo.extend({
   /** False for non-members of a private course space: card and lock only. */
   canView: z.boolean(),
+  purchase: CoursePurchase.nullable(),
   role: CourseRole.nullable(),
   enrolled: z.boolean(),
   /** May take the course; otherwise `lock` says why. */
@@ -1359,6 +1540,8 @@ export const CourseCard = CourseInfo.extend({
 
 export const CourseDetail = CourseInfo.extend({
   canView: z.boolean(),
+  purchase: CoursePurchase.nullable(),
+  salesPage: CourseSalesPage,
   /** Edits the course (community staff and instructors). */
   canEdit: z.boolean(),
   /** Sees drafts and every lesson unlocked (staff, instructors, TAs). */
@@ -1368,12 +1551,48 @@ export const CourseDetail = CourseInfo.extend({
   granted: z.boolean(),
   lock: CourseLock.nullable(),
   progress: CourseProgress,
-  /** "继续学习": the first open lesson not completed yet. */
+  /** "Continue learning": the first open lesson not completed yet. */
   nextLessonId: Uuid.nullable(),
   studentCount: z.number().int(),
   sections: z.array(CourseSection),
   /** The viewer's certificate for this course, once earned. */
   certificate: CertificateRef.nullable(),
+});
+
+/** A price on the public sales page (null when the course is not sold or no price is set). */
+export const PublicCourseOffer = z.object({ priceDisplay: z.string(), amount: z.number().int(), currency: z.string(), purchasable: z.boolean(), options: z.array(CoursePurchaseOption) });
+
+/**
+ * A course in the public catalog (`GET /api/public/courses`, no sign-in): only courses whose sales page is on and whose
+ * space is not secret. Never lesson bodies, resources or video URLs.
+ */
+export const PublicCourseCard = z.object({
+  id: Uuid,
+  slug: z.string(),
+  name: z.string(),
+  emoji: z.string().nullable(),
+  subtitle: z.string().nullable(),
+  description: z.string().nullable(),
+  coverUrl: z.string().nullable(),
+  access: CourseAccess,
+  lessonCount: z.number().int(),
+  totalDurationSeconds: z.number().int(),
+  offer: PublicCourseOffer.nullable(),
+});
+
+/** A course's public sales page (`GET /api/public/courses/<slug>`): the card, the sales fields and the outline titles and lengths. */
+export const PublicCourseDetail = PublicCourseCard.extend({
+  previewVideoUrl: z.string().nullable(),
+  outcomes: z.array(z.string()),
+  instructorBio: z.string().nullable(),
+  faq: z.array(CourseFaqItem),
+  community: z.object({ slug: z.string(), name: z.string() }),
+  sections: z.array(
+    z.object({
+      title: z.string(),
+      lessons: z.array(z.object({ title: z.string(), durationSeconds: z.number().int().nullable(), isPreview: z.boolean(), hasVideo: z.boolean() })),
+    }),
+  ),
 });
 
 export const LessonDetail = LessonSummary.extend({
@@ -1397,6 +1616,8 @@ export const LessonDetail = LessonSummary.extend({
   teaches: z.boolean(),
   /** The viewer's state for each quiz block in the lesson. */
   quizzes: z.array(QuizState),
+  /** The hosted videos the blocks show (`videoId`) and their state; players wait for `ready`. Empty when locked. */
+  videos: z.array(z.object({ id: Uuid, status: VideoStatus, durationSeconds: z.number().int().nullable(), thumbnailUrl: z.string().nullable() })),
 });
 
 export const LessonProgressResult = z.object({
@@ -1404,7 +1625,7 @@ export const LessonProgressResult = z.object({
   completed: z.boolean(),
   watchedPercent: z.number().int(),
   progress: CourseProgress,
-  /** Where "完成并继续" goes. */
+  /** Where "Complete and continue" goes. */
   nextLessonId: Uuid.nullable(),
   courseCompleted: z.boolean(),
 });
@@ -1558,7 +1779,7 @@ export const EventLocationInput = z.object({
   type: EventLocationType,
   /** In person: the address. */
   address: z.string().max(500).nullable().optional(),
-  /** Online: an external meeting link (Zoom, 腾讯会议…); shown to people going, hosts and staff. */
+  /** Online: an external meeting link (Zoom, Tencent Meeting…); shown to people going, hosts and staff. */
   url: z.url().max(2000).nullable().optional(),
 });
 
@@ -1580,7 +1801,7 @@ export const RsvpRestrictionInput = z.object({ accessGroupIds: z.array(Uuid).max
 
 export const EventReminderAudience = z.enum(["going", "not_going", "invited"]);
 export const EventReminderInput = z.object({
-  /** Variables: {名字} {活动} {开始时间} {结束时间} {时区} {地点} {链接}; times in each recipient's time zone. */
+  /** Variables (written as is): {名字} name, {活动} event, {开始时间} start time, {结束时间} end time, {时区} time zone, {地点} location, {链接} link; times in each recipient's time zone. */
   subject: z.string().trim().min(1).max(200),
   body: z.string().trim().min(1).max(5000),
   /** Counted from the start or the end (recaps). */
@@ -1588,7 +1809,7 @@ export const EventReminderInput = z.object({
   /** Minutes before the anchor; negative: after it (e.g. -60 with anchor end = an hour after the event). */
   offsetMinutes: z.number().int().min(-86400).max(86400),
   audience: EventReminderAudience.default("going"),
-  /** A host, or one of the community's agents ("由 X 发送"). Default: whoever adds it. */
+  /** A host, or one of the community's agents ("Sent by X"). Default: whoever adds it. */
   senderId: Uuid.nullable().optional(),
 });
 
@@ -1601,11 +1822,23 @@ export const EventReminder = z.object({
   audience: EventReminderAudience,
   /** The built-in 24-hour reminder (editable, deletable). */
   isDefault: z.boolean(),
-  sender: ActorSummary,
+  /** Null: the event's author sends it, and is hidden from the viewer (`authorHidden` on the post). */
+  sender: ActorSummary.nullable(),
   updatedBy: ActorSummary.nullable(),
   sendAt: z.date(),
   sentCount: z.number().int(),
 });
+
+/** Why the viewer cannot RSVP (or take an answer back), or null when they can: the RSVP call's own answer. */
+export const RsvpGate = z
+  .object({
+    code: z.enum(["not_published", "ended", "join_space", "restricted", "not_allowed"]),
+    reason: z.string(),
+    accessGroups: z.array(z.object({ id: Uuid, name: z.string() })).optional(),
+    minLevel: z.number().int().nullable().optional(),
+    level: z.number().int().nullable().optional(),
+  })
+  .nullable();
 
 export const EventSummary = z.object({
   id: Uuid,
@@ -1624,28 +1857,27 @@ export const EventSummary = z.object({
   capacity: z.number().int().nullable(),
   goingCount: z.number().int(),
   waitlistCount: z.number().int(),
-  /** 已满: going reached capacity; new RSVPs join the waitlist. */
+  /** Full: going reached capacity; new RSVPs join the waitlist. */
   full: z.boolean(),
+  /** Without the post's author while they are hidden from the viewer (`authorHidden` on the post), so it can be empty. */
   hosts: z.array(ActorSummary),
   publicRsvp: z.boolean(),
-  /** It is over: the card shows "看回放" (with `recordingUrl`) instead of "加入". */
+  /** It is over: the card shows "Watch recording" (with `recordingUrl`) instead of "Join". */
   ended: z.boolean(),
   recordingUrl: z.string().nullable(),
   series: z.object({ id: Uuid, rule: z.record(z.string(), z.unknown()), occurrence: z.number().int() }).nullable(),
   /** The viewer saved it. */
   bookmarked: z.boolean(),
-  viewer: z.object({ rsvp: EventRsvpStatus.nullable(), invited: z.boolean(), host: z.boolean(), canManage: z.boolean() }),
+  viewer: z.object({
+    rsvp: EventRsvpStatus.nullable(),
+    invited: z.boolean(),
+    host: z.boolean(),
+    canManage: z.boolean(),
+    rsvpGate: RsvpGate.optional(),
+    /** The viewer blocked its author: only their held place is shown, and there is no page to open. */
+    authorBlocked: z.boolean().optional(),
+  }),
 });
-
-export const RsvpGate = z
-  .object({
-    code: z.enum(["not_published", "ended", "join_space", "restricted"]),
-    reason: z.string(),
-    accessGroups: z.array(z.object({ id: Uuid, name: z.string() })).optional(),
-    minLevel: z.number().int().nullable().optional(),
-    level: z.number().int().nullable().optional(),
-  })
-  .nullable();
 
 export const EventDetail = EventSummary.extend({
   post: Post,
@@ -1820,7 +2052,7 @@ export const CourseRunResponses = z.object({
   suggestions: z.array(z.object({ id: Uuid, kind: z.string(), body: z.string(), status: z.enum(["suggested", "kept", "dismissed"]), suggestedBy: ActorSummary, createdAt: z.date() })),
 });
 
-// --- Post interactions (issue #16): reactions, search, 问知了, summaries -----------------------------------
+// --- Post interactions (issue #16): reactions, search, Ask, summaries --------------------------------------
 
 export const ReactionKey = z.enum(["like", "celebrate", "support", "love", "insightful", "funny"]);
 
@@ -1829,8 +2061,8 @@ export const ReactionSettings = z.object({
 });
 
 export const ReactionBreakdown = z.object({
-  /** People who reacted (each counted once). */
-  total: z.number().int(),
+  /** People who reacted (each counted once). Null, like every count here: the post's likes are hidden, and `items` holds only the viewer's own. */
+  total: z.number().int().nullable(),
   /** Admins and moderators of the space (people) see who reacted. */
   canSeePeople: z.boolean(),
   items: z.array(
@@ -1838,7 +2070,7 @@ export const ReactionBreakdown = z.object({
       key: ReactionKey.nullable(),
       emoji: z.string(),
       label: z.string(),
-      count: z.number().int(),
+      count: z.number().int().nullable(),
       reactedByMe: z.boolean(),
       people: z.array(ActorSummary).nullable(),
     }),
@@ -1893,7 +2125,7 @@ export const AskAnswer = z.object({
       courseName: z.string().nullable(),
     }),
   ),
-  /** Always "只基于你能看到的内容". */
+  /** Always "Based only on content you can see". */
   note: z.string(),
 });
 
@@ -1904,7 +2136,7 @@ export const PostSummary = z.object({
   basedOn: z.object({ bodyChars: z.number().int(), comments: z.number().int() }),
 });
 
-// --- Agents (#17): management, wake-ups, "问知了" conversations, analytics, workflows ---------------------
+// --- Agents (#17): management, wake-ups, "Ask" conversations, analytics, workflows ---------------------
 
 export const AgentSpaceAction = z.enum(["read", "comment", "post", "chat", "moderate"]);
 /** Per-space rows of the space × action matrix, and `default` for every other space. */
@@ -2003,7 +2235,7 @@ export const AgentProfileInput = z.object({
   systemPrompt: z.string().max(20000).nullable().optional(),
   suggestedQuestions: z.array(z.string().max(200)).max(6).optional(),
   capabilities: z.array(z.string().max(100)).max(50).optional(),
-  isAssistant: z.boolean().optional().describe("Answers the members' 问知了 entry (one per community)"),
+  isAssistant: z.boolean().optional().describe("Answers the members' Ask entry (one per community)"),
 });
 
 export const AgentLogEntry = z.object({
@@ -2038,7 +2270,8 @@ export const Wakeup = z
     type: z.string(),
     agentId: Uuid,
     communityId: Uuid,
-    actorId: Uuid,
+    /** Null: whoever did it is the author of a post whose author is hidden. */
+    actorId: Uuid.nullable(),
     subject: z.object({ type: z.string(), id: Uuid }),
     occurredAt: z.string(),
     spaceId: Uuid.optional(),
@@ -2105,7 +2338,7 @@ export const AssistantMessage = z.object({
 export const AssistantConversation = z.object({
   id: Uuid,
   title: z.string(),
-  /** ai: the agent answers; handed_off: 已转人工 (waiting for a person); human: AI 已暂停 (a person is answering). */
+  /** ai: the agent answers; handed_off: "Handed to a person" (waiting for a person); human: "AI paused" (a person is answering). */
   status: z.enum(["ai", "handed_off", "human"]),
   agent: ActorSummary,
   member: ActorSummary,
@@ -2133,11 +2366,11 @@ export const WorkflowTrigger = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("event_ended"), spaceId: Uuid.nullable().optional() }),
 ]);
 export const WorkflowAction = z.discriminatedUnion("kind", [
-  z.object({ kind: z.literal("agent_comment"), text: z.string().max(5000).nullable().optional().describe("A template ({名字}); empty: an answer from what the agent can see") }),
+  z.object({ kind: z.literal("agent_comment"), text: z.string().max(5000).nullable().optional().describe("A template ({名字} is the member's name); empty: an answer from what the agent can see") }),
   z.object({ kind: z.literal("ai_flag"), risk: z.enum(["low", "medium", "high"]).optional() }),
   z.object({ kind: z.literal("ai_retitle") }),
   z.object({ kind: z.literal("ai_topic") }),
-  z.object({ kind: z.literal("agent_dm"), text: z.string().min(1).max(5000).describe("Template: {名字}, {社区名}") }),
+  z.object({ kind: z.literal("agent_dm"), text: z.string().min(1).max(5000).describe("Template: {名字} is the member's name, {社区名} the community's name") }),
 ]);
 
 export const Workflow = z.object({
@@ -2191,6 +2424,19 @@ export const UploadTicket = z.object({
 });
 
 export const LiveRole = z.enum(["host", "guest", "viewer"]);
+export const LiveTransport = z.enum(["mesh", "livekit"]);
+
+const IceServer = z.object({ urls: z.array(z.string()), username: z.string().optional(), credential: z.string().optional() });
+
+/**
+ * How my place in a live room connects to its media. `livekit`: the server's address and an access token for this
+ * room, whose grants follow my role (host and guests may publish, viewers only subscribe); role changes apply on the
+ * same connection. `mesh`: ICE servers for RTCPeerConnection.
+ */
+export const LiveConnection = z.discriminatedUnion("transport", [
+  z.object({ transport: z.literal("mesh"), iceServers: z.array(IceServer) }),
+  z.object({ transport: z.literal("livekit"), url: z.string(), token: z.string(), expiresAt: z.date() }),
+]);
 
 /** An event's live room as the viewer sees it: `scheduled` until it first goes live. */
 export const LiveRoom = z.object({
@@ -2209,9 +2455,16 @@ export const LiveRoom = z.object({
   kicked: z.boolean(),
   /** Members the host removed (for hosts only). */
   removed: z.array(ActorSummary),
+  /**
+   * How media flows in this session: `mesh` (browsers connect to each other; signal with `live.signal`) or `livekit`
+   * (a LiveKit server; connect with the token from `live.token`). Chosen when the room goes live.
+   */
+  transport: LiveTransport,
   maxParticipants: z.number().int(),
-  /** STUN/TURN servers for RTCPeerConnection, for participants only. */
-  iceServers: z.array(z.object({ urls: z.array(z.string()), username: z.string().optional(), credential: z.string().optional() })),
+  /** How many guests may be on stage at once, besides the host. */
+  maxGuests: z.number().int(),
+  /** STUN/TURN servers for RTCPeerConnection, for participants of a mesh room only. */
+  iceServers: z.array(IceServer),
 });
 
 export const LiveSignalPayload = z.union([

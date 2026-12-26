@@ -5,13 +5,13 @@ import { haptics } from "@/lib/haptics";
 import { useM3 } from "@/lib/theme";
 
 /**
- * The Material 3 floating action button for a screen's main action (发帖, 新消息): 16dp corners on primaryContainer,
+ * The Material 3 floating action button for a screen's main action (New post, New message): 16dp corners on primaryContainer,
  * 16dp from the bottom-right corner, level-3 shadow. Extended (with `label`) it reads as an icon and a word. Android
  * only: elsewhere it renders nothing and the screen keeps its in-page entry.
  */
-export function Fab({ icon, label, accessibilityLabel, onPress }: { icon: string; label?: string; accessibilityLabel?: string; onPress: () => void }) {
+export function Fab({ icon, label, accessibilityLabel, onPress, inTabs = false }: { icon: string; label?: string; accessibilityLabel?: string; onPress: () => void; /** On a tab screen the navigation bar already takes the system inset. */ inTabs?: boolean }) {
   const m = useM3();
-  // Above the gesture bar on edge-to-edge screens; inside a tab the navigation bar already takes it.
+  // Above the gesture bar on edge-to-edge screens.
   const insets = useSafeAreaInsets();
   if (!m) return null;
   return (
@@ -26,7 +26,7 @@ export function Fab({ icon, label, accessibilityLabel, onPress }: { icon: string
       style={{
         position: "absolute",
         right: 16,
-        bottom: 16 + insets.bottom,
+        bottom: 16 + (inTabs ? 0 : insets.bottom),
         height: 56,
         minWidth: 56,
         paddingHorizontal: label ? 16 : 0,

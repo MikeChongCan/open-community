@@ -1,0 +1,7 @@
+{
+  "ios": {
+    "NSCameraUsageDescription": "Permite que Terminus use la cámara para que aparezcas en video en las salas en vivo de los eventos.",
+    "NSMicrophoneUsageDescription": "Permite que Terminus use el micrófono para que puedas hablar en las salas en vivo de los eventos.",
+    "NSPhotoLibraryUsageDescription": "Permite que Terminus acceda a tus fotos para que puedas subir un avatar e imágenes a tus publicaciones."
+  }
+}

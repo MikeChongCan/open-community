@@ -1,21 +1,26 @@
 import { and, desc, eq, inArray, isNull, or, sql } from "drizzle-orm";
 import { schema } from "@terminus/db";
+import { previewText } from "@terminus/contract/richtext";
 import { DomainError, type Ctx } from "./context";
 import { agentMayInSpace, assertScope, moderatesSpace, viewableSpaceIds } from "./permissions";
 import { loadActorSummaries, type ActorSummary } from "./actors";
 import { getPostRow } from "./posts";
+import { postNotBlockedByViewer } from "./blocks";
+import { moderatedSpaceIds, seesAuthor } from "./post-privacy";
 import { liveComment } from "./comments";
 import { loadLesson, loadReadableCourse, outline } from "./courses";
+import { messageForSaving, savedMessageViews } from "./chat";
 
 const { comments, courseLessons, events, posts, savedItems, spaces } = schema;
 
 export type SavedKind = (typeof schema.savedItemKind.enumValues)[number];
 type PostRow = typeof posts.$inferSelect;
 
-const COLUMN = { post: "postId", comment: "commentId", event: "eventId", lesson: "lessonId" } as const;
+const COLUMN = { post: "postId", comment: "commentId", event: "eventId", lesson: "lessonId", message: "messageId" } as const;
 const BATCH = 100;
 
-type Subject = { kind: SavedKind; id: string; spaceId: string };
+/** `spaceId` is null for a message in a DM or group DM. */
+type Subject = { kind: SavedKind; id: string; spaceId: string | null };
 
 async function postSubject(ctx: Ctx, post: PostRow): Promise<Subject> {
   const [event] = await ctx.db.select({ id: events.postId }).from(events).where(eq(events.postId, post.id));
@@ -32,6 +37,10 @@ async function readableSubject(ctx: Ctx, kind: SavedKind, id: string): Promise<S
     const { row, post } = await liveComment(ctx, id);
     if (post.commentsHidden && !(await moderatesSpace(ctx, post.spaceId))) throw new DomainError("NOT_FOUND", "Comment not found", "COMMENT_NOT_FOUND");
     return { kind, id: row.id, spaceId: post.spaceId };
+  }
+  if (kind === "message") {
+    const message = await messageForSaving(ctx, id);
+    return { kind, id: message.id, spaceId: message.spaceId };
   }
   const { item } = await loadLesson(ctx, id, "courses.read");
   if (item.lock) throw new DomainError("NOT_FOUND", "Lesson not found", "LESSON_NOT_FOUND");
@@ -54,7 +63,7 @@ async function remove(ctx: Ctx, kind: SavedKind, id: string) {
 
 export async function saveItem(ctx: Ctx, input: { kind: SavedKind; id: string }) {
   const subject = await readableSubject(ctx, input.kind, input.id);
-  assertScope(ctx, "bookmarks.save", subject.spaceId);
+  assertScope(ctx, "bookmarks.save", subject.spaceId ?? undefined);
   return store(ctx, subject);
 }
 
@@ -70,7 +79,7 @@ export async function bookmarkPost(ctx: Ctx, postId: string) {
 }
 
 export async function unbookmarkPost(ctx: Ctx, postId: string) {
-  const row = await getPostRow(ctx, postId);
+  const row = await getPostRow(ctx, postId, { includeBlocked: true });
   assertScope(ctx, "posts.bookmark", row.spaceId);
   return remove(ctx, "post", row.id);
 }
@@ -81,10 +90,12 @@ export type SavedEntry = {
   subjectId: string;
   title: string;
   excerpt: string;
-  spaceId: string;
-  spaceName: string;
+  spaceId: string | null;
+  spaceName: string | null;
   postId: string | null;
   courseId: string | null;
+  roomId: string | null;
+  threadId: string | null;
   startsAt: Date | null;
   createdAt: Date;
   author: ActorSummary | null;
@@ -93,7 +104,7 @@ export type SavedEntry = {
 type Row = typeof savedItems.$inferSelect;
 type Presented = Omit<SavedEntry, "id" | "createdAt" | "author"> & { authorId: string | null };
 
-const postTitle = (p: Pick<PostRow, "title" | "bodyText">) => p.title ?? p.bodyText.slice(0, 60);
+const postTitle = (p: Pick<PostRow, "title" | "bodyText">) => p.title ?? previewText(p.bodyText).slice(0, 60);
 
 function moderation(ctx: Ctx) {
   const known = new Map<string, Promise<boolean>>();
@@ -110,7 +121,7 @@ async function readablePosts(ctx: Ctx, ids: string[], moderates: (spaceId: strin
     .select({ post: posts, spaceName: spaces.name })
     .from(posts)
     .innerJoin(spaces, eq(spaces.id, posts.spaceId))
-    .where(and(inArray(posts.id, ids), isNull(posts.deletedAt)));
+    .where(and(inArray(posts.id, ids), isNull(posts.deletedAt), postNotBlockedByViewer(ctx)));
   const visible = await viewableSpaceIds(ctx, rows.map((r) => r.post.spaceId));
   const scoped = ctx.viewer.scopes?.spaceIds;
   for (const r of rows) {
@@ -130,6 +141,7 @@ async function presentPosts(ctx: Ctx, rows: Row[], moderates: (spaceId: string) 
     readablePosts(ctx, ids, moderates),
     ctx.db.select({ postId: events.postId, startsAt: events.startsAt }).from(events).where(inArray(events.postId, ids)),
   ]);
+  const moderated = await moderatedSpaceIds(ctx, [...readable.values()].map((r) => r.post.spaceId));
   const starts = new Map(eventRows.map((e) => [e.postId, e.startsAt]));
   for (const row of rows) {
     const subjectId = row.postId ?? row.eventId!;
@@ -137,14 +149,16 @@ async function presentPosts(ctx: Ctx, rows: Row[], moderates: (spaceId: string) 
     if (!found) continue;
     out.set(row.id, {
       kind: row.kind,
-      authorId: found.post.authorHidden && !(await moderates(found.post.spaceId)) ? null : found.post.authorId,
+      authorId: seesAuthor(ctx, found.post, moderated) ? found.post.authorId : null,
       subjectId,
       title: postTitle(found.post),
-      excerpt: found.post.bodyText.slice(0, 200),
+      excerpt: previewText(found.post.bodyText).slice(0, 200),
       spaceId: found.post.spaceId,
       spaceName: found.spaceName,
       postId: subjectId,
       courseId: null,
+      roomId: null,
+      threadId: null,
       startsAt: row.kind === "event" ? (starts.get(subjectId) ?? null) : null,
     });
   }
@@ -170,11 +184,13 @@ async function presentComments(ctx: Ctx, rows: Row[], moderates: (spaceId: strin
       authorId: comment.authorId,
       subjectId: comment.id,
       title: postTitle(post),
-      excerpt: comment.bodyText.slice(0, 200),
+      excerpt: previewText(comment.bodyText).slice(0, 200),
       spaceId: post.spaceId,
       spaceName: parent.spaceName,
       postId: post.id,
       courseId: null,
+      roomId: null,
+      threadId: null,
       startsAt: null,
     });
   }
@@ -215,11 +231,37 @@ async function presentLessons(ctx: Ctx, rows: Row[]) {
       authorId: null,
       subjectId: found.lesson.id,
       title: found.lesson.title,
-      excerpt: found.lesson.bodyText.slice(0, 200),
+      excerpt: previewText(found.lesson.bodyText).slice(0, 200),
       spaceId: found.lesson.courseId,
       spaceName: found.courseName,
       postId: null,
       courseId: found.lesson.courseId,
+      roomId: null,
+      threadId: null,
+      startsAt: null,
+    });
+  }
+  return out;
+}
+
+async function presentMessages(ctx: Ctx, rows: Row[]) {
+  const out = new Map<string, Presented>();
+  const views = await savedMessageViews(ctx, rows.flatMap((r) => (r.messageId ? [r.messageId] : [])));
+  for (const row of rows) {
+    const view = views.get(row.messageId ?? "");
+    if (!view) continue;
+    out.set(row.id, {
+      kind: "message",
+      authorId: view.message.authorId,
+      subjectId: view.message.id,
+      title: view.title,
+      excerpt: view.message.bodyText.slice(0, 200),
+      spaceId: view.space?.id ?? null,
+      spaceName: view.space?.name ?? null,
+      postId: null,
+      courseId: null,
+      roomId: view.roomId,
+      threadId: view.threadId,
       startsAt: null,
     });
   }
@@ -229,7 +271,7 @@ async function presentLessons(ctx: Ctx, rows: Row[]) {
 async function presentRows(ctx: Ctx, rows: Row[]) {
   const moderates = moderation(ctx);
   const of = (...kinds: SavedKind[]) => rows.filter((r) => kinds.includes(r.kind));
-  const parts = await Promise.all([presentPosts(ctx, of("post", "event"), moderates), presentComments(ctx, of("comment"), moderates), presentLessons(ctx, of("lesson"))]);
+  const parts = await Promise.all([presentPosts(ctx, of("post", "event"), moderates), presentComments(ctx, of("comment"), moderates), presentLessons(ctx, of("lesson")), presentMessages(ctx, of("message"))]);
   return new Map(parts.flatMap((m) => [...m]));
 }
 

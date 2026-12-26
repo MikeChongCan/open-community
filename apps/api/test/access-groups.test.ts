@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, expect, test } from "bun:test";
 import { and, eq } from "drizzle-orm";
-import { issueApiKey } from "@terminus/core";
+import { addToAccessGroup, issueApiKey, removeFromAccessGroup } from "@terminus/core";
 import { createDb, schema } from "@terminus/db";
 import { createApp } from "../src/app";
 import { seed } from "../src/seed";
@@ -147,3 +147,23 @@ test("agents get read access through access groups, never write access", async (
 
 // Test files share one Postgres; give the connections back for the files after this one.
 afterAll(() => db.$client.end());
+
+test("one membership row per group: a stronger grant source replaces a weaker one, never the reverse", async () => {
+  const group = await json(call("POST", "/access-groups", s.keys.admin, { name: `Precedence ${Date.now()}` }));
+  const actorId = s.actors.member.id;
+  const source = async () =>
+    (await db.select().from(schema.accessGroupMembers).where(and(eq(schema.accessGroupMembers.accessGroupId, group.id), eq(schema.accessGroupMembers.actorId, actorId))))[0]?.source;
+  // Joined a free group, then bought it: purchase; then an admin adds them: manual.
+  await addToAccessGroup(db, { accessGroupId: group.id, actorId, source: "self" });
+  expect(await source()).toBe("self");
+  await addToAccessGroup(db, { accessGroupId: group.id, actorId, source: "purchase" });
+  expect(await source()).toBe("purchase");
+  await addToAccessGroup(db, { accessGroupId: group.id, actorId });
+  expect(await source()).toBe("manual");
+  // A later purchase or free join does not weaken it, so its end can never take a given group away.
+  await addToAccessGroup(db, { accessGroupId: group.id, actorId, source: "purchase" });
+  await addToAccessGroup(db, { accessGroupId: group.id, actorId, source: "self" });
+  expect(await source()).toBe("manual");
+  expect((await removeFromAccessGroup(db, { accessGroupId: group.id, actorId, source: "purchase" })).removedSpaceIds).toEqual([]);
+  expect(await source()).toBe("manual");
+});

@@ -1,0 +1,4935 @@
+msgid ""
+msgstr ""
+"POT-Creation-Date: 2026-12-01 16:05-0600\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: @lingui/cli\n"
+"Language: en\n"
+
+#. js-lingui-explicit-id
+#: src/lib/short-relative.ts
+msgid "now"
+msgstr "now"
+
+#. Minutes ago, as short as the language has it
+#. js-lingui-explicit-id
+#: src/lib/short-relative.ts
+msgid "{mins}m"
+msgstr "{mins}m"
+
+#. Hours ago, as short as the language has it
+#. js-lingui-explicit-id
+#: src/lib/short-relative.ts
+msgid "{hours}h"
+msgstr "{hours}h"
+
+#. Days ago, as short as the language has it
+#. js-lingui-explicit-id
+#: src/lib/short-relative.ts
+msgid "{days}d"
+msgstr "{days}d"
+
+#. Between items of a list, e.g. the options picked in a multi-select field
+#. Between items of a list, e.g. the options picked in a multi-select field
+#. Between items of a list, e.g. the options picked in a multi-select field
+#. Separator between items in a short inline list
+#: src/app/admin/moderation.tsx
+#: src/app/settings/profile.tsx
+#: src/app/spaces/[spaceId].tsx
+msgctxt "list separator"
+msgid ", "
+msgstr ", "
+
+#: src/app/admin/moderation.tsx
+msgid "(Deleted by the author)"
+msgstr "(Deleted by the author)"
+
+#: src/app/assistant.tsx
+msgid "(Human reply)"
+msgstr "(Human reply)"
+
+#: src/app/admin/moderation.tsx
+msgid "(No answer)"
+msgstr "(No answer)"
+
+#: src/app/pending.tsx
+msgid "(optional)"
+msgstr "(optional)"
+
+#: src/components/course-activities.tsx
+msgid "(select all that apply)"
+msgstr "(select all that apply)"
+
+#. placeholder {0}: community.memberCount
+#: src/app/login.tsx
+msgid "{0, plural, one {{count} member} other {{count} members}}"
+msgstr "{0, plural, one {{count} member} other {{count} members}}"
+
+#. placeholder {0}: c.progress.total
+#: src/app/courses/[courseId].tsx
+msgid "{0, plural, one {{done} of # lesson completed} other {{done} of # lessons completed}}"
+msgstr "{0, plural, one {{done} of # lesson completed} other {{done} of # lessons completed}}"
+
+#. placeholder {0}: w?.memberCount ?? 0
+#: src/app/welcome.tsx
+msgid "{0, plural, one {{members} member in {community}.} other {{members} members in {community}.}}"
+msgstr "{0, plural, one {{members} member in {community}.} other {{members} members in {community}.}}"
+
+#. placeholder {0}: events.length
+#. placeholder {0}: sorted.length
+#: src/components/event-calendar.tsx
+msgid "{0, plural, one {# event} other {# events}}"
+msgstr "{0, plural, one {# event} other {# events}}"
+
+#. placeholder {0}: p.followerCount
+#: src/app/members/[actorId].tsx
+msgid "{0, plural, one {# follower} other {# followers}}"
+msgstr "{0, plural, one {# follower} other {# followers}}"
+
+#. placeholder {0}: e.goingCount
+#: src/app/events/[eventId].tsx
+#: src/components/events.tsx
+msgid "{0, plural, one {# going} other {# going}}"
+msgstr "{0, plural, one {# going} other {# going}}"
+
+#. placeholder {0}: course.lessonCount
+#: src/app/(tabs)/(home)/courses.tsx
+msgid "{0, plural, one {# lesson} other {# lessons}}"
+msgstr "{0, plural, one {# lesson} other {# lessons}}"
+
+#. placeholder {0}: first.audience
+#: src/components/home-feed.ios.tsx
+#: src/components/home-feed.tsx
+msgid "{0, plural, one {# member of {spaceName} can see it now. We'll tell you as soon as someone replies.} other {# members of {spaceName} can see it now. We'll tell you as soon as someone replies.}}"
+msgstr "{0, plural, one {# member of {spaceName} can see it now. We'll tell you as soon as someone replies.} other {# members of {spaceName} can see it now. We'll tell you as soon as someone replies.}}"
+
+#. placeholder {0}: a.memberCount
+#. placeholder {0}: s.memberCount
+#: src/app/about.tsx
+#: src/app/spaces/[spaceId].tsx
+msgid "{0, plural, one {# member} other {# members}}"
+msgstr "{0, plural, one {# member} other {# members}}"
+
+#. placeholder {0}: reports.length
+#: src/app/admin/moderation.tsx
+msgid "{0, plural, one {# more report is waiting ({reasons}). Please handle it on the web.} other {# more reports are waiting ({reasons}). Please handle them on the web.}}"
+msgstr "{0, plural, one {# more report is waiting ({reasons}). Please handle it on the web.} other {# more reports are waiting ({reasons}). Please handle them on the web.}}"
+
+#. placeholder {0}: e.waitlistCount
+#: src/app/events/[eventId].tsx
+msgid "{0, plural, one {# on the waitlist} other {# on the waitlist}}"
+msgstr "{0, plural, one {# on the waitlist} other {# on the waitlist}}"
+
+#. placeholder {0}: room.participants.length
+#: src/components/live-roster.tsx
+msgid "{0, plural, one {# online} other {# online}}"
+msgstr "{0, plural, one {# online} other {# online}}"
+
+#. placeholder {0}: pinned.length
+#: src/app/messages/[roomId].tsx
+msgid "{0, plural, one {# pinned} other {# pinned}}"
+msgstr "{0, plural, one {# pinned} other {# pinned}}"
+
+#. placeholder {0}: l.minPoints
+#: src/app/(tabs)/(home)/leaderboard.tsx
+msgid "{0, plural, one {# point · {share} of members} other {# points · {share} of members}}"
+msgstr "{0, plural, one {# point · {share} of members} other {# points · {share} of members}}"
+
+#. placeholder {0}: f.questions.length
+#: src/app/runs/[runId].tsx
+msgid "{0, plural, one {# question} other {# questions}}"
+msgstr "{0, plural, one {# question} other {# questions}}"
+
+#. placeholder {0}: thread.data.root.replyCount
+#: src/app/messages/[roomId].tsx
+msgid "{0, plural, one {# reply} other {# replies}}"
+msgstr "{0, plural, one {# reply} other {# replies}}"
+
+#. placeholder {0}: c.studentCount
+#: src/app/courses/[courseId].tsx
+msgid "{0, plural, one {# student} other {# students}}"
+msgstr "{0, plural, one {# student} other {# students}}"
+
+#. placeholder {0}: room.unreadCount
+#: src/app/(tabs)/(messages)/messages.ios.tsx
+#: src/app/(tabs)/(messages)/messages.tsx
+msgid "{0, plural, one {# unread} other {# unread}}"
+msgstr "{0, plural, one {# unread} other {# unread}}"
+
+#. placeholder {0}: r.weekCount
+#: src/app/courses/[courseId].tsx
+#: src/app/runs/[runId].tsx
+msgid "{0, plural, one {# week} other {# weeks}}"
+msgstr "{0, plural, one {# week} other {# weeks}}"
+
+#. placeholder {0}: w.similar.length
+#: src/app/welcome.tsx
+msgid "{0, plural, one {Meet the # person most like you.} other {Meet the # people most like you.}}"
+msgstr "{0, plural, one {Meet the # person most like you.} other {Meet the # people most like you.}}"
+
+#. placeholder {0}: community.role
+#: src/app/communities.tsx
+msgid "{0, select, admin {Admin} moderator {Moderator} other {Member}}"
+msgstr "{0, select, admin {Admin} moderator {Moderator} other {Member}}"
+
+#. placeholder {0}: course.progress.completed
+#. placeholder {1}: course.progress.total
+#: src/app/(tabs)/(home)/courses.tsx
+msgid "{0} of {1} complete"
+msgstr "{0} of {1} complete"
+
+#: src/components/ui.tsx
+msgid "{agentName} did this for you: {message}"
+msgstr "{agentName} did this for you: {message}"
+
+#: src/components/course-activities.tsx
+msgid "{attempts, plural, one {Attempted # time} other {Attempted # times}}"
+msgstr "{attempts, plural, one {Attempted # time} other {Attempted # times}}"
+
+#: src/components/course-activities.tsx
+msgid "{attemptsLeft, plural, one {You can try # more time.} other {You can try # more times.}}"
+msgstr "{attemptsLeft, plural, one {You can try # more time.} other {You can try # more times.}}"
+
+#: src/components/course-activities.tsx
+msgid "{author} (drafted by {drafter})"
+msgstr "{author} (drafted by {drafter})"
+
+#: src/app/admin/moderation.tsx
+msgid "{by} suggests approving: {reason}"
+msgstr "{by} suggests approving: {reason}"
+
+#: src/app/admin/moderation.tsx
+msgid "{by} suggests rejecting: {reason}"
+msgstr "{by} suggests rejecting: {reason}"
+
+#: src/components/post-card-hooks.ts
+msgid "{comments, plural, one {From the post and # comment} other {From the post and # comments}}"
+msgstr "{comments, plural, one {From the post and # comment} other {From the post and # comments}}"
+
+#: src/components/events.tsx
+msgid "{communityTime} community time"
+msgstr "{communityTime} community time"
+
+#: src/components/post-card-hooks.ts
+msgid "{count, plural, one {# comment} other {# comments}}"
+msgstr "{count, plural, one {# comment} other {# comments}}"
+
+#: src/app/admin/community.tsx
+msgid "{count, plural, one {# imported member who hasn't claimed their account will appear in the member directory, marked \"Unclaimed\". Members explicitly set to hidden are not affected; once they claim their accounts they can decide for themselves. This is recorded in the audit log.} other {# imported members who haven't claimed their accounts will appear in the member directory, marked \"Unclaimed\". Members explicitly set to hidden are not affected; once they claim their accounts they can decide for themselves. This is recorded in the audit log.}}"
+msgstr "{count, plural, one {# imported member who hasn't claimed their account will appear in the member directory, marked \"Unclaimed\". Members explicitly set to hidden are not affected; once they claim their accounts they can decide for themselves. This is recorded in the audit log.} other {# imported members who haven't claimed their accounts will appear in the member directory, marked \"Unclaimed\". Members explicitly set to hidden are not affected; once they claim their accounts they can decide for themselves. This is recorded in the audit log.}}"
+
+#: src/app/admin/community.tsx
+msgid "{count, plural, one {# member} other {# members}}"
+msgstr "{count, plural, one {# member} other {# members}}"
+
+#: src/app/messages/[roomId].tsx
+msgid "{count, plural, one {# person is typing…} other {# people are typing…}}"
+msgstr "{count, plural, one {# person is typing…} other {# people are typing…}}"
+
+#: src/components/reactions.ios.tsx
+#: src/components/reactions.tsx
+msgid "{count, plural, one {# person reacted} other {# people reacted}}"
+msgstr "{count, plural, one {# person reacted} other {# people reacted}}"
+
+#: src/components/unread.tsx
+msgid "{count, plural, one {# unread} other {# unread}}"
+msgstr "{count, plural, one {# unread} other {# unread}}"
+
+#: src/lib/notification-center.ts
+msgid "{count, plural, one {Deleted # read notification} other {Deleted # read notifications}}"
+msgstr "{count, plural, one {Deleted # read notification} other {Deleted # read notifications}}"
+
+#: src/components/poll.ios.tsx
+#: src/components/poll.tsx
+msgid "{countdown} ({time})"
+msgstr "{countdown} ({time})"
+
+#: src/app/lessons/[lessonId].tsx
+msgid "{course}, {percent} complete"
+msgstr "{course}, {percent} complete"
+
+#: src/app/events/new.tsx
+msgid "{d, plural, one {# minute} other {# minutes}}"
+msgstr "{d, plural, one {# minute} other {# minutes}}"
+
+#: src/components/event-calendar.tsx
+msgid "{dateLabel}, {eventsLabel}"
+msgstr "{dateLabel}, {eventsLabel}"
+
+#: src/components/event-calendar.tsx
+msgid "{dateLabel}, today, {eventsLabel}"
+msgstr "{dateLabel}, today, {eventsLabel}"
+
+#: src/components/poll-editor.ios.tsx
+#: src/components/poll-editor.tsx
+msgid "{days, plural, one {# day} other {# days}}"
+msgstr "{days, plural, one {# day} other {# days}}"
+
+#: src/app/messages/[roomId].tsx
+msgid "{first} and {second} are typing…"
+msgstr "{first} and {second} are typing…"
+
+#: src/app/messages/[roomId].tsx
+msgid "{first} is typing…"
+msgstr "{first} is typing…"
+
+#: src/components/comments.ios.tsx
+#: src/components/comments.tsx
+msgid "{hidden, plural, one {View # more reply} other {View # more replies}}"
+msgstr "{hidden, plural, one {View # more reply} other {View # more replies}}"
+
+#: src/app/events/new.tsx
+msgid "{hours, plural, one {# hour} other {# hours}}"
+msgstr "{hours, plural, one {# hour} other {# hours}}"
+
+#: src/app/admin/moderation.tsx
+msgid "{label}, selected"
+msgstr "{label}, selected"
+
+#: src/components/events.tsx
+msgid "{left, plural, one {# place left} other {# places left}}"
+msgstr "{left, plural, one {# place left} other {# places left}}"
+
+#: src/app/events/[eventId].tsx
+msgid "{left, plural, one {# spot left} other {# spots left}}"
+msgstr "{left, plural, one {# spot left} other {# spots left}}"
+
+#: src/components/live-entry.tsx
+msgid "{max, plural, one {Small video live room, up to # person} other {Small video live room, up to # people}}"
+msgstr "{max, plural, one {Small video live room, up to # person} other {Small video live room, up to # people}}"
+
+#: src/components/course-activities.tsx
+msgid "{maxAttempts, plural, one {# attempt allowed} other {# attempts allowed}}"
+msgstr "{maxAttempts, plural, one {# attempt allowed} other {# attempts allowed}}"
+
+#: src/components/rich-text.tsx
+msgid "{more, plural, one {Image, # more} other {Image, # more}}"
+msgstr "{more, plural, one {Image, # more} other {Image, # more}}"
+
+#: src/components/live-roster.tsx
+msgid "{name} · {role}"
+msgstr "{name} · {role}"
+
+#: src/components/live-roster.tsx
+msgid "{name} (you) · {role}"
+msgstr "{name} (you) · {role}"
+
+#: src/app/spaces/[spaceId].tsx
+msgid "{name} is a private space"
+msgstr "{name} is a private space"
+
+#: src/components/discussion-line.tsx
+msgid "{name} replied"
+msgstr "{name} replied"
+
+#: src/components/discussion-line.tsx
+msgid "{name} replied: {excerpt}"
+msgstr "{name} replied: {excerpt}"
+
+#: src/app/me.tsx
+msgid "{name}, my profile"
+msgstr "{name}, my profile"
+
+#: src/components/hub-header.tsx
+msgid "{name}, switch community"
+msgstr "{name}, switch community"
+
+#: src/components/live-stage.tsx
+msgid "{name}'s video ({role})"
+msgstr "{name}'s video ({role})"
+
+#: src/components/members.tsx
+msgid "{needed, plural, one {# more point to reach level {nextLevel}} other {# more points to reach level {nextLevel}}}"
+msgstr "{needed, plural, one {# more point to reach level {nextLevel}} other {# more points to reach level {nextLevel}}}"
+
+#: src/components/first-steps.tsx
+msgid "{number} of {total}: {next}"
+msgstr "{number} of {total}: {next}"
+
+#: src/components/poll.ios.tsx
+msgid "{option}, your vote"
+msgstr "{option}, your vote"
+
+#: src/components/events.tsx
+msgid "{others, plural, one {Hosted by {host} and # other} other {Hosted by {host} and # others}}"
+msgstr "{others, plural, one {Hosted by {host} and # other} other {Hosted by {host} and # others}}"
+
+#: src/app/assistant.ios.tsx
+#: src/app/assistant.tsx
+msgid "{owner} will reply to you here. The AI assistant is paused for now."
+msgstr "{owner} will reply to you here. The AI assistant is paused for now."
+
+#: src/app/lessons/[lessonId].tsx
+msgid "{percent} complete"
+msgstr "{percent} complete"
+
+#: src/app/members/[actorId].tsx
+#: src/components/members.tsx
+msgid "{points, plural, one {# point} other {# points}}"
+msgstr "{points, plural, one {# point} other {# points}}"
+
+#: src/components/course-activities.tsx
+msgid "{questionCount, plural, one {# question} other {# questions}}"
+msgstr "{questionCount, plural, one {# question} other {# questions}}"
+
+#: src/components/chat-threads.tsx
+msgid "{replier}: "
+msgstr "{replier}: "
+
+#: src/components/chat-threads.tsx
+#: src/components/chat.ios.tsx
+#: src/components/chat.tsx
+msgid "{replyCount, plural, one {# reply} other {# replies}}"
+msgstr "{replyCount, plural, one {# reply} other {# replies}}"
+
+#: src/app/admin/community.tsx
+msgid "{revealed, plural, one {Made # imported member visible} other {Made # imported members visible}}"
+msgstr "{revealed, plural, one {Made # imported member visible} other {Made # imported members visible}}"
+
+#: src/app/messages/new.ios.tsx
+#: src/app/messages/new.tsx
+msgid "{size, plural, one {Create a group chat with # person} other {Create a group chat with # people}}"
+msgstr "{size, plural, one {Create a group chat with # person} other {Create a group chat with # people}}"
+
+#: src/components/course-activities.tsx
+msgid "{stateLeft, plural, one {# left} other {# left}}"
+msgstr "{stateLeft, plural, one {# left} other {# left}}"
+
+#: src/components/course-activities.tsx
+msgid "{submissionCount, plural, one {# submission received. Review it on the web.} other {# submissions received. Review them on the web.}}"
+msgstr "{submissionCount, plural, one {# submission received. Review it on the web.} other {# submissions received. Review them on the web.}}"
+
+#: src/app/assistant.ios.tsx
+#: src/app/assistant.tsx
+msgid "{takenOver} is replying to you"
+msgstr "{takenOver} is replying to you"
+
+#: src/components/members.tsx
+msgid "{total, plural, one {# post or comment in the past 12 months} other {# posts and comments in the past 12 months}}"
+msgstr "{total, plural, one {# post or comment in the past 12 months} other {# posts and comments in the past 12 months}}"
+
+#: src/components/reactions.ios.tsx
+msgid "{total, plural, one {See reactions, # person} other {See reactions, # people}}"
+msgstr "{total, plural, one {See reactions, # person} other {See reactions, # people}}"
+
+#: src/components/poll.ios.tsx
+#: src/components/poll.tsx
+msgid "{totalVotes, plural, one {# vote} other {# votes}}"
+msgstr "{totalVotes, plural, one {# vote} other {# votes}}"
+
+#: src/components/chat-threads.tsx
+msgid "{where}, {author}: {text}, {replies}"
+msgstr "{where}, {author}: {text}, {replies}"
+
+#: src/components/chat-threads.tsx
+msgid "{where}, {author}: {text}, {replies}, {unreadCount} unread"
+msgstr "{where}, {author}: {text}, {replies}, {unreadCount} unread"
+
+#: src/components/discussion-line.tsx
+msgid "{who} replied"
+msgstr "{who} replied"
+
+#: src/components/discussion-line.tsx
+msgid "{who} replied:"
+msgstr "{who} replied:"
+
+#: src/components/comments.ios.tsx
+#: src/components/comments.tsx
+msgid "<0>{name}</0> replied to your first post"
+msgstr "<0>{name}</0> replied to your first post"
+
+#: src/app/(tabs)/(home)/leaderboard.tsx
+msgid "30 days"
+msgstr "30 days"
+
+#: src/app/(tabs)/(home)/leaderboard.tsx
+msgid "7 days"
+msgstr "7 days"
+
+#: src/app/messages/new.ios.tsx
+#: src/app/messages/new.tsx
+msgid "A group chat can have up to 10 people."
+msgstr "A group chat can have up to 10 people."
+
+#: src/app/events/[eventId].tsx
+msgid "A host may have canceled it, or you don't have access to the space it's in."
+msgstr "A host may have canceled it, or you don't have access to the space it's in."
+
+#: src/lib/discard.ts
+msgid "A kept draft is here the next time you write a post."
+msgstr "A kept draft is here the next time you write a post."
+
+#: src/app/spaces/[spaceId].tsx
+msgid "A message for the admins (optional)"
+msgstr "A message for the admins (optional)"
+
+#: src/components/rich-editor.ts
+msgid "A picture isn't saved on this phone."
+msgstr "A picture isn't saved on this phone."
+
+#: src/app/members/[actorId].tsx
+msgid "About"
+msgstr "About"
+
+#: src/app/settings/profile.tsx
+msgid "About me"
+msgstr "About me"
+
+#: src/app/about.tsx
+#: src/app/me.tsx
+msgid "About the community"
+msgstr "About the community"
+
+#: src/components/comments.ios.tsx
+#: src/components/comments.tsx
+msgid "Accept as answer"
+msgstr "Accept as answer"
+
+#: src/components/comments.ios.tsx
+#: src/components/comments.tsx
+msgid "Accepted answer"
+msgstr "Accepted answer"
+
+#: src/components/comments.ios.tsx
+#: src/components/comments.tsx
+msgid "Accepted answer · Undo"
+msgstr "Accepted answer · Undo"
+
+#: src/components/course-activities.tsx
+msgid "Accepted answers: {accepted}"
+msgstr "Accepted answers: {accepted}"
+
+#: src/app/me.tsx
+#: src/app/settings/account.tsx
+msgid "Account"
+msgstr "Account"
+
+#: src/app/settings/subscriptions.tsx
+msgctxt "subscription status"
+msgid "Active"
+msgstr "Active"
+
+#: src/app/members/[actorId].tsx
+msgid "Activity"
+msgstr "Activity"
+
+#: src/components/format-bar.tsx
+msgid "Add"
+msgstr "Add"
+
+#: src/components/rich-editor.ts
+msgid "Add a link to \"{selected}\""
+msgstr "Add a link to \"{selected}\""
+
+#: src/app/report.tsx
+msgid "Add details (optional)"
+msgstr "Add details (optional)"
+
+#: src/components/format-bar.tsx
+#: src/components/rich-editor.ts
+msgid "Add link"
+msgstr "Add link"
+
+#: src/components/poll-editor.ios.tsx
+#: src/components/poll-editor.tsx
+msgid "Add option"
+msgstr "Add option"
+
+#: src/components/chat.ios.tsx
+#: src/components/chat.tsx
+#: src/components/comment-pictures.tsx
+#: src/components/course-activities.tsx
+msgid "Add picture"
+msgstr "Add picture"
+
+#: src/components/post-card-hooks.ts
+#: src/components/reactions.ios.tsx
+#: src/components/reactions.tsx
+msgid "Add reaction"
+msgstr "Add reaction"
+
+#: src/app/events/[eventId].tsx
+#: src/components/rsvp-hooks.ts
+msgid "Add to calendar"
+msgstr "Add to calendar"
+
+#: src/app/events/[eventId].tsx
+msgid "Add to Google Calendar"
+msgstr "Add to Google Calendar"
+
+#: src/app/(tabs)/(home)/members.tsx
+msgid "Add your location"
+msgstr "Add your location"
+
+#: src/app/(tabs)/(home)/members.tsx
+msgid "Add your location in your profile and save its coordinates to see members near you."
+msgstr "Add your location in your profile and save its coordinates to see members near you."
+
+#: src/app/events/new.tsx
+msgid "Address"
+msgstr "Address"
+
+#: src/app/me.tsx
+#: src/app/members/[actorId].tsx
+#: src/lib/communities.ts
+msgid "Admin"
+msgstr "Admin"
+
+#: src/app/about.tsx
+msgid "Admins"
+msgstr "Admins"
+
+#: src/components/reactions.ios.tsx
+#: src/components/reactions.tsx
+msgid "Admins and moderators can see who reacted."
+msgstr "Admins and moderators can see who reacted."
+
+#: src/app/report.tsx
+msgid "Admins and moderators will review it. They won't know it was you."
+msgstr "Admins and moderators will review it. They won't know it was you."
+
+#: src/app/admin/moderation.tsx
+msgid "After 7 days"
+msgstr "After 7 days"
+
+#: src/app/about.tsx
+msgid "After signing up, answer a few questions. You can join once an admin approves you."
+msgstr "After signing up, answer a few questions. You can join once an admin approves you."
+
+#: src/components/notification-avatar.tsx
+msgid "Agent"
+msgstr "Agent"
+
+#: src/lib/chat-screens.ts
+msgid "Agents"
+msgstr "Agents"
+
+#: src/app/(tabs)/(home)/members.tsx
+#: src/app/(tabs)/(search)/search.tsx
+msgid "Agents only"
+msgstr "Agents only"
+
+#: src/app/(tabs)/(search)/search.tsx
+msgid "AI assistant"
+msgstr "AI assistant"
+
+#: src/lib/assistant.ts
+msgid "AI paused"
+msgstr "AI paused"
+
+#: src/components/post-card.ios.tsx
+#: src/components/post-card.tsx
+msgid "AI summary"
+msgstr "AI summary"
+
+#. All topics
+#. Profile activity filter
+#. Search every type
+#: src/app/(tabs)/(search)/search.tsx
+#: src/app/members/[actorId].tsx
+#: src/app/spaces/[spaceId].tsx
+#: src/components/chat-threads.tsx
+#: src/lib/chat-screens.ts
+msgid "All"
+msgstr "All"
+
+#: src/app/(tabs)/(home)/members.tsx
+msgctxt "member filter"
+msgid "All"
+msgstr "All"
+
+#: src/components/saved-hooks.ts
+msgctxt "saved filter"
+msgid "All"
+msgstr "All"
+
+#: src/app/(tabs)/(home)/courses.tsx
+msgid "All courses"
+msgstr "All courses"
+
+#: src/app/(tabs)/(search)/search.tsx
+msgid "All members"
+msgstr "All members"
+
+#: src/components/chat-threads.tsx
+msgid "All the threads you're in or following"
+msgstr "All the threads you're in or following"
+
+#. Leaderboard period
+#: src/app/(tabs)/(home)/leaderboard.tsx
+msgid "All time"
+msgstr "All time"
+
+#: src/components/live-roster.tsx
+msgid "Allow back in"
+msgstr "Allow back in"
+
+#: src/app/spaces/[spaceId].tsx
+msgid "an admin"
+msgstr "an admin"
+
+#: src/app/pending.tsx
+msgid "An admin removed you from the community. You can't apply to join again."
+msgstr "An admin removed you from the community. You can't apply to join again."
+
+#: src/app/settings/messages.tsx
+msgid "An admin turned off your direct messages. You can still talk with admins and moderators."
+msgstr "An admin turned off your direct messages. You can still talk with admins and moderators."
+
+#: src/components/course-activities.tsx
+msgid "Answer to question {num}"
+msgstr "Answer to question {num}"
+
+#: src/app/assistant.ios.tsx
+#: src/app/assistant.tsx
+msgid "Any question about the community"
+msgstr "Any question about the community"
+
+#: src/app/(tabs)/(search)/search.tsx
+msgid "Any time"
+msgstr "Any time"
+
+#: src/app/admin/moderation.tsx
+msgid "Anytime"
+msgstr "Anytime"
+
+#: src/app/me.tsx
+#: src/app/settings/appearance.tsx
+msgid "Appearance"
+msgstr "Appearance"
+
+#: src/components/apple-native-sign-in.ios.tsx
+msgid "Apple didn't return sign-in credentials. Please try again."
+msgstr "Apple didn't return sign-in credentials. Please try again."
+
+#: src/components/apple-native-sign-in.ios.tsx
+msgid "Apple sign-in failed. Please try again."
+msgstr "Apple sign-in failed. Please try again."
+
+#: src/app/runs/[runId].tsx
+msgid "Apply to join"
+msgstr "Apply to join"
+
+#: src/app/about.tsx
+msgid "Approval required"
+msgstr "Approval required"
+
+#: src/app/admin/moderation.tsx
+msgid "Approve"
+msgstr "Approve"
+
+#: src/app/admin/moderation.tsx
+msgid "Approved. The content is now published."
+msgstr "Approved. The content is now published."
+
+#: src/app/admin/moderation.tsx
+msgid "Approved. They've joined the space."
+msgstr "Approved. They've joined the space."
+
+#: src/app/assistant.ios.tsx
+#: src/app/assistant.tsx
+#: src/app/me.tsx
+#: src/components/community-hub.tsx
+msgid "Ask AI"
+msgstr "Ask AI"
+
+#: src/app/(tabs)/(search)/search.tsx
+msgid "Ask AI: \"{q}\""
+msgstr "Ask AI: \"{q}\""
+
+#: src/app/spaces/[spaceId].tsx
+msgid "Ask to join"
+msgstr "Ask to join"
+
+#: src/app/pending.tsx
+msgid "Ask to join the community"
+msgstr "Ask to join the community"
+
+#: src/components/course-activities.tsx
+msgid "Assignment"
+msgstr "Assignment"
+
+#: src/components/course-activities.tsx
+msgid "Assignment picture"
+msgstr "Assignment picture"
+
+#: src/app/login.tsx
+msgid "At least 8 characters"
+msgstr "At least 8 characters"
+
+#: src/app/(tabs)/(messages)/messages.ios.tsx
+#: src/app/(tabs)/(messages)/messages.tsx
+#: src/app/messages/[roomId].tsx
+#: src/components/chat-threads.tsx
+#: src/components/rich-editor.ts
+#: src/components/rich-text.tsx
+msgid "Attachment"
+msgstr "Attachment"
+
+#: src/app/lessons/[lessonId].tsx
+msgid "Attachments and resources"
+msgstr "Attachments and resources"
+
+#: src/components/live-room.tsx
+msgid "Audio only: no camera available"
+msgstr "Audio only: no camera available"
+
+#: src/app/me.tsx
+msgid "Avatar, headline and profile fields"
+msgstr "Avatar, headline and profile fields"
+
+#: src/app/communities.tsx
+msgid "Awaiting approval"
+msgstr "Awaiting approval"
+
+#: src/components/post-card-hooks.ts
+msgid "Awaiting review"
+msgstr "Awaiting review"
+
+#: src/components/comments.ios.tsx
+#: src/components/comments.tsx
+msgid "Awaiting review. Only you can see it for now."
+msgstr "Awaiting review. Only you can see it for now."
+
+#: src/app/_layout.tsx
+#: src/app/messages/[roomId].tsx
+#: src/components/community-hub.tsx
+msgid "Back"
+msgstr "Back"
+
+#: src/app/lessons/[lessonId].tsx
+msgid "Back to courses"
+msgstr "Back to courses"
+
+#: src/components/home-feed.ios.tsx
+#: src/components/home-feed.tsx
+msgid "Back to feed"
+msgstr "Back to feed"
+
+#: src/app/+not-found.tsx
+#: src/app/admin/moderation.tsx
+msgid "Back to home"
+msgstr "Back to home"
+
+#: src/components/event-calendar.tsx
+msgid "Back to today"
+msgstr "Back to today"
+
+#: src/components/search.tsx
+msgid "Based only on content you can see"
+msgstr "Based only on content you can see"
+
+#: src/components/course-activities.tsx
+msgid "best score {bestScore}"
+msgstr "best score {bestScore}"
+
+#: src/app/members/[actorId].tsx
+#: src/components/post-card-hooks.ts
+msgid "Block"
+msgstr "Block"
+
+#: src/components/post-card-hooks.ts
+msgid "Block {author}?"
+msgstr "Block {author}?"
+
+#: src/app/members/[actorId].tsx
+msgid "Block {name}?"
+msgstr "Block {name}?"
+
+#: src/components/post-card-hooks.ts
+msgid "Block author"
+msgstr "Block author"
+
+#: src/app/settings/messages.tsx
+msgid "Blocked ({count})"
+msgstr "Blocked ({count})"
+
+#: src/components/post-card-hooks.ts
+msgid "Blocked {author}. You can unblock them in Privacy and messages."
+msgstr "Blocked {author}. You can unblock them in Privacy and messages."
+
+#: src/app/settings/messages.tsx
+msgid "Blocked {date}"
+msgstr "Blocked {date}"
+
+#: src/app/members/[actorId].tsx
+msgid "Blocked {name}"
+msgstr "Blocked {name}"
+
+#: src/components/post-card-editor.tsx
+msgid "Body"
+msgstr "Body"
+
+#: src/components/format-bar.ios.tsx
+#: src/components/format-bar.tsx
+msgid "Body text"
+msgstr "Body text"
+
+#: src/components/format-bar.ios.tsx
+#: src/components/format-bar.tsx
+msgid "Bold"
+msgstr "Bold"
+
+#: src/app/posts/[postId].tsx
+msgid "Browse spaces"
+msgstr "Browse spaces"
+
+#: src/components/format-bar.ios.tsx
+#: src/components/format-bar.tsx
+msgid "Bulleted list"
+msgstr "Bulleted list"
+
+#: src/components/legal-consent.tsx
+msgid "By continuing, you agree to the <0>Terms of Service</0> and <1>Privacy Policy</1>."
+msgstr "By continuing, you agree to the <0>Terms of Service</0> and <1>Privacy Policy</1>."
+
+#: src/app/(tabs)/(home)/events.tsx
+msgid "Calendar view"
+msgstr "Calendar view"
+
+#: src/components/live-stage.tsx
+msgid "Camera off"
+msgstr "Camera off"
+
+#: src/components/live-stage.tsx
+msgid "Camera on"
+msgstr "Camera on"
+
+#: src/app/(tabs)/(home)/courses.tsx
+#: src/app/courses/[courseId].tsx
+msgid "Can be activated on the web"
+msgstr "Can be activated on the web"
+
+#: src/app/admin/moderation.tsx
+msgid "Can reapply after 30 days"
+msgstr "Can reapply after 30 days"
+
+#: src/app/events/[eventId].tsx
+msgid "Can't go"
+msgstr "Can't go"
+
+#: src/app/admin/moderation.tsx
+msgid "Can't reapply"
+msgstr "Can't reapply"
+
+#: src/app/(tabs)/(messages)/messages.ios.tsx
+#: src/app/(tabs)/(search)/search.tsx
+#: src/app/admin/community.tsx
+#: src/components/comments.tsx
+#: src/components/compose-screen.ios.tsx
+#: src/components/course-activities.tsx
+#: src/components/format-bar.ios.tsx
+#: src/components/format-bar.tsx
+#: src/components/native-sheets.ios.tsx
+#: src/components/rich-editor.ts
+#: src/components/ui.tsx
+#: src/lib/confirm.android.ts
+#: src/lib/confirm.ts
+msgid "Cancel"
+msgstr "Cancel"
+
+#: src/app/events/[eventId].tsx
+msgid "Cancel event"
+msgstr "Cancel event"
+
+#: src/components/comments.ios.tsx
+#: src/components/comments.tsx
+msgid "Cancel reply"
+msgstr "Cancel reply"
+
+#: src/app/events/[eventId].tsx
+#: src/components/rsvp-hooks.ts
+msgid "Cancel RSVP"
+msgstr "Cancel RSVP"
+
+#: src/app/events/[eventId].tsx
+msgid "Cancel this event?"
+msgstr "Cancel this event?"
+
+#: src/app/settings/subscriptions.tsx
+msgctxt "subscription status"
+msgid "Canceled"
+msgstr "Canceled"
+
+#: src/app/settings/profile.tsx
+msgid "Change avatar"
+msgstr "Change avatar"
+
+#: src/app/(tabs)/(home)/spaces.tsx
+msgctxt "space type"
+msgid "Chat"
+msgstr "Chat"
+
+#: src/app/(tabs)/(home)/leaderboard.tsx
+msgid "Chat in \"{name}\""
+msgstr "Chat in \"{name}\""
+
+#: src/app/saved.tsx
+msgid "Chat space"
+msgstr "Chat space"
+
+#: src/app/saved.tsx
+msgid "Choose \"Save\" in a comment's \"More\" menu, and it will be here."
+msgstr "Choose \"Save\" in a comment's \"More\" menu, and it will be here."
+
+#: src/app/saved.tsx
+msgid "Choose \"Save\" in the menu of a post, comment, event, lesson or chat message, and it will be here."
+msgstr "Choose \"Save\" in the menu of a post, comment, event, lesson or chat message, and it will be here."
+
+#: src/app/events/new.tsx
+msgid "Choose a start time"
+msgstr "Choose a start time"
+
+#: src/app/settings/profile.tsx
+msgid "Choose myself"
+msgstr "Choose myself"
+
+#: src/components/home-feed.tsx
+msgid "Choose Save in the More menu of a post, and it will show up here."
+msgstr "Choose Save in the More menu of a post, and it will show up here."
+
+#: src/components/home-feed.ios.tsx
+msgid "Choose Save under a post or in the More menu, and it will show up here."
+msgstr "Choose Save under a post or in the More menu, and it will show up here."
+
+#: src/app/settings/timezone.tsx
+msgid "Choose time zone"
+msgstr "Choose time zone"
+
+#: src/app/settings/profile.tsx
+msgid "City, e.g. London"
+msgstr "City, e.g. London"
+
+#: src/components/course-activities.tsx
+msgid "Classmates can see and review your submission once it's in"
+msgstr "Classmates can see and review your submission once it's in"
+
+#: src/components/course-activities.tsx
+msgid "Classmates' work ({count})"
+msgstr "Classmates' work ({count})"
+
+#: src/app/(tabs)/(home)/members.tsx
+#: src/app/(tabs)/(search)/search.tsx
+#: src/components/material-search-bar.tsx
+msgid "Clear"
+msgstr "Clear"
+
+#: src/app/admin/community.tsx
+msgid "Clear community time zone"
+msgstr "Clear community time zone"
+
+#: src/app/communities.tsx
+#: src/app/picture.tsx
+#: src/components/home-feed.ios.tsx
+#: src/components/live-roster.tsx
+#: src/components/ui.tsx
+msgid "Close"
+msgstr "Close"
+
+#: src/components/post-card-hooks.ts
+msgid "Close comments"
+msgstr "Close comments"
+
+#: src/components/poll-editor.ios.tsx
+#: src/components/poll-editor.tsx
+msgid "Closes"
+msgstr "Closes"
+
+#: src/components/poll-hooks.ts
+msgid "Closes in {days}d {hours}h"
+msgstr "Closes in {days}d {hours}h"
+
+#: src/components/poll-hooks.ts
+msgid "Closes in {hours}h {minutes}m"
+msgstr "Closes in {hours}h {minutes}m"
+
+#: src/components/poll-hooks.ts
+msgid "Closes in {minutes}m {seconds}s"
+msgstr "Closes in {minutes}m {seconds}s"
+
+#: src/components/rich-editor.ts
+msgid "Code block"
+msgstr "Code block"
+
+#: src/app/runs/[runId].tsx
+msgid "Cohort"
+msgstr "Cohort"
+
+#: src/app/runs/[runId].tsx
+msgid "Cohort discussion"
+msgstr "Cohort discussion"
+
+#: src/app/runs/[runId].tsx
+msgid "Cohort not found"
+msgstr "Cohort not found"
+
+#: src/app/courses/[courseId].tsx
+msgid "Cohorts"
+msgstr "Cohorts"
+
+#: src/components/comment-hooks.ts
+#: src/components/saved-hooks.ts
+msgctxt "noun"
+msgid "Comment"
+msgstr "Comment"
+
+#: src/app/admin/moderation.tsx
+msgid "Comment · {time}"
+msgstr "Comment · {time}"
+
+#: src/components/comments.ios.tsx
+#: src/components/comments.tsx
+msgid "Comment deleted"
+msgstr "Comment deleted"
+
+#: src/components/first-steps.tsx
+msgid "Comment on a post"
+msgstr "Comment on a post"
+
+#: src/app/members/[actorId].tsx
+msgid "Commented in {space} · {title} · {when}"
+msgstr "Commented in {space} · {title} · {when}"
+
+#. Profile activity filter
+#: src/app/members/[actorId].tsx
+#: src/components/comments.ios.tsx
+#: src/components/comments.tsx
+#: src/components/saved-hooks.ts
+#: src/components/search.tsx
+msgid "Comments"
+msgstr "Comments"
+
+#: src/app/posts/[postId].tsx
+msgid "Comments are closed. Existing comments stay, but no new ones can be posted."
+msgstr "Comments are closed. Existing comments stay, but no new ones can be posted."
+
+#: src/app/posts/[postId].tsx
+msgid "Comments are hidden from members. Only admins and moderators can see them."
+msgstr "Comments are hidden from members. Only admins and moderators can see them."
+
+#: src/app/communities.tsx
+msgid "Communities"
+msgstr "Communities"
+
+#: src/app/me.tsx
+msgid "Community"
+msgstr "Community"
+
+#: src/app/members/[actorId].tsx
+msgid "Community Agent"
+msgstr "Community Agent"
+
+#: src/app/about.tsx
+msgid "Community not found"
+msgstr "Community not found"
+
+#: src/app/(tabs)/(home)/spaces.tsx
+#: src/app/me.tsx
+#: src/app/rules.tsx
+#: src/app/spaces/[spaceId].tsx
+msgid "Community rules"
+msgstr "Community rules"
+
+#: src/app/admin/community.tsx
+#: src/app/me.tsx
+msgid "Community settings"
+msgstr "Community settings"
+
+#: src/app/events/[eventId].tsx
+msgid "Community time ({zone}) · {communityTime}"
+msgstr "Community time ({zone}) · {communityTime}"
+
+#: src/components/events.tsx
+msgid "Community time {communityTime}"
+msgstr "Community time {communityTime}"
+
+#: src/app/admin/community.tsx
+msgid "Community time zone"
+msgstr "Community time zone"
+
+#: src/app/me.tsx
+msgid "Community time zone and visibility of imported members"
+msgstr "Community time zone and visibility of imported members"
+
+#: src/app/lessons/[lessonId].tsx
+msgid "Complete and continue"
+msgstr "Complete and continue"
+
+#: src/app/lessons/[lessonId].tsx
+msgid "Complete lesson"
+msgstr "Complete lesson"
+
+#: src/components/first-steps.tsx
+msgid "Complete your profile"
+msgstr "Complete your profile"
+
+#: src/app/(tabs)/(home)/courses.tsx
+#: src/app/lessons/[lessonId].tsx
+msgctxt "lesson status"
+msgid "Completed"
+msgstr "Completed"
+
+#: src/components/live-room.tsx
+msgid "Connecting to the live server…"
+msgstr "Connecting to the live server…"
+
+#: src/components/live-room.tsx
+#: src/components/live-stage.tsx
+msgid "Connecting…"
+msgstr "Connecting…"
+
+#: src/components/rich-editor.ts
+msgid "Content"
+msgstr "Content"
+
+#: src/app/login.tsx
+msgid "Continue"
+msgstr "Continue"
+
+#: src/components/social-sign-in.tsx
+msgid "Continue with Apple"
+msgstr "Continue with Apple"
+
+#: src/components/social-sign-in.tsx
+msgid "Continue with Google"
+msgstr "Continue with Google"
+
+#: src/app/courses/[courseId].tsx
+msgid "Continue: {next}"
+msgstr "Continue: {next}"
+
+#: src/app/lessons/[lessonId].tsx
+msgid "Continue: {title}"
+msgstr "Continue: {title}"
+
+#: src/app/messages/[roomId].tsx
+msgid "Conversation not found"
+msgstr "Conversation not found"
+
+#: src/app/messages/[roomId].tsx
+msgid "Conversation settings"
+msgstr "Conversation settings"
+
+#: src/app/settings/profile.tsx
+msgid "Coordinates saved. You'll appear in People nearby."
+msgstr "Coordinates saved. You'll appear in People nearby."
+
+#: src/lib/clipboard.ts
+msgid "Copied"
+msgstr "Copied"
+
+#: src/components/chat.ios.tsx
+#: src/components/chat.tsx
+#: src/components/comment-hooks.ts
+msgid "Copy"
+msgstr "Copy"
+
+#: src/components/post-card-hooks.ts
+msgid "Copy text"
+msgstr "Copy text"
+
+#: src/components/course-activities.tsx
+msgid "Correct answer"
+msgstr "Correct answer"
+
+#: src/lib/clipboard.ts
+msgid "Couldn't copy. Try again."
+msgstr "Couldn't copy. Try again."
+
+#: src/lib/open-file.ts
+msgid "Couldn't download the file. Check your connection and try again."
+msgstr "Couldn't download the file. Check your connection and try again."
+
+#: src/app/courses/[courseId].tsx
+msgid "Couldn't find this course"
+msgstr "Couldn't find this course"
+
+#: src/app/settings/profile.tsx
+msgid "Couldn't get your location. Allow location access and try again."
+msgstr "Couldn't get your location. Allow location access and try again."
+
+#: src/app/pending.tsx
+#: src/components/home-feed.ios.tsx
+#: src/components/ui.tsx
+msgid "Couldn't load this"
+msgstr "Couldn't load this"
+
+#: src/components/list-footer.tsx
+msgid "Couldn't load. Tap to try again."
+msgstr "Couldn't load. Tap to try again."
+
+#: src/components/compose-hooks.ts
+msgid "Couldn't move your pictures to that space, so it stays as it was. Try again."
+msgstr "Couldn't move your pictures to that space, so it stays as it was. Try again."
+
+#: src/lib/calendar.ts
+msgid "Couldn't open your calendar. Try again later."
+msgstr "Couldn't open your calendar. Try again later."
+
+#: src/lib/open-file.ts
+msgid "Couldn't save the file there. Choose another folder."
+msgstr "Couldn't save the file there. Choose another folder."
+
+#: src/app/login.tsx
+msgid "Couldn't send the code. Please try again."
+msgstr "Couldn't send the code. Please try again."
+
+#: src/app/login.tsx
+#: src/components/social-sign-in.tsx
+msgid "Couldn't sign in with that account. Try again."
+msgstr "Couldn't sign in with that account. Try again."
+
+#: src/components/live-room.tsx
+msgid "Couldn't turn on the camera or microphone"
+msgstr "Couldn't turn on the camera or microphone"
+
+#: src/app/courses/[courseId].tsx
+msgid "Course"
+msgstr "Course"
+
+#: src/app/(tabs)/(home)/spaces.tsx
+msgctxt "space type"
+msgid "Course"
+msgstr "Course"
+
+#: src/app/courses/[courseId].tsx
+msgid "Course certificate earned"
+msgstr "Course certificate earned"
+
+#: src/app/(tabs)/(home)/courses.tsx
+#: src/app/courses/[courseId].tsx
+#: src/app/lessons/[lessonId].tsx
+msgid "Course progress"
+msgstr "Course progress"
+
+#: src/app/(tabs)/(home)/courses.tsx
+#: src/components/hub-header.tsx
+msgid "Courses"
+msgstr "Courses"
+
+#: src/app/(tabs)/(home)/courses.tsx
+msgid "Courses appear here once an admin publishes them."
+msgstr "Courses appear here once an admin publishes them."
+
+#: src/components/post-card.ios.tsx
+msgid "Cover of {title}"
+msgstr "Cover of {title}"
+
+#: src/app/login.tsx
+msgid "Create an account"
+msgstr "Create an account"
+
+#: src/app/messages/new.ios.tsx
+msgid "Create group"
+msgstr "Create group"
+
+#: src/app/communities.tsx
+msgid "Current"
+msgstr "Current"
+
+#: src/app/settings/notifications.tsx
+msgid "Daily unread summary"
+msgstr "Daily unread summary"
+
+#: src/lib/theme.ts
+msgid "Dark"
+msgstr "Dark"
+
+#: src/components/event-start.tsx
+msgid "Date"
+msgstr "Date"
+
+#: src/app/(tabs)/(notifications)/notifications.ios.tsx
+#: src/app/(tabs)/(notifications)/notifications.tsx
+#: src/components/chat-outbox.tsx
+#: src/components/chat.ios.tsx
+#: src/components/chat.tsx
+#: src/components/comment-hooks.ts
+#: src/components/comment-outbox.tsx
+#: src/components/post-card-hooks.ts
+#: src/lib/chat-screens.ts
+msgid "Delete"
+msgstr "Delete"
+
+#: src/app/settings/account.tsx
+#: src/app/settings/delete-account.tsx
+msgid "Delete account"
+msgstr "Delete account"
+
+#: src/app/(tabs)/(notifications)/notifications.ios.tsx
+#: src/app/(tabs)/(notifications)/notifications.tsx
+msgid "Delete all read notifications?"
+msgstr "Delete all read notifications?"
+
+#: src/components/comment-hooks.ts
+msgid "Delete as a moderator. This is recorded in the moderation log."
+msgstr "Delete as a moderator. This is recorded in the moderation log."
+
+#: src/lib/discard.ts
+msgid "Delete draft"
+msgstr "Delete draft"
+
+#: src/app/(tabs)/(notifications)/notifications.tsx
+msgid "Delete notification"
+msgstr "Delete notification"
+
+#: src/components/post-card-hooks.ts
+msgid "Delete post"
+msgstr "Delete post"
+
+#: src/app/(tabs)/(notifications)/notifications.ios.tsx
+#: src/app/(tabs)/(notifications)/notifications.tsx
+msgid "Delete read"
+msgstr "Delete read"
+
+#: src/app/(tabs)/(notifications)/notifications.tsx
+msgid "Delete the notification from {from}"
+msgstr "Delete the notification from {from}"
+
+#: src/components/comment-hooks.ts
+msgid "Delete this comment?"
+msgstr "Delete this comment?"
+
+#: src/lib/chat-screens.ts
+msgid "Delete this message?"
+msgstr "Delete this message?"
+
+#: src/components/post-card-hooks.ts
+msgid "Delete this post?"
+msgstr "Delete this post?"
+
+#: src/components/comment-hooks.ts
+msgid "Delete this reply?"
+msgstr "Delete this reply?"
+
+#: src/app/settings/delete-account.tsx
+msgid "Delete your account?"
+msgstr "Delete your account?"
+
+#: src/app/settings/delete-account.tsx
+msgid "Deleting your account cancels your paid subscriptions at once. The period already paid is not refunded."
+msgstr "Deleting your account cancels your paid subscriptions at once. The period already paid is not refunded."
+
+#: src/app/events/[eventId].tsx
+#: src/app/events/new.tsx
+msgid "Details"
+msgstr "Details"
+
+#: src/app/events/new.tsx
+msgid "Details: what you'll talk about, who it's for, what to prepare"
+msgstr "Details: what you'll talk about, who it's for, what to prepare"
+
+#: src/app/login.tsx
+msgid "Didn't get it? Send again"
+msgstr "Didn't get it? Send again"
+
+#: src/components/comments.ios.tsx
+#: src/components/comments.tsx
+msgid "Didn't send: {sendError}. Your text is still here, so you can try again."
+msgstr "Didn't send: {sendError}. Your text is still here, so you can try again."
+
+#: src/app/saved.tsx
+msgctxt "noun"
+msgid "Direct message"
+msgstr "Direct message"
+
+#: src/app/settings/messages.tsx
+msgid "Direct messages unlock at level {level}"
+msgstr "Direct messages unlock at level {level}"
+
+#: src/components/ui.tsx
+#: src/lib/discard.ts
+msgid "Discard"
+msgstr "Discard"
+
+#: src/components/ui.tsx
+msgid "Discard changes?"
+msgstr "Discard changes?"
+
+#: src/app/events/new.tsx
+msgid "Discard this event?"
+msgstr "Discard this event?"
+
+#: src/components/first-steps.tsx
+msgid "Dismiss getting started"
+msgstr "Dismiss getting started"
+
+#: src/components/rich-editor.ts
+msgid "Divider"
+msgstr "Divider"
+
+#: src/components/live-roster.tsx
+msgid "Done"
+msgstr "Done"
+
+#: src/components/file-row.tsx
+msgid "Downloading {percent}"
+msgstr "Downloading {percent}"
+
+#: src/components/post-card-hooks.ts
+msgid "Draft"
+msgstr "Draft"
+
+#: src/components/events.tsx
+msgctxt "event status"
+msgid "Draft"
+msgstr "Draft"
+
+#: src/components/course-activities.tsx
+msgctxt "submission status"
+msgid "Draft"
+msgstr "Draft"
+
+#: src/components/course-activities.tsx
+msgid "Draft saved {savedClock}"
+msgstr "Draft saved {savedClock}"
+
+#: src/app/events/[eventId].tsx
+msgid "Draft: only hosts and admins can see it."
+msgstr "Draft: only hosts and admins can see it."
+
+#: src/components/course-activities.tsx
+msgid "Due {dueText}"
+msgstr "Due {dueText}"
+
+#: src/components/course-activities.tsx
+msgid "Due {dueText} (passed)"
+msgstr "Due {dueText} (passed)"
+
+#: src/app/events/new.tsx
+msgid "Duration"
+msgstr "Duration"
+
+#: src/app/settings/profile.tsx
+msgid "e.g. Indie developer building a budgeting app"
+msgstr "e.g. Indie developer building a budgeting app"
+
+#: src/app/(tabs)/(home)/leaderboard.tsx
+msgid "Each like on your posts and comments earns 1 point. Admins, Agents and members who chose not to appear in the member directory aren't ranked."
+msgstr "Each like on your posts and comments earns 1 point. Admins, Agents and members who chose not to appear in the member directory aren't ranked."
+
+#: src/app/runs/[runId].tsx
+#: src/components/chat.ios.tsx
+#: src/components/chat.tsx
+#: src/components/comment-hooks.ts
+#: src/components/post-card-hooks.ts
+msgid "Edit"
+msgstr "Edit"
+
+#: src/components/course-activities.tsx
+msgid "Edit and resubmit"
+msgstr "Edit and resubmit"
+
+#: src/components/comments.ios.tsx
+#: src/components/comments.tsx
+msgid "Edit comment"
+msgstr "Edit comment"
+
+#: src/components/chat-edit.tsx
+msgid "Edit message"
+msgstr "Edit message"
+
+#: src/app/events/[eventId].tsx
+msgid "Edit on the web"
+msgstr "Edit on the web"
+
+#: src/components/post-card-editor.tsx
+msgid "Edit post"
+msgstr "Edit post"
+
+#: src/app/me.tsx
+#: src/app/members/[actorId].tsx
+#: src/app/settings/profile.tsx
+msgid "Edit profile"
+msgstr "Edit profile"
+
+#: src/components/course-activities.tsx
+msgid "Edit submission"
+msgstr "Edit submission"
+
+#: src/components/chat.ios.tsx
+#: src/components/chat.tsx
+#: src/components/comments.ios.tsx
+#: src/components/comments.tsx
+msgctxt "message"
+msgid "Edited"
+msgstr "Edited"
+
+#. Notification channel
+#: src/app/login.tsx
+#: src/app/pending.tsx
+#: src/app/settings/notifications.tsx
+msgid "Email"
+msgstr "Email"
+
+#: src/app/login.tsx
+msgid "Email code"
+msgstr "Email code"
+
+#: src/app/settings/notifications.tsx
+msgid "Email digests"
+msgstr "Email digests"
+
+#: src/components/live-room.tsx
+msgctxt "live"
+msgid "End"
+msgstr "End"
+
+#: src/components/live-entry.tsx
+#: src/components/live-room.tsx
+msgid "End live"
+msgstr "End live"
+
+#: src/components/live-entry.tsx
+#: src/components/live-room.tsx
+msgid "End this live session?"
+msgstr "End this live session?"
+
+#: src/app/(tabs)/(search)/search.tsx
+msgctxt "event time filter"
+msgid "Ended"
+msgstr "Ended"
+
+#: src/app/settings/subscriptions.tsx
+msgid "Ended on {date}"
+msgstr "Ended on {date}"
+
+#: src/app/settings/subscriptions.tsx
+msgid "Ends on {date}"
+msgstr "Ends on {date}"
+
+#: src/app/runs/[runId].tsx
+msgid "Enroll"
+msgstr "Enroll"
+
+#: src/app/runs/[runId].tsx
+msgid "Enroll in this cohort"
+msgstr "Enroll in this cohort"
+
+#: src/components/course-activities.tsx
+msgid "Enroll in this course to take the quiz."
+msgstr "Enroll in this course to take the quiz."
+
+#: src/components/rich-editor.ts
+msgid "Enter a link address"
+msgstr "Enter a link address"
+
+#: src/components/event-start.tsx
+msgid "Enter a time like 19:30"
+msgstr "Enter a time like 19:30"
+
+#: src/lib/communities.ts
+msgid "Enter an invite code or a community link"
+msgstr "Enter an invite code or a community link"
+
+#: src/app/communities.tsx
+msgid "Enter an invite code or invite link, or a community's link or handle."
+msgstr "Enter an invite code or invite link, or a community's link or handle."
+
+#: src/app/about.tsx
+msgid "Enter community"
+msgstr "Enter community"
+
+#: src/app/welcome.tsx
+msgid "Enter the community"
+msgstr "Enter the community"
+
+#: src/app/events/[eventId].tsx
+#: src/components/saved-hooks.ts
+msgid "Event"
+msgstr "Event"
+
+#: src/components/live-room.tsx
+msgctxt "fallback title"
+msgid "Event"
+msgstr "Event"
+
+#: src/app/events/[eventId].tsx
+msgid "Event canceled. People who signed up will be notified."
+msgstr "Event canceled. People who signed up will be notified."
+
+#: src/app/events/new.tsx
+msgid "Event name"
+msgstr "Event name"
+
+#: src/app/events/new.tsx
+msgid "Event name, e.g. Thursday online book club"
+msgstr "Event name, e.g. Thursday online book club"
+
+#: src/app/admin/community.tsx
+msgid "Event pages show the community's time next to each member's own time zone."
+msgstr "Event pages show the community's time next to each member's own time zone."
+
+#: src/app/settings/profile.tsx
+msgid "Event times and reminders use this time zone. The language is what the app shows you."
+msgstr "Event times and reminders use this time zone. The language is what the app shows you."
+
+#: src/components/events.tsx
+#: src/components/hub-header.tsx
+#: src/components/saved-hooks.ts
+#: src/components/search.tsx
+msgid "Events"
+msgstr "Events"
+
+#: src/app/(tabs)/(home)/spaces.tsx
+msgctxt "space type"
+msgid "Events"
+msgstr "Events"
+
+#: src/components/live-entry.tsx
+#: src/components/live-room.tsx
+msgid "Everyone will be removed from the live room."
+msgstr "Everyone will be removed from the live room."
+
+#. A post summary quoted from the text, not written by AI
+#: src/components/post-card-hooks.ts
+msgid "Excerpt"
+msgstr "Excerpt"
+
+#: src/components/post-card-hooks.ts
+msgid "Existing comments stay, but no one can add new ones"
+msgstr "Existing comments stay, but no one can add new ones"
+
+#: src/app/settings/subscriptions.tsx
+msgctxt "subscription status"
+msgid "Expired"
+msgstr "Expired"
+
+#: src/components/course-activities.tsx
+msgid "Explanation: {explanation}"
+msgstr "Explanation: {explanation}"
+
+#: src/components/hub-header.tsx
+msgid "Feed"
+msgstr "Feed"
+
+#: src/components/course-activities.tsx
+msgid "Feedback · {author}"
+msgstr "Feedback · {author}"
+
+#: src/components/course-activities.tsx
+msgid "Feedback · {author} (drafted by {drafter})"
+msgstr "Feedback · {author} (drafted by {drafter})"
+
+#: src/app/runs/[runId].tsx
+msgid "Fill in"
+msgstr "Fill in"
+
+#: src/app/settings/profile.tsx
+msgid "Filled in by an admin"
+msgstr "Filled in by an admin"
+
+#: src/app/welcome.tsx
+msgid "Finish the sentence in your own words, then post it."
+msgstr "Finish the sentence in your own words, then post it."
+
+#: src/components/live-stage.tsx
+msgid "Flip"
+msgstr "Flip"
+
+#: src/components/members.tsx
+msgid "Follow"
+msgstr "Follow"
+
+#: src/components/comments.ios.tsx
+#: src/components/comments.tsx
+msgid "Follow {name}"
+msgstr "Follow {name}"
+
+#: src/app/settings/language.tsx
+#: src/app/settings/profile.tsx
+msgid "Follow community ({communityLanguage})"
+msgstr "Follow community ({communityLanguage})"
+
+#: src/app/settings/profile.tsx
+msgid "Follow device ({zone})"
+msgstr "Follow device ({zone})"
+
+#: src/components/post-card-hooks.ts
+msgid "Follow post"
+msgstr "Follow post"
+
+#: src/app/messages/[roomId].tsx
+msgid "Follow thread"
+msgstr "Follow thread"
+
+#: src/components/comments.ios.tsx
+#: src/components/comments.tsx
+#: src/components/members.tsx
+msgid "Following"
+msgstr "Following"
+
+#: src/app/members/[actorId].tsx
+msgid "Following {following}"
+msgstr "Following {following}"
+
+#: src/app/messages/[roomId].tsx
+msgid "Following the thread. New replies will show up in Threads."
+msgstr "Following the thread. New replies will show up in Threads."
+
+#: src/app/admin/moderation.tsx
+msgid "For example: please add an introduction before reapplying"
+msgstr "For example: please add an introduction before reapplying"
+
+#: src/app/events/new.tsx
+msgid "For example: Thursday online book club"
+msgstr "For example: Thursday online book club"
+
+#: src/app/assistant.ios.tsx
+#: src/app/assistant.tsx
+msgid "For example: where can I download the template from lesson 3?"
+msgstr "For example: where can I download the template from lesson 3?"
+
+#: src/components/events.tsx
+msgid "From someone you blocked"
+msgstr "From someone you blocked"
+
+#: src/components/post-card-hooks.ts
+msgid "From the post"
+msgstr "From the post"
+
+#: src/app/events/[eventId].tsx
+msgid "Full"
+msgstr "Full"
+
+#: src/components/events.tsx
+msgctxt "event"
+msgid "Full"
+msgstr "Full"
+
+#: src/app/events/[eventId].tsx
+msgid "Full. You can join the waitlist."
+msgstr "Full. You can join the waitlist."
+
+#: src/components/post-card-hooks.ts
+msgid "Get notified about new comments"
+msgstr "Get notified about new comments"
+
+#: src/components/first-steps.tsx
+msgid "Getting started"
+msgstr "Getting started"
+
+#: src/components/rsvp-hooks.ts
+msgid "Give up your spot?"
+msgstr "Give up your spot?"
+
+#: src/app/events/live.tsx
+#: src/app/me.tsx
+#: src/components/community-hub.tsx
+#: src/components/live-entry.tsx
+#: src/components/live-room.tsx
+msgid "Go live"
+msgstr "Go live"
+
+#: src/components/events.tsx
+msgctxt "rsvp"
+msgid "Going"
+msgstr "Going"
+
+#: src/app/messages/new.ios.tsx
+#: src/app/messages/new.tsx
+msgid "Group chat name (optional)"
+msgstr "Group chat name (optional)"
+
+#: src/components/live-roster.tsx
+#: src/components/live-stage.tsx
+msgid "Guest"
+msgstr "Guest"
+
+#: src/lib/assistant.ts
+msgid "Handed off to a person"
+msgstr "Handed off to a person"
+
+#: src/app/admin/moderation.tsx
+msgid "Handle reports, the moderation log and rule settings on the Moderation page on the web."
+msgstr "Handle reports, the moderation log and rule settings on the Moderation page on the web."
+
+#: src/app/spaces/[spaceId].tsx
+msgid "Have a look around. Join to post and comment."
+msgstr "Have a look around. Join to post and comment."
+
+#. Chip for a heading the mobile editor cannot show
+#: src/components/format-bar.ios.tsx
+#: src/components/format-bar.tsx
+#: src/components/rich-editor.ts
+msgid "Heading"
+msgstr "Heading"
+
+#: src/components/format-bar.ios.tsx
+#: src/components/format-bar.tsx
+msgid "Heading style"
+msgstr "Heading style"
+
+#: src/app/settings/profile.tsx
+msgid "Headline"
+msgstr "Headline"
+
+#: src/app/assistant.ios.tsx
+#: src/app/assistant.tsx
+msgid "Helpful"
+msgstr "Helpful"
+
+#: src/app/(tabs)/(search)/search.tsx
+msgid "Here's the most relevant content in the community:"
+msgstr "Here's the most relevant content in the community:"
+
+#: src/app/welcome.tsx
+msgid "Hi everyone, I'm {name}"
+msgstr "Hi everyone, I'm {name}"
+
+#: src/app/welcome.tsx
+msgid "Hi! I'm {myName}, I just joined. Nice to meet you."
+msgstr "Hi! I'm {myName}, I just joined. Nice to meet you."
+
+#: src/app/admin/community.tsx
+msgid "Hidden because visibility is unknown"
+msgstr "Hidden because visibility is unknown"
+
+#: src/app/members/[actorId].tsx
+msgid "Hidden from the member directory"
+msgstr "Hidden from the member directory"
+
+#: src/app/assistant.ios.tsx
+#: src/app/assistant.tsx
+msgid "History"
+msgstr "History"
+
+#: src/components/app-tabs.android.tsx
+#: src/components/app-tabs.tsx
+#: src/components/app-tabs.web.tsx
+msgid "Home"
+msgstr "Home"
+
+#: src/components/live-roster.tsx
+#: src/components/live-stage.tsx
+msgid "Host"
+msgstr "Host"
+
+#: src/components/events.tsx
+msgid "Hosted by {host}"
+msgstr "Hosted by {host}"
+
+#: src/app/events/[eventId].tsx
+msgid "Hosts"
+msgstr "Hosts"
+
+#: src/app/assistant.ios.tsx
+msgid "Human reply"
+msgstr "Human reply"
+
+#: src/components/comment-hooks.ts
+msgid "If it has replies, it will show \"Comment deleted.\""
+msgstr "If it has replies, it will show \"Comment deleted.\""
+
+#: src/components/rich-editor.ts
+#: src/components/rich-text.tsx
+msgid "Image"
+msgstr "Image"
+
+#: src/app/(tabs)/(home)/spaces.tsx
+msgctxt "space type"
+msgid "Images"
+msgstr "Images"
+
+#: src/app/admin/community.tsx
+msgid "Imported members"
+msgstr "Imported members"
+
+#: src/app/admin/community.tsx
+msgid "Imported members are hidden at first if the import didn't say whether they were listed in the member directory. Once visible they are still marked \"Unclaimed\"; after claiming their accounts they can decide for themselves."
+msgstr "Imported members are hidden at first if the import didn't say whether they were listed in the member directory. Once visible they are still marked \"Unclaimed\"; after claiming their accounts they can decide for themselves."
+
+#. Notification channel
+#: src/app/settings/notifications.tsx
+msgid "In app"
+msgstr "In app"
+
+#: src/components/events.tsx
+msgid "In person"
+msgstr "In person"
+
+#: src/app/events/new.tsx
+msgctxt "event place"
+msgid "In person"
+msgstr "In person"
+
+#: src/app/settings/subscriptions.tsx
+msgctxt "subscription status"
+msgid "Incomplete"
+msgstr "Incomplete"
+
+#: src/components/format-bar.ios.tsx
+#: src/components/format-bar.tsx
+msgid "Insert picture"
+msgstr "Insert picture"
+
+#: src/components/course-activities.tsx
+msgid "Instructor preview: your answers don't count toward student stats."
+msgstr "Instructor preview: your answers don't count toward student stats."
+
+#: src/app/welcome.tsx
+msgid "Introduce yourself"
+msgstr "Introduce yourself"
+
+#: src/app/welcome.tsx
+msgid "Introduction"
+msgstr "Introduction"
+
+#: src/app/communities.tsx
+msgid "Invite code or community link"
+msgstr "Invite code or community link"
+
+#: src/app/communities.tsx
+msgid "Invite code or link"
+msgstr "Invite code or link"
+
+#: src/app/(tabs)/(home)/members.tsx
+msgid "Invite friends to join and they'll show up here."
+msgstr "Invite friends to join and they'll show up here."
+
+#: src/app/about.tsx
+#: src/app/pending.tsx
+msgid "Invite only"
+msgstr "Invite only"
+
+#: src/components/live-roster.tsx
+msgid "Invite to stage"
+msgstr "Invite to stage"
+
+#: src/app/runs/[runId].tsx
+msgid "It may have been deleted, or it's only visible to people who were invited."
+msgstr "It may have been deleted, or it's only visible to people who were invited."
+
+#: src/app/spaces/[spaceId].tsx
+msgid "It may have been deleted, or you don't have permission to see it."
+msgstr "It may have been deleted, or you don't have permission to see it."
+
+#: src/app/lessons/[lessonId].tsx
+msgid "It may have been deleted, or you haven't joined this course yet."
+msgstr "It may have been deleted, or you haven't joined this course yet."
+
+#: src/app/posts/[postId].tsx
+msgid "It may have been deleted."
+msgstr "It may have been deleted."
+
+#: src/components/format-bar.ios.tsx
+#: src/components/format-bar.tsx
+msgid "Italic"
+msgstr "Italic"
+
+#: src/components/live-entry.tsx
+msgctxt "live"
+msgid "Join"
+msgstr "Join"
+
+#: src/app/(tabs)/(home)/spaces.tsx
+msgctxt "verb"
+msgid "Join"
+msgstr "Join"
+
+#: src/app/spaces/[spaceId].tsx
+msgid "Join {group} for free"
+msgstr "Join {group} for free"
+
+#: src/app/communities.tsx
+msgid "Join a community"
+msgstr "Join a community"
+
+#: src/app/about.tsx
+msgid "Join community"
+msgstr "Join community"
+
+#. Button: join a free access group, which opens its spaces
+#: src/app/spaces/[spaceId].tsx
+msgid "Join free"
+msgstr "Join free"
+
+#: src/components/live-entry.tsx
+msgid "Join live"
+msgstr "Join live"
+
+#: src/app/admin/moderation.tsx
+msgid "Join request approved"
+msgstr "Join request approved"
+
+#: src/app/admin/moderation.tsx
+msgid "Join request rejected"
+msgstr "Join request rejected"
+
+#. Moderation tab
+#: src/app/admin/moderation.tsx
+msgid "Join requests"
+msgstr "Join requests"
+
+#: src/app/spaces/[spaceId].tsx
+msgid "Join space"
+msgstr "Join space"
+
+#: src/components/home-feed.ios.tsx
+#: src/components/home-feed.tsx
+msgid "Join spaces you're interested in, or write the first post. Everyone's activity will show up here."
+msgstr "Join spaces you're interested in, or write the first post. Everyone's activity will show up here."
+
+#: src/app/posts/[postId].tsx
+msgid "Join the space to see it. You can find it in the space list and ask to join."
+msgstr "Join the space to see it. You can find it in the space list and ask to join."
+
+#: src/app/messages/[roomId].tsx
+msgid "Join the space to send messages"
+msgstr "Join the space to send messages"
+
+#: src/app/runs/[runId].tsx
+msgid "Join the waitlist"
+msgstr "Join the waitlist"
+
+#: src/app/communities.tsx
+msgid "Join this community"
+msgstr "Join this community"
+
+#: src/app/spaces/[spaceId].tsx
+msgid "Join to see the chat and send messages."
+msgstr "Join to see the chat and send messages."
+
+#: src/app/spaces/[spaceId].tsx
+msgid "Join to see the discussion. The admins will see why you want to join."
+msgstr "Join to see the discussion. The admins will see why you want to join."
+
+#: src/app/events/[eventId].tsx
+#: src/components/events.tsx
+msgid "Join waitlist"
+msgstr "Join waitlist"
+
+#: src/app/(tabs)/(home)/spaces.tsx
+msgid "Joined"
+msgstr "Joined"
+
+#: src/app/spaces/[spaceId].tsx
+msgctxt "space membership status"
+msgid "Joined"
+msgstr "Joined"
+
+#: src/app/(tabs)/(home)/members.tsx
+#: src/app/members/[actorId].tsx
+msgid "Joined {joined}"
+msgstr "Joined {joined}"
+
+#: src/app/communities.tsx
+msgid "Joining…"
+msgstr "Joining…"
+
+#: src/app/(tabs)/(search)/search.tsx
+msgid "Keep asking"
+msgstr "Keep asking"
+
+#: src/lib/discard.ts
+msgid "Keep draft"
+msgstr "Keep draft"
+
+#: src/components/ui.tsx
+#: src/lib/discard.ts
+msgid "Keep editing"
+msgstr "Keep editing"
+
+#: src/components/rsvp-hooks.ts
+msgid "Keep my spot"
+msgstr "Keep my spot"
+
+#: src/lib/discard.ts
+msgid "Keep this draft?"
+msgstr "Keep this draft?"
+
+#: src/app/login.tsx
+#: src/app/me.tsx
+#: src/app/settings/language.tsx
+#: src/app/settings/profile.tsx
+msgid "Language"
+msgstr "Language"
+
+#: src/components/format-bar.ios.tsx
+#: src/components/format-bar.tsx
+msgid "Large heading"
+msgstr "Large heading"
+
+#: src/components/post-action-row.tsx
+msgid "last comment {when}"
+msgstr "last comment {when}"
+
+#: src/components/course-activities.tsx
+msgctxt "submission"
+msgid "Late"
+msgstr "Late"
+
+#: src/components/comments.ios.tsx
+#: src/components/comments.tsx
+#: src/lib/home-feed.ts
+msgid "Latest"
+msgstr "Latest"
+
+#: src/app/(tabs)/(search)/search.tsx
+msgctxt "search sort"
+msgid "Latest"
+msgstr "Latest"
+
+#: src/components/hub-header.tsx
+msgid "Leaderboard"
+msgstr "Leaderboard"
+
+#: src/app/messages/[roomId].tsx
+#: src/lib/chat-screens.ts
+msgid "Leave"
+msgstr "Leave"
+
+#: src/app/(tabs)/(messages)/messages.ios.tsx
+msgctxt "leave group swipe action"
+msgid "Leave"
+msgstr "Leave"
+
+#: src/components/live-stage.tsx
+msgctxt "live room"
+msgid "Leave"
+msgstr "Leave"
+
+#: src/app/assistant.ios.tsx
+#: src/app/assistant.tsx
+msgid "Leave a message for the person in charge…"
+msgstr "Leave a message for the person in charge…"
+
+#: src/lib/live-guard.ts
+msgid "Leave and open"
+msgstr "Leave and open"
+
+#: src/app/(tabs)/(messages)/messages.ios.tsx
+msgid "Leave group"
+msgstr "Leave group"
+
+#: src/app/messages/[roomId].tsx
+msgid "Leave group chat"
+msgstr "Leave group chat"
+
+#: src/components/live-room.tsx
+msgid "Leave live"
+msgstr "Leave live"
+
+#: src/lib/live-guard.ts
+msgid "Leave the live room?"
+msgstr "Leave the live room?"
+
+#: src/app/runs/[runId].tsx
+msgid "Leave the waitlist"
+msgstr "Leave the waitlist"
+
+#: src/app/runs/[runId].tsx
+#: src/components/rsvp-hooks.ts
+msgid "Leave the waitlist?"
+msgstr "Leave the waitlist?"
+
+#: src/app/runs/[runId].tsx
+msgid "Leave this cohort"
+msgstr "Leave this cohort"
+
+#: src/app/runs/[runId].tsx
+msgid "Leave this cohort?"
+msgstr "Leave this cohort?"
+
+#: src/app/messages/[roomId].tsx
+msgid "Leave this group chat?"
+msgstr "Leave this group chat?"
+
+#: src/lib/chat-screens.ts
+msgid "Leave this group?"
+msgstr "Leave this group?"
+
+#: src/app/events/[eventId].tsx
+#: src/components/rsvp-hooks.ts
+msgid "Leave waitlist"
+msgstr "Leave waitlist"
+
+#: src/app/lessons/[lessonId].tsx
+#: src/components/saved-hooks.ts
+msgid "Lesson"
+msgstr "Lesson"
+
+#: src/app/lessons/[lessonId].tsx
+msgid "Lesson {number} of {total}"
+msgstr "Lesson {number} of {total}"
+
+#: src/app/lessons/[lessonId].tsx
+msgid "Lesson not found"
+msgstr "Lesson not found"
+
+#: src/components/lesson-video.tsx
+msgid "Lesson video"
+msgstr "Lesson video"
+
+#: src/components/saved-hooks.ts
+#: src/components/search.tsx
+msgid "Lessons"
+msgstr "Lessons"
+
+#: src/app/settings/messages.tsx
+msgid "Let Agents message me first"
+msgstr "Let Agents message me first"
+
+#: src/components/actor.tsx
+#: src/components/members.tsx
+msgid "Level {level}"
+msgstr "Level {level}"
+
+#: src/app/members/[actorId].tsx
+msgid "Level {number}"
+msgstr "Level {number}"
+
+#: src/app/(tabs)/(home)/leaderboard.tsx
+msgid "Levels"
+msgstr "Levels"
+
+#: src/lib/theme.ts
+msgid "Light"
+msgstr "Light"
+
+#: src/components/post-action-row.tsx
+msgid "Like"
+msgstr "Like"
+
+#: src/components/format-bar.ios.tsx
+#: src/components/format-bar.tsx
+#: src/components/rich-editor.ts
+msgid "Link"
+msgstr "Link"
+
+#: src/components/format-bar.tsx
+msgid "Link address"
+msgstr "Link address"
+
+#: src/lib/share.ts
+msgid "Link copied"
+msgstr "Link copied"
+
+#: src/app/events/new.tsx
+msgid "Links must start with http:// or https://"
+msgstr "Links must start with http:// or https://"
+
+#: src/components/rich-editor.ts
+msgid "List"
+msgstr "List"
+
+#: src/app/(tabs)/(home)/events.tsx
+msgid "List view"
+msgstr "List view"
+
+#: src/components/live-entry.tsx
+msgctxt "section"
+msgid "Live"
+msgstr "Live"
+
+#: src/components/live-entry.tsx
+#: src/lib/live-session.ts
+msgid "Live · {count}/{max} people"
+msgstr "Live · {count}/{max} people"
+
+#: src/lib/live-session.ts
+msgid "Live ended"
+msgstr "Live ended"
+
+#: src/app/events/live.tsx
+msgid "Live rooms start from events: create an event in an events space first, then its hosts can go live here."
+msgstr "Live rooms start from events: create an event in an events space first, then its hosts can go live here."
+
+#: src/app/(tabs)/(search)/search.tsx
+msgid "Load more"
+msgstr "Load more"
+
+#: src/components/comments.ios.tsx
+#: src/components/comments.tsx
+msgid "Load more comments"
+msgstr "Load more comments"
+
+#: src/components/rich-input.tsx
+#: src/components/ui.tsx
+msgid "Loading"
+msgstr "Loading"
+
+#: src/components/lesson-video.tsx
+msgid "Loading video…"
+msgstr "Loading video…"
+
+#: src/app/admin/community.tsx
+msgid "Loading…"
+msgstr "Loading…"
+
+#: src/components/events.tsx
+msgid "Location TBD"
+msgstr "Location TBD"
+
+#: src/components/chat.tsx
+msgid "Long press for more actions"
+msgstr "Long press for more actions"
+
+#: src/app/saved.tsx
+msgid "Long-press a chat message and choose \"Save\", so important words don't get buried in the chat."
+msgstr "Long-press a chat message and choose \"Save\", so important words don't get buried in the chat."
+
+#: src/app/messages/threads.tsx
+msgid "Long-press a message and choose \"Reply in thread\" to start one. Threads you join, are mentioned in or follow show up here."
+msgstr "Long-press a message and choose \"Reply in thread\" to start one. Threads you join, are mentioned in or follow show up here."
+
+#: src/app/welcome.tsx
+msgid "Look around first"
+msgstr "Look around first"
+
+#: src/app/admin/community.tsx
+msgid "Make all these imported members visible?"
+msgstr "Make all these imported members visible?"
+
+#: src/app/admin/community.tsx
+msgid "Make all visible"
+msgstr "Make all visible"
+
+#: src/app/settings/delete-account.tsx
+msgid "Make someone else an admin of {communities} before you delete your account."
+msgstr "Make someone else an admin of {communities} before you delete your account."
+
+#: src/app/(tabs)/(notifications)/notifications.ios.tsx
+#: src/app/(tabs)/(notifications)/notifications.tsx
+#: src/app/messages/[roomId].tsx
+msgid "Mark all as read"
+msgstr "Mark all as read"
+
+#: src/components/first-steps.tsx
+msgid "Mark as done"
+msgstr "Mark as done"
+
+#: src/components/first-steps.tsx
+msgid "Mark as not done"
+msgstr "Mark as not done"
+
+#: src/app/(tabs)/(messages)/messages.ios.tsx
+#: src/app/(tabs)/(notifications)/notifications.ios.tsx
+msgid "Mark as read"
+msgstr "Mark as read"
+
+#: src/components/chat.ios.tsx
+#: src/components/chat.tsx
+msgid "Mark as unread"
+msgstr "Mark as unread"
+
+#: src/lib/chat-screens.ts
+msgid "Marked as unread"
+msgstr "Marked as unread"
+
+#: src/app/admin/moderation.tsx
+msgid "Matched: {words}"
+msgstr "Matched: {words}"
+
+#. Title of the member's own tab: profile, saved items, settings
+#: src/app/me.tsx
+#: src/components/community-hub.tsx
+#: src/components/tab-stack.android.tsx
+#: src/components/tab-stack.tsx
+msgid "Me"
+msgstr "Me"
+
+#: src/app/events/new.tsx
+msgid "Meeting link"
+msgstr "Meeting link"
+
+#: src/app/events/new.tsx
+msgid "Meeting link (visible after RSVP)"
+msgstr "Meeting link (visible after RSVP)"
+
+#: src/app/members/[actorId].tsx
+#: src/lib/communities.ts
+msgid "Member"
+msgstr "Member"
+
+#: src/app/members/[actorId].tsx
+msgid "Member not found"
+msgstr "Member not found"
+
+#: src/components/hub-header.tsx
+#: src/components/search.tsx
+msgid "Members"
+msgstr "Members"
+
+#: src/components/poll-editor.ios.tsx
+#: src/components/poll-editor.tsx
+msgid "Members can see results"
+msgstr "Members can see results"
+
+#: src/app/spaces/[spaceId].tsx
+msgid "Members of {group} can open this space. Joining is free and opens it right away."
+msgstr "Members of {group} can open this space. Joining is free and opens it right away."
+
+#: src/app/(tabs)/(home)/members.tsx
+msgid "Members show up here once they add their location to their profile."
+msgstr "Members show up here once they add their location to their profile."
+
+#: src/components/mention-list.tsx
+msgid "Mention {name}"
+msgstr "Mention {name}"
+
+#: src/components/format-bar.ios.tsx
+#: src/components/format-bar.tsx
+#: src/components/mention-list.tsx
+msgid "Mention a member"
+msgstr "Mention a member"
+
+#: src/components/saved-hooks.ts
+msgid "Message"
+msgstr "Message"
+
+#: src/app/messages/new.ios.tsx
+#: src/components/members.tsx
+msgctxt "verb"
+msgid "Message"
+msgstr "Message"
+
+#: src/app/messages/new.ios.tsx
+#: src/app/messages/new.tsx
+msgid "Message {first}"
+msgstr "Message {first}"
+
+#: src/components/chat.tsx
+msgid "Message actions"
+msgstr "Message actions"
+
+#: src/components/chat-threads.tsx
+#: src/components/chat.ios.tsx
+#: src/components/chat.tsx
+msgid "Message deleted"
+msgstr "Message deleted"
+
+#: src/components/chat.ios.tsx
+#: src/components/chat.tsx
+msgid "Message from {author}"
+msgstr "Message from {author}"
+
+#: src/app/(tabs)/(home)/leaderboard.tsx
+msgid "Message other members"
+msgstr "Message other members"
+
+#: src/components/chat-edit.tsx
+msgid "Message text"
+msgstr "Message text"
+
+#: src/app/(tabs)/(messages)/_layout.tsx
+#: src/app/messages/[roomId].tsx
+#: src/components/app-tabs.android.tsx
+#: src/components/app-tabs.tsx
+#: src/components/app-tabs.web.tsx
+#: src/components/saved-hooks.ts
+#: src/components/search.tsx
+msgid "Messages"
+msgstr "Messages"
+
+#: src/app/me.tsx
+#: src/app/settings/messages.tsx
+msgid "Messages and blocking"
+msgstr "Messages and blocking"
+
+#: src/app/messages/[roomId].tsx
+msgid "Messages and blocking settings"
+msgstr "Messages and blocking settings"
+
+#: src/components/members.tsx
+msgid "Messaging unlocks at level {minLevel}"
+msgstr "Messaging unlocks at level {minLevel}"
+
+#: src/app/admin/moderation.tsx
+msgid "Moderation queue"
+msgstr "Moderation queue"
+
+#: src/app/members/[actorId].tsx
+#: src/lib/communities.ts
+msgid "Moderator"
+msgstr "Moderator"
+
+#: src/app/settings/subscriptions.tsx
+msgid "Monthly"
+msgstr "Monthly"
+
+#: src/app/(tabs)/(messages)/messages.ios.tsx
+#: src/app/(tabs)/(messages)/messages.tsx
+#: src/app/(tabs)/(notifications)/notifications.ios.tsx
+#: src/app/(tabs)/(notifications)/notifications.tsx
+#: src/components/more-menu.android.tsx
+#: src/components/more-menu.ios.tsx
+#: src/components/more-menu.tsx
+msgid "More"
+msgstr "More"
+
+#: src/app/(tabs)/(messages)/messages.tsx
+msgid "More actions for {name}"
+msgstr "More actions for {name}"
+
+#: src/app/(tabs)/(notifications)/notifications.tsx
+msgid "More actions for the notification from {from}"
+msgstr "More actions for the notification from {from}"
+
+#: src/app/(tabs)/(notifications)/notifications.tsx
+msgid "More actions for this notification"
+msgstr "More actions for this notification"
+
+#: src/app/(tabs)/(search)/search.tsx
+msgid "Most relevant"
+msgstr "Most relevant"
+
+#: src/components/compose-screen.ios.tsx
+#: src/components/compose-screen.tsx
+msgid "Moving your pictures…"
+msgstr "Moving your pictures…"
+
+#: src/app/(tabs)/(messages)/messages.ios.tsx
+#: src/app/(tabs)/(messages)/messages.tsx
+#: src/components/live-stage.tsx
+msgid "Mute"
+msgstr "Mute"
+
+#: src/app/(tabs)/(messages)/messages.ios.tsx
+#: src/app/(tabs)/(messages)/messages.tsx
+msgid "Muted"
+msgstr "Muted"
+
+#: src/app/(tabs)/(home)/courses.tsx
+msgid "My cohorts"
+msgstr "My cohorts"
+
+#: src/app/(tabs)/(home)/courses.tsx
+msgid "My courses"
+msgstr "My courses"
+
+#: src/components/events.tsx
+msgid "My events"
+msgstr "My events"
+
+#: src/app/settings/profile.tsx
+msgid "My location"
+msgstr "My location"
+
+#: src/app/me.tsx
+msgid "My profile"
+msgstr "My profile"
+
+#: src/app/runs/[runId].tsx
+msgid "My status: {statusLabel}"
+msgstr "My status: {statusLabel}"
+
+#: src/components/course-activities.tsx
+msgid "My submission"
+msgstr "My submission"
+
+#: src/app/login.tsx
+#: src/app/settings/profile.tsx
+msgid "Name"
+msgstr "Name"
+
+#: src/app/(tabs)/(home)/members.tsx
+msgid "Nearby"
+msgstr "Nearby"
+
+#: src/app/communities.tsx
+#: src/components/unread.tsx
+msgid "New activity"
+msgstr "New activity"
+
+#: src/app/assistant.ios.tsx
+#: src/app/assistant.tsx
+msgid "New chat"
+msgstr "New chat"
+
+#: src/app/(tabs)/(home)/events.tsx
+#: src/app/events/new.tsx
+#: src/app/spaces/[spaceId].tsx
+#: src/components/hub-header.tsx
+msgid "New event"
+msgstr "New event"
+
+#: src/app/(tabs)/(messages)/messages.ios.tsx
+#: src/app/(tabs)/(messages)/messages.tsx
+#: src/app/messages/new.ios.tsx
+#: src/app/messages/new.tsx
+msgid "New message"
+msgstr "New message"
+
+#: src/components/compose-screen.ios.tsx
+#: src/components/compose-screen.tsx
+#: src/components/hub-header.tsx
+#: src/components/post-fab.tsx
+msgid "New post"
+msgstr "New post"
+
+#: src/app/settings/notifications.tsx
+msgid "New posts in spaces · All spaces"
+msgstr "New posts in spaces · All spaces"
+
+#: src/app/spaces/[spaceId].tsx
+msgid "New posts will show up here."
+msgstr "New posts will show up here."
+
+#: src/app/lessons/[lessonId].tsx
+msgid "Next course: {name}"
+msgstr "Next course: {name}"
+
+#: src/app/lessons/[lessonId].tsx
+msgid "Next lesson"
+msgstr "Next lesson"
+
+#: src/app/(tabs)/(home)/courses.tsx
+msgid "Next lesson · {number} of {total}"
+msgstr "Next lesson · {number} of {total}"
+
+#: src/components/event-calendar.tsx
+msgid "Next month"
+msgstr "Next month"
+
+#: src/components/live-room.tsx
+msgid "No camera or microphone access, so you can't go live. Allow Terminus to use the camera and microphone in Settings."
+msgstr "No camera or microphone access, so you can't go live. Allow Terminus to use the camera and microphone in Settings."
+
+#: src/app/assistant.ios.tsx
+#: src/app/assistant.tsx
+msgid "No chats yet."
+msgstr "No chats yet."
+
+#: src/components/comments.ios.tsx
+#: src/components/comments.tsx
+msgid "No comments yet. Be the first to say something."
+msgstr "No comments yet. Be the first to say something."
+
+#: src/app/members/[actorId].tsx
+msgid "No comments you can see yet"
+msgstr "No comments you can see yet"
+
+#: src/app/rules.tsx
+msgid "No community rules yet. Edit them on the Community rules page on the web."
+msgstr "No community rules yet. Edit them on the Community rules page on the web."
+
+#: src/components/network-banner.tsx
+msgid "No connection. Showing saved content."
+msgstr "No connection. Showing saved content."
+
+#: src/app/admin/moderation.tsx
+msgid "No content waiting for review"
+msgstr "No content waiting for review"
+
+#: src/app/(tabs)/(messages)/messages.ios.tsx
+msgid "No conversations found"
+msgstr "No conversations found"
+
+#: src/app/(tabs)/(messages)/messages.ios.tsx
+#: src/app/(tabs)/(messages)/messages.tsx
+msgid "No conversations yet"
+msgstr "No conversations yet"
+
+#: src/app/(tabs)/(home)/courses.tsx
+msgid "No courses yet"
+msgstr "No courses yet"
+
+#: src/components/poll-editor.ios.tsx
+#: src/components/poll-editor.tsx
+msgid "No deadline"
+msgstr "No deadline"
+
+#: src/components/event-calendar.tsx
+msgid "No events"
+msgstr "No events"
+
+#: src/components/event-calendar.tsx
+msgid "No events on this day"
+msgstr "No events on this day"
+
+#: src/app/events/live.tsx
+msgid "No events to go live from"
+msgstr "No events to go live from"
+
+#: src/app/admin/community.tsx
+msgid "No imported members are hidden because of unknown visibility."
+msgstr "No imported members are hidden because of unknown visibility."
+
+#: src/lib/api.ts
+msgid "No internet connection. Connect and try again."
+msgstr "No internet connection. Connect and try again."
+
+#: src/app/(tabs)/(home)/members.tsx
+msgid "No matching members"
+msgstr "No matching members"
+
+#: src/app/messages/new.ios.tsx
+#: src/app/messages/new.tsx
+#: src/components/mention-list.tsx
+msgid "No members found"
+msgstr "No members found"
+
+#: src/app/(tabs)/(home)/members.tsx
+msgid "No members near you have shared their location yet"
+msgstr "No members near you have shared their location yet"
+
+#: src/app/(tabs)/(messages)/messages.ios.tsx
+#: src/app/(tabs)/(messages)/messages.tsx
+msgid "No messages yet"
+msgstr "No messages yet"
+
+#: src/app/messages/[roomId].tsx
+msgid "No messages yet. Say hello!"
+msgstr "No messages yet. Say hello!"
+
+#: src/app/admin/moderation.tsx
+msgid "No new join requests"
+msgstr "No new join requests"
+
+#: src/app/admin/moderation.tsx
+msgid "No new space requests"
+msgstr "No new space requests"
+
+#: src/app/(tabs)/(notifications)/notifications.ios.tsx
+#: src/app/(tabs)/(notifications)/notifications.tsx
+msgid "No notifications yet"
+msgstr "No notifications yet"
+
+#: src/app/(tabs)/(home)/leaderboard.tsx
+msgid "No one has earned points in the last 30 days."
+msgstr "No one has earned points in the last 30 days."
+
+#: src/app/(tabs)/(home)/leaderboard.tsx
+msgid "No one has earned points in the last 7 days."
+msgstr "No one has earned points in the last 7 days."
+
+#: src/app/(tabs)/(home)/leaderboard.tsx
+msgid "No one has earned points yet."
+msgstr "No one has earned points yet."
+
+#: src/app/(tabs)/(home)/leaderboard.tsx
+msgid "No one has earned points yet. Like the posts and comments you enjoy."
+msgstr "No one has earned points yet. Like the posts and comments you enjoy."
+
+#: src/app/events/[eventId].tsx
+msgid "No one has signed up yet"
+msgstr "No one has signed up yet"
+
+#: src/components/events.tsx
+msgid "No past events yet"
+msgstr "No past events yet"
+
+#: src/app/spaces/[spaceId].tsx
+msgid "No posts here yet"
+msgstr "No posts here yet"
+
+#: src/components/home-feed.ios.tsx
+#: src/components/home-feed.tsx
+msgid "No posts in your feed yet"
+msgstr "No posts in your feed yet"
+
+#: src/app/members/[actorId].tsx
+msgid "No posts or comments you can see yet"
+msgstr "No posts or comments you can see yet"
+
+#: src/app/members/[actorId].tsx
+msgid "No posts you can see yet"
+msgstr "No posts you can see yet"
+
+#: src/lib/notification-center.ts
+msgid "No read notifications"
+msgstr "No read notifications"
+
+#: src/app/saved.tsx
+msgid "No saved comments yet"
+msgstr "No saved comments yet"
+
+#: src/app/saved.tsx
+msgid "No saved events yet"
+msgstr "No saved events yet"
+
+#: src/app/saved.tsx
+msgid "No saved lessons yet"
+msgstr "No saved lessons yet"
+
+#: src/app/saved.tsx
+msgid "No saved messages yet"
+msgstr "No saved messages yet"
+
+#: src/app/saved.tsx
+msgid "No saved posts yet"
+msgstr "No saved posts yet"
+
+#: src/app/(tabs)/(home)/spaces.tsx
+msgid "No spaces yet"
+msgstr "No spaces yet"
+
+#: src/app/messages/threads.tsx
+msgid "No threads yet"
+msgstr "No threads yet"
+
+#: src/app/(tabs)/(messages)/messages.ios.tsx
+#: src/app/(tabs)/(messages)/messages.tsx
+msgid "No unread messages"
+msgstr "No unread messages"
+
+#: src/app/messages/threads.tsx
+msgid "No unread threads"
+msgstr "No unread threads"
+
+#: src/components/events.tsx
+msgid "No upcoming events right now"
+msgstr "No upcoming events right now"
+
+#: src/components/poll.ios.tsx
+#: src/components/poll.tsx
+msgid "No votes yet"
+msgstr "No votes yet"
+
+#: src/app/login.tsx
+msgid "Not a member yet? Learn about this community"
+msgstr "Not a member yet? Learn about this community"
+
+#: src/components/comments.ios.tsx
+#: src/components/comments.tsx
+msgid "Not approved"
+msgstr "Not approved"
+
+#: src/app/assistant.ios.tsx
+#: src/app/assistant.tsx
+msgid "Not helpful"
+msgstr "Not helpful"
+
+#: src/app/assistant.ios.tsx
+#: src/app/assistant.tsx
+msgid "Not helpful? Hand off to {owner}"
+msgstr "Not helpful? Hand off to {owner}"
+
+#: src/app/assistant.ios.tsx
+#: src/app/assistant.tsx
+msgid "Not helpful? Hand off to the person in charge"
+msgstr "Not helpful? Hand off to the person in charge"
+
+#: src/lib/live-session.ts
+msgid "Not live yet"
+msgstr "Not live yet"
+
+#: src/components/home-feed.ios.tsx
+#: src/components/home-feed.tsx
+msgid "Not now"
+msgstr "Not now"
+
+#: src/components/settings-form.ios.tsx
+msgid "Not selected"
+msgstr "Not selected"
+
+#: src/app/settings/notifications.tsx
+msgid "Not sent when there are fewer than 2 new posts that week"
+msgstr "Not sent when there are fewer than 2 new posts that week"
+
+#: src/components/chat-outbox.tsx
+#: src/components/comment-outbox.tsx
+msgid "Not sent. Tap to try again."
+msgstr "Not sent. Tap to try again."
+
+#: src/app/admin/community.tsx
+msgid "Not set"
+msgstr "Not set"
+
+#: src/app/admin/moderation.tsx
+msgid "Note (optional)"
+msgstr "Note (optional)"
+
+#: src/app/pending.tsx
+#: src/app/spaces/[spaceId].tsx
+msgid "Note from the admin: {note}"
+msgstr "Note from the admin: {note}"
+
+#: src/app/runs/[runId].tsx
+msgid "Note from the instructor: {reviewNote}"
+msgstr "Note from the instructor: {reviewNote}"
+
+#: src/app/(tabs)/(search)/search.tsx
+msgid "Nothing found for \"{q}\""
+msgstr "Nothing found for \"{q}\""
+
+#: src/app/(tabs)/(search)/search.tsx
+msgid "Nothing relevant found in the community yet."
+msgstr "Nothing relevant found in the community yet."
+
+#: src/app/saved.tsx
+#: src/components/home-feed.ios.tsx
+#: src/components/home-feed.tsx
+msgid "Nothing saved yet"
+msgstr "Nothing saved yet"
+
+#: src/app/runs/[runId].tsx
+msgid "Nothing scheduled this week yet"
+msgstr "Nothing scheduled this week yet"
+
+#: src/app/(tabs)/(notifications)/notifications.ios.tsx
+#: src/app/(tabs)/(notifications)/notifications.tsx
+#: src/app/settings/notifications.tsx
+msgid "Notification settings"
+msgstr "Notification settings"
+
+#: src/app/(tabs)/(notifications)/_layout.tsx
+#: src/app/me.tsx
+#: src/components/app-tabs.android.tsx
+#: src/components/app-tabs.tsx
+#: src/components/app-tabs.web.tsx
+#: src/lib/push.ts
+msgid "Notifications"
+msgstr "Notifications"
+
+#: src/components/format-bar.ios.tsx
+#: src/components/format-bar.tsx
+msgid "Numbered list"
+msgstr "Numbered list"
+
+#: src/app/report.tsx
+#: src/components/rich-editor.ts
+#: src/lib/confirm.android.ts
+msgid "OK"
+msgstr "OK"
+
+#: src/components/comments.ios.tsx
+#: src/components/comments.tsx
+msgid "Oldest"
+msgstr "Oldest"
+
+#: src/app/events/[eventId].tsx
+msgid "On the waitlist. You'll be moved in automatically when a spot opens."
+msgstr "On the waitlist. You'll be moved in automatically when a spot opens."
+
+#: src/components/home-feed.ios.tsx
+#: src/components/home-feed.tsx
+msgid "Once a moderator has reviewed it, members of {spaceName} can see it. We'll tell you as soon as someone replies."
+msgstr "Once a moderator has reviewed it, members of {spaceName} can see it. We'll tell you as soon as someone replies."
+
+#: src/components/live-room.tsx
+msgid "Once you start, members who can see this event can join and watch."
+msgstr "Once you start, members who can see this event can join and watch."
+
+#: src/app/events/[eventId].tsx
+#: src/components/events.tsx
+msgid "Online"
+msgstr "Online"
+
+#: src/app/events/new.tsx
+msgctxt "event place"
+msgid "Online"
+msgstr "Online"
+
+#: src/app/events/[eventId].tsx
+msgid "Online (link visible after you RSVP)"
+msgstr "Online (link visible after you RSVP)"
+
+#: src/app/settings/notifications.tsx
+msgid "Only account and security emails are kept"
+msgstr "Only account and security emails are kept"
+
+#: src/components/compose-screen.ios.tsx
+#: src/components/compose-screen.tsx
+msgid "Only admins and moderators can post in this space. Try another space."
+msgstr "Only admins and moderators can post in this space. Try another space."
+
+#: src/app/admin/moderation.tsx
+msgid "Only admins and moderators can use the moderation queue"
+msgstr "Only admins and moderators can use the moderation queue"
+
+#: src/app/settings/appearance.tsx
+msgid "Only applies to this device."
+msgstr "Only applies to this device."
+
+#: src/components/course-activities.tsx
+msgid "Only instructors and TAs can see your submission"
+msgstr "Only instructors and TAs can see your submission"
+
+#: src/components/poll.ios.tsx
+#: src/components/poll.tsx
+msgid "Only the creator and admins can see results"
+msgstr "Only the creator and admins can see results"
+
+#: src/components/first-steps.tsx
+msgid "Open"
+msgstr "Open"
+
+#: src/app/lessons/[lessonId].tsx
+msgid "Open content"
+msgstr "Open content"
+
+#: src/app/settings/notifications.tsx
+#: src/components/live-room.tsx
+msgid "Open Settings"
+msgstr "Open Settings"
+
+#: src/app/about.tsx
+msgid "Open to join"
+msgstr "Open to join"
+
+#: src/lib/live-guard.ts
+msgid "Opening this link will take you out of the live room."
+msgstr "Opening this link will take you out of the live room."
+
+#: src/components/discussion-line.tsx
+msgid "Opens the comments"
+msgstr "Opens the comments"
+
+#: src/components/poll-editor.ios.tsx
+#: src/components/poll-editor.tsx
+msgid "Option {number}"
+msgstr "Option {number}"
+
+#: src/components/social-sign-in.tsx
+msgctxt "sign-in divider"
+msgid "or"
+msgstr "or"
+
+#: src/app/runs/[runId].tsx
+msgid "Other events"
+msgstr "Other events"
+
+#: src/app/(tabs)/(home)/spaces.tsx
+msgid "Other spaces"
+msgstr "Other spaces"
+
+#: src/app/login.tsx
+msgid "Other ways to sign in"
+msgstr "Other ways to sign in"
+
+#: src/components/post-card-hooks.ts
+msgid "Others can see this post once an admin or moderator approves it ({why}). For now, only you, admins and moderators can see it."
+msgstr "Others can see this post once an admin or moderator approves it ({why}). For now, only you, admins and moderators can see it."
+
+#: src/components/post-card-hooks.ts
+msgid "Others can see this post once an admin or moderator approves it. For now, only you, admins and moderators can see it."
+msgstr "Others can see this post once an admin or moderator approves it. For now, only you, admins and moderators can see it."
+
+#: src/app/members/[actorId].tsx
+msgid "Owner: {owner}"
+msgstr "Owner: {owner}"
+
+#: src/app/+not-found.tsx
+msgid "Page not found"
+msgstr "Page not found"
+
+#: src/app/spaces/[spaceId].tsx
+msgid "Part of {groups}"
+msgstr "Part of {groups}"
+
+#: src/components/course-activities.tsx
+msgid "Pass mark {passPercent}"
+msgstr "Pass mark {passPercent}"
+
+#: src/components/course-activities.tsx
+msgid "Pass this quiz to unlock the lessons after it."
+msgstr "Pass this quiz to unlock the lessons after it."
+
+#: src/components/course-activities.tsx
+msgid "Passed (best score {bestScore})"
+msgstr "Passed (best score {bestScore})"
+
+#: src/app/login.tsx
+msgid "Password"
+msgstr "Password"
+
+#: src/app/login.tsx
+msgid "Password (at least 8 characters)"
+msgstr "Password (at least 8 characters)"
+
+#: src/components/events.tsx
+msgid "Past"
+msgstr "Past"
+
+#: src/app/assistant.ios.tsx
+#: src/app/assistant.tsx
+msgid "Past chats"
+msgstr "Past chats"
+
+#: src/app/settings/subscriptions.tsx
+msgctxt "subscription status"
+msgid "Past due"
+msgstr "Past due"
+
+#: src/app/settings/subscriptions.tsx
+msgctxt "subscription status"
+msgid "Paused"
+msgstr "Paused"
+
+#: src/app/settings/subscriptions.tsx
+msgid "Payment past due — access until {date}"
+msgstr "Payment past due — access until {date}"
+
+#: src/app/welcome.tsx
+msgid "People most like you"
+msgstr "People most like you"
+
+#: src/app/(tabs)/(search)/search.tsx
+msgid "People only"
+msgstr "People only"
+
+#: src/app/events/[eventId].tsx
+msgid "People who signed up or are on the waitlist will be notified."
+msgstr "People who signed up or are on the waitlist will be notified."
+
+#: src/app/(tabs)/(home)/courses.tsx
+msgid "Pick a course under \"All\" to start learning."
+msgstr "Pick a course under \"All\" to start learning."
+
+#: src/components/chat-outbox.tsx
+#: src/components/comment-outbox.tsx
+msgid "Picture"
+msgstr "Picture"
+
+#. placeholder {0}: i + 1
+#. placeholder {1}: pictures.length
+#: src/app/picture.tsx
+msgid "Picture {0} of {1}"
+msgstr "Picture {0} of {1}"
+
+#: src/components/chat.ios.tsx
+#: src/components/chat.tsx
+#: src/components/post-card-hooks.ts
+msgid "Pin"
+msgstr "Pin"
+
+#: src/components/post-card-hooks.ts
+msgid "Pin to the top of the space"
+msgstr "Pin to the top of the space"
+
+#: src/components/chat.ios.tsx
+#: src/components/post-byline.tsx
+#: src/components/post-card-hooks.ts
+msgid "Pinned"
+msgstr "Pinned"
+
+#: src/app/messages/[roomId].tsx
+msgctxt "status"
+msgid "Pinned"
+msgstr "Pinned"
+
+#: src/app/events/new.tsx
+msgid "Place"
+msgstr "Place"
+
+#: src/app/lessons/[lessonId].tsx
+#: src/components/rich-text.tsx
+msgid "Play video"
+msgstr "Play video"
+
+#: src/components/compose-screen.ios.tsx
+#: src/components/compose-screen.tsx
+#: src/components/poll-editor.ios.tsx
+msgid "Poll"
+msgstr "Poll"
+
+#: src/components/poll.ios.tsx
+#: src/components/poll.tsx
+msgid "Poll closed"
+msgstr "Poll closed"
+
+#: src/components/poll-editor.ios.tsx
+#: src/components/poll-editor.tsx
+msgid "Poll question"
+msgstr "Poll question"
+
+#: src/lib/home-feed.ts
+msgid "Popular"
+msgstr "Popular"
+
+#: src/components/post-card-hooks.ts
+#: src/components/saved-hooks.ts
+msgctxt "noun"
+msgid "Post"
+msgstr "Post"
+
+#: src/app/spaces/[spaceId].tsx
+#: src/components/compose-screen.ios.tsx
+#: src/components/compose-screen.tsx
+msgctxt "verb"
+msgid "Post"
+msgstr "Post"
+
+#: src/app/admin/moderation.tsx
+msgid "Post · {time}"
+msgstr "Post · {time}"
+
+#: src/components/post-card.ios.tsx
+#: src/components/post-card.tsx
+msgid "Post cover"
+msgstr "Post cover"
+
+#: src/app/(tabs)/(home)/leaderboard.tsx
+msgid "Post in \"{name}\""
+msgstr "Post in \"{name}\""
+
+#: src/components/compose-screen.tsx
+msgid "Post in: {current}"
+msgstr "Post in: {current}"
+
+#: src/app/welcome.tsx
+msgid "Post it"
+msgstr "Post it"
+
+#: src/app/posts/[postId].tsx
+msgid "Post not found"
+msgstr "Post not found"
+
+#: src/components/compose-screen.ios.tsx
+msgid "Post to"
+msgstr "Post to"
+
+#: src/app/members/[actorId].tsx
+msgid "Posted in {space} · {when}"
+msgstr "Posted in {space} · {when}"
+
+#: src/components/post-card-hooks.ts
+msgid "Posted in {spaceName}"
+msgstr "Posted in {spaceName}"
+
+#: src/components/compose-screen.ios.tsx
+#: src/components/compose-screen.tsx
+msgid "Posting in this space unlocks at level {requiredLevel}. You're level {level} now."
+msgstr "Posting in this space unlocks at level {requiredLevel}. You're level {level} now."
+
+#: src/app/spaces/[spaceId].tsx
+msgid "Posting unlocks at level {requiredLevel}"
+msgstr "Posting unlocks at level {requiredLevel}"
+
+#: src/components/compose-screen.ios.tsx
+#: src/components/compose-screen.tsx
+msgid "Posting…"
+msgstr "Posting…"
+
+#. Profile activity filter
+#: src/app/members/[actorId].tsx
+#: src/components/saved-hooks.ts
+#: src/components/search.tsx
+msgid "Posts"
+msgstr "Posts"
+
+#: src/app/(tabs)/(home)/spaces.tsx
+msgctxt "space type"
+msgid "Posts"
+msgstr "Posts"
+
+#: src/app/members/[actorId].tsx
+msgid "Posts and comments"
+msgstr "Posts and comments"
+
+#: src/app/me.tsx
+msgid "Posts and join requests waiting for review, and the community time zone. Use the web for everything else."
+msgstr "Posts and join requests waiting for review, and the community time zone. Use the web for everything else."
+
+#: src/app/me.tsx
+msgid "Posts and join requests waiting for review. Use the web for everything else."
+msgstr "Posts and join requests waiting for review. Use the web for everything else."
+
+#: src/app/courses/[courseId].tsx
+msgid "Preview"
+msgstr "Preview"
+
+#: src/app/lessons/[lessonId].tsx
+msgid "Previous lesson"
+msgstr "Previous lesson"
+
+#: src/components/event-calendar.tsx
+msgid "Previous month"
+msgstr "Previous month"
+
+#: src/app/me.tsx
+msgid "Privacy Policy"
+msgstr "Privacy Policy"
+
+#: src/components/search.tsx
+msgid "Private"
+msgstr "Private"
+
+#: src/app/spaces/[spaceId].tsx
+msgid "Private space"
+msgstr "Private space"
+
+#: src/app/members/[actorId].tsx
+#: src/app/settings/profile.tsx
+msgid "Profile"
+msgstr "Profile"
+
+#: src/app/settings/profile.tsx
+msgid "Profile saved"
+msgstr "Profile saved"
+
+#: src/app/events/new.tsx
+msgid "Publish event"
+msgstr "Publish event"
+
+#: src/components/post-card-hooks.ts
+msgid "Publish now"
+msgstr "Publish now"
+
+#. Notification channel
+#: src/app/settings/notifications.tsx
+msgid "Push"
+msgstr "Push"
+
+#: src/app/settings/notifications.tsx
+msgid "Push notifications are turned off in system settings, so the Push switches below won't take effect for now."
+msgstr "Push notifications are turned off in system settings, so the Push switches below won't take effect for now."
+
+#: src/app/settings/notifications.tsx
+msgid "Push on this device"
+msgstr "Push on this device"
+
+#: src/app/assistant.ios.tsx
+#: src/app/assistant.tsx
+msgid "Question"
+msgstr "Question"
+
+#: src/components/course-activities.tsx
+msgid "Quiz"
+msgstr "Quiz"
+
+#: src/components/format-bar.ios.tsx
+#: src/components/format-bar.tsx
+#: src/components/rich-editor.ts
+msgid "Quote"
+msgstr "Quote"
+
+#: src/app/(tabs)/(home)/leaderboard.tsx
+msgid "Ranking"
+msgstr "Ranking"
+
+#: src/components/chat.ios.tsx
+msgid "React"
+msgstr "React"
+
+#: src/components/reactions.tsx
+msgctxt "verb"
+msgid "React"
+msgstr "React"
+
+#: src/components/chat.tsx
+msgid "React with {e}"
+msgstr "React with {e}"
+
+#: src/components/reactions.ios.tsx
+#: src/components/reactions.tsx
+msgid "Reactions"
+msgstr "Reactions"
+
+#: src/app/(tabs)/(messages)/messages.ios.tsx
+#: src/app/(tabs)/(notifications)/notifications.ios.tsx
+msgctxt "mark as read swipe action"
+msgid "Read"
+msgstr "Read"
+
+#: src/components/post-card.ios.tsx
+#: src/components/post-card.tsx
+#: src/components/rich-text.tsx
+msgid "Read more"
+msgstr "Read more"
+
+#: src/app/admin/moderation.tsx
+msgid "Reapplying"
+msgstr "Reapplying"
+
+#: src/components/post-card-hooks.ts
+msgid "Reason: {note}"
+msgstr "Reason: {note}"
+
+#: src/app/settings/messages.tsx
+msgid "Receive direct messages"
+msgstr "Receive direct messages"
+
+#: src/lib/home-feed.ts
+msgid "Recent activity"
+msgstr "Recent activity"
+
+#: src/app/(tabs)/(search)/search.tsx
+msgid "Recent searches"
+msgstr "Recent searches"
+
+#: src/app/runs/[runId].tsx
+msgid "Reflections"
+msgstr "Reflections"
+
+#: src/app/runs/[runId].tsx
+msgid "Refund policy: {refund}"
+msgstr "Refund policy: {refund}"
+
+#: src/app/admin/moderation.tsx
+msgid "Reject"
+msgstr "Reject"
+
+#. placeholder {0}: rejecting.name
+#: src/app/admin/moderation.tsx
+msgid "Reject {0}"
+msgstr "Reject {0}"
+
+#: src/app/admin/moderation.tsx
+msgid "Reject…"
+msgstr "Reject…"
+
+#: src/app/admin/moderation.tsx
+msgid "Rejected"
+msgstr "Rejected"
+
+#: src/app/admin/moderation.tsx
+msgid "Rejected. The author will see your note."
+msgstr "Rejected. The author will see your note."
+
+#: src/components/live-room.tsx
+msgid "Rejoin"
+msgstr "Rejoin"
+
+#. Tag on a search result found by meaning, not by its words
+#: src/components/search.tsx
+msgid "Related"
+msgstr "Related"
+
+#: src/components/live-roster.tsx
+msgctxt "live room"
+msgid "Remove"
+msgstr "Remove"
+
+#. placeholder {0}: p.displayName
+#: src/app/messages/new.ios.tsx
+#: src/app/messages/new.tsx
+msgid "Remove {0}"
+msgstr "Remove {0}"
+
+#: src/components/live-roster.tsx
+msgid "Remove {name}?"
+msgstr "Remove {name}?"
+
+#: src/app/settings/profile.tsx
+msgid "Remove avatar"
+msgstr "Remove avatar"
+
+#: src/app/events/[eventId].tsx
+msgid "Remove from saved"
+msgstr "Remove from saved"
+
+#: src/components/live-roster.tsx
+msgid "Remove from stage"
+msgstr "Remove from stage"
+
+#: src/components/live-roster.tsx
+msgid "Remove from the live room?"
+msgstr "Remove from the live room?"
+
+#: src/components/poll-editor.ios.tsx
+#: src/components/poll-editor.tsx
+msgid "Remove option {number}"
+msgstr "Remove option {number}"
+
+#: src/components/chat.ios.tsx
+#: src/components/chat.tsx
+#: src/components/comment-pictures.tsx
+#: src/components/course-activities.tsx
+msgid "Remove picture"
+msgstr "Remove picture"
+
+#: src/components/poll-editor.ios.tsx
+#: src/components/poll-editor.tsx
+msgid "Remove poll"
+msgstr "Remove poll"
+
+#: src/components/live-roster.tsx
+msgid "Removed"
+msgstr "Removed"
+
+#: src/app/settings/subscriptions.tsx
+msgid "Renews on {date}"
+msgstr "Renews on {date}"
+
+#: src/components/post-card-hooks.ts
+msgid "Reopen comments"
+msgstr "Reopen comments"
+
+#: src/components/comments.ios.tsx
+#: src/components/comments.tsx
+msgid "Replied"
+msgstr "Replied"
+
+#: src/lib/chat-screens.ts
+msgid "Replies in the thread will stay."
+msgstr "Replies in the thread will stay."
+
+#: src/app/(tabs)/(notifications)/notifications.ios.tsx
+#: src/app/(tabs)/(notifications)/notifications.tsx
+msgid "Replies, @mentions and approval results will show up here."
+msgstr "Replies, @mentions and approval results will show up here."
+
+#: src/app/settings/notifications.tsx
+msgid "Replies, direct messages and mentions are pushed to this device"
+msgstr "Replies, direct messages and mentions are pushed to this device"
+
+#: src/components/comments.ios.tsx
+#: src/components/comments.tsx
+msgctxt "verb"
+msgid "Reply"
+msgstr "Reply"
+
+#: src/components/comments.ios.tsx
+#: src/components/comments.tsx
+msgid "Reply \"Thanks for the welcome!\""
+msgstr "Reply \"Thanks for the welcome!\""
+
+#: src/app/messages/[roomId].tsx
+#: src/components/chat.ios.tsx
+#: src/components/chat.tsx
+msgid "Reply in thread"
+msgstr "Reply in thread"
+
+#: src/components/comments.ios.tsx
+#: src/components/comments.tsx
+msgid "Reply to {name}"
+msgstr "Reply to {name}"
+
+#: src/components/chat.ios.tsx
+#: src/components/chat.tsx
+msgid "Report"
+msgstr "Report"
+
+#: src/components/comment-hooks.ts
+msgid "Report comment"
+msgstr "Report comment"
+
+#: src/app/members/[actorId].tsx
+msgid "Report member"
+msgstr "Report member"
+
+#: src/components/post-card-hooks.ts
+msgid "Report post"
+msgstr "Report post"
+
+#: src/app/report.tsx
+msgid "Report: {label}"
+msgstr "Report: {label}"
+
+#: src/app/report.tsx
+msgid "Reported"
+msgstr "Reported"
+
+#: src/app/report.tsx
+msgid "Reports go to the admins and moderators."
+msgstr "Reports go to the admins and moderators."
+
+#: src/app/pending.tsx
+msgid "Request not approved"
+msgstr "Request not approved"
+
+#: src/app/spaces/[spaceId].tsx
+msgid "Request pending"
+msgstr "Request pending"
+
+#: src/app/spaces/[spaceId].tsx
+msgid "Request sent"
+msgstr "Request sent"
+
+#: src/app/(tabs)/(home)/spaces.tsx
+#: src/app/about.tsx
+msgid "Request to join"
+msgstr "Request to join"
+
+#: src/app/admin/moderation.tsx
+msgid "Requested to join {space}"
+msgstr "Requested to join {space}"
+
+#: src/app/admin/moderation.tsx
+msgid "Requested to join the community · {time}"
+msgstr "Requested to join the community · {time}"
+
+#: src/components/course-activities.tsx
+msgid "Resubmit"
+msgstr "Resubmit"
+
+#: src/app/me.tsx
+msgid "Review queue"
+msgstr "Review queue"
+
+#: src/components/course-activities.tsx
+msgid "Reviewed"
+msgstr "Reviewed"
+
+#: src/app/events/[eventId].tsx
+#: src/components/events.tsx
+msgid "RSVP"
+msgstr "RSVP"
+
+#: src/app/events/[eventId].tsx
+#: src/app/picture.tsx
+#: src/app/settings/profile.tsx
+#: src/components/chat-edit.tsx
+#: src/components/comments.ios.tsx
+#: src/components/comments.tsx
+#: src/components/post-card-editor.tsx
+msgid "Save"
+msgstr "Save"
+
+#: src/app/lessons/[lessonId].tsx
+#: src/components/chat.ios.tsx
+#: src/components/chat.tsx
+#: src/components/comment-hooks.ts
+#: src/components/post-card-hooks.ts
+#: src/components/post-card.tsx
+msgctxt "bookmark"
+msgid "Save"
+msgstr "Save"
+
+#: src/app/events/new.tsx
+msgid "Save as draft"
+msgstr "Save as draft"
+
+#: src/app/me.tsx
+#: src/app/saved.tsx
+#: src/components/chat.ios.tsx
+#: src/components/community-hub.tsx
+#: src/components/home-feed.ios.tsx
+#: src/components/home-feed.tsx
+#: src/lib/open-file.ts
+msgid "Saved"
+msgstr "Saved"
+
+#: src/app/settings/profile.tsx
+#: src/components/course-activities.tsx
+msgid "Saving…"
+msgstr "Saving…"
+
+#: src/app/welcome.tsx
+msgid "Say hello"
+msgstr "Say hello"
+
+#: src/app/welcome.tsx
+msgid "Say something in {space}"
+msgstr "Say something in {space}"
+
+#: src/app/runs/[runId].tsx
+msgid "Schedule"
+msgstr "Schedule"
+
+#: src/components/post-card-hooks.ts
+msgid "Scheduled · {when}"
+msgstr "Scheduled · {when}"
+
+#: src/app/events/[eventId].tsx
+msgid "Scheduled to publish."
+msgstr "Scheduled to publish."
+
+#: src/components/course-activities.tsx
+msgid "Score: {score}. {missing} more to pass."
+msgstr "Score: {score}. {missing} more to pass."
+
+#: src/components/course-activities.tsx
+msgid "Score: {score}. You passed!"
+msgstr "Score: {score}. You passed!"
+
+#: src/app/(tabs)/(search)/_layout.tsx
+#: src/app/(tabs)/(search)/search.tsx
+#: src/components/app-tabs.android.tsx
+#: src/components/app-tabs.tsx
+#: src/components/app-tabs.web.tsx
+#: src/components/material-search-bar.tsx
+msgid "Search"
+msgstr "Search"
+
+#: src/app/settings/timezone.tsx
+msgid "Search by city or UTC offset"
+msgstr "Search by city or UTC offset"
+
+#: src/app/messages/new.ios.tsx
+#: src/app/messages/new.tsx
+msgid "Search by name or username"
+msgstr "Search by name or username"
+
+#: src/app/(tabs)/(messages)/messages.ios.tsx
+msgid "Search conversations"
+msgstr "Search conversations"
+
+#: src/app/(tabs)/(home)/members.tsx
+#: src/app/messages/new.tsx
+msgid "Search members"
+msgstr "Search members"
+
+#: src/components/material-search-bar.tsx
+msgid "Search posts, messages, members, spaces…"
+msgstr "Search posts, messages, members, spaces…"
+
+#: src/app/spaces/[spaceId].tsx
+msgid "Secret space"
+msgstr "Secret space"
+
+#: src/app/(tabs)/(search)/search.tsx
+msgid "See all"
+msgstr "See all"
+
+#: src/app/courses/[courseId].tsx
+msgid "See all courses"
+msgstr "See all courses"
+
+#: src/app/spaces/[spaceId].tsx
+msgid "See how to level up"
+msgstr "See how to level up"
+
+#: src/app/events/[eventId].tsx
+msgid "See other events"
+msgstr "See other events"
+
+#: src/components/comments.ios.tsx
+#: src/components/post-card-hooks.ts
+#: src/components/reactions.ios.tsx
+#: src/components/reactions.tsx
+msgid "See reactions"
+msgstr "See reactions"
+
+#: src/components/poll.ios.tsx
+#: src/components/poll.tsx
+msgid "See voters"
+msgstr "See voters"
+
+#: src/components/live-room.tsx
+msgid "See who's here"
+msgstr "See who's here"
+
+#: src/app/assistant.tsx
+#: src/app/spaces/[spaceId].tsx
+#: src/components/chat.tsx
+#: src/components/keyboard-bar.tsx
+msgid "Send"
+msgstr "Send"
+
+#: src/app/(tabs)/(home)/members.tsx
+#: src/app/messages/[roomId].tsx
+#: src/components/chat.ios.tsx
+#: src/components/chat.tsx
+msgid "Send a message"
+msgstr "Send a message"
+
+#: src/app/messages/[roomId].tsx
+#: src/app/spaces/[spaceId].tsx
+msgid "Send messages"
+msgstr "Send messages"
+
+#: src/app/(tabs)/(messages)/messages.ios.tsx
+#: src/app/(tabs)/(messages)/messages.tsx
+msgid "Send someone a direct message from their member page, or join a chat space."
+msgstr "Send someone a direct message from their member page, or join a chat space."
+
+#: src/components/chat-outbox.tsx
+#: src/components/comment-outbox.tsx
+msgid "Sending"
+msgstr "Sending"
+
+#: src/app/me.tsx
+msgid "Settings"
+msgstr "Settings"
+
+#: src/app/events/[eventId].tsx
+#: src/app/picture.tsx
+#: src/app/spaces/[spaceId].tsx
+msgid "Share"
+msgstr "Share"
+
+#: src/components/post-card-hooks.ts
+msgid "Share link"
+msgstr "Share link"
+
+#: src/components/home-feed.ios.tsx
+#: src/components/home-feed.tsx
+msgid "Share with friends"
+msgstr "Share with friends"
+
+#: src/app/(tabs)/(notifications)/notifications.ios.tsx
+msgid "Show"
+msgstr "Show"
+
+#: src/app/settings/profile.tsx
+msgid "Show me in the member directory"
+msgstr "Show me in the member directory"
+
+#: src/app/(tabs)/(home)/members.tsx
+msgid "Show members"
+msgstr "Show members"
+
+#: src/components/rich-text.tsx
+msgid "Show more"
+msgstr "Show more"
+
+#: src/components/event-calendar.tsx
+msgid "Shown in your time zone ({tz})"
+msgstr "Shown in your time zone ({tz})"
+
+#: src/app/login.tsx
+msgid "Sign in"
+msgstr "Sign in"
+
+#: src/app/login.tsx
+msgid "Sign in with a password"
+msgstr "Sign in with a password"
+
+#: src/app/login.tsx
+msgid "Sign in with an email code"
+msgstr "Sign in with an email code"
+
+#: src/app/(tabs)/_layout.tsx
+#: src/app/me.tsx
+#: src/app/pending.tsx
+msgid "Sign out"
+msgstr "Sign out"
+
+#: src/app/me.tsx
+msgid "Sign out?"
+msgstr "Sign out?"
+
+#: src/app/login.tsx
+msgid "Sign up"
+msgstr "Sign up"
+
+#: src/app/settings/profile.tsx
+msgid "Some required fields are still empty: {missingList}"
+msgstr "Some required fields are still empty: {missingList}"
+
+#: src/app/(tabs)/(notifications)/notifications.ios.tsx
+#: src/app/(tabs)/(notifications)/notifications.tsx
+#: src/app/messages/[roomId].tsx
+#: src/components/home-next.tsx
+msgid "Someone"
+msgstr "Someone"
+
+#: src/app/login.tsx
+msgid "Something went wrong. Please try again."
+msgstr "Something went wrong. Please try again."
+
+#: src/components/ui.tsx
+msgid "Something went wrong. Try again later."
+msgstr "Something went wrong. Try again later."
+
+#: src/app/spaces/[spaceId].tsx
+msgid "Sort"
+msgstr "Sort"
+
+#: src/components/home-feed.ios.tsx
+#: src/components/home-feed.tsx
+msgid "Sort feed"
+msgstr "Sort feed"
+
+#: src/app/events/new.tsx
+#: src/app/spaces/[spaceId].tsx
+msgid "Space"
+msgstr "Space"
+
+#: src/app/spaces/[spaceId].tsx
+msgid "Space not found"
+msgstr "Space not found"
+
+#. Moderation tab
+#: src/app/admin/moderation.tsx
+msgid "Space requests"
+msgstr "Space requests"
+
+#: src/components/hub-header.tsx
+#: src/components/search.tsx
+msgid "Spaces"
+msgstr "Spaces"
+
+#: src/app/(tabs)/(home)/spaces.tsx
+msgid "Spaces appear here once an admin creates them."
+msgstr "Spaces appear here once an admin creates them."
+
+#: src/components/live-entry.tsx
+msgctxt "live"
+msgid "Start"
+msgstr "Start"
+
+#: src/app/courses/[courseId].tsx
+msgid "Start learning"
+msgstr "Start learning"
+
+#: src/components/event-start.tsx
+msgid "Start time"
+msgstr "Start time"
+
+#: src/components/event-start.ios.tsx
+msgctxt "event"
+msgid "Starts"
+msgstr "Starts"
+
+#: src/lib/live-guard.ts
+msgid "Stay in the live room"
+msgstr "Stay in the live room"
+
+#: src/components/first-steps.tsx
+msgid "Still missing: {fields}"
+msgstr "Still missing: {fields}"
+
+#: src/components/format-bar.ios.tsx
+#: src/components/format-bar.tsx
+msgid "Strikethrough"
+msgstr "Strikethrough"
+
+#: src/components/format-bar.ios.tsx
+#: src/components/format-bar.tsx
+msgid "Subheading"
+msgstr "Subheading"
+
+#: src/app/report.tsx
+#: src/app/runs/[runId].tsx
+#: src/components/course-activities.tsx
+msgid "Submit"
+msgstr "Submit"
+
+#: src/components/course-activities.tsx
+msgid "Submit answers"
+msgstr "Submit answers"
+
+#: src/components/course-activities.tsx
+msgid "Submit answers ({unanswered} unanswered)"
+msgstr "Submit answers ({unanswered} unanswered)"
+
+#: src/components/course-activities.tsx
+msgid "Submit assignment"
+msgstr "Submit assignment"
+
+#: src/app/pending.tsx
+msgid "Submit request"
+msgstr "Submit request"
+
+#: src/components/course-activities.tsx
+msgid "Submitted"
+msgstr "Submitted"
+
+#: src/app/runs/[runId].tsx
+msgid "Submitted. You can still edit it."
+msgstr "Submitted. You can still edit it."
+
+#: src/app/runs/[runId].tsx
+msgid "Subscribe to calendar"
+msgstr "Subscribe to calendar"
+
+#: src/app/settings/subscriptions.tsx
+msgid "Subscription"
+msgstr "Subscription"
+
+#: src/app/me.tsx
+#: src/app/settings/delete-account.tsx
+#: src/app/settings/subscriptions.tsx
+msgid "Subscriptions"
+msgstr "Subscriptions"
+
+#: src/app/pending.tsx
+#: src/components/hub-header.tsx
+msgid "Switch community"
+msgstr "Switch community"
+
+#: src/app/communities.tsx
+msgid "Switching…"
+msgstr "Switching…"
+
+#: src/app/settings/notifications.tsx
+msgid "System notifications still arrive in the app and by email"
+msgstr "System notifications still arrive in the app and by email"
+
+#: src/app/(tabs)/(home)/leaderboard.tsx
+msgid "Take the course \"{name}\""
+msgstr "Take the course \"{name}\""
+
+#: src/app/saved.tsx
+msgid "Tap save at the top right of a lesson page, and it will be here."
+msgstr "Tap save at the top right of a lesson page, and it will be here."
+
+#: src/app/saved.tsx
+msgid "Tap save at the top right of an event page, and it will be here."
+msgstr "Tap save at the top right of an event page, and it will be here."
+
+#: src/app/saved.tsx
+msgid "Tap save under a post, or choose \"Save\" in its \"More\" menu, and it will be here."
+msgstr "Tap save under a post, or choose \"Save\" in its \"More\" menu, and it will be here."
+
+#: src/components/lesson-video.tsx
+msgid "Tap to try again"
+msgstr "Tap to try again"
+
+#: src/app/events/new.tsx
+msgctxt "event place"
+msgid "TBD"
+msgstr "TBD"
+
+#: src/components/home-feed.ios.tsx
+#: src/components/home-feed.tsx
+msgid "Tell me when someone replies"
+msgstr "Tell me when someone replies"
+
+#: src/app/me.tsx
+msgid "Terms of Service"
+msgstr "Terms of Service"
+
+#: src/components/comments.ios.tsx
+#: src/components/comments.tsx
+msgid "Thanks"
+msgstr "Thanks"
+
+#: src/components/comment-hooks.ts
+msgid "Thanks for the welcome!"
+msgstr "Thanks for the welcome!"
+
+#: src/components/rich-editor.ts
+msgid "That link address isn't valid"
+msgstr "That link address isn't valid"
+
+#: src/app/rules.tsx
+msgid "The admins haven't written any community rules yet."
+msgstr "The admins haven't written any community rules yet."
+
+#: src/app/(tabs)/(search)/search.tsx
+#: src/app/assistant.ios.tsx
+#: src/app/assistant.tsx
+msgid "The AI assistant is looking…"
+msgstr "The AI assistant is looking…"
+
+#: src/app/admin/moderation.tsx
+msgid "The author will see your note."
+msgstr "The author will see your note."
+
+#: src/components/live-room.tsx
+msgid "The host hasn't started yet. This page updates automatically when they do."
+msgstr "The host hasn't started yet. This page updates automatically when they do."
+
+#: src/components/live-room.tsx
+msgid "The host removed you from the live room. You can come back once the host allows it."
+msgstr "The host removed you from the live room. You can come back once the host allows it."
+
+#: src/components/live-stage.tsx
+msgid "The host stepped away. The video comes back automatically when they return."
+msgstr "The host stepped away. The video comes back automatically when they return."
+
+#: src/components/rich-editor.ts
+msgid "The image was uploaded but can't be shown. Try again."
+msgstr "The image was uploaded but can't be shown. Try again."
+
+#: src/app/runs/[runId].tsx
+msgid "The instructor will let you know once they've read your answers."
+msgstr "The instructor will let you know once they've read your answers."
+
+#: src/components/rsvp-hooks.ts
+msgid "The last spot was just taken. You're on the waitlist."
+msgstr "The last spot was just taken. You're on the waitlist."
+
+#: src/app/+not-found.tsx
+msgid "The link may have expired, or the content was deleted."
+msgstr "The link may have expired, or the content was deleted."
+
+#: src/components/live-room.tsx
+msgid "The live session has ended. It wasn't recorded."
+msgstr "The live session has ended. It wasn't recorded."
+
+#: src/app/messages/[roomId].tsx
+msgid "The message may have been deleted."
+msgstr "The message may have been deleted."
+
+#: src/app/assistant.ios.tsx
+#: src/app/assistant.tsx
+msgid "The person in charge is replying to you"
+msgstr "The person in charge is replying to you"
+
+#: src/app/assistant.ios.tsx
+#: src/app/assistant.tsx
+msgid "The person in charge will reply to you here. The AI assistant is paused for now."
+msgstr "The person in charge will reply to you here. The AI assistant is paused for now."
+
+#: src/components/lesson-video.tsx
+msgid "The playback link expired. Tap to refresh."
+msgstr "The playback link expired. Tap to refresh."
+
+#: src/app/events/new.tsx
+msgid "The start time has already passed"
+msgstr "The start time has already passed"
+
+#: src/components/lesson-video.tsx
+msgid "The video can't play here. You can open it in your browser:"
+msgstr "The video can't play here. You can open it in your browser:"
+
+#: src/components/post-card-hooks.ts
+msgid "They can't message you anymore and won't be notified"
+msgstr "They can't message you anymore and won't be notified"
+
+#: src/app/members/[actorId].tsx
+msgid "They won't be able to message you, and they aren't notified"
+msgstr "They won't be able to message you, and they aren't notified"
+
+#: src/app/settings/messages.tsx
+msgid "They'll be able to message you again."
+msgstr "They'll be able to message you again."
+
+#: src/app/admin/moderation.tsx
+msgid "They'll get a notification with your note."
+msgstr "They'll get a notification with your note."
+
+#: src/app/(tabs)/(notifications)/notifications.ios.tsx
+#: src/app/(tabs)/(notifications)/notifications.tsx
+#: src/app/settings/delete-account.tsx
+msgid "This can't be undone."
+msgstr "This can't be undone."
+
+#: src/components/comment-hooks.ts
+msgid "This comment has formatting. Please edit it on the web."
+msgstr "This comment has formatting. Please edit it on the web."
+
+#: src/app/about.tsx
+msgid "This community can only be joined with an invite link. Ask an admin for one. Members can sign in directly."
+msgstr "This community can only be joined with an invite link. Ask an admin for one. Members can sign in directly."
+
+#: src/app/login.tsx
+msgid "This community doesn't exist"
+msgstr "This community doesn't exist"
+
+#: src/app/settings/messages.tsx
+msgid "This community has turned off direct messages between members."
+msgstr "This community has turned off direct messages between members."
+
+#: src/app/assistant.ios.tsx
+#: src/app/assistant.tsx
+msgid "This community hasn't set up its AI assistant yet."
+msgstr "This community hasn't set up its AI assistant yet."
+
+#: src/app/pending.tsx
+msgid "This community needs admin approval."
+msgstr "This community needs admin approval."
+
+#: src/app/pending.tsx
+msgid "This community needs admin approval. Please answer a few questions first."
+msgstr "This community needs admin approval. Please answer a few questions first."
+
+#: src/app/pending.tsx
+msgid "This community no longer accepts applications from you."
+msgstr "This community no longer accepts applications from you."
+
+#: src/app/pending.tsx
+msgid "This community only accepts invited members. Ask an admin for an invite link."
+msgstr "This community only accepts invited members. Ask an admin for an invite link."
+
+#: src/app/lessons/[lessonId].tsx
+msgid "This course requires watching {required} of the video before you can complete the lesson."
+msgstr "This course requires watching {required} of the video before you can complete the lesson."
+
+#: src/app/events/[eventId].tsx
+msgid "This event doesn't exist or was canceled"
+msgstr "This event doesn't exist or was canceled"
+
+#: src/components/rsvp-hooks.ts
+msgid "This event has a limited number of places."
+msgstr "This event has a limited number of places."
+
+#: src/app/spaces/[spaceId].tsx
+msgid "This is an announcement space. Only admins and moderators post here, but you can comment on posts."
+msgstr "This is an announcement space. Only admins and moderators post here, but you can comment on posts."
+
+#: src/components/ui.tsx
+msgid "This is taking too long. Check your connection."
+msgstr "This is taking too long. Check your connection."
+
+#: src/app/+not-found.tsx
+msgid "This page doesn't exist"
+msgstr "This page doesn't exist"
+
+#: src/components/ui.tsx
+msgid "This page isn't saved on your phone yet."
+msgstr "This page isn't saved on your phone yet."
+
+#: src/components/post-card-hooks.ts
+msgid "This post didn't pass review. Only you and admins can see it."
+msgstr "This post didn't pass review. Only you and admins can see it."
+
+#: src/app/posts/[postId].tsx
+msgid "This post is in a private space"
+msgstr "This post is in a private space"
+
+#: src/app/spaces/[spaceId].tsx
+msgid "This space doesn't take requests. Ask {admins} to add you."
+msgstr "This space doesn't take requests. Ask {admins} to add you."
+
+#: src/app/spaces/[spaceId].tsx
+msgid "This space is part of {groups}. It can be activated on the web."
+msgstr "This space is part of {groups}. It can be activated on the web."
+
+#: src/components/course-activities.tsx
+msgid "This submission has formatting or attachments. Please edit it on the web."
+msgstr "This submission has formatting or attachments. Please edit it on the web."
+
+#: src/app/messages/[roomId].tsx
+msgid "Thread"
+msgstr "Thread"
+
+#: src/app/messages/threads.tsx
+msgid "Thread filter"
+msgstr "Thread filter"
+
+#: src/app/messages/[roomId].tsx
+msgid "Thread not found"
+msgstr "Thread not found"
+
+#: src/app/(tabs)/(messages)/messages.ios.tsx
+#: src/app/(tabs)/(messages)/messages.tsx
+#: src/app/messages/threads.tsx
+#: src/components/chat-threads.tsx
+msgid "Threads"
+msgstr "Threads"
+
+#: src/app/messages/threads.tsx
+msgid "Threads with new replies show up here."
+msgstr "Threads with new replies show up here."
+
+#: src/components/chat-threads.tsx
+msgid "Threads, {unread} with new replies"
+msgstr "Threads, {unread} with new replies"
+
+#: src/app/events/new.tsx
+msgid "Time"
+msgstr "Time"
+
+#: src/app/admin/community.tsx
+#: src/app/settings/profile.tsx
+msgid "Time zone"
+msgstr "Time zone"
+
+#: src/app/settings/profile.tsx
+msgid "Time zone and language"
+msgstr "Time zone and language"
+
+#: src/app/events/[eventId].tsx
+msgid "Time, capacity, repeats and reminders"
+msgstr "Time, capacity, repeats and reminders"
+
+#: src/components/compose-screen.ios.tsx
+#: src/components/compose-screen.tsx
+#: src/components/post-card-editor.tsx
+msgid "Title"
+msgstr "Title"
+
+#: src/components/compose-screen.ios.tsx
+#: src/components/compose-screen.tsx
+msgid "Title (optional)"
+msgstr "Title (optional)"
+
+#. Moderation tab: held posts and comments
+#: src/app/admin/moderation.tsx
+msgid "To review"
+msgstr "To review"
+
+#: src/components/event-calendar.tsx
+msgid "Today"
+msgstr "Today"
+
+#: src/components/event-start.tsx
+msgid "Today, {date}"
+msgstr "Today, {date}"
+
+#: src/components/event-start.tsx
+msgid "Tomorrow, {date}"
+msgstr "Tomorrow, {date}"
+
+#: src/components/members.tsx
+msgid "Top level reached"
+msgstr "Top level reached"
+
+#: src/components/compose-screen.ios.tsx
+#: src/components/compose-screen.tsx
+msgid "Topics (required), up to 5"
+msgstr "Topics (required), up to 5"
+
+#: src/components/compose-screen.ios.tsx
+#: src/components/compose-screen.tsx
+msgid "Topics, up to 5"
+msgstr "Topics, up to 5"
+
+#: src/app/settings/subscriptions.tsx
+msgctxt "subscription status"
+msgid "Trial"
+msgstr "Trial"
+
+#: src/app/(tabs)/(home)/members.tsx
+#: src/app/messages/new.ios.tsx
+#: src/app/messages/new.tsx
+msgid "Try a different search."
+msgstr "Try a different search."
+
+#: src/components/compose-screen.ios.tsx
+#: src/components/compose-screen.tsx
+#: src/components/course-activities.tsx
+#: src/components/home-feed.ios.tsx
+#: src/components/live-room.tsx
+#: src/components/ui.tsx
+msgid "Try again"
+msgstr "Try again"
+
+#: src/app/assistant.ios.tsx
+#: src/app/assistant.tsx
+msgid "Try asking"
+msgstr "Try asking"
+
+#: src/app/(tabs)/(search)/search.tsx
+msgid "Try different keywords, or ask AI directly."
+msgstr "Try different keywords, or ask AI directly."
+
+#: src/app/(tabs)/(messages)/messages.ios.tsx
+msgid "Try the person's name, or words from a message."
+msgstr "Try the person's name, or words from a message."
+
+#: src/app/settings/notifications.tsx
+msgid "Turn all off"
+msgstr "Turn all off"
+
+#: src/app/settings/notifications.tsx
+msgid "Turn on"
+msgstr "Turn on"
+
+#: src/app/settings/delete-account.tsx
+msgid "Type your sign-in email to confirm"
+msgstr "Type your sign-in email to confirm"
+
+#: src/components/comments.ios.tsx
+msgid "Unaccept answer"
+msgstr "Unaccept answer"
+
+#: src/app/members/[actorId].tsx
+#: src/app/settings/messages.tsx
+msgid "Unblock"
+msgstr "Unblock"
+
+#: src/app/settings/messages.tsx
+msgid "Unblock {name}?"
+msgstr "Unblock {name}?"
+
+#: src/app/members/[actorId].tsx
+msgid "Unblocked {name}"
+msgstr "Unblocked {name}"
+
+#: src/components/ui.tsx
+msgid "Unclaimed"
+msgstr "Unclaimed"
+
+#: src/components/ui.tsx
+msgid "Undo"
+msgstr "Undo"
+
+#: src/components/poll.ios.tsx
+#: src/components/poll.tsx
+msgid "Undo vote ({seconds}s)"
+msgstr "Undo vote ({seconds}s)"
+
+#: src/components/post-card-hooks.ts
+msgid "Unfollow"
+msgstr "Unfollow"
+
+#: src/app/messages/[roomId].tsx
+msgid "Unfollow thread"
+msgstr "Unfollow thread"
+
+#: src/app/messages/[roomId].tsx
+msgid "Unfollowed the thread"
+msgstr "Unfollowed the thread"
+
+#: src/components/post-action-row.tsx
+msgid "Unlike"
+msgstr "Unlike"
+
+#: src/app/(tabs)/(messages)/messages.ios.tsx
+#: src/app/(tabs)/(messages)/messages.tsx
+#: src/components/live-stage.tsx
+msgid "Unmute"
+msgstr "Unmute"
+
+#: src/app/settings/subscriptions.tsx
+msgctxt "subscription status"
+msgid "Unpaid"
+msgstr "Unpaid"
+
+#: src/components/chat.ios.tsx
+#: src/components/chat.tsx
+#: src/components/post-card-hooks.ts
+msgid "Unpin"
+msgstr "Unpin"
+
+#: src/app/(tabs)/(notifications)/notifications.tsx
+#: src/lib/chat-screens.ts
+msgid "Unread"
+msgstr "Unread"
+
+#: src/components/chat-threads.tsx
+msgctxt "filter"
+msgid "Unread"
+msgstr "Unread"
+
+#: src/app/(tabs)/(messages)/messages.ios.tsx
+msgctxt "mark as unread swipe action"
+msgid "Unread"
+msgstr "Unread"
+
+#: src/app/(tabs)/(notifications)/notifications.ios.tsx
+msgid "Unread, {name} {label}, {time}"
+msgstr "Unread, {name} {label}, {time}"
+
+#: src/app/lessons/[lessonId].tsx
+#: src/app/saved.tsx
+#: src/components/chat.ios.tsx
+#: src/components/chat.tsx
+#: src/components/comment-hooks.ts
+#: src/components/post-card-hooks.ts
+#: src/components/post-card.tsx
+msgid "Unsave"
+msgstr "Unsave"
+
+#: src/components/live-room.tsx
+msgid "Unstable connection. Reconnecting…"
+msgstr "Unstable connection. Reconnecting…"
+
+#: src/app/settings/notifications.tsx
+msgid "Unsubscribe from all email"
+msgstr "Unsubscribe from all email"
+
+#: src/app/(tabs)/(search)/search.tsx
+#: src/components/events.tsx
+msgid "Upcoming"
+msgstr "Upcoming"
+
+#: src/app/rules.tsx
+msgid "Updated {date}"
+msgstr "Updated {date}"
+
+#: src/app/settings/profile.tsx
+#: src/components/course-activities.tsx
+msgid "Uploading…"
+msgstr "Uploading…"
+
+#: src/app/login.tsx
+msgid "Use a password"
+msgstr "Use a password"
+
+#: src/app/settings/profile.tsx
+msgid "Use my current location's coordinates"
+msgstr "Use my current location's coordinates"
+
+#: src/lib/theme.ts
+msgid "Use system setting"
+msgstr "Use system setting"
+
+#: src/app/settings/language.tsx
+msgid "Used in the app, on the web and in emails sent to you."
+msgstr "Used in the app, on the web and in emails sent to you."
+
+#: src/app/login.tsx
+msgid "Verification code"
+msgstr "Verification code"
+
+#: src/components/actor.tsx
+#: src/components/post-card-hooks.ts
+#: src/components/post-card.ios.tsx
+#: src/components/post-card.tsx
+msgid "via {agent}"
+msgstr "via {agent}"
+
+#: src/components/chat.ios.tsx
+#: src/components/chat.tsx
+#: src/components/comments.ios.tsx
+#: src/components/comments.tsx
+msgid "via {viaAgent}"
+msgstr "via {viaAgent}"
+
+#: src/app/videos/[videoId].tsx
+#: src/components/rich-editor.ts
+msgid "Video"
+msgstr "Video"
+
+#: src/app/messages/[roomId].tsx
+msgid "View {otherName}'s profile"
+msgstr "View {otherName}'s profile"
+
+#: src/app/lessons/[lessonId].tsx
+msgid "View certificate"
+msgstr "View certificate"
+
+#: src/app/report.tsx
+msgid "View community rules"
+msgstr "View community rules"
+
+#: src/app/spaces/[spaceId].tsx
+msgid "View content"
+msgstr "View content"
+
+#: src/app/posts/[postId].tsx
+#: src/components/home-feed.ios.tsx
+#: src/components/home-feed.tsx
+#: src/components/post-card.ios.tsx
+msgid "View post"
+msgstr "View post"
+
+#: src/app/(tabs)/(messages)/messages.ios.tsx
+msgid "View profile"
+msgstr "View profile"
+
+#: src/app/(tabs)/(messages)/messages.ios.tsx
+#: src/app/messages/[roomId].tsx
+msgid "View space"
+msgstr "View space"
+
+#: src/components/live-roster.tsx
+#: src/components/live-stage.tsx
+msgid "Viewer"
+msgstr "Viewer"
+
+#: src/app/members/[actorId].tsx
+#: src/app/settings/profile.tsx
+msgid "Visible to admins only"
+msgstr "Visible to admins only"
+
+#: src/components/poll.ios.tsx
+#: src/components/poll.tsx
+msgid "Voters"
+msgstr "Voters"
+
+#: src/app/pending.tsx
+msgid "Waiting for approval"
+msgstr "Waiting for approval"
+
+#: src/app/events/[eventId].tsx
+msgid "Waiting for review."
+msgstr "Waiting for review."
+
+#: src/components/home-next.tsx
+msgid "Waiting for you"
+msgstr "Waiting for you"
+
+#: src/components/events.tsx
+msgctxt "my events"
+msgid "Waitlist"
+msgstr "Waitlist"
+
+#: src/components/events.tsx
+msgid "Waitlisted"
+msgstr "Waitlisted"
+
+#: src/app/events/[eventId].tsx
+msgid "Want to go?"
+msgstr "Want to go?"
+
+#: src/app/about.tsx
+msgid "Watch intro video"
+msgstr "Watch intro video"
+
+#: src/app/welcome.tsx
+msgid "Watch the intro video"
+msgstr "Watch the intro video"
+
+#: src/app/events/[eventId].tsx
+msgid "Watch the recording"
+msgstr "Watch the recording"
+
+#: src/app/runs/[runId].tsx
+msgid "Watch the replay"
+msgstr "Watch the replay"
+
+#: src/app/about.tsx
+msgid "We couldn't find this community."
+msgstr "We couldn't find this community."
+
+#: src/app/login.tsx
+msgid "We sent a 6-digit code to {email}. It expires in 5 minutes."
+msgstr "We sent a 6-digit code to {email}. It expires in 5 minutes."
+
+#: src/components/events.tsx
+msgid "We'll let you know when there's a new event."
+msgstr "We'll let you know when there's a new event."
+
+#: src/app/runs/[runId].tsx
+msgid "Week {number} · {range}"
+msgstr "Week {number} · {range}"
+
+#: src/app/settings/notifications.tsx
+msgid "Weekly highlights"
+msgstr "Weekly highlights"
+
+#: src/app/welcome.tsx
+msgid "Welcome"
+msgstr "Welcome"
+
+#: src/app/welcome.tsx
+msgid "Welcome, {name}"
+msgstr "Welcome, {name}"
+
+#: src/app/settings/delete-account.tsx
+msgid "What is deleted"
+msgstr "What is deleted"
+
+#: src/app/settings/delete-account.tsx
+msgid "What stays"
+msgstr "What stays"
+
+#: src/components/ui.tsx
+#: src/lib/discard.ts
+msgid "What you wrote won't be saved."
+msgstr "What you wrote won't be saved."
+
+#: src/app/events/new.tsx
+msgid "What you'll talk about, who it's for, what to prepare"
+msgstr "What you'll talk about, who it's for, what to prepare"
+
+#: src/app/settings/messages.tsx
+msgid "When off, an Agent can only reply in conversations you started"
+msgstr "When off, an Agent can only reply in conversations you started"
+
+#: src/app/settings/messages.tsx
+msgid "When off, direct messages are hidden, except conversations with admins and moderators"
+msgstr "When off, direct messages are hidden, except conversations with admins and moderators"
+
+#: src/app/settings/profile.tsx
+msgid "When off, you won't appear in the member directory, member search or the leaderboard."
+msgstr "When off, you won't appear in the member directory, member search or the leaderboard."
+
+#: src/app/spaces/[spaceId].tsx
+msgid "Why you want to join (optional)"
+msgstr "Why you want to join (optional)"
+
+#: src/app/settings/profile.tsx
+msgid "With none selected, follows the community ({communityLanguage})"
+msgstr "With none selected, follows the community ({communityLanguage})"
+
+#: src/app/runs/[runId].tsx
+msgid "Withdraw application"
+msgstr "Withdraw application"
+
+#: src/app/spaces/[spaceId].tsx
+msgid "Withdraw request"
+msgstr "Withdraw request"
+
+#: src/app/runs/[runId].tsx
+msgid "Withdraw your application?"
+msgstr "Withdraw your application?"
+
+#: src/app/settings/profile.tsx
+msgid "Without coordinates you won't appear in People nearby."
+msgstr "Without coordinates you won't appear in People nearby."
+
+#: src/components/comments.ios.tsx
+#: src/components/comments.tsx
+msgid "Write a comment"
+msgstr "Write a comment"
+
+#: src/components/comments.ios.tsx
+#: src/components/comments.tsx
+msgid "Write a comment…"
+msgstr "Write a comment…"
+
+#: src/app/spaces/[spaceId].tsx
+msgid "Write a post"
+msgstr "Write a post"
+
+#: src/components/comments.ios.tsx
+#: src/components/comments.tsx
+msgid "Write a reply…"
+msgstr "Write a reply…"
+
+#: src/components/compose-screen.ios.tsx
+#: src/components/compose-screen.tsx
+msgid "Write something to share with everyone…"
+msgstr "Write something to share with everyone…"
+
+#: src/components/course-activities.tsx
+msgid "Write submission"
+msgstr "Write submission"
+
+#: src/app/spaces/[spaceId].tsx
+msgid "Write the first one and get the conversation started."
+msgstr "Write the first one and get the conversation started."
+
+#: src/components/home-feed.ios.tsx
+#: src/components/home-feed.tsx
+msgid "Write the first post"
+msgstr "Write the first post"
+
+#: src/components/course-activities.tsx
+msgid "Write your assignment here. Drafts save automatically."
+msgstr "Write your assignment here. Drafts save automatically."
+
+#: src/components/post-card.ios.tsx
+msgid "Writing the summary"
+msgstr "Writing the summary"
+
+#: src/app/settings/subscriptions.tsx
+msgid "Yearly"
+msgstr "Yearly"
+
+#: src/app/settings/delete-account.tsx
+msgid "You are signed out on every device. Your sign-in methods, profile, devices and preferences in every community are removed. This can't be undone."
+msgstr "You are signed out on every device. Your sign-in methods, profile, devices and preferences in every community are removed. This can't be undone."
+
+#: src/app/settings/delete-account.tsx
+msgid "You are the only admin"
+msgstr "You are the only admin"
+
+#: src/app/spaces/[spaceId].tsx
+msgid "You asked to join on {asked}. You'll get a notification once {admins} has handled it."
+msgstr "You asked to join on {asked}. You'll get a notification once {admins} has handled it."
+
+#: src/app/pending.tsx
+msgid "You can apply again after {after}."
+msgstr "You can apply again after {after}."
+
+#: src/app/spaces/[spaceId].tsx
+msgid "You can ask again after {after}."
+msgstr "You can ask again after {after}."
+
+#: src/app/events/new.tsx
+msgid "You can set capacity, repeats, invitations and reminders on the web later. People who sign up get a reminder 24 hours before it starts."
+msgstr "You can set capacity, repeats, invitations and reminders on the web later. People who sign up get a reminder 24 hours before it starts."
+
+#: src/components/course-activities.tsx
+msgid "You can try again."
+msgstr "You can try again."
+
+#: src/app/spaces/[spaceId].tsx
+msgid "You can't ask again."
+msgstr "You can't ask again."
+
+#: src/app/events/new.tsx
+msgid "You can't create events in any events space yet."
+msgstr "You can't create events in any events space yet."
+
+#: src/app/runs/[runId].tsx
+msgid "You can't enroll right now"
+msgstr "You can't enroll right now"
+
+#: src/app/settings/messages.tsx
+msgid "You can't message members first yet: {restriction}"
+msgstr "You can't message members first yet: {restriction}"
+
+#: src/app/messages/[roomId].tsx
+msgid "You can't send messages here right now"
+msgstr "You can't send messages here right now"
+
+#: src/app/settings/subscriptions.tsx
+msgid "You don't have any subscriptions."
+msgstr "You don't have any subscriptions."
+
+#: src/components/course-activities.tsx
+msgid "You earned the course certificate. View and share it on the web."
+msgstr "You earned the course certificate. View and share it on the web."
+
+#: src/app/settings/messages.tsx
+msgid "You haven't blocked anyone. People you block can't message you, and they aren't notified."
+msgstr "You haven't blocked anyone. People you block can't message you, and they aren't notified."
+
+#: src/app/(tabs)/(home)/courses.tsx
+msgid "You haven't joined any courses yet"
+msgstr "You haven't joined any courses yet"
+
+#: src/components/compose-screen.ios.tsx
+#: src/components/compose-screen.tsx
+msgid "You haven't joined any space you can post in. Join one in Spaces first."
+msgstr "You haven't joined any space you can post in. Join one in Spaces first."
+
+#: src/app/spaces/[spaceId].tsx
+msgid "You haven't joined this space yet"
+msgstr "You haven't joined this space yet"
+
+#: src/components/events.tsx
+msgid "You haven't signed up for any upcoming events"
+msgstr "You haven't signed up for any upcoming events"
+
+#: src/lib/live-session.ts
+msgid "You joined this live room somewhere else, so it was disconnected here"
+msgstr "You joined this live room somewhere else, so it was disconnected here"
+
+#: src/components/live-room.tsx
+msgid "You left the live room"
+msgstr "You left the live room"
+
+#: src/app/messages/[roomId].tsx
+msgid "You may have left this group chat, or you don't have permission to see it."
+msgstr "You may have left this group chat, or you don't have permission to see it."
+
+#: src/app/pending.tsx
+msgid "You no longer have access to this community"
+msgstr "You no longer have access to this community"
+
+#: src/app/pending.tsx
+msgid "You sent your join request on {submitted}. We'll let you know once an admin has reviewed it."
+msgstr "You sent your join request on {submitted}. We'll let you know once an admin has reviewed it."
+
+#: src/app/messages/[roomId].tsx
+msgid "You won't see any messages sent after you leave."
+msgstr "You won't see any messages sent after you leave."
+
+#: src/lib/chat-screens.ts
+msgid "You won't see new messages after you leave."
+msgstr "You won't see new messages after you leave."
+
+#: src/components/rsvp-hooks.ts
+msgid "You'd lose your place in line."
+msgstr "You'd lose your place in line."
+
+#: src/app/admin/moderation.tsx
+msgid "You'll be notified of new requests."
+msgstr "You'll be notified of new requests."
+
+#: src/app/runs/[runId].tsx
+msgid "You'll leave this cohort's discussion and events."
+msgstr "You'll leave this cohort's discussion and events."
+
+#: src/app/spaces/[spaceId].tsx
+msgid "You're at level {myLevel}. Likes on your posts and comments help you level up. You can still read posts and comments here."
+msgstr "You're at level {myLevel}. Likes on your posts and comments help you level up. You can still read posts and comments here."
+
+#: src/app/events/[eventId].tsx
+msgid "You're going"
+msgstr "You're going"
+
+#: src/app/events/[eventId].tsx
+msgid "You're invited"
+msgstr "You're invited"
+
+#: src/components/ui.tsx
+msgid "You're offline"
+msgstr "You're offline"
+
+#: src/components/course-activities.tsx
+msgid "You've used all your attempts. Ask your instructor to reset them."
+msgstr "You've used all your attempts. Ask your instructor to reset them."
+
+#: src/components/course-activities.tsx
+msgid "You've used all your attempts. Your instructor has been notified and can reset them for you."
+msgstr "You've used all your attempts. Your instructor has been notified and can reset them for you."
+
+#: src/app/pending.tsx
+#: src/components/course-activities.tsx
+msgid "Your answer"
+msgstr "Your answer"
+
+#: src/components/post-card-editor.tsx
+msgid "Your changes will be sent for review again."
+msgstr "Your changes will be sent for review again."
+
+#: src/components/home-feed.ios.tsx
+#: src/components/home-feed.tsx
+msgid "Your first post is live"
+msgstr "Your first post is live"
+
+#: src/components/home-feed.ios.tsx
+#: src/components/home-feed.tsx
+msgid "Your first post was submitted"
+msgstr "Your first post was submitted"
+
+#: src/app/spaces/[spaceId].tsx
+msgid "Your last request wasn't approved"
+msgstr "Your last request wasn't approved"
+
+#: src/components/compose-hooks.ts
+msgid "Your post is kept as a draft. {reason}"
+msgstr "Your post is kept as a draft. {reason}"
+
+#: src/app/settings/delete-account.tsx
+msgid "Your posts, comments and messages stay, shown as from a deleted member. Orders are kept as the law requires, without your email."
+msgstr "Your posts, comments and messages stay, shown as from a deleted member. Orders are kept as the law requires, without your email."
+
+#: src/app/(tabs)/(search)/search.tsx
+msgid "Your spaces"
+msgstr "Your spaces"
+
+#: src/app/events/[eventId].tsx
+msgid "Your time · {myTime}"
+msgstr "Your time · {myTime}"
+
+#: src/components/poll.tsx
+msgid "Your vote"
+msgstr "Your vote"

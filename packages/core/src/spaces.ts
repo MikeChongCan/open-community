@@ -154,7 +154,7 @@ export async function getSpace(ctx: Ctx, spaceId: string) {
     canModerate: moderator && ctx.viewer.kind === "human",
     memberCount,
     lock,
-    /** Set when the viewer may write here but their level is too low yet ("第 3 级解锁"). */
+    /** Set when the viewer may write here but their level is too low yet ("Unlocks at level 3"). */
     levelLock: levelGate,
   };
 }

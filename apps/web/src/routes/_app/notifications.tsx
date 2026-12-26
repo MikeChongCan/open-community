@@ -1,16 +1,22 @@
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { NOTIFICATION_FILTER_CHIPS, NOTIFICATION_TAB_LABELS, notificationConversation, notificationLabel, notificationPostId, flatPages, pageOptions, type Client } from "@terminus/client";
-import { Bell, MoreHorizontal, Settings, Trash2 } from "lucide-react";
+import { NOTIFICATION_FILTER_CHIPS, NOTIFICATION_TAB_LABELS, notificationConversation, notificationDetail, notificationLabel, notificationPostId, flatPages, pageOptions, type Client } from "@terminus/client";
+import type { MessageDescriptor } from "@lingui/core";
+import { msg, plural } from "@lingui/core/macro";
+import { Trans, useLingui } from "@lingui/react/macro";
+import { Bell, Check, ChevronDown, MoreHorizontal, Settings, Trash2 } from "lucide-react";
 import { ActorAvatar, AgentBadge } from "@/components/actor";
 import { Button } from "@/components/ui/button";
 import { LoadMore } from "@/components/ui/load-more";
-import { Menu, MenuItem } from "@/components/ui/menu";
+import { Menu, MenuItem, menuRow, MenuSeparator } from "@/components/ui/menu";
 import { EmptyState, QueryState } from "@/components/ui/states";
 import { toast } from "@/components/ui/toast";
 import { formatRelative } from "@/lib/posts";
 import { cn } from "@/lib/utils";
 import { orpc } from "@/lib/api";
+import { chipClass } from "@/components/ui/chip";
+import { UnreadBadge } from "@/components/chat";
+import { askToConfirm } from "@/components/ui/confirm-dialog";
 
 type Tab = keyof typeof NOTIFICATION_TAB_LABELS;
 type Filter = (typeof NOTIFICATION_FILTER_CHIPS)[number]["key"];
@@ -24,10 +30,16 @@ export const Route = createFileRoute("/_app/notifications")({
   component: Notifications,
 });
 
-/** The notification center (design: 通知分类 Tab, each with its unread count; 审核 only for admins and moderators). */
+/** The tabs worth a chip of their own. The other tabs and every type filter wait in the "Filter" menu. */
+const PRIMARY_TABS: readonly Tab[] = ["inbox", "mentions", "all", "moderation"];
+const MENU_TABS: readonly Tab[] = ["content", "following"];
+
+/** The notification center: Inbox, Mentions and All (plus Moderation for admins and moderators), each with its unread count. */
 function Notifications() {
+  const { t, i18n } = useLingui();
+  const label = (l: string | MessageDescriptor) => (typeof l === "string" ? l : i18n._(l));
   const { tab: tabParam, filter = "all" } = Route.useSearch();
-  // A filter chip looks across every tab (mentions are not in 收件箱), so it takes the 全部 tab.
+  // A filter chip looks across every tab (mentions are not in Inbox), so it takes the All tab.
   const tab: Tab = filter !== "all" ? "all" : (tabParam ?? "inbox");
   const navigate = Route.useNavigate();
   const queryClient = useQueryClient();
@@ -40,7 +52,7 @@ function Notifications() {
     orpc.notifications.delete.mutationOptions({
       onSuccess: async () => {
         await queryClient.invalidateQueries({ queryKey: orpc.notifications.key() });
-        toast({ message: "通知已删除" });
+        toast({ message: t`Notification deleted` });
       },
       onError: (error) => toast({ message: error.message, tone: "error" }),
     }),
@@ -49,57 +61,77 @@ function Notifications() {
     orpc.notifications.deleteRead.mutationOptions({
       onSuccess: async ({ count }) => {
         await queryClient.invalidateQueries({ queryKey: orpc.notifications.key() });
-        toast({ message: `已删除 ${count} 条已读通知` });
+        toast({ message: plural(count, { one: "Deleted # read notification", other: "Deleted # read notifications" }) });
       },
       onError: (error) => toast({ message: error.message, tone: "error" }),
     }),
   );
   const items = list.data?.items ?? [];
-  const tabs = (Object.keys(NOTIFICATION_TAB_LABELS) as Tab[]).filter((t) => t !== "moderation" || isStaff);
+  const tabs = PRIMARY_TABS.filter((key) => key !== "moderation" || isStaff);
+  const types = NOTIFICATION_FILTER_CHIPS.filter((c) => c.key !== "all" && c.key !== "mentions");
+  // What the menu has selected, so its button can say so.
+  const narrowed =
+    types.find((c) => c.key === filter)?.label ?? (filter === "all" && MENU_TABS.includes(tab) ? label(NOTIFICATION_TAB_LABELS[tab]) : undefined);
+  const option = (key: string, name: string, count: number, active: boolean, onClick: () => void) => (
+    <MenuItem key={key} className={cn(menuRow, "justify-between")} onClick={onClick}>
+      <span className="flex min-w-0 items-center gap-2">
+        <Check className={cn("size-4 shrink-0", !active && "invisible")} aria-hidden />
+        <span className="truncate">{name}</span>
+      </span>
+      {count > 0 && <span className="shrink-0 text-xs text-muted-foreground tabular-nums">{count > 99 ? "99+" : count}</span>}
+    </MenuItem>
+  );
   return (
-    <div className="space-y-5">
-      <div className="flex items-center justify-between gap-2">
-        <h1 className="font-heading text-title">通知</h1>
+    <div className="mx-auto w-full max-w-2xl space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h1 className="font-sans font-semibold text-title"><Trans>Notifications</Trans></h1>
         <div className="flex items-center gap-1">
           {items.some((n) => !n.readAt) && (
             <Button variant="ghost" size="sm" onClick={() => markRead.mutate({ tab, filter })}>
-              全部已读
+              <Trans>Mark all as read</Trans>
             </Button>
           )}
-          <Menu label="更多通知操作" trigger={<MoreHorizontal className="size-4" />}>
-            <MenuItem danger onClick={() => confirm("删除所有已读通知？此操作无法撤销。") && removeRead.mutate({})}>
-              <span className="flex items-center gap-2"><Trash2 className="size-4" />删除已读通知</span>
+          <Menu label={t`More notification actions`} trigger={<MoreHorizontal className="size-4" />}>
+            <MenuItem danger onClick={async () => (await askToConfirm({ title: t`Delete all read notifications?`, description: t`This can't be undone.`, action: t`Delete all read` })) && removeRead.mutate({})}>
+              <span className="flex items-center gap-2"><Trash2 className="size-4 shrink-0" /><Trans>Delete read notifications</Trans></span>
             </MenuItem>
           </Menu>
-          <Button variant="ghost" size="icon" aria-label="通知设置" nativeButton={false} render={<Link to="/settings/notifications" />}>
+          <Button variant="ghost" size="icon" aria-label={t`Notification settings`} nativeButton={false} render={<Link to="/settings/notifications" />}>
             <Settings />
           </Button>
         </div>
       </div>
-      {/* One row: the tabs (收件箱 … 全部), then the type filters. 提及 and 全部 live only in the tabs, so no label repeats. */}
-      <div className="-mx-4 flex items-center gap-1.5 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0" role="group" aria-label="通知分类">
-        {tabs.map((t) => (
+      <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label={t`Notification categories`}>
+        {tabs.map((key) => (
           <FilterChip
-            key={t}
-            active={filter === "all" && tab === t}
-            count={counts.data?.[t] ?? 0}
-            onClick={() => navigate({ search: { tab: t === "inbox" ? undefined : t } })}
+            key={key}
+            active={filter === "all" && tab === key}
+            count={counts.data?.[key] ?? 0}
+            onClick={() => navigate({ search: { tab: key === "inbox" ? undefined : key } })}
           >
-            {NOTIFICATION_TAB_LABELS[t]}
+            {label(NOTIFICATION_TAB_LABELS[key])}
           </FilterChip>
         ))}
-        <span className="mx-0.5 h-5 w-px shrink-0 bg-border" aria-hidden />
-        {NOTIFICATION_FILTER_CHIPS.filter((c) => c.key !== "all" && c.key !== "mentions").map((c) => (
-          <FilterChip key={c.key} active={filter === c.key} count={counts.data?.filters[c.key] ?? 0} onClick={() => navigate({ search: { tab: "all", filter: c.key } })}>
-            {c.label}
-          </FilterChip>
-        ))}
+        <Menu
+          label={t`Filter notifications`}
+          align="start"
+          triggerClassName={cn(chipClass(!!narrowed), "inline-flex h-8 shrink-0 items-center gap-1.5 px-3 text-sm whitespace-nowrap")}
+          trigger={
+            <>
+              {narrowed ?? <Trans>Filter</Trans>} <ChevronDown className="size-4 shrink-0" aria-hidden />
+            </>
+          }
+        >
+          {MENU_TABS.map((key) => option(key, label(NOTIFICATION_TAB_LABELS[key]), counts.data?.[key] ?? 0, filter === "all" && tab === key, () => navigate({ search: { tab: key } })))}
+          <MenuSeparator />
+          {types.map((c) => option(c.key, label(c.label), counts.data?.filters[c.key] ?? 0, filter === c.key, () => navigate({ search: { tab: "all", filter: c.key } })))}
+        </Menu>
       </div>
       <QueryState query={list} isEmpty={(d) => d.items.length === 0} empty={<EmptyTab tab={tab} filter={filter} />}>
         {() => (
-          <div className="divide-y overflow-hidden rounded-2xl border">
+          <div className="divide-y overflow-hidden rounded-xl border bg-card">
             {items.map((n) => (
-              <NotificationRow key={n.id} n={n} onDelete={() => confirm("删除这条通知？") && remove.mutate({ id: n.id })} />
+              <NotificationRow key={n.id} n={n} onDelete={async () => (await askToConfirm({ title: t`Delete this notification?`, action: t`Delete notification` })) && remove.mutate({ id: n.id })} />
             ))}
             <LoadMore query={list} className="flex justify-center py-3" />
           </div>
@@ -113,36 +145,35 @@ function FilterChip({ active, count, onClick, children }: { active: boolean; cou
   return (
     <button
       type="button"
-      ref={(el) => {
-        if (active) el?.scrollIntoView?.({ inline: "nearest", block: "nearest" });
-      }}
       aria-pressed={active}
-      className={cn("inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border px-3 text-sm", active ? "border-transparent bg-primary text-primary-foreground" : "hover:bg-muted")}
+      className={cn(chipClass(active), "inline-flex h-8 shrink-0 items-center gap-1.5 px-3 text-sm whitespace-nowrap")}
       onClick={onClick}
     >
       {children}
-      {count > 0 && <span className={cn("rounded-full px-1.5 text-xs tabular-nums", active ? "bg-primary-foreground/20" : "bg-primary/10 text-primary")}>{count > 99 ? "99+" : count}</span>}
+      <UnreadBadge count={count} className="ml-0" />
     </button>
   );
 }
 
+const EMPTY_HINTS: Record<Tab, MessageDescriptor> = {
+  inbox: msg`Replies, likes and direct messages to you show up here.`,
+  content: msg`New posts in spaces you've joined show up here. You can adjust this per space in notification settings.`,
+  mentions: msg`When someone @mentions you, it shows up here.`,
+  following: msg`New comments on posts you follow show up here.`,
+  moderation: msg`Join requests, reports and content awaiting review show up here.`,
+  all: msg`No notifications yet.`,
+};
+
 function EmptyTab({ tab, filter }: { tab: Tab; filter: Filter }) {
-  const hint: Record<Tab, string> = {
-    inbox: "有人回复、点赞或私信你时会出现在这里。",
-    content: "你加入的空间有新帖子时会出现在这里，可以在通知设置里按空间调整。",
-    mentions: "有人 @ 你时会出现在这里。",
-    following: "关注一篇帖子后，它的新评论会出现在这里。",
-    moderation: "入群申请、举报和待审内容会出现在这里。",
-    all: "暂时没有通知。",
-  };
+  const { t } = useLingui();
   return (
     <EmptyState
       icon={Bell}
-      title="没有新通知"
-      description={filter === "all" ? hint[tab] : `这个分类下暂时没有通知。`}
+      title={t`No new notifications`}
+      description={filter === "all" ? t(EMPTY_HINTS[tab]) : t`No notifications in this category yet.`}
       action={
         <Button size="sm" variant="outline" nativeButton={false} render={<Link to="/settings/notifications" />}>
-          调整通知设置
+          <Trans>Adjust notification settings</Trans>
         </Button>
       }
     />
@@ -150,13 +181,14 @@ function EmptyTab({ tab, filter }: { tab: Tab; filter: Filter }) {
 }
 
 function NotificationRow({ n, onDelete }: { n: Item; onDelete: () => void }) {
+  const { t } = useLingui();
   return (
     <div className={cn("flex items-center", !n.readAt && "bg-accent/40")}>
       <NotificationDestination n={n} />
       <span className="pr-2">
-        <Menu label="通知操作" trigger={<MoreHorizontal className="size-4" />}>
+        <Menu label={t`Notification actions`} trigger={<MoreHorizontal className="size-4" />}>
           <MenuItem danger onClick={onDelete}>
-            <span className="flex items-center gap-2"><Trash2 className="size-4" />删除通知</span>
+            <span className="flex items-center gap-2"><Trash2 className="size-4 shrink-0" /><Trans>Delete notification</Trans></span>
           </MenuItem>
         </Menu>
       </span>
@@ -165,26 +197,28 @@ function NotificationRow({ n, onDelete }: { n: Item; onDelete: () => void }) {
 }
 
 function NotificationDestination({ n }: { n: Item }) {
+  const { t } = useLingui();
+  const sender = typeof n.data.sentBy === "string" ? n.data.sentBy : null;
   const postId = notificationPostId(n);
-  const detail = [n.data.spaceName, n.data.name, n.data.excerpt, n.data.subject].find((v): v is string => typeof v === "string" && !!v);
+  const detail = notificationDetail(n.data);
   const text = (
     <span className="flex gap-3">
-      {n.actor ? <ActorAvatar actor={n.actor} size={36} showLevel={false} /> : <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-muted text-muted-foreground"><Bell className="size-4" /></span>}
+      {n.actor ? <ActorAvatar actor={n.actor} size={36} /> : <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-muted text-muted-foreground"><Bell className="size-4" /></span>}
       <span className="min-w-0 flex-1">
-      <span className="font-semibold">{n.actor?.displayName ?? "有人"}</span>
+      <span className="font-semibold">{n.actor?.displayName ?? t`Someone`}</span>
       {n.actor?.kind === "agent" && <AgentBadge className="mx-1 align-middle" />} {notificationLabel(n.type, n.data)}
       {/* Event reminders sent by an agent say so. */}
-      {typeof n.data.sentBy === "string" && <span className="ml-1 text-xs text-muted-foreground">由 {n.data.sentBy} 发送</span>}
+      {sender && <span className="ml-1 text-meta text-muted-foreground"><Trans>Sent by {sender}</Trans></span>}
       {n.preview?.postTitle && <span className="block truncate font-medium">{n.preview.postTitle}</span>}
       {n.preview?.excerpt ? <span className="line-clamp-2 text-muted-foreground">{n.preview.excerpt}</span> : !n.preview?.postTitle && detail && <span className="block truncate text-muted-foreground">{detail}</span>}
       {/* Rejections and warnings carry the moderator's note. */}
       {typeof n.data.note === "string" && n.data.note && <span className="block text-muted-foreground">{n.data.note}</span>}
-      <span className="mt-0.5 block text-xs text-muted-foreground">{formatRelative(n.createdAt)}</span>
+      <span className="mt-0.5 block text-meta text-muted-foreground">{formatRelative(n.createdAt)}</span>
       </span>
-      {!n.readAt && <span className="mt-1.5 size-2 shrink-0 rounded-full bg-primary" aria-label="未读" />}
+      {!n.readAt && <span className="mt-1.5 size-2 shrink-0 rounded-full bg-primary" role="img" aria-label={t`Unread`} />}
     </span>
   );
-  const className = "block flex-1 px-4 py-3.5 text-sm";
+  const className = "block min-w-0 flex-1 px-4 py-3.5 text-sm wrap-anywhere";
   const linked = `${className} hover:bg-muted/60`;
   if (n.type === "join.requested" || n.type === "space.join_requested") {
     return (

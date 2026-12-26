@@ -1,7 +1,20 @@
+import { t } from "@lingui/core/macro";
 import type { Client } from "@terminus/client";
 import { client } from "@/lib/api";
+import type { LiveKitSession } from "@/lib/live-livekit";
 
 export type LiveRoom = Awaited<ReturnType<Client["live"]["get"]>>;
+/** A joined live room: peer-to-peer (`LiveSession`) or on the deployment's LiveKit server (`LiveKitSession`). */
+export type LiveRoomSession = LiveSession | LiveKitSession;
+
+/** The session for the room's transport; LiveKit's client is only downloaded for LiveKit rooms. */
+export async function openLiveSession(room: LiveRoom): Promise<LiveRoomSession> {
+  if (room.transport === "livekit") {
+    const { LiveKitSession } = await import("@/lib/live-livekit");
+    return new LiveKitSession(room);
+  }
+  return new LiveSession(room);
+}
 type Payload = Parameters<Client["live"]["signal"]>[0]["payload"];
 type Peer = { pc: RTCPeerConnection; polite: boolean; makingOffer: boolean; ignoreOffer: boolean; stream: MediaStream | null };
 
@@ -13,6 +26,7 @@ const publishes = (role: LiveRoom["participants"][number]["role"]) => role === "
  * through `live.signals`, pulled when the room's event stream says one is waiting and on every heartbeat.
  */
 export class LiveSession {
+  readonly transport = "mesh" as const;
   room: LiveRoom;
   local: MediaStream | null = null;
   sharing = false;
@@ -117,7 +131,9 @@ export class LiveSession {
 
   async #heartbeat() {
     if (!this.room.roomId) return;
-    const room = await client.live.heartbeat({ roomId: this.room.roomId }).catch(() => null);
+    const room = await client.live.heartbeat({ roomId: this.room.roomId }).catch((error) =>
+      (error as { code?: string } | null)?.code === "NOT_FOUND" ? { ...this.room, state: "ended" as const, me: null } : null,
+    );
     if (room) await this.sync(room);
     void this.#pull();
   }
@@ -130,10 +146,12 @@ export class LiveSession {
 
   /** Brings the connections in line with the roster: who to connect to, and whether this side sends media. */
   async #apply(room: LiveRoom) {
+    // Closed (left, ended, deleted): a heartbeat that started earlier must not bring the session back.
+    if (this.#abort.signal.aborted) return;
     this.room = room;
     const me = room.me;
     if (!me || room.state !== "live" || me.participantId !== this.participantId) {
-      if (me && me.participantId !== this.participantId) this.error = "你在别处进入了这场直播，这里已断开";
+      if (me && me.participantId !== this.participantId) this.error = t`You joined this live room somewhere else, so this window was disconnected.`;
       this.room = { ...room, me: null };
       this.close();
       this.#changed();
@@ -143,7 +161,7 @@ export class LiveSession {
     if (sending && !this.local) {
       const media = navigator.mediaDevices;
       this.local = await media.getUserMedia({ video: true, audio: true }).catch(() => media.getUserMedia({ audio: true }).catch(() => null));
-      this.error = this.local ? null : "无法打开摄像头或麦克风，请检查浏览器权限";
+      this.error = this.local ? null : t`Can't open your camera or microphone. Check your browser's permissions.`;
     } else if (!sending && this.local) {
       for (const track of this.local.getTracks()) track.stop();
       this.#camera?.stop();

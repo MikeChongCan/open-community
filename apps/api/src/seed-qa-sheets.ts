@@ -72,7 +72,7 @@ async function seedQaSheets(db: Db, slug: string) {
     let [user] = await db.select().from(schema.users).where(eq(schema.users.email, email));
     const created = !user;
     if (!user) {
-      await auth.api.signUpEmail({ body: { email, password: PASSWORD, name } });
+      await auth.createVerifiedLogin({ email, password: PASSWORD, name });
       [user] = await db.select().from(schema.users).where(eq(schema.users.email, email));
     }
     if (!user) throw new Error(`Could not create a login for ${email}`);

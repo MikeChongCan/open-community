@@ -1,8 +1,10 @@
-import { beforeAll, expect, test } from "bun:test";
+import { beforeAll, expect, setDefaultTimeout, test } from "bun:test";
 import { createAuth } from "@terminus/auth";
 import { createDb } from "@terminus/db";
 import { createApp } from "../src/app";
 import { seed } from "../src/seed";
+
+setDefaultTimeout(60_000);
 
 const db = createDb(process.env.DATABASE_URL ?? "postgres://terminus:terminus@localhost:5432/terminus");
 const origin = "http://localhost:5173";

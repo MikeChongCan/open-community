@@ -1,7 +1,10 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { Trans } from "@lingui/react/macro";
+import { useQueryClient } from "@tanstack/react-query";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { authClient } from "@/lib/api";
+import { signOut } from "@/lib/sign-out";
 
 export const Route = createFileRoute("/handoff")({
   component: Handoff,
@@ -23,6 +26,8 @@ function Handoff() {
   const { token, next } = Route.useSearch();
   const [state, setState] = useState<State>({ step: "checking" });
   const sent = useRef(false);
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
   useEffect(() => {
     if (sent.current) return;
     sent.current = true;
@@ -36,19 +41,22 @@ function Handoff() {
     })();
   }, [token, next]);
   const notMe = async () => {
-    await authClient.signOut();
-    window.location.replace(`/login?redirect=${encodeURIComponent(next)}`);
+    if (!(await signOut())) return;
+    // Not a page load: what signing out had to say stays on screen.
+    queryClient.clear();
+    void navigate({ to: "/login", search: { redirect: next }, replace: true });
   };
+  const loginHref = `/login?redirect=${encodeURIComponent(next)}`;
   if (state.step === "confirm") {
     return (
       <div className="mx-auto max-w-sm space-y-4 p-8 text-center">
-        <p className="text-body">
-          你将以 <span className="font-semibold">{state.name}</span>（{state.email}）的身份进入直播
-        </p>
-        <div className="flex justify-center gap-2">
-          <Button onClick={() => window.location.replace(next)}>继续</Button>
+        <ConfirmIdentity name={state.name} email={state.email} />
+        <div className="flex flex-wrap justify-center gap-2">
+          <Button onClick={() => window.location.replace(next)}>
+            <Trans>Continue</Trans>
+          </Button>
           <Button variant="outline" onClick={notMe}>
-            不是我
+            <Trans>Not me</Trans>
           </Button>
         </div>
       </div>
@@ -57,12 +65,22 @@ function Handoff() {
   return (
     <p className="p-8 text-center text-sm text-muted-foreground">
       {state.step === "failed" ? (
-        <>
-          链接已失效，请回到 App 重新打开，或<a href={`/login?redirect=${encodeURIComponent(next)}`} className="text-primary underline">登录</a>后继续。
-        </>
+        <Trans>
+          This link has expired. Open it again from the app, or <a href={loginHref} className="text-primary underline">sign in</a> to continue.
+        </Trans>
       ) : (
-        "正在打开…"
+        <Trans>Opening…</Trans>
       )}
+    </p>
+  );
+}
+
+function ConfirmIdentity({ name, email }: { name: string; email: string }) {
+  return (
+    <p className="text-body break-words">
+      <Trans>
+        You are entering the live room as <span className="font-semibold">{name}</span> ({email})
+      </Trans>
     </p>
   );
 }

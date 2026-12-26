@@ -1,9 +1,10 @@
 import { Linking } from "react-native";
 import { baseUrl } from "@/lib/api";
 import { notice } from "@/lib/confirm";
+import { t } from "@lingui/core/macro";
 
 /**
- * "添加到日历". iOS opens the event's .ics as a `webcal:` URL so Apple Calendar offers to subscribe; Android opens the
+ * "Add to calendar". iOS opens the event's .ics as a `webcal:` URL so Apple Calendar offers to subscribe; Android opens the
  * .ics itself, which the calendar app handles. The link carries the member's secret calendar token (no session needed);
  * without one (agents) the Google Calendar link is the fallback.
  */
@@ -14,6 +15,6 @@ export async function addToCalendar(event: { calendarPath: string | null; google
     await Linking.openURL(url);
   } catch {
     // webcal: has no handler (no Calendar app): the https link still downloads the file.
-    await Linking.openURL(target).catch(() => notice("没能打开日历，请稍后再试"));
+    await Linking.openURL(target).catch(() => notice(t`Couldn't open your calendar. Try again later.`));
   }
 }

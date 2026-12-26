@@ -1,0 +1,28 @@
+{
+  "name": "@terminus/live-livekit",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Live rooms on a LiveKit server (self-hosted or LiveKit Cloud): server-issued tokens, room lifecycle and webhooks. Without it, live rooms are peer-to-peer.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "generate": "drizzle-kit generate",
+    "typecheck": "tsc",
+    "test": "bun test"
+  },
+  "dependencies": {
+    "@terminus/core": "workspace:*",
+    "@terminus/db": "workspace:*",
+    "@terminus/sdk": "workspace:*",
+    "drizzle-orm": "^0.45.4",
+    "livekit-server-sdk": "2.19.2"
+  },
+  "devDependencies": {
+    "@terminus/api": "workspace:*",
+    "@types/bun": "^1.4.3",
+    "drizzle-kit": "^0.31.11",
+    "typescript": "^7.0.2"
+  }
+}

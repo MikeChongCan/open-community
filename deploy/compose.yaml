@@ -7,6 +7,8 @@ x-app: &app
     DATABASE_URL: postgres://terminus@db:5432/terminus
     DATABASE_PASSWORD_FILE: /run/secrets/DATABASE_PASSWORD
     BETTER_AUTH_SECRET_FILE: /run/secrets/BETTER_AUTH_SECRET
+    # Encrypts secrets saved in the settings center (AES-256-GCM); generated on the server, keep a copy with the backups.
+    SETTINGS_ENCRYPTION_KEY_FILE: /run/secrets/SETTINGS_ENCRYPTION_KEY
     BETTER_AUTH_URL: https://community.example.com   # TODO: public URL
     WEB_ORIGINS: https://community.example.com      # the API serves the web app on this same origin
     COMMUNITY_SLUG: main
@@ -18,6 +20,25 @@ x-app: &app
     # Live chat events and sign-in rate limits shared by every API process (needed to run more than one).
     REDIS_URL: redis://redis:6379
     REDIS_PASSWORD_FILE: /run/secrets/REDIS_PASSWORD
+    # Course sales (commerce-stripe, see deploy/README.md "Selling courses"): uncomment, add STRIPE_SECRET_KEY and
+    # STRIPE_WEBHOOK_SECRET to .yoho/secrets and to the api service's secrets list, then set the NAMES in the admin.
+    # STRIPE_SECRET_KEY_FILE: /run/secrets/STRIPE_SECRET_KEY        # a restricted key, rk_live_… (rk_test_… on staging)
+    # STRIPE_WEBHOOK_SECRET_FILE: /run/secrets/STRIPE_WEBHOOK_SECRET  # whsec_… of this deployment's webhook endpoint
+    # Live rooms on LiveKit (live-livekit, see README.md "Live rooms"): uncomment, add LIVEKIT_API_SECRET to .yoho/secrets
+    # and to the api service's secrets list. Unset: live rooms stay peer-to-peer.
+    # LIVEKIT_URL: wss://<project>.livekit.cloud                  # or http://livekit:7880 with modules/live-livekit/compose.yaml
+    # LIVEKIT_PUBLIC_URL: wss://live.community.example.com        # only when apps reach the server at another address
+    # LIVEKIT_API_KEY: APIxxxxxxxx
+    # LIVEKIT_API_SECRET_FILE: /run/secrets/LIVEKIT_API_SECRET
+    # Sign in with Google / Apple (deploy/README.md "Google and Apple sign-in"): optional; admins can instead fill them
+    # in under Admin → 实例设置. Secrets go to .yoho/secrets and the api service's secrets list like Stripe's.
+    # GOOGLE_CLIENT_ID: 1234-abc.apps.googleusercontent.com
+    # GOOGLE_CLIENT_SECRET_FILE: /run/secrets/GOOGLE_CLIENT_SECRET
+    # APPLE_CLIENT_ID: com.example.community.web                     # Services ID (web)
+    # APPLE_TEAM_ID: ABCDE12345
+    # APPLE_KEY_ID: KEY1234567
+    # APPLE_PRIVATE_KEY_FILE: /run/secrets/APPLE_PRIVATE_KEY          # contents of AuthKey_<key id>.p8
+    # APPLE_APP_BUNDLE_ID: com.example.community                      # the iOS app (native Sign in with Apple)
   depends_on: [db, redis]
 
 services:
@@ -28,17 +49,21 @@ services:
       COMMUNITY_NAME: Community                       # used on first deploy only
       ADMIN_EMAIL: ""                                  # TODO: whoever signs up with this email becomes admin
       # Uploads (avatars, images, attachments) on this server's disk, served by the API after its access checks.
-      # For S3-compatible storage (Cloudflare R2, S3, MinIO) instead: set S3_ENDPOINT, S3_BUCKET (and S3_REGION,
-      # S3_PUBLIC_URL if wanted), S3_ACCESS_KEY_ID_FILE / S3_SECRET_ACCESS_KEY_FILE pointing at /run/secrets/…, and add
-      # S3_ACCESS_KEY_ID and S3_SECRET_ACCESS_KEY to this service's secrets below.
+      # For S3-compatible storage (RustFS or SeaweedFS below, MinIO, Cloudflare R2, AWS S3) instead: set S3_ENDPOINT,
+      # S3_BUCKET (and S3_REGION, S3_FORCE_PATH_STYLE: "false" for virtual-hosted AWS buckets, S3_PUBLIC_URL if wanted),
+      # S3_ACCESS_KEY_ID_FILE / S3_SECRET_ACCESS_KEY_FILE pointing at /run/secrets/…, and add S3_ACCESS_KEY_ID and
+      # S3_SECRET_ACCESS_KEY to this service's and the worker's secrets below. Or leave them unset and configure storage
+      # in the app's settings center (the environment wins). Browsers PUT uploads straight to S3_ENDPOINT, so it must be
+      # a URL they reach: for the rustfs/seaweedfs profiles, the public S3 host below (https://s3.community.example.com),
+      # not http://rustfs:9000. See README.md "File storage".
       UPLOAD_DIR: /data/uploads
     volumes: [uploads:/data/uploads]
     healthcheck: { test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3000/health"], interval: 5s }
     x-yoho:
       # The proxy waits for /ready (database reachable) before sending traffic to a new release; Docker's check is /health.
       proxy: { hosts: [community.example.com], port: 3000, health_path: /ready }   # TODO: domain
-      secrets: [DATABASE_PASSWORD:POSTGRES_PASSWORD, BETTER_AUTH_SECRET, RESEND_API_KEY, REDIS_PASSWORD]
-      generate: { BETTER_AUTH_SECRET: hex32 }
+      secrets: [DATABASE_PASSWORD:POSTGRES_PASSWORD, BETTER_AUTH_SECRET, SETTINGS_ENCRYPTION_KEY, RESEND_API_KEY, REDIS_PASSWORD]
+      generate: { BETTER_AUTH_SECRET: hex32, SETTINGS_ENCRYPTION_KEY: hex32 }
       release_command: ["migrate"]
 
   worker:
@@ -46,7 +71,7 @@ services:
     command: ["worker"]
     healthcheck: { disable: true }
     x-yoho:
-      secrets: [DATABASE_PASSWORD:POSTGRES_PASSWORD, BETTER_AUTH_SECRET, RESEND_API_KEY, REDIS_PASSWORD]
+      secrets: [DATABASE_PASSWORD:POSTGRES_PASSWORD, BETTER_AUTH_SECRET, SETTINGS_ENCRYPTION_KEY, RESEND_API_KEY, REDIS_PASSWORD]
 
   db:
     image: pgvector/pgvector:pg16
@@ -74,6 +99,85 @@ services:
       secrets: [REDIS_PASSWORD]
       generate: { REDIS_PASSWORD: hex32 }
 
+  # --- Optional self-hosted S3 storage: run ONE of the profiles `rustfs` or `seaweedfs` -----------------------------
+  # COMPOSE_PROFILES=rustfs (or `docker compose --profile rustfs up -d`). Credentials are S3_ACCESS_KEY_ID (3-20
+  # characters) and S3_SECRET_ACCESS_KEY (8-40 characters) in .yoho/secrets; the API uses the same pair. The *-init
+  # service creates S3_BUCKET once the server is up and sets its CORS rules from WEB_ORIGINS (browser uploads); see
+  # s3/cors.json for the same rules applied by hand.
+  rustfs:
+    image: rustfs/rustfs:1.0.7
+    profiles: [rustfs]
+    environment:
+      RUSTFS_VOLUMES: /data
+      RUSTFS_ADDRESS: ":9000"
+      RUSTFS_ACCESS_KEY_FILE: /run/secrets/S3_ACCESS_KEY_ID
+      RUSTFS_SECRET_KEY_FILE: /run/secrets/S3_SECRET_ACCESS_KEY
+    volumes: [rustfs:/data]
+    healthcheck: { test: ["CMD", "curl", "-fs", "http://127.0.0.1:9000/health"], interval: 5s }
+    x-yoho:
+      stateful: true
+      # Browsers PUT and GET signed URLs here; the signature covers the host, so S3_ENDPOINT must be exactly this URL.
+      proxy: { hosts: [s3.community.example.com], port: 9000, health_path: /health }   # TODO: domain
+      secrets: [S3_ACCESS_KEY_ID, S3_SECRET_ACCESS_KEY]
+      backup:
+        volumes: [rustfs]
+
+  rustfs-init: &s3-init
+    image: amazon/aws-cli:2.42.7
+    profiles: [rustfs]
+    depends_on: [rustfs]
+    restart: "no"
+    environment: &s3-init-env
+      S3_ENDPOINT: http://rustfs:9000
+      S3_BUCKET: terminus                              # same as the API's S3_BUCKET
+      S3_REGION: us-east-1
+      WEB_ORIGINS: https://community.example.com      # TODO: the web app's origin(s), comma-separated
+    entrypoint: ["sh", "-c"]
+    command:
+      - |
+        set -eu
+        export AWS_ACCESS_KEY_ID="$$(cat /run/secrets/S3_ACCESS_KEY_ID)" AWS_SECRET_ACCESS_KEY="$$(cat /run/secrets/S3_SECRET_ACCESS_KEY)" AWS_DEFAULT_REGION="$$S3_REGION"
+        s3() { aws --endpoint-url "$$S3_ENDPOINT" s3api "$$@"; }
+        until s3 list-buckets >/dev/null 2>&1; do echo "waiting for $$S3_ENDPOINT"; sleep 2; done
+        s3 head-bucket --bucket "$$S3_BUCKET" 2>/dev/null || s3 create-bucket --bucket "$$S3_BUCKET"
+        origins=$$(echo "$$WEB_ORIGINS" | tr "," "\n" | sed 's/^ *//;s/ *$$//;/^$$/d;s/.*/"&"/' | paste -sd, -)
+        s3 put-bucket-cors --bucket "$$S3_BUCKET" --cors-configuration "{\"CORSRules\":[{\"AllowedOrigins\":[$$origins],\"AllowedMethods\":[\"PUT\",\"GET\",\"HEAD\"],\"AllowedHeaders\":[\"content-type\"],\"ExposeHeaders\":[\"ETag\"],\"MaxAgeSeconds\":3600}]}"
+        echo "bucket $$S3_BUCKET ready"
+    healthcheck: { disable: true }
+    x-yoho:
+      secrets: [S3_ACCESS_KEY_ID, S3_SECRET_ACCESS_KEY]
+
+  # SeaweedFS in one container (master, volume, filer) with its S3 gateway on :8333; the gateway's identity file is
+  # written from the secrets at start.
+  seaweedfs:
+    image: chrislusf/seaweedfs:4.56
+    profiles: [seaweedfs]
+    entrypoint: ["sh", "-c"]
+    command:
+      - |
+        set -eu
+        printf '{"identities":[{"name":"terminus","credentials":[{"accessKey":"%s","secretKey":"%s"}],"actions":["Admin","Read","Write","List","Tagging"]}]}' \
+          "$$(cat /run/secrets/S3_ACCESS_KEY_ID)" "$$(cat /run/secrets/S3_SECRET_ACCESS_KEY)" > /tmp/s3.json
+        exec weed server -dir=/data -ip.bind=0.0.0.0 -s3 -s3.port=8333 -s3.config=/tmp/s3.json
+    volumes: [seaweedfs:/data]
+    healthcheck: { test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8333/healthz"], interval: 5s }
+    x-yoho:
+      stateful: true
+      proxy: { hosts: [s3.community.example.com], port: 8333, health_path: /healthz }   # TODO: domain
+      secrets: [S3_ACCESS_KEY_ID, S3_SECRET_ACCESS_KEY]
+      backup:
+        volumes: [seaweedfs]
+
+  seaweedfs-init:
+    <<: *s3-init
+    profiles: [seaweedfs]
+    depends_on: [seaweedfs]
+    environment:
+      <<: *s3-init-env
+      S3_ENDPOINT: http://seaweedfs:8333
+
 volumes:
   pgdata:
   uploads:
+  rustfs:
+  seaweedfs:

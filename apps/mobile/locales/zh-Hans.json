@@ -1,0 +1,7 @@
+{
+  "ios": {
+    "NSCameraUsageDescription": "允许 Terminus 使用相机，以便你在活动直播中出镜。",
+    "NSMicrophoneUsageDescription": "允许 Terminus 使用麦克风，以便你在活动直播中发言。",
+    "NSPhotoLibraryUsageDescription": "允许 Terminus 访问你的相册，以便上传头像和帖子图片。"
+  }
+}

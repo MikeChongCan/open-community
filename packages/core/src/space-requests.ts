@@ -81,7 +81,7 @@ async function reviewerIds(ctx: Ctx, spaceId: string) {
   return [...staff, ...spaceStaff].map((a) => a.id);
 }
 
-/** My latest request for a space (to show "申请中" or when I may ask again). */
+/** My latest request for a space (to show "Requested" or when I may ask again). */
 export async function mySpaceJoinRequest(ctx: Ctx, spaceId: string) {
   assertScope(ctx, "spaces.read", spaceId);
   const space = await loadSpace(ctx, spaceId);

@@ -1,0 +1,1816 @@
+msgid ""
+msgstr ""
+"POT-Creation-Date: 2026-12-01 15:35-0600\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: @lingui/cli\n"
+"Language: en\n"
+
+#. Title of the public course catalog page
+#. js-lingui-explicit-id
+#: ../../apps/api/src/seo.ts
+msgid "Courses"
+msgstr "Courses"
+
+#. Page title: the public about page
+#. js-lingui-explicit-id
+#: ../../apps/api/src/seo.ts
+msgid "About"
+msgstr "About"
+
+#. js-lingui-explicit-id
+#: ../../apps/api/src/seo.ts
+msgid "Terms of Service"
+msgstr "Terms of Service"
+
+#. js-lingui-explicit-id
+#: ../../apps/api/src/seo.ts
+msgid "Privacy Policy"
+msgstr "Privacy Policy"
+
+#. js-lingui-explicit-id
+#: ../../apps/api/src/seo.ts
+msgid "Refund Policy"
+msgstr "Refund Policy"
+
+#. Waitlist confirmation page
+#. Waitlist confirmation page
+#. js-lingui-explicit-id
+#: ../../apps/api/src/waitlist-pages.ts
+msgid "This link isn't valid"
+msgstr "This link isn't valid"
+
+#. js-lingui-explicit-id
+#: ../../apps/api/src/waitlist-pages.ts
+msgid "It may be from an older email or more than a week old. Join the waitlist again to get a new link."
+msgstr "It may be from an older email or more than a week old. Join the waitlist again to get a new link."
+
+#. Waitlist confirmation page
+#. js-lingui-explicit-id
+#: ../../apps/api/src/waitlist-pages.ts
+msgid "Confirm your spot"
+msgstr "Confirm your spot"
+
+#. js-lingui-explicit-id
+#: ../../apps/api/src/waitlist-pages.ts
+msgid "Confirm {email} to get your place on the {community} waitlist."
+msgstr "Confirm {email} to get your place on the {community} waitlist."
+
+#. Email button
+#. Waitlist confirmation page button
+#. js-lingui-explicit-id
+#: ../../apps/api/src/waitlist-pages.ts
+#: ../core/src/waitlist.ts
+msgid "Confirm my spot"
+msgstr "Confirm my spot"
+
+#. Waitlist status page once the site has opened
+#. js-lingui-explicit-id
+#: ../../apps/api/src/waitlist-pages.ts
+msgid "Sign-ups are open"
+msgstr "Sign-ups are open"
+
+#. js-lingui-explicit-id
+#: ../../apps/api/src/waitlist-pages.ts
+msgid "No need to wait any longer: sign up for {community} with {email}."
+msgstr "No need to wait any longer: sign up for {community} with {email}."
+
+#. Email button
+#. Sign-up button the landing page's waitlist form becomes once the site is open
+#. js-lingui-explicit-id
+#: ../../apps/api/src/waitlist-pages.ts
+#: ../core/src/waitlist.ts
+msgid "Join now"
+msgstr "Join now"
+
+#. Waitlist status page
+#. js-lingui-explicit-id
+#: ../../apps/api/src/waitlist-pages.ts
+msgid "You're on the list!"
+msgstr "You're on the list!"
+
+#. Place in the waitlist line, e.g. #12 of 340
+#. js-lingui-explicit-id
+#: ../../apps/api/src/waitlist-pages.ts
+msgid "#{position} of {waiting}"
+msgstr "#{position} of {waiting}"
+
+#. js-lingui-explicit-id
+#: ../../apps/api/src/waitlist-pages.ts
+msgid "We'll email you when it's your turn to join {community}."
+msgstr "We'll email you when it's your turn to join {community}."
+
+#. Waitlist status page
+#. js-lingui-explicit-id
+#: ../../apps/api/src/waitlist-pages.ts
+msgid "Move up the line"
+msgstr "Move up the line"
+
+#. js-lingui-explicit-id
+#: ../../apps/api/src/waitlist-pages.ts
+msgid "Share your link: every friend who joins and confirms moves you up {places} places."
+msgstr "Share your link: every friend who joins and confirms moves you up {places} places."
+
+#. js-lingui-explicit-id
+#: ../../apps/api/src/waitlist-pages.ts
+msgid "Your share link"
+msgstr "Your share link"
+
+#. js-lingui-explicit-id
+#: ../../apps/api/src/waitlist-pages.ts
+msgid "{count, plural, =0 {No friends have joined through your link yet.} one {# friend joined through your link.} other {# friends joined through your link.}}"
+msgstr "{count, plural, =0 {No friends have joined through your link yet.} one {# friend joined through your link.} other {# friends joined through your link.}}"
+
+#. Waitlist status page
+#. js-lingui-explicit-id
+#: ../../apps/api/src/waitlist-pages.ts
+msgid "You're invited!"
+msgstr "You're invited!"
+
+#. js-lingui-explicit-id
+#: ../../apps/api/src/waitlist-pages.ts
+msgid "Your invitation to {community} is in your inbox. Sign up with {email} to join."
+msgstr "Your invitation to {community} is in your inbox. Sign up with {email} to join."
+
+#. Waitlist status page
+#. js-lingui-explicit-id
+#: ../../apps/api/src/waitlist-pages.ts
+msgid "You've joined"
+msgstr "You've joined"
+
+#. js-lingui-explicit-id
+#: ../../apps/api/src/waitlist-pages.ts
+msgid "Sign in to {community}"
+msgstr "Sign in to {community}"
+
+#. js-lingui-explicit-id
+#: ../../apps/api/src/waitlist-pages.ts
+msgid "This waitlist entry is no longer active."
+msgstr "This waitlist entry is no longer active."
+
+#. Page that checks a person is not a bot before they join the waitlist
+#. js-lingui-explicit-id
+#: ../../apps/api/src/waitlist-pages.ts
+msgid "One moment"
+msgstr "One moment"
+
+#. js-lingui-explicit-id
+#: ../../apps/api/src/waitlist-pages.ts
+msgid "We could not check that you are human. Go back and try again."
+msgstr "We could not check that you are human. Go back and try again."
+
+#. Waitlist questions finished
+#. Waitlist questions finished
+#. js-lingui-explicit-id
+#: ../../apps/api/src/waitlist-pages.ts
+msgid "Back to the home page"
+msgstr "Back to the home page"
+
+#. js-lingui-explicit-id
+#: ../../apps/api/src/waitlist-pages.ts
+msgid "Checking that you are human. This takes a few seconds."
+msgstr "Checking that you are human. This takes a few seconds."
+
+#. js-lingui-explicit-id
+#: ../../apps/api/src/waitlist-pages.ts
+msgid "Turn on JavaScript to join the waitlist."
+msgstr "Turn on JavaScript to join the waitlist."
+
+#. Where someone heard about the community
+#. js-lingui-explicit-id
+#: ../../apps/api/src/waitlist-pages.ts
+msgid "Xiaohongshu"
+msgstr "Xiaohongshu"
+
+#. Where someone heard about the community
+#. js-lingui-explicit-id
+#: ../../apps/api/src/waitlist-pages.ts
+msgid "WeChat"
+msgstr "WeChat"
+
+#. Where someone heard about the community
+#. js-lingui-explicit-id
+#: ../../apps/api/src/waitlist-pages.ts
+msgid "Douyin"
+msgstr "Douyin"
+
+#. Where someone heard about the community
+#. js-lingui-explicit-id
+#: ../../apps/api/src/waitlist-pages.ts
+msgid "Bilibili"
+msgstr "Bilibili"
+
+#. Where someone heard about the community
+#. js-lingui-explicit-id
+#: ../../apps/api/src/waitlist-pages.ts
+msgid "Zhihu"
+msgstr "Zhihu"
+
+#. Where someone heard about the community
+#. js-lingui-explicit-id
+#: ../../apps/api/src/waitlist-pages.ts
+msgid "Weibo"
+msgstr "Weibo"
+
+#. Where someone heard about the community
+#. js-lingui-explicit-id
+#: ../../apps/api/src/waitlist-pages.ts
+msgid "YouTube"
+msgstr "YouTube"
+
+#. The social network, where someone heard about the community
+#. js-lingui-explicit-id
+#: ../../apps/api/src/waitlist-pages.ts
+msgid "X"
+msgstr "X"
+
+#. Where someone heard about the community
+#. js-lingui-explicit-id
+#: ../../apps/api/src/waitlist-pages.ts
+msgid "LinkedIn"
+msgstr "LinkedIn"
+
+#. Where someone heard about the community
+#. js-lingui-explicit-id
+#: ../../apps/api/src/waitlist-pages.ts
+msgid "Instagram"
+msgstr "Instagram"
+
+#. Where someone heard about the community
+#. js-lingui-explicit-id
+#: ../../apps/api/src/waitlist-pages.ts
+msgid "TikTok"
+msgstr "TikTok"
+
+#. Where someone heard about the community
+#. js-lingui-explicit-id
+#: ../../apps/api/src/waitlist-pages.ts
+msgid "Reddit"
+msgstr "Reddit"
+
+#. Where someone heard about the community
+#. js-lingui-explicit-id
+#: ../../apps/api/src/waitlist-pages.ts
+msgid "ChatGPT"
+msgstr "ChatGPT"
+
+#. Where someone heard about the community
+#. js-lingui-explicit-id
+#: ../../apps/api/src/waitlist-pages.ts
+msgid "Claude"
+msgstr "Claude"
+
+#. Where someone heard about the community
+#. js-lingui-explicit-id
+#: ../../apps/api/src/waitlist-pages.ts
+msgid "Gemini"
+msgstr "Gemini"
+
+#. Where someone heard about the community
+#. js-lingui-explicit-id
+#: ../../apps/api/src/waitlist-pages.ts
+msgid "Perplexity"
+msgstr "Perplexity"
+
+#. Where someone heard about the community
+#. js-lingui-explicit-id
+#: ../../apps/api/src/waitlist-pages.ts
+msgid "DeepSeek"
+msgstr "DeepSeek"
+
+#. Where someone heard about the community
+#. js-lingui-explicit-id
+#: ../../apps/api/src/waitlist-pages.ts
+msgid "Doubao"
+msgstr "Doubao"
+
+#. Where someone heard about the community
+#. js-lingui-explicit-id
+#: ../../apps/api/src/waitlist-pages.ts
+msgid "Kimi"
+msgstr "Kimi"
+
+#. Where someone heard about the community
+#. js-lingui-explicit-id
+#: ../../apps/api/src/waitlist-pages.ts
+msgid "Google"
+msgstr "Google"
+
+#. Where someone heard about the community
+#. js-lingui-explicit-id
+#: ../../apps/api/src/waitlist-pages.ts
+msgid "Baidu"
+msgstr "Baidu"
+
+#. Where someone heard about the community
+#. js-lingui-explicit-id
+#: ../../apps/api/src/waitlist-pages.ts
+msgid "A friend"
+msgstr "A friend"
+
+#. Waitlist question group
+#. Where someone heard about the community
+#. js-lingui-explicit-id
+#: ../../apps/api/src/waitlist-pages.ts
+msgid "Other"
+msgstr "Other"
+
+#. Waitlist question group: social networks
+#. js-lingui-explicit-id
+#: ../../apps/api/src/waitlist-pages.ts
+msgid "Social"
+msgstr "Social"
+
+#. Waitlist question group
+#. js-lingui-explicit-id
+#: ../../apps/api/src/waitlist-pages.ts
+msgid "AI assistants"
+msgstr "AI assistants"
+
+#. Waitlist question group: search engines
+#. js-lingui-explicit-id
+#: ../../apps/api/src/waitlist-pages.ts
+msgid "Search"
+msgstr "Search"
+
+#. Waitlist question: nothing was selected
+#. js-lingui-explicit-id
+#: ../../apps/api/src/waitlist-pages.ts
+msgid "Choose one, or skip"
+msgstr "Choose one, or skip"
+
+#. Waitlist question: Other was chosen with no note
+#. js-lingui-explicit-id
+#: ../../apps/api/src/waitlist-pages.ts
+msgid "Please tell us where you heard about us."
+msgstr "Please tell us where you heard about us."
+
+#. Waitlist welcome page
+#. js-lingui-explicit-id
+#: ../../apps/api/src/waitlist-pages.ts
+msgid "One more step: confirm your email"
+msgstr "One more step: confirm your email"
+
+#. Waitlist welcome page. Does not say whether the address is new.
+#. js-lingui-explicit-id
+#: ../../apps/api/src/waitlist-pages.ts
+msgid "If this address needs confirming, we sent you a link. Check your inbox."
+msgstr "If this address needs confirming, we sent you a link. Check your inbox."
+
+#. Waitlist question
+#. Waitlist question
+#. js-lingui-explicit-id
+#: ../../apps/api/src/waitlist-pages.ts
+msgid "How did you hear about us?"
+msgstr "How did you hear about us?"
+
+#. Waitlist question: note when Other is chosen
+#. js-lingui-explicit-id
+#: ../../apps/api/src/waitlist-pages.ts
+msgid "Tell us where"
+msgstr "Tell us where"
+
+#. Placeholder for the Other note
+#. js-lingui-explicit-id
+#: ../../apps/api/src/waitlist-pages.ts
+msgid "Where did you hear about us?"
+msgstr "Where did you hear about us?"
+
+#. Waitlist question: go on without answering
+#. Waitlist question: go on without answering
+#. js-lingui-explicit-id
+#: ../../apps/api/src/waitlist-pages.ts
+msgid "Skip"
+msgstr "Skip"
+
+#. Waitlist question: save and continue
+#. js-lingui-explicit-id
+#: ../../apps/api/src/waitlist-pages.ts
+msgid "Next"
+msgstr "Next"
+
+#. Waitlist question progress
+#. Waitlist question progress
+#. js-lingui-explicit-id
+#: ../../apps/api/src/waitlist-pages.ts
+msgid "{step} of {total}"
+msgstr "{step} of {total}"
+
+#. Waitlist question
+#. Waitlist question
+#. js-lingui-explicit-id
+#: ../../apps/api/src/waitlist-pages.ts
+msgid "What do you want to achieve?"
+msgstr "What do you want to achieve?"
+
+#. Waitlist question field
+#. js-lingui-explicit-id
+#: ../../apps/api/src/waitlist-pages.ts
+msgid "Your goal"
+msgstr "Your goal"
+
+#. Waitlist goal placeholder
+#. js-lingui-explicit-id
+#: ../../apps/api/src/waitlist-pages.ts
+msgid "For example: get my team to use AI in daily work"
+msgstr "For example: get my team to use AI in daily work"
+
+#. Waitlist question: previous step
+#. js-lingui-explicit-id
+#: ../../apps/api/src/waitlist-pages.ts
+msgid "Back"
+msgstr "Back"
+
+#. Waitlist question: save the goal
+#. js-lingui-explicit-id
+#: ../../apps/api/src/waitlist-pages.ts
+msgid "Done"
+msgstr "Done"
+
+#. Waitlist questions finished
+#. Waitlist questions finished
+#. js-lingui-explicit-id
+#: ../../apps/api/src/waitlist-pages.ts
+msgid "Thanks"
+msgstr "Thanks"
+
+#. Waitlist questions finished
+#. js-lingui-explicit-id
+#: ../../apps/api/src/waitlist-pages.ts
+msgid "Remember to open the link in the confirmation email. That is what finishes joining."
+msgstr "Remember to open the link in the confirmation email. That is what finishes joining."
+
+#. The community agent's reply when it finds nothing
+#. js-lingui-explicit-id
+#: ../core/src/assistant.ts
+msgid "Nothing relevant was found in the community yet. If you need to, tap \"Not helpful? Hand it to the owner\" to have a person answer."
+msgstr "Nothing relevant was found in the community yet. If you need to, tap \"Not helpful? Hand it to the owner\" to have a person answer."
+
+#. The community agent's reply when it can only list sources
+#. js-lingui-explicit-id
+#: ../core/src/assistant.ts
+msgid "Here is the most relevant content in the community:"
+msgstr "Here is the most relevant content in the community:"
+
+#. Name of the first space group of a new community
+#. js-lingui-explicit-id
+#: ../core/src/bootstrap.ts
+msgid "Community"
+msgstr "Community"
+
+#. Name of the first space of a new community
+#. js-lingui-explicit-id
+#: ../core/src/bootstrap.ts
+msgid "General"
+msgstr "General"
+
+#. Default name of the built-in guide agent
+#. js-lingui-explicit-id
+#: ../core/src/bootstrap.ts
+msgid "Guide"
+msgstr "Guide"
+
+#. Default headline of the built-in guide agent
+#. js-lingui-explicit-id
+#: ../core/src/bootstrap.ts
+msgid "Community guide"
+msgstr "Community guide"
+
+#. js-lingui-explicit-id
+#: ../core/src/bootstrap.ts
+msgid "Welcomes new members and answers questions in the community"
+msgstr "Welcomes new members and answers questions in the community"
+
+#. Default event reminder subject; {event} is a template variable filled in when it is sent
+#. js-lingui-explicit-id
+#: ../core/src/community-events.ts
+msgid "Event reminder: {event}"
+msgstr "Event reminder: {event}"
+
+#. Default event reminder body; the braces are template variables filled in when it is sent
+#. js-lingui-explicit-id
+#: ../core/src/community-events.ts
+msgid "{name}, your event {event} starts at {start} ({timezone}).\n"
+"Location: {location}\n"
+"{link}"
+msgstr "{name}, your event {event} starts at {start} ({timezone}).\n"
+"Location: {location}\n"
+"{link}"
+
+#. Event location
+#. js-lingui-explicit-id
+#: ../core/src/community-events.ts
+msgid "In person"
+msgstr "In person"
+
+#. Event location
+#. js-lingui-explicit-id
+#: ../core/src/community-events.ts
+msgid "Online (link available after registration)"
+msgstr "Online (link available after registration)"
+
+#. Event location not decided yet
+#. js-lingui-explicit-id
+#: ../core/src/community-events.ts
+msgid "To be announced"
+msgstr "To be announced"
+
+#. Title of an event that has none
+#. Title of an event that has none
+#. Title of an event that has none
+#. js-lingui-explicit-id
+#: ../core/src/community-events.ts
+#: ../core/src/course-runs.ts
+#: ../core/src/notification-delivery.ts
+msgid "Event"
+msgstr "Event"
+
+#. An event's title, then when it starts
+#. An event's title, then when it starts
+#. js-lingui-explicit-id
+#: ../core/src/community-events.ts
+#: ../core/src/notification-delivery.ts
+msgid "{event} ({time})"
+msgstr "{event} ({time})"
+
+#. js-lingui-explicit-id
+#: ../core/src/community-events.ts
+msgid "This event hasn't been published yet"
+msgstr "This event hasn't been published yet"
+
+#. js-lingui-explicit-id
+#: ../core/src/community-events.ts
+msgid "This event has ended"
+msgstr "This event has ended"
+
+#. js-lingui-explicit-id
+#: ../core/src/community-events.ts
+msgid "Join this space to register"
+msgstr "Join this space to register"
+
+#. js-lingui-explicit-id
+#: ../core/src/community-events.ts
+msgid "Only members of {groups} or members at level {level} and above can register"
+msgstr "Only members of {groups} or members at level {level} and above can register"
+
+#. js-lingui-explicit-id
+#: ../core/src/community-events.ts
+msgid "Only members at level {level} and above can register"
+msgstr "Only members at level {level} and above can register"
+
+#. js-lingui-explicit-id
+#: ../core/src/community-events.ts
+msgid "Only members of {groups} can register"
+msgstr "Only members of {groups} can register"
+
+#. js-lingui-explicit-id
+#: ../core/src/community-events.ts
+msgid "Registration confirmed"
+msgstr "Registration confirmed"
+
+#. js-lingui-explicit-id
+#: ../core/src/community-events.ts
+msgid "Event full, you are on the waitlist"
+msgstr "Event full, you are on the waitlist"
+
+#. A guest moved from the waitlist to going
+#. js-lingui-explicit-id
+#: ../core/src/community-events.ts
+msgid "You are registered for the event"
+msgstr "You are registered for the event"
+
+#. js-lingui-explicit-id
+#: ../core/src/community-events.ts
+msgid "Event time or location changed"
+msgstr "Event time or location changed"
+
+#. js-lingui-explicit-id
+#: ../core/src/community-events.ts
+msgid "Event canceled"
+msgstr "Event canceled"
+
+#. Guest email subject, e.g. 'Registration confirmed: Book club'
+#. js-lingui-explicit-id
+#: ../core/src/community-events.ts
+msgid "{status}: {event}"
+msgstr "{status}: {event}"
+
+#. Greeting at the top of an email
+#. js-lingui-explicit-id
+#: ../core/src/community-events.ts
+msgid "Hello {name},"
+msgstr "Hello {name},"
+
+#. A guest email's news as a sentence, e.g. 'Registration confirmed.'
+#. js-lingui-explicit-id
+#: ../core/src/community-events.ts
+msgid "{status}."
+msgstr "{status}."
+
+#. js-lingui-explicit-id
+#: ../core/src/community-events.ts
+msgid "Time: {time}"
+msgstr "Time: {time}"
+
+#. js-lingui-explicit-id
+#: ../core/src/community-events.ts
+msgid "Location: {location}"
+msgstr "Location: {location}"
+
+#. Email button
+#. js-lingui-explicit-id
+#: ../core/src/community-events.ts
+msgid "Event page"
+msgstr "Event page"
+
+#. js-lingui-explicit-id
+#: ../core/src/community-events.ts
+msgid "Cancel registration: {link}"
+msgstr "Cancel registration: {link}"
+
+#. Name of a member's calendar feed
+#. js-lingui-explicit-id
+#: ../core/src/community-events.ts
+msgid "My events"
+msgstr "My events"
+
+#. Title of a quiz that has none
+#. js-lingui-explicit-id
+#: ../core/src/course-ops.ts
+msgid "Quiz"
+msgstr "Quiz"
+
+#. Assignment status in a progress export
+#. js-lingui-explicit-id
+#: ../core/src/course-ops.ts
+msgid "Not submitted"
+msgstr "Not submitted"
+
+#. Assignment status in a progress export
+#. js-lingui-explicit-id
+#: ../core/src/course-ops.ts
+msgid "Draft"
+msgstr "Draft"
+
+#. Assignment status in a progress export
+#. js-lingui-explicit-id
+#: ../core/src/course-ops.ts
+msgid "Submitted"
+msgstr "Submitted"
+
+#. Assignment status in a progress export
+#. js-lingui-explicit-id
+#: ../core/src/course-ops.ts
+msgid "Reviewed"
+msgstr "Reviewed"
+
+#. Progress export column
+#. Progress export column
+#. js-lingui-explicit-id
+#: ../core/src/course-ops.ts
+#: ../core/src/polls.ts
+msgid "Name"
+msgstr "Name"
+
+#. Progress export column
+#. Progress export column
+#. js-lingui-explicit-id
+#: ../core/src/course-ops.ts
+#: ../core/src/polls.ts
+msgid "Username"
+msgstr "Username"
+
+#. Progress export column; {tz} is a time zone
+#. js-lingui-explicit-id
+#: ../core/src/course-ops.ts
+msgid "Started ({tz})"
+msgstr "Started ({tz})"
+
+#. Progress export column; {tz} is a time zone
+#. js-lingui-explicit-id
+#: ../core/src/course-ops.ts
+msgid "Last activity ({tz})"
+msgstr "Last activity ({tz})"
+
+#. Progress export column
+#. js-lingui-explicit-id
+#: ../core/src/course-ops.ts
+msgid "Progress %"
+msgstr "Progress %"
+
+#. Progress export column; {tz} is a time zone
+#. js-lingui-explicit-id
+#: ../core/src/course-ops.ts
+msgid "Completed ({tz})"
+msgstr "Completed ({tz})"
+
+#. Progress export column
+#. js-lingui-explicit-id
+#: ../core/src/course-ops.ts
+msgid "Certificate number"
+msgstr "Certificate number"
+
+#. Progress export column
+#. js-lingui-explicit-id
+#: ../core/src/course-ops.ts
+msgid "Started (ISO, UTC)"
+msgstr "Started (ISO, UTC)"
+
+#. Progress export column
+#. js-lingui-explicit-id
+#: ../core/src/course-ops.ts
+msgid "Lesson: {title}"
+msgstr "Lesson: {title}"
+
+#. Progress export column
+#. js-lingui-explicit-id
+#: ../core/src/course-ops.ts
+msgid "Quiz: {lesson} / {quiz}"
+msgstr "Quiz: {lesson} / {quiz}"
+
+#. Progress export column
+#. js-lingui-explicit-id
+#: ../core/src/course-ops.ts
+msgid "Assignment: {title}"
+msgstr "Assignment: {title}"
+
+#. A quiz score in a progress export
+#. js-lingui-explicit-id
+#: ../core/src/course-ops.ts
+msgid "{score} (passed)"
+msgstr "{score} (passed)"
+
+#. An assignment status in a progress export
+#. js-lingui-explicit-id
+#: ../core/src/course-ops.ts
+msgid "{status} (late)"
+msgstr "{status} (late)"
+
+#. File name of a progress export
+#. js-lingui-explicit-id
+#: ../core/src/course-ops.ts
+msgid "{course}-student-progress-{date}.csv"
+msgstr "{course}-student-progress-{date}.csv"
+
+#. Why a student is behind
+#. js-lingui-explicit-id
+#: ../core/src/course-ops.ts
+msgid "{days, plural, one {No learning for # day} other {No learning for # days}}"
+msgstr "{days, plural, one {No learning for # day} other {No learning for # days}}"
+
+#. js-lingui-explicit-id
+#: ../core/src/course-runs.ts
+msgid "By the end of this course, what do you want to be able to do?"
+msgstr "By the end of this course, what do you want to be able to do?"
+
+#. js-lingui-explicit-id
+#: ../core/src/course-runs.ts
+msgid "Why do you want to learn this now?"
+msgstr "Why do you want to learn this now?"
+
+#. js-lingui-explicit-id
+#: ../core/src/course-runs.ts
+msgid "So far, how much closer are you to your goal? (1–5)"
+msgstr "So far, how much closer are you to your goal? (1–5)"
+
+#. js-lingui-explicit-id
+#: ../core/src/course-runs.ts
+msgid "Where are you stuck? What help do you need?"
+msgstr "Where are you stuck? What help do you need?"
+
+#. js-lingui-explicit-id
+#: ../core/src/course-runs.ts
+msgid "Did you reach the goal you set at the start? (1–5)"
+msgstr "Did you reach the goal you set at the start? (1–5)"
+
+#. js-lingui-explicit-id
+#: ../core/src/course-runs.ts
+msgid "What was your biggest takeaway?"
+msgstr "What was your biggest takeaway?"
+
+#. js-lingui-explicit-id
+#: ../core/src/course-runs.ts
+msgid "Overall satisfaction (1–5)"
+msgstr "Overall satisfaction (1–5)"
+
+#. js-lingui-explicit-id
+#: ../core/src/course-runs.ts
+msgid "Would you recommend this course to a friend? (1–5)"
+msgstr "Would you recommend this course to a friend? (1–5)"
+
+#. js-lingui-explicit-id
+#: ../core/src/course-runs.ts
+msgid "What could be improved?"
+msgstr "What could be improved?"
+
+#. js-lingui-explicit-id
+#: ../core/src/course-runs.ts
+msgid "Application submitted. Waiting for an instructor to review it"
+msgstr "Application submitted. Waiting for an instructor to review it"
+
+#. js-lingui-explicit-id
+#: ../core/src/course-runs.ts
+msgid "You're on the waitlist and will join automatically when a seat opens up"
+msgstr "You're on the waitlist and will join automatically when a seat opens up"
+
+#. js-lingui-explicit-id
+#: ../core/src/course-runs.ts
+msgid "This cohort has ended"
+msgstr "This cohort has ended"
+
+#. js-lingui-explicit-id
+#: ../core/src/course-runs.ts
+msgid "This cohort is invite-only (company or private cohort). Contact an instructor or admin"
+msgstr "This cohort is invite-only (company or private cohort). Contact an instructor or admin"
+
+#. js-lingui-explicit-id
+#: ../core/src/course-runs.ts
+msgid "Enrollment for this cohort is paused"
+msgstr "Enrollment for this cohort is paused"
+
+#. Description of a course cohort's chat space
+#. js-lingui-explicit-id
+#: ../core/src/course-runs.ts
+msgid "Discussion for {cohort} of \"{course}\""
+msgstr "Discussion for {cohort} of \"{course}\""
+
+#. Name of a course cohort's event space
+#. js-lingui-explicit-id
+#: ../core/src/course-runs.ts
+msgid "{course} · {cohort} events"
+msgstr "{course} · {cohort} events"
+
+#. Stands in for a course whose name is unknown
+#. js-lingui-explicit-id
+#: ../core/src/course-runs.ts
+msgid "Course"
+msgstr "Course"
+
+#. Stands in for a community whose name is unknown, at the start of a sentence
+#. js-lingui-explicit-id
+#: ../core/src/course-runs.ts
+msgid "The community"
+msgstr "The community"
+
+#. js-lingui-explicit-id
+#: ../core/src/course-runs.ts
+msgid "You have a seat in {course}"
+msgstr "You have a seat in {course}"
+
+#. js-lingui-explicit-id
+#: ../core/src/course-runs.ts
+msgid "{community} gave you access to {course}. Your course, discussions, and event invitations are waiting."
+msgstr "{community} gave you access to {course}. Your course, discussions, and event invitations are waiting."
+
+#. js-lingui-explicit-id
+#: ../core/src/course-runs.ts
+#: ../core/src/email.ts
+msgid "Start learning"
+msgstr "Start learning"
+
+#. js-lingui-explicit-id
+#: ../core/src/course-runs.ts
+#: ../core/src/invites.ts
+msgid "Get a code using this email address to sign in."
+msgstr "Get a code using this email address to sign in."
+
+#. Heading of an event recap posted in a cohort's chat
+#. js-lingui-explicit-id
+#: ../core/src/course-runs.ts
+msgid "Event recap | {event}"
+msgstr "Event recap | {event}"
+
+#. Body of the post opened to discuss a lesson
+#. js-lingui-explicit-id
+#: ../core/src/courses.ts
+msgid "Lesson discussion: {course} · {lesson}"
+msgstr "Lesson discussion: {course} · {lesson}"
+
+#. Default title of the weekly digest email
+#. js-lingui-explicit-id
+#: ../core/src/digests.ts
+msgid "This week in the community"
+msgstr "This week in the community"
+
+#. Weekly digest section heading explaining how posts are ranked
+#. js-lingui-explicit-id
+#: ../core/src/digests.ts
+msgid "Popular this week (score = {commentWeight}×comments + likes, pinned +{pinnedBoost})"
+msgstr "Popular this week (score = {commentWeight}×comments + likes, pinned +{pinnedBoost})"
+
+#. A popular post in the weekly digest, when its likes are hidden
+#. js-lingui-explicit-id
+#: ../core/src/digests.ts
+msgid "{rank}. {title} — {space} · {comments, plural, one {# comment} other {# comments}} · score {score}"
+msgstr "{rank}. {title} — {space} · {comments, plural, one {# comment} other {# comments}} · score {score}"
+
+#. A popular post in the weekly digest
+#. js-lingui-explicit-id
+#: ../core/src/digests.ts
+msgid "{rank}. {title} — {space} · {comments, plural, one {# comment} other {# comments}} · {likes, plural, one {# like} other {# likes}} · score {score}"
+msgstr "{rank}. {title} — {space} · {comments, plural, one {# comment} other {# comments}} · {likes, plural, one {# like} other {# likes}} · score {score}"
+
+#. Weekly digest section heading
+#. js-lingui-explicit-id
+#: ../core/src/digests.ts
+msgid "Popular comments"
+msgstr "Popular comments"
+
+#. Member directory filter option: a person, not an Agent
+#. Stands in for a member whose name is unknown
+#. js-lingui-explicit-id
+#: ../core/src/digests.ts
+#: ../core/src/directory.ts
+msgid "Member"
+msgstr "Member"
+
+#. A popular comment in the weekly digest
+#. js-lingui-explicit-id
+#: ../core/src/digests.ts
+msgid "- {name}: {excerpt} ({likes, plural, one {# like} other {# likes}})"
+msgstr "- {name}: {excerpt} ({likes, plural, one {# like} other {# likes}})"
+
+#. Weekly digest section heading
+#. js-lingui-explicit-id
+#: ../core/src/digests.ts
+msgid "Upcoming events"
+msgstr "Upcoming events"
+
+#. An upcoming event the member registered for, in the weekly digest
+#. js-lingui-explicit-id
+#: ../core/src/digests.ts
+msgid "- {when} {event} (registered)"
+msgstr "- {when} {event} (registered)"
+
+#. Separator between names in a list
+#. Separator between names in a list
+#. Separator between names in a list
+#. js-lingui-explicit-id
+#: ../core/src/digests.ts
+#: ../core/src/onboarding.ts
+#: ../core/src/workflows.ts
+msgid ", "
+msgstr ", "
+
+#. js-lingui-explicit-id
+#: ../core/src/digests.ts
+msgid "New members: {names} and others ({count} total)"
+msgstr "New members: {names} and others ({count} total)"
+
+#. js-lingui-explicit-id
+#: ../core/src/digests.ts
+msgid "New members: {names}"
+msgstr "New members: {names}"
+
+#. Weekly digest statistics
+#. js-lingui-explicit-id
+#: ../core/src/digests.ts
+msgid "This week: {posts, plural, one {# new post} other {# new posts}}, {comments, plural, one {# comment} other {# comments}}, {members, plural, one {# new member} other {# new members}}"
+msgstr "This week: {posts, plural, one {# new post} other {# new posts}}, {comments, plural, one {# comment} other {# comments}}, {members, plural, one {# new member} other {# new members}}"
+
+#. Daily summary email subject
+#. js-lingui-explicit-id
+#: ../core/src/digests.ts
+msgid "You have {total} unread: {likes, plural, one {# like} other {# likes}}, {comments, plural, one {# comment} other {# comments}}, {mentions, plural, one {# mention} other {# mentions}}"
+msgstr "You have {total} unread: {likes, plural, one {# like} other {# likes}}, {comments, plural, one {# comment} other {# comments}}, {mentions, plural, one {# mention} other {# mentions}}"
+
+#. js-lingui-explicit-id
+#: ../core/src/digests.ts
+msgid "View all: {link}"
+msgstr "View all: {link}"
+
+#. Member directory filter: member or Agent
+#. js-lingui-explicit-id
+#: ../core/src/directory.ts
+msgid "Type"
+msgstr "Type"
+
+#. Member directory filter
+#. js-lingui-explicit-id
+#: ../core/src/directory.ts
+msgid "Member tag"
+msgstr "Member tag"
+
+#. Member directory filter
+#. js-lingui-explicit-id
+#: ../core/src/directory.ts
+msgid "Online status"
+msgstr "Online status"
+
+#. Member status
+#. js-lingui-explicit-id
+#: ../core/src/directory.ts
+msgid "Online"
+msgstr "Online"
+
+#. Member status
+#. js-lingui-explicit-id
+#: ../core/src/directory.ts
+msgid "Idle"
+msgstr "Idle"
+
+#. Member status
+#. js-lingui-explicit-id
+#: ../core/src/directory.ts
+msgid "Offline"
+msgstr "Offline"
+
+#. A button line in an email: the button's label, then its link
+#. js-lingui-explicit-id
+#: ../core/src/email.ts
+msgid "{label}: {link}"
+msgstr "{label}: {link}"
+
+#. Email footer link
+#. js-lingui-explicit-id
+#: ../core/src/email.ts
+msgid "Unsubscribe"
+msgstr "Unsubscribe"
+
+#. Email footer: who sent the email
+#. js-lingui-explicit-id
+#: ../core/src/email.ts
+msgid "Sent by {brand}."
+msgstr "Sent by {brand}."
+
+#. js-lingui-explicit-id
+#: ../core/src/email.ts
+msgid "Test email"
+msgstr "Test email"
+
+#. js-lingui-explicit-id
+#: ../core/src/email.ts
+msgid "This is a test email from {brand}, sent with {provider}."
+msgstr "This is a test email from {brand}, sent with {provider}."
+
+#. js-lingui-explicit-id
+#: ../core/src/email.ts
+msgid "If you can read this, email delivery works."
+msgstr "If you can read this, email delivery works."
+
+#. js-lingui-explicit-id
+#: ../core/src/email.ts
+msgid "Sent at {time}"
+msgstr "Sent at {time}"
+
+#. js-lingui-explicit-id
+#: ../core/src/email.ts
+msgid "Your sign-in link"
+msgstr "Your sign-in link"
+
+#. js-lingui-explicit-id
+#: ../core/src/email.ts
+msgid "Click the link below to sign in. It works for 5 minutes."
+msgstr "Click the link below to sign in. It works for 5 minutes."
+
+#. Email button
+#. js-lingui-explicit-id
+#: ../core/src/email.ts
+msgid "Sign in"
+msgstr "Sign in"
+
+#. js-lingui-explicit-id
+#: ../core/src/email.ts
+msgid "If this wasn't you, you can ignore this email."
+msgstr "If this wasn't you, you can ignore this email."
+
+#. Sign-in code email subject
+#. js-lingui-explicit-id
+#: ../core/src/email.ts
+msgid "Code {code}"
+msgstr "Code {code}"
+
+#. js-lingui-explicit-id
+#: ../core/src/email.ts
+msgid "Your code (valid for 5 minutes):"
+msgstr "Your code (valid for 5 minutes):"
+
+#. js-lingui-explicit-id
+#: ../core/src/email.ts
+msgid "Thank you for subscribing. You now have access to \"{name}\"."
+msgstr "Thank you for subscribing. You now have access to \"{name}\"."
+
+#. js-lingui-explicit-id
+#: ../core/src/email.ts
+msgid "Thank you for your purchase. You now have access to \"{course}\"."
+msgstr "Thank you for your purchase. You now have access to \"{course}\"."
+
+#. js-lingui-explicit-id
+#: ../core/src/email.ts
+msgid "Thank you for your purchase. You now have access to \"{name}\"."
+msgstr "Thank you for your purchase. You now have access to \"{name}\"."
+
+#. js-lingui-explicit-id
+#: ../core/src/email.ts
+msgid "Amount paid: {price}"
+msgstr "Amount paid: {price}"
+
+#. js-lingui-explicit-id
+#: ../core/src/email.ts
+msgid "We created your account with this email ({email}). Sign in any time with a one-time link or code: {link}"
+msgstr "We created your account with this email ({email}). Sign in any time with a one-time link or code: {link}"
+
+#. js-lingui-explicit-id
+#: ../core/src/email.ts
+msgid "Sign in with this email ({email}) to open it, using a one-time link or code: {link}"
+msgstr "Sign in with this email ({email}) to open it, using a one-time link or code: {link}"
+
+#. js-lingui-explicit-id
+#: ../core/src/email.ts
+msgid "Your subscription renews automatically. Manage or cancel it any time: {link}"
+msgstr "Your subscription renews automatically. Manage or cancel it any time: {link}"
+
+#. Email button after buying access to a group
+#. js-lingui-explicit-id
+#: ../core/src/email.ts
+msgid "Get started"
+msgstr "Get started"
+
+#. js-lingui-explicit-id
+#: ../core/src/email.ts
+msgid "Your payment receipt comes separately from Stripe. Reply to this email if anything looks wrong."
+msgstr "Your payment receipt comes separately from Stripe. Reply to this email if anything looks wrong."
+
+#. js-lingui-explicit-id
+#: ../core/src/email.ts
+msgid "You're enrolled: {course}"
+msgstr "You're enrolled: {course}"
+
+#. Email subject after buying access to a group
+#. js-lingui-explicit-id
+#: ../core/src/email.ts
+msgid "You're in: {name}"
+msgstr "You're in: {name}"
+
+#. js-lingui-explicit-id
+#: ../core/src/email.ts
+msgid "Refund issued: {name}"
+msgstr "Refund issued: {name}"
+
+#. js-lingui-explicit-id
+#: ../core/src/email.ts
+msgid "We refunded your payment for \"{name}\" ({amount}). The access that came with this purchase has ended."
+msgstr "We refunded your payment for \"{name}\" ({amount}). The access that came with this purchase has ended."
+
+#. js-lingui-explicit-id
+#: ../core/src/email.ts
+msgid "Refunds usually take 5 to 10 business days to show on your statement."
+msgstr "Refunds usually take 5 to 10 business days to show on your statement."
+
+#. js-lingui-explicit-id
+#: ../core/src/email.ts
+msgid "Reply to this email if you have any questions."
+msgstr "Reply to this email if you have any questions."
+
+#. js-lingui-explicit-id
+#: ../core/src/email.ts
+msgid "Confirm your subscription to {community}"
+msgstr "Confirm your subscription to {community}"
+
+#. js-lingui-explicit-id
+#: ../core/src/email.ts
+msgid "Someone, hopefully you, asked to get emails from {community}. Confirm to start receiving them."
+msgstr "Someone, hopefully you, asked to get emails from {community}. Confirm to start receiving them."
+
+#. Email button
+#. js-lingui-explicit-id
+#: ../core/src/email.ts
+msgid "Confirm subscription"
+msgstr "Confirm subscription"
+
+#. js-lingui-explicit-id
+#: ../core/src/email.ts
+#: ../core/src/waitlist.ts
+msgid "If this wasn't you, ignore this email and you won't hear from us."
+msgstr "If this wasn't you, ignore this email and you won't hear from us."
+
+#. js-lingui-explicit-id
+#: ../core/src/email.ts
+msgid "You get this email because you subscribed to {community}."
+msgstr "You get this email because you subscribed to {community}."
+
+#. Newsletter email footer
+#. js-lingui-explicit-id
+#: ../core/src/email.ts
+msgid "Unsubscribe: {link}"
+msgstr "Unsubscribe: {link}"
+
+#. A time followed by its time zone, e.g. 'Sat, Oct 17 at 8:00 PM (GMT+8)'
+#. js-lingui-explicit-id
+#: ../core/src/event-calendar.ts
+msgid "{text} ({note})"
+msgstr "{text} ({note})"
+
+#. Default name of a gamification level
+#. js-lingui-explicit-id
+#: ../core/src/gamification.ts
+msgid "Level {level}"
+msgstr "Level {level}"
+
+#. Review note on a join request approved by an invite link
+#. js-lingui-explicit-id
+#: ../core/src/invites.ts
+msgid "Joined with an invite link"
+msgstr "Joined with an invite link"
+
+#. Stands in for a community whose name is unknown, inside a sentence
+#. js-lingui-explicit-id
+#: ../core/src/invites.ts
+msgid "the community"
+msgstr "the community"
+
+#. js-lingui-explicit-id
+#: ../core/src/invites.ts
+msgid "You're invited to join {community}"
+msgstr "You're invited to join {community}"
+
+#. js-lingui-explicit-id
+#: ../core/src/invites.ts
+msgid "You are invited to join {community} without approval."
+msgstr "You are invited to join {community} without approval."
+
+#. Email button
+#. Email button
+#. js-lingui-explicit-id
+#: ../core/src/invites.ts
+#: ../core/src/waitlist.ts
+msgid "Accept invitation"
+msgstr "Accept invitation"
+
+#. Price label of a free course on the landing page's course cards
+#. js-lingui-explicit-id
+#: ../core/src/landing.ts
+msgid "Free"
+msgstr "Free"
+
+#. Lesson count on the landing page's course cards
+#. js-lingui-explicit-id
+#: ../core/src/landing.ts
+msgid "{count, plural, one {# lesson} other {# lessons}}"
+msgstr "{count, plural, one {# lesson} other {# lessons}}"
+
+#. Email footer
+#. js-lingui-explicit-id
+#: ../core/src/notification-delivery.ts
+msgid "Notification settings: {link}"
+msgstr "Notification settings: {link}"
+
+#. Email footer
+#. js-lingui-explicit-id
+#: ../core/src/notification-delivery.ts
+msgid "Don't want these emails? Unsubscribe in one click: {link}"
+msgstr "Don't want these emails? Unsubscribe in one click: {link}"
+
+#. Stands in for whoever did something, when their name is unknown
+#. js-lingui-explicit-id
+#: ../core/src/notification-delivery.ts
+msgid "Someone"
+msgstr "Someone"
+
+#. Notification headline: a member's name, then what they did (e.g. 'liked your post')
+#. js-lingui-explicit-id
+#: ../core/src/notification-delivery.ts
+msgid "{name} {action}"
+msgstr "{name} {action}"
+
+#. Under an event reminder sent by an agent or a host
+#. js-lingui-explicit-id
+#: ../core/src/notification-delivery.ts
+msgid "Sent by {name}"
+msgstr "Sent by {name}"
+
+#. Email button that opens the notification
+#. js-lingui-explicit-id
+#: ../core/src/notification-delivery.ts
+msgid "View"
+msgstr "View"
+
+#. Push notification body: what happened, then an excerpt
+#. js-lingui-explicit-id
+#: ../core/src/notification-delivery.ts
+msgid "{headline}: {detail}"
+msgstr "{headline}: {detail}"
+
+#. Default welcome DM; {name} and {community} are template variables filled in when it is sent
+#. js-lingui-explicit-id
+#: ../core/src/onboarding.ts
+msgid "Hi {name}, welcome to {community}! I'm the community guide. Start by completing your profile and saying hello in the introductions space. If you have any questions, just reply to me."
+msgstr "Hi {name}, welcome to {community}! I'm the community guide. Start by completing your profile and saying hello in the introductions space. If you have any questions, just reply to me."
+
+#. Get Started checklist step
+#. js-lingui-explicit-id
+#: ../core/src/onboarding.ts
+msgid "Complete your profile"
+msgstr "Complete your profile"
+
+#. js-lingui-explicit-id
+#: ../core/src/onboarding.ts
+msgid "Add a short bio so people know who you are."
+msgstr "Add a short bio so people know who you are."
+
+#. Get Started checklist step
+#. js-lingui-explicit-id
+#: ../core/src/onboarding.ts
+msgid "Introduce yourself"
+msgstr "Introduce yourself"
+
+#. js-lingui-explicit-id
+#: ../core/src/onboarding.ts
+msgid "Say hello in the introductions space and meet everyone."
+msgstr "Say hello in the introductions space and meet everyone."
+
+#. Get Started checklist step
+#. js-lingui-explicit-id
+#: ../core/src/onboarding.ts
+msgid "Join a space you're interested in"
+msgstr "Join a space you're interested in"
+
+#. js-lingui-explicit-id
+#: ../core/src/onboarding.ts
+msgid "Find people you click with."
+msgstr "Find people you click with."
+
+#. Why a member is suggested: profile values you share
+#. js-lingui-explicit-id
+#: ../core/src/onboarding.ts
+msgid "Like you: {values}"
+msgstr "Like you: {values}"
+
+#. Why a member is suggested: spaces you share
+#. js-lingui-explicit-id
+#: ../core/src/onboarding.ts
+msgid "{count, plural, one {In # space with you} other {In # spaces with you}}"
+msgstr "{count, plural, one {In # space with you} other {In # spaces with you}}"
+
+#. Draft of a new member's introduction post
+#. js-lingui-explicit-id
+#: ../core/src/onboarding.ts
+msgid "Hi everyone, I'm {name}, {headline}. Lately I've been thinking about…"
+msgstr "Hi everyone, I'm {name}, {headline}. Lately I've been thinking about…"
+
+#. Draft of a new member's introduction post
+#. js-lingui-explicit-id
+#: ../core/src/onboarding.ts
+msgid "Hi everyone, I'm {name}. Lately I've been thinking about…"
+msgstr "Hi everyone, I'm {name}. Lately I've been thinking about…"
+
+#. Poll export column
+#. js-lingui-explicit-id
+#: ../core/src/polls.ts
+msgid "Option"
+msgstr "Option"
+
+#. Poll export column
+#. js-lingui-explicit-id
+#: ../core/src/polls.ts
+msgid "Voted at"
+msgstr "Voted at"
+
+#. Name of a poll export without a question
+#. js-lingui-explicit-id
+#: ../core/src/polls.ts
+msgid "Poll"
+msgstr "Poll"
+
+#. File name of a poll export
+#. js-lingui-explicit-id
+#: ../core/src/polls.ts
+msgid "{name}-poll-results.csv"
+msgstr "{name}-poll-results.csv"
+
+#. Under every AI answer
+#. js-lingui-explicit-id
+#: ../core/src/search.ts
+msgid "Based only on content you can see"
+msgstr "Based only on content you can see"
+
+#. Title of a comment in search results
+#. js-lingui-explicit-id
+#: ../core/src/search.ts
+msgid "Comment on \"{title}\""
+msgstr "Comment on \"{title}\""
+
+#. js-lingui-explicit-id
+#: ../core/src/settings.ts
+msgid "Provider"
+msgstr "Provider"
+
+#. js-lingui-explicit-id
+#: ../core/src/settings.ts
+msgid "log prints mail to the server log (development)"
+msgstr "log prints mail to the server log (development)"
+
+#. js-lingui-explicit-id
+#: ../core/src/settings.ts
+msgid "Sender"
+msgstr "Sender"
+
+#. js-lingui-explicit-id
+#: ../core/src/settings.ts
+msgid "e.g. \"Community <noreply@example.com>\", on a domain verified with the provider"
+msgstr "e.g. \"Community <noreply@example.com>\", on a domain verified with the provider"
+
+#. js-lingui-explicit-id
+#: ../core/src/settings.ts
+msgid "Resend API key"
+msgstr "Resend API key"
+
+#. js-lingui-explicit-id
+#: ../core/src/settings.ts
+msgid "Resend webhook signing secret"
+msgstr "Resend webhook signing secret"
+
+#. js-lingui-explicit-id
+#: ../core/src/settings.ts
+msgid "whsec_…, for bounce and complaint webhooks"
+msgstr "whsec_…, for bounce and complaint webhooks"
+
+#. js-lingui-explicit-id
+#: ../core/src/settings.ts
+msgid "SES region"
+msgstr "SES region"
+
+#. js-lingui-explicit-id
+#: ../core/src/settings.ts
+msgid "SES access key ID"
+msgstr "SES access key ID"
+
+#. js-lingui-explicit-id
+#: ../core/src/settings.ts
+msgid "SES secret access key"
+msgstr "SES secret access key"
+
+#. js-lingui-explicit-id
+#: ../core/src/settings.ts
+msgid "SES configuration set"
+msgstr "SES configuration set"
+
+#. js-lingui-explicit-id
+#: ../core/src/settings.ts
+msgid "Optional; needed for bounce and complaint events via SNS"
+msgstr "Optional; needed for bounce and complaint events via SNS"
+
+#. js-lingui-explicit-id
+#: ../core/src/settings.ts
+msgid "SNS topic ARN"
+msgstr "SNS topic ARN"
+
+#. js-lingui-explicit-id
+#: ../core/src/settings.ts
+msgid "Required for the SES bounce webhook: only notifications from this topic are accepted"
+msgstr "Required for the SES bounce webhook: only notifications from this topic are accepted"
+
+#. js-lingui-explicit-id
+#: ../core/src/settings.ts
+msgid "SMTP URL"
+msgstr "SMTP URL"
+
+#. js-lingui-explicit-id
+#: ../core/src/settings.ts
+msgid "smtps://user:pass@smtp.example.com:465"
+msgstr "smtps://user:pass@smtp.example.com:465"
+
+#. js-lingui-explicit-id
+#: ../core/src/settings.ts
+msgid "Storage"
+msgstr "Storage"
+
+#. js-lingui-explicit-id
+#: ../core/src/settings.ts
+msgid "Default: s3 when a bucket is set, else local disk"
+msgstr "Default: s3 when a bucket is set, else local disk"
+
+#. js-lingui-explicit-id
+#: ../core/src/settings.ts
+msgid "S3 endpoint"
+msgstr "S3 endpoint"
+
+#. js-lingui-explicit-id
+#: ../core/src/settings.ts
+msgid "e.g. http://rustfs:9000, https://<account>.r2.cloudflarestorage.com"
+msgstr "e.g. http://rustfs:9000, https://<account>.r2.cloudflarestorage.com"
+
+#. js-lingui-explicit-id
+#: ../core/src/settings.ts
+msgid "Region"
+msgstr "Region"
+
+#. js-lingui-explicit-id
+#: ../core/src/settings.ts
+msgid "Bucket"
+msgstr "Bucket"
+
+#. js-lingui-explicit-id
+#: ../core/src/settings.ts
+msgid "Access key ID"
+msgstr "Access key ID"
+
+#. js-lingui-explicit-id
+#: ../core/src/settings.ts
+msgid "Secret access key"
+msgstr "Secret access key"
+
+#. js-lingui-explicit-id
+#: ../core/src/settings.ts
+msgid "Path-style addressing"
+msgstr "Path-style addressing"
+
+#. js-lingui-explicit-id
+#: ../core/src/settings.ts
+msgid "On for RustFS, SeaweedFS, MinIO; off for virtual-hosted buckets (AWS S3)"
+msgstr "On for RustFS, SeaweedFS, MinIO; off for virtual-hosted buckets (AWS S3)"
+
+#. js-lingui-explicit-id
+#: ../core/src/settings.ts
+msgid "Public base URL"
+msgstr "Public base URL"
+
+#. js-lingui-explicit-id
+#: ../core/src/settings.ts
+msgid "Optional CDN or reverse proxy for public files"
+msgstr "Optional CDN or reverse proxy for public files"
+
+#. js-lingui-explicit-id
+#: ../core/src/settings.ts
+msgid "Stripe secret key"
+msgstr "Stripe secret key"
+
+#. js-lingui-explicit-id
+#: ../core/src/settings.ts
+msgid "A restricted key (rk_…) or secret key (sk_…)"
+msgstr "A restricted key (rk_…) or secret key (sk_…)"
+
+#. js-lingui-explicit-id
+#: ../core/src/settings.ts
+msgid "Stripe webhook signing secret"
+msgstr "Stripe webhook signing secret"
+
+#. js-lingui-explicit-id
+#: ../core/src/settings.ts
+msgid "Stripe publishable key"
+msgstr "Stripe publishable key"
+
+#. js-lingui-explicit-id
+#: ../core/src/settings.ts
+msgid "Brand name"
+msgstr "Brand name"
+
+#. js-lingui-explicit-id
+#: ../core/src/settings.ts
+msgid "Support email"
+msgstr "Support email"
+
+#. js-lingui-explicit-id
+#: ../core/src/settings.ts
+msgid "Logo URL"
+msgstr "Logo URL"
+
+#. js-lingui-explicit-id
+#: ../core/src/settings.ts
+msgid "LiveKit server URL"
+msgstr "LiveKit server URL"
+
+#. js-lingui-explicit-id
+#: ../core/src/settings.ts
+msgid "wss://<project>.livekit.cloud or your own server. Empty: live rooms stay peer-to-peer (up to 6 people)"
+msgstr "wss://<project>.livekit.cloud or your own server. Empty: live rooms stay peer-to-peer (up to 6 people)"
+
+#. js-lingui-explicit-id
+#: ../core/src/settings.ts
+msgid "Public URL for the apps"
+msgstr "Public URL for the apps"
+
+#. js-lingui-explicit-id
+#: ../core/src/settings.ts
+msgid "Optional, when browsers and phones reach the server at another address than the API does (e.g. wss://live.example.com while the API uses http://livekit:7880)"
+msgstr "Optional, when browsers and phones reach the server at another address than the API does (e.g. wss://live.example.com while the API uses http://livekit:7880)"
+
+#. js-lingui-explicit-id
+#: ../core/src/settings.ts
+msgid "API key"
+msgstr "API key"
+
+#. js-lingui-explicit-id
+#: ../core/src/settings.ts
+msgid "API secret"
+msgstr "API secret"
+
+#. js-lingui-explicit-id
+#: ../core/src/settings.ts
+msgid "Signs room tokens and verifies LiveKit's webhooks"
+msgstr "Signs room tokens and verifies LiveKit's webhooks"
+
+#. js-lingui-explicit-id
+#: ../core/src/settings.ts
+msgid "People per room"
+msgstr "People per room"
+
+#. js-lingui-explicit-id
+#: ../core/src/settings.ts
+msgid "Guests on stage"
+msgstr "Guests on stage"
+
+#. js-lingui-explicit-id
+#: ../core/src/settings.ts
+msgid "How many people the host can invite to speak at once, besides the host"
+msgstr "How many people the host can invite to speak at once, besides the host"
+
+#. js-lingui-explicit-id
+#: ../core/src/settings.ts
+msgid "Google client ID"
+msgstr "Google client ID"
+
+#. js-lingui-explicit-id
+#: ../core/src/settings.ts
+msgid "OAuth client (Web application) in Google Cloud, redirect URI <API>/api/auth/callback/google"
+msgstr "OAuth client (Web application) in Google Cloud, redirect URI <API>/api/auth/callback/google"
+
+#. js-lingui-explicit-id
+#: ../core/src/settings.ts
+msgid "Google client secret"
+msgstr "Google client secret"
+
+#. js-lingui-explicit-id
+#: ../core/src/settings.ts
+msgid "Apple Services ID"
+msgstr "Apple Services ID"
+
+#. js-lingui-explicit-id
+#: ../core/src/settings.ts
+msgid "For the web: a Services ID with return URL <API>/api/auth/callback/apple"
+msgstr "For the web: a Services ID with return URL <API>/api/auth/callback/apple"
+
+#. js-lingui-explicit-id
+#: ../core/src/settings.ts
+msgid "Apple team ID"
+msgstr "Apple team ID"
+
+#. js-lingui-explicit-id
+#: ../core/src/settings.ts
+msgid "Apple key ID"
+msgstr "Apple key ID"
+
+#. js-lingui-explicit-id
+#: ../core/src/settings.ts
+msgid "A Sign in with Apple key: the client secret is signed with it and renewed automatically"
+msgstr "A Sign in with Apple key: the client secret is signed with it and renewed automatically"
+
+#. js-lingui-explicit-id
+#: ../core/src/settings.ts
+msgid "Apple private key (.p8)"
+msgstr "Apple private key (.p8)"
+
+#. js-lingui-explicit-id
+#: ../core/src/settings.ts
+msgid "The contents of AuthKey_<key id>.p8"
+msgstr "The contents of AuthKey_<key id>.p8"
+
+#. js-lingui-explicit-id
+#: ../core/src/settings.ts
+msgid "iOS app bundle ID"
+msgstr "iOS app bundle ID"
+
+#. js-lingui-explicit-id
+#: ../core/src/settings.ts
+msgid "Sign in with Apple inside the iOS app (needs only this)"
+msgstr "Sign in with Apple inside the iOS app (needs only this)"
+
+#. js-lingui-explicit-id
+#: ../core/src/settings.ts
+msgid "Launch mode"
+msgstr "Launch mode"
+
+#. js-lingui-explicit-id
+#: ../core/src/settings.ts
+msgid "open: anyone may sign up; waitlist: new accounts need a waitlist invitation (existing members are never blocked)"
+msgstr "open: anyone may sign up; waitlist: new accounts need a waitlist invitation (existing members are never blocked)"
+
+#. Extractive post summary: what the top comments say
+#. js-lingui-explicit-id
+#: ../core/src/summaries.ts
+msgid "{count, plural, one {# comment} other {# comments}}: {excerpts}"
+msgstr "{count, plural, one {# comment} other {# comments}}: {excerpts}"
+
+#. js-lingui-explicit-id
+#: ../core/src/waitlist.ts
+msgid "Almost there! Check your inbox and confirm your email to get your place in line."
+msgstr "Almost there! Check your inbox and confirm your email to get your place in line."
+
+#. js-lingui-explicit-id
+#: ../core/src/waitlist.ts
+msgid "Enter a valid email address."
+msgstr "Enter a valid email address."
+
+#. js-lingui-explicit-id
+#: ../core/src/waitlist.ts
+msgid "Too many attempts. Please try again in a few minutes."
+msgstr "Too many attempts. Please try again in a few minutes."
+
+#. Waitlist form field
+#. js-lingui-explicit-id
+#: ../core/src/waitlist.ts
+msgid "Email"
+msgstr "Email"
+
+#. js-lingui-explicit-id
+#: ../core/src/waitlist.ts
+msgid "you@example.com"
+msgstr "you@example.com"
+
+#. Waitlist form button
+#. js-lingui-explicit-id
+#: ../core/src/waitlist.ts
+msgid "Join the waitlist"
+msgstr "Join the waitlist"
+
+#. js-lingui-explicit-id
+#: ../core/src/waitlist.ts
+msgid "Also send me the newsletter"
+msgstr "Also send me the newsletter"
+
+#. js-lingui-explicit-id
+#: ../core/src/waitlist.ts
+msgid "Confirm your spot on the {community} waitlist"
+msgstr "Confirm your spot on the {community} waitlist"
+
+#. js-lingui-explicit-id
+#: ../core/src/waitlist.ts
+msgid "Thanks for joining the {community} waitlist. Confirm your email to get your place in line and your personal share link."
+msgstr "Thanks for joining the {community} waitlist. Confirm your email to get your place in line and your personal share link."
+
+#. js-lingui-explicit-id
+#: ../core/src/waitlist.ts
+msgid "Your invitation to {community} is here"
+msgstr "Your invitation to {community} is here"
+
+#. js-lingui-explicit-id
+#: ../core/src/waitlist.ts
+msgid "Good news: it's your turn. You can now join {community}."
+msgstr "Good news: it's your turn. You can now join {community}."
+
+#. js-lingui-explicit-id
+#: ../core/src/waitlist.ts
+msgid "Sign up with this email address. The invitation works once and only for you."
+msgstr "Sign up with this email address. The invitation works once and only for you."
+
+#. js-lingui-explicit-id
+#: ../core/src/waitlist.ts
+msgid "{community} is open: join now"
+msgstr "{community} is open: join now"
+
+#. js-lingui-explicit-id
+#: ../core/src/waitlist.ts
+msgid "Thanks for waiting. {community} is now open to everyone, and you can create your account right away."
+msgstr "Thanks for waiting. {community} is now open to everyone, and you can create your account right away."
+
+#. js-lingui-explicit-id
+#: ../core/src/waitlist.ts
+msgid "You're getting this because you joined the waitlist."
+msgstr "You're getting this because you joined the waitlist."
+
+#. Why an agent DM approval card exists: the workflow that made it
+#. js-lingui-explicit-id
+#: ../core/src/workflows.ts
+msgid "Workflow \"{name}\""
+msgstr "Workflow \"{name}\""
+
+#. An agent's comment listing related posts
+#. js-lingui-explicit-id
+#: ../core/src/workflows.ts
+msgid "These might help:"
+msgstr "These might help:"
+
+#. A related post and its space
+#. js-lingui-explicit-id
+#: ../core/src/workflows.ts
+msgid "{rank}. {title} ({space})"
+msgstr "{rank}. {title} ({space})"
+
+#. js-lingui-explicit-id
+#: ../core/src/workflows.ts
+msgid "AI thinks this may break the community rules"
+msgstr "AI thinks this may break the community rules"
+
+#. js-lingui-explicit-id
+#: ../core/src/workflows.ts
+msgid "Matched keywords: {keywords}"
+msgstr "Matched keywords: {keywords}"
+
+#. Why a title change was suggested
+#. js-lingui-explicit-id
+#: ../core/src/workflows.ts
+msgid "AI title suggestion"
+msgstr "AI title suggestion"
+
+#. Why topics were suggested for a post
+#. js-lingui-explicit-id
+#: ../core/src/workflows.ts
+msgid "AI topic suggestion"
+msgstr "AI topic suggestion"
+
+#. Default agent comment after an event ends
+#. js-lingui-explicit-id
+#: ../core/src/workflows.ts
+msgid "Thanks for joining! Share what you learned and any questions here."
+msgstr "Thanks for joining! Share what you learned and any questions here."

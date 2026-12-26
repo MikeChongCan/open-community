@@ -2,27 +2,28 @@ import { Host } from "@expo/ui";
 import { Switch } from "@expo/ui/jetpack-compose";
 import type { ReactNode } from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Chip, Field } from "@/components/ui";
 import { Symbol } from "@/components/symbol";
 import { UnreadDot } from "@/components/unread";
 import { haptics } from "@/lib/haptics";
-import { SEED } from "@/lib/material";
-import { useHostColorScheme, useM3 } from "@/lib/theme";
+import { useHostColorScheme, useM3, useSeedColor } from "@/lib/theme";
+import { RADIUS } from "@/lib/style";
 
 export type { TileColor } from "./settings-form";
 
 /**
- * Settings screens (我的, 通知, 私信与屏蔽, 外观) as Android's own Settings app draws them (Material 3): a section
+ * Settings screens (Me, Notifications, Messages and blocking, Appearance) as Android's own Settings app draws them (Material 3): a section
  * title in the primary color, its rows in one rounded surfaceContainer group with thin dividers, 16sp titles with
  * 14sp supporting text, Material switches (Jetpack Compose) and radio buttons.
  */
 export function SettingsForm({ children }: { children: ReactNode }) {
   const m = useM3()!;
+  const insets = useSafeAreaInsets();
   return (
     <ScrollView
       style={{ flex: 1, backgroundColor: m.surface }}
-      contentContainerStyle={{ gap: 24, paddingHorizontal: 16, paddingTop: 8, paddingBottom: 48 }}
-      automaticallyAdjustKeyboardInsets
+      contentContainerStyle={{ gap: 24, paddingHorizontal: 16, paddingTop: 8, paddingBottom: Math.max(insets.bottom, 16) + 32 }}
       keyboardDismissMode="on-drag"
       keyboardShouldPersistTaps="handled"
     >
@@ -45,7 +46,7 @@ export function SettingsSection({ title, footer, children }: { title?: string; f
         </Text>
       )}
       {/* Rows are split by a 2dp gap of the page color (Android 16 Settings); the group clips the last one. */}
-      <View style={{ borderRadius: 20, overflow: "hidden", backgroundColor: m.surfaceContainer }}>
+      <View style={{ borderRadius: RADIUS.sheet, overflow: "hidden", backgroundColor: m.surfaceContainer }}>
         <View style={{ marginBottom: -2 }}>{children}</View>
       </View>
       {footer && <Text style={{ paddingHorizontal: 16, fontSize: 12, lineHeight: 16, color: m.onSurfaceVariant }}>{footer}</Text>}
@@ -54,11 +55,12 @@ export function SettingsSection({ title, footer, children }: { title?: string; f
 }
 
 /** A row: ripple when it acts, a divider under it, 56dp tall for one line and 72dp with supporting text. */
-function Row({ onPress, disabled, label, children }: { onPress?: () => void; disabled?: boolean; label?: string; children: ReactNode }) {
+function Row({ onPress, disabled, label, role = "button", checked, children }: { onPress?: () => void; disabled?: boolean; label?: string; role?: "button" | "switch" | "radio"; checked?: boolean; children: ReactNode }) {
   const m = useM3()!;
   return (
     <Pressable
-      accessibilityRole={onPress ? "button" : undefined}
+      accessibilityRole={onPress ? role : undefined}
+      accessibilityState={{ checked, disabled: !!disabled }}
       accessibilityLabel={label}
       disabled={!onPress || disabled}
       onPress={onPress}
@@ -84,7 +86,7 @@ function Texts({ label, note, danger }: { label: string; note?: string | null; d
 export function SettingsLink({ label, note, danger, onPress, value, dot, icon }: { label: string; note?: string | null; danger?: boolean; onPress?: () => void; icon?: string; iconColor?: import("./settings-form").TileColor; value?: string | null; dot?: boolean }) {
   const m = useM3()!;
   return (
-    <Row onPress={onPress} label={label}>
+    <Row onPress={onPress} label={[label, note ?? value].filter(Boolean).join(", ")}>
       {icon && <Symbol name={icon} size={24} color={danger ? m.error : m.onSurfaceVariant} />}
       <Texts label={label} note={note ?? value} danger={danger} />
       {dot && <UnreadDot />}
@@ -101,14 +103,15 @@ export function SettingsRow({ children }: { children: ReactNode }) {
 export function SettingsToggle({ label, note, value, disabled, onChange }: { label: string; note?: string | null; value: boolean; disabled?: boolean; onChange: (v: boolean) => void }) {
   const m = useM3()!;
   const scheme = useHostColorScheme();
+  const seed = useSeedColor();
   const toggle = (v: boolean) => {
     haptics.selection();
     onChange(v);
   };
   return (
-    <Row onPress={() => toggle(!value)} disabled={disabled} label={label}>
+    <Row onPress={() => toggle(!value)} disabled={disabled} role="switch" checked={value} label={[label, note].filter(Boolean).join(", ")}>
       <Texts label={label} note={note} />
-      <Host matchContents seedColor={SEED} colorScheme={scheme}>
+      <Host matchContents seedColor={seed} colorScheme={scheme}>
         <Switch value={value} enabled={!disabled} onCheckedChange={toggle} colors={{ checkedTrackColor: m.primary, checkedThumbColor: m.onPrimary }} />
       </Host>
     </Row>
@@ -124,13 +127,15 @@ export function SettingsChoice<T extends string>({ options, value, onChange }: {
         <Row
           key={v}
           label={label}
+          role="radio"
+          checked={v === value}
           onPress={() => {
             if (v === value) return;
             haptics.selection();
             onChange(v);
           }}
         >
-          <View accessibilityState={{ selected: value === v }} style={{ width: 20, height: 20, borderRadius: 10, borderWidth: 2, borderColor: value === v ? m.primary : m.onSurfaceVariant, alignItems: "center", justifyContent: "center" }}>
+          <View style={{ width: 20, height: 20, borderRadius: RADIUS.field, borderWidth: 2, borderColor: value === v ? m.primary : m.onSurfaceVariant, alignItems: "center", justifyContent: "center" }}>
             {value === v && <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: m.primary }} />}
           </View>
           <Texts label={label} />
@@ -140,7 +145,7 @@ export function SettingsChoice<T extends string>({ options, value, onChange }: {
   );
 }
 
-/** A row with a text button on the right (取消屏蔽). */
+/** A row with a text button on the right (Unblock). */
 export function SettingsAction({ label, note, action, disabled, onPress }: { label: string; note?: string | null; action: string; disabled?: boolean; onPress: () => void }) {
   const m = useM3()!;
   return (
@@ -151,7 +156,7 @@ export function SettingsAction({ label, note, action, disabled, onPress }: { lab
         disabled={disabled}
         onPress={onPress}
         android_ripple={{ color: `${m.primary}1F`, borderless: false }}
-        style={{ minHeight: 40, justifyContent: "center", paddingHorizontal: 12, borderRadius: 20, overflow: "hidden", opacity: disabled ? 0.38 : 1 }}
+        style={{ minHeight: 48, marginVertical: -4, justifyContent: "center", paddingHorizontal: 12, borderRadius: RADIUS.full, overflow: "hidden", opacity: disabled ? 0.38 : 1 }}
       >
         <Text style={{ fontSize: 14, fontWeight: "500", color: m.primary }}>{action}</Text>
       </Pressable>
@@ -169,7 +174,7 @@ type TextFieldProps = {
   value: string;
   onChange: (v: string) => void;
   multiline?: boolean;
-  keyboardType?: "default" | "decimal-pad" | "url";
+  keyboardType?: "default" | "decimal-pad" | "url" | "email-address";
   autoCapitalize?: "none" | "sentences";
   placeholder?: string;
   maxLength?: number;

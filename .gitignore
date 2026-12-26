@@ -13,3 +13,7 @@ apps/api/data/
 # Local Expo module build output
 apps/mobile/modules/*/android/build/
 apps/mobile/modules/*/android/.cxx/
+
+# Lingui compile output for the apps (they import .po through their bundler plugins)
+apps/web/src/locales/*.js
+apps/mobile/src/locales/*.js

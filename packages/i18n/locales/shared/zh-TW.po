@@ -1,0 +1,4307 @@
+msgid ""
+msgstr ""
+"POT-Creation-Date: 2026-12-01 15:35-0600\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: @lingui/cli\n"
+"Language: zh-TW\n"
+
+#. js-lingui-explicit-id
+#: ../client/src/chat.ts
+msgid "You blocked them, so you can't send messages"
+msgstr "你已封鎖對方，無法傳送訊息"
+
+#. js-lingui-explicit-id
+#: ../client/src/chat.ts
+msgid "They aren't accepting your direct messages right now"
+msgstr "對方目前不接收你的私訊"
+
+#. js-lingui-explicit-id
+#: ../client/src/chat.ts
+msgid "You turned off direct messages. You can only talk to admins and moderators."
+msgstr "你已關閉私訊，只能和管理員、版主對話。"
+
+#. js-lingui-explicit-id
+#: ../client/src/chat.ts
+#: ../contract/src/errors.ts
+msgid "They turned off direct messages"
+msgstr "對方已關閉私訊"
+
+#. js-lingui-explicit-id
+#: ../client/src/chat.ts
+msgid "This community turned off direct messages between members. You can contact an admin or moderator."
+msgstr "這個社群已關閉成員之間的私訊，你可以聯絡管理員或版主。"
+
+#. js-lingui-explicit-id
+#: ../client/src/chat.ts
+msgid "An admin turned off direct messages for you. You can contact an admin or moderator."
+msgstr "管理員已關閉你的私訊功能，你可以聯絡管理員或版主。"
+
+#. js-lingui-explicit-id
+#: ../client/src/chat.ts
+msgid "They only accept Agents they contacted first"
+msgstr "對方只接收自己主動聯絡過的 Agent"
+
+#. js-lingui-explicit-id
+#: ../client/src/chat.ts
+msgid "New members can message other members after they've been in the community for a while"
+msgstr "新成員加入社群一段時間後，才能私訊其他成員"
+
+#. js-lingui-explicit-id
+#: ../client/src/chat.ts
+msgid "An admin restricted you from writing in chat spaces"
+msgstr "管理員已限制你在聊天空間發言"
+
+#. js-lingui-explicit-id
+#: ../client/src/chat.ts
+#: ../contract/src/errors.ts
+msgid "They haven't claimed their account yet, so they can't receive direct messages"
+msgstr "對方還沒有認領帳號，暫時無法接收私訊"
+
+#. js-lingui-explicit-id
+#: ../client/src/chat.ts
+msgid "Unlocks at a higher level. You level up when members like your posts and comments."
+msgstr "達到更高等級後解鎖。成員對你的貼文和留言按讚，就能升級。"
+
+#. How people join a cohort
+#. js-lingui-explicit-id
+#: ../client/src/course-runs.ts
+msgid "Open enrollment"
+msgstr "開放報名"
+
+#. How people join a cohort
+#. js-lingui-explicit-id
+#: ../client/src/course-runs.ts
+msgid "By application"
+msgstr "申請制"
+
+#. How people join a cohort
+#. js-lingui-explicit-id
+#: ../client/src/course-runs.ts
+msgid "Invite only (company / private cohort)"
+msgstr "僅限邀請（企業／私人梯次）"
+
+#. Cohort phase
+#. js-lingui-explicit-id
+#: ../client/src/course-runs.ts
+msgid "Starting soon"
+msgstr "即將開課"
+
+#. Cohort phase
+#. js-lingui-explicit-id
+#: ../client/src/course-runs.ts
+msgid "In progress"
+msgstr "進行中"
+
+#. Cohort phase
+#. js-lingui-explicit-id
+#: ../client/src/course-runs.ts
+msgid "Ended"
+msgstr "已結束"
+
+#. A member's status in a cohort
+#. js-lingui-explicit-id
+#: ../client/src/course-runs.ts
+msgid "Pending review"
+msgstr "待審核"
+
+#. A member's status in a cohort
+#. js-lingui-explicit-id
+#: ../client/src/course-runs.ts
+msgid "Waitlisted"
+msgstr "候補中"
+
+#. A member's status in a cohort
+#. js-lingui-explicit-id
+#: ../client/src/course-runs.ts
+msgid "Enrolled"
+msgstr "已加入"
+
+#. A member's status in a cohort
+#. js-lingui-explicit-id
+#: ../client/src/course-runs.ts
+msgid "Not accepted"
+msgstr "未錄取"
+
+#. A member's status in a cohort
+#. js-lingui-explicit-id
+#: ../client/src/course-runs.ts
+msgid "Removed"
+msgstr "已移出"
+
+#. A member's status in a cohort
+#. js-lingui-explicit-id
+#: ../client/src/course-runs.ts
+msgid "Withdrawn"
+msgstr "已退出"
+
+#. How a member got into a cohort
+#. js-lingui-explicit-id
+#: ../client/src/course-runs.ts
+msgid "Signed up"
+msgstr "自行報名"
+
+#. How a member got into a cohort
+#. js-lingui-explicit-id
+#: ../client/src/course-runs.ts
+msgid "Added by instructor"
+msgstr "講師新增"
+
+#. How a member got into a cohort
+#. js-lingui-explicit-id
+#: ../client/src/course-runs.ts
+msgid "Applied"
+msgstr "申請加入"
+
+#. How a member got into a cohort
+#. js-lingui-explicit-id
+#: ../client/src/course-runs.ts
+msgid "Company seat"
+msgstr "企業席位"
+
+#. How a member got into a cohort
+#. js-lingui-explicit-id
+#: ../client/src/course-runs.ts
+msgid "From the waitlist"
+msgstr "候補遞補"
+
+#. Cohort form
+#. js-lingui-explicit-id
+#: ../client/src/course-runs.ts
+msgid "Course goals"
+msgstr "課程目標"
+
+#. Cohort form
+#. js-lingui-explicit-id
+#: ../client/src/course-runs.ts
+msgid "Midpoint reflection"
+msgstr "期中反思"
+
+#. Cohort form
+#. js-lingui-explicit-id
+#: ../client/src/course-runs.ts
+msgid "Final summary"
+msgstr "結業總結"
+
+#. Cohort form
+#. js-lingui-explicit-id
+#: ../client/src/course-runs.ts
+msgid "Final survey"
+msgstr "結業問卷"
+
+#. js-lingui-explicit-id
+#: ../client/src/course-runs.ts
+msgid "{count, plural, one {# student} other {# students}}"
+msgstr "{count, plural, other {# 位學員}}"
+
+#. A cohort with no seats left
+#. js-lingui-explicit-id
+#: ../client/src/course-runs.ts
+msgid "Full"
+msgstr "已額滿"
+
+#. js-lingui-explicit-id
+#: ../client/src/course-runs.ts
+msgid "{count, plural, one {# seat left} other {# seats left}}"
+msgstr "剩 {count, plural, other {# 個名額}}"
+
+#. js-lingui-explicit-id
+#: ../client/src/course-runs.ts
+msgid "{count, plural, one {# on the waitlist} other {# on the waitlist}}"
+msgstr "{count, plural, other {# 人候補中}}"
+
+#. Title of a locked private course
+#. js-lingui-explicit-id
+#: ../client/src/courses.ts
+msgid "Access required"
+msgstr "需要開通權限"
+
+#. js-lingui-explicit-id
+#: ../client/src/courses.ts
+msgid "This is a private course. You can start once an instructor or admin gives you access. Free preview lessons are open now."
+msgstr "這是私人課程，講師或管理員為你開通後就能開始學習。免費試看單元現在就能看。"
+
+#. js-lingui-explicit-id
+#: ../client/src/courses.ts
+msgid "Paid course"
+msgstr "付費課程"
+
+#. js-lingui-explicit-id
+#: ../client/src/courses.ts
+msgid "This is a paid course. Sign in with the account that bought it to start. Free preview lessons are open now."
+msgstr "這是付費課程，用購買的帳號登入即可開始學習。免費試看單元現在就能看。"
+
+#. js-lingui-explicit-id
+#: ../client/src/courses.ts
+msgid "You're at level {level}. You level up when members like your posts and comments."
+msgstr "你現在是第 {level} 級。成員對你的貼文和留言按讚，就能升級。"
+
+#. js-lingui-explicit-id
+#: ../client/src/courses.ts
+msgid "Unlocks {days, plural, one {# day} other {# days}} after joining"
+msgstr "加入 {days, plural, other {# 天}}後解鎖"
+
+#. js-lingui-explicit-id
+#: ../client/src/courses.ts
+msgid "You joined {days, plural, one {# day} other {# days}} ago. {left, plural, one {# day} other {# days}} to go."
+msgstr "你已加入 {days, plural, other {# 天}}，還差 {left, plural, other {# 天}}。"
+
+#. js-lingui-explicit-id
+#: ../client/src/courses.ts
+msgid "Unlocks on {date}"
+msgstr "{date} 解鎖"
+
+#. js-lingui-explicit-id
+#: ../client/src/courses.ts
+msgid "This section opens on schedule. We'll let you know when it does."
+msgstr "這個章節會按排程開放，屆時會通知你。"
+
+#. js-lingui-explicit-id
+#: ../client/src/courses.ts
+msgid "Unlocks {days, plural, one {# day} other {# days}} after you start"
+msgstr "開始學習 {days, plural, other {# 天}}後解鎖"
+
+#. js-lingui-explicit-id
+#: ../client/src/courses.ts
+msgid "This section opens step by step from the date you started."
+msgstr "這個章節會從你開始學習的日期起逐步開放。"
+
+#. js-lingui-explicit-id
+#: ../client/src/courses.ts
+msgid "Finish the previous lesson first"
+msgstr "請先完成上一個單元"
+
+#. js-lingui-explicit-id
+#: ../client/src/courses.ts
+msgid "This course goes in order. It unlocks after you finish \"{lesson}\"."
+msgstr "這門課程需依序學習，完成「{lesson}」後解鎖。"
+
+#. js-lingui-explicit-id
+#: ../client/src/courses.ts
+msgid "Pass the quiz first"
+msgstr "請先通過測驗"
+
+#. js-lingui-explicit-id
+#: ../client/src/courses.ts
+msgid "Pass the quiz in \"{lesson}\" to unlock the lessons after it."
+msgstr "通過「{lesson}」中的測驗，即可解鎖後面的單元。"
+
+#. js-lingui-explicit-id
+#: ../client/src/courses.ts
+#: ../client/src/posts.ts
+msgid "Unlocks at level {level}"
+msgstr "第 {level} 級解鎖"
+
+#. Assignment status
+#. js-lingui-explicit-id
+#: ../client/src/courses.ts
+msgid "Not submitted"
+msgstr "未繳交"
+
+#. Assignment status
+#. js-lingui-explicit-id
+#: ../client/src/courses.ts
+msgid "Draft"
+msgstr "草稿"
+
+#. Assignment status
+#. js-lingui-explicit-id
+#: ../client/src/courses.ts
+msgid "Submitted"
+msgstr "已繳交"
+
+#. Assignment status: the instructor reviewed it
+#. js-lingui-explicit-id
+#: ../client/src/courses.ts
+msgid "Reviewed"
+msgstr "已批改"
+
+#. Course role
+#. js-lingui-explicit-id
+#: ../client/src/courses.ts
+msgid "Instructor"
+msgstr "講師"
+
+#. Course role: teaching assistant
+#. js-lingui-explicit-id
+#: ../client/src/courses.ts
+msgid "TA"
+msgstr "助教"
+
+#. Course role
+#. js-lingui-explicit-id
+#: ../client/src/courses.ts
+msgid "Student"
+msgstr "學員"
+
+#. Course access option
+#. js-lingui-explicit-id
+#: ../client/src/courses.ts
+msgid "Open: all members"
+msgstr "開放：所有成員"
+
+#. Course access option
+#. js-lingui-explicit-id
+#: ../client/src/courses.ts
+msgid "Private: granted manually or through access groups"
+msgstr "私人：手動開通或透過存取群組"
+
+#. Course access option
+#. js-lingui-explicit-id
+#: ../client/src/courses.ts
+msgid "Unlocks by level"
+msgstr "依等級解鎖"
+
+#. Course access option
+#. js-lingui-explicit-id
+#: ../client/src/courses.ts
+msgid "After N days in the community"
+msgstr "加入社群滿 N 天"
+
+#. Course access option
+#. js-lingui-explicit-id
+#: ../client/src/courses.ts
+msgid "Paid: buy to learn (sold on the web only)"
+msgstr "付費：購買後學習（僅於網頁販售）"
+
+#. js-lingui-explicit-id
+#: ../client/src/errors.ts
+msgid "Something went wrong. Please try again later."
+msgstr "發生問題，請稍後再試。"
+
+#. js-lingui-explicit-id
+#: ../client/src/errors.ts
+msgid "Couldn't connect. Check your network and try again."
+msgstr "無法連線，請檢查網路後再試一次。"
+
+#. Form field name
+#. js-lingui-explicit-id
+#: ../client/src/errors.ts
+msgid "Title"
+msgstr "標題"
+
+#. Form field name
+#. Form field name
+#. js-lingui-explicit-id
+#: ../client/src/errors.ts
+msgid "Name"
+msgstr "名稱"
+
+#. Form field name
+#. js-lingui-explicit-id
+#: ../client/src/errors.ts
+msgid "Display name"
+msgstr "顯示名稱"
+
+#. Form field name
+#. js-lingui-explicit-id
+#: ../client/src/errors.ts
+msgid "Username"
+msgstr "使用者名稱"
+
+#. Form field name
+#. Form field name
+#. Notification center tab: new posts
+#. js-lingui-explicit-id
+#: ../client/src/errors.ts
+#: ../client/src/notifications.ts
+msgid "Content"
+msgstr "內容"
+
+#. Form field name
+#. js-lingui-explicit-id
+#: ../client/src/errors.ts
+msgid "Description"
+msgstr "簡介"
+
+#. Form field name: a one-line introduction
+#. Profile field type: a one-line introduction
+#. js-lingui-explicit-id
+#: ../client/src/errors.ts
+#: ../client/src/members.ts
+msgid "Headline"
+msgstr "一句話介紹"
+
+#. Form field name
+#. js-lingui-explicit-id
+#: ../client/src/errors.ts
+msgid "Bio"
+msgstr "個人簡介"
+
+#. Form field name
+#. Form field name
+#. Notification channel
+#. js-lingui-explicit-id
+#: ../client/src/errors.ts
+#: ../client/src/notifications.ts
+msgid "Email"
+msgstr "Email"
+
+#. Form field name
+#. Form field name
+#. Form field name
+#. Profile field type
+#. js-lingui-explicit-id
+#: ../client/src/errors.ts
+#: ../client/src/members.ts
+msgid "Link"
+msgstr "連結"
+
+#. Form field name: cover image
+#. js-lingui-explicit-id
+#: ../client/src/errors.ts
+msgid "Cover"
+msgstr "封面"
+
+#. Form field name
+#. js-lingui-explicit-id
+#: ../client/src/errors.ts
+msgid "Avatar"
+msgstr "大頭貼"
+
+#. Form field name
+#. js-lingui-explicit-id
+#: ../client/src/errors.ts
+msgid "Logo"
+msgstr "標誌"
+
+#. Form field name
+#. js-lingui-explicit-id
+#: ../client/src/errors.ts
+msgid "Image"
+msgstr "圖片"
+
+#. Form field name
+#. js-lingui-explicit-id
+#: ../client/src/errors.ts
+msgid "Recording link"
+msgstr "錄影連結"
+
+#. Form field name
+#. js-lingui-explicit-id
+#: ../client/src/errors.ts
+msgid "Start time"
+msgstr "開始時間"
+
+#. Form field name
+#. js-lingui-explicit-id
+#: ../client/src/errors.ts
+msgid "End time"
+msgstr "結束時間"
+
+#. Form field name
+#. Form field name
+#. js-lingui-explicit-id
+#: ../client/src/errors.ts
+msgid "Publish time"
+msgstr "發佈時間"
+
+#. Form field name
+#. js-lingui-explicit-id
+#: ../client/src/errors.ts
+msgid "Deadline"
+msgstr "截止時間"
+
+#. Form field name
+#. js-lingui-explicit-id
+#: ../client/src/errors.ts
+msgid "Unlock date"
+msgstr "解鎖日期"
+
+#. Form field name
+#. js-lingui-explicit-id
+#: ../client/src/errors.ts
+msgid "Time zone"
+msgstr "時區"
+
+#. Form field name: how many people can join
+#. Form field name: how many people can join
+#. js-lingui-explicit-id
+#: ../client/src/errors.ts
+msgid "Seats"
+msgstr "名額"
+
+#. Form field name
+#. Profile field type: a place on the map
+#. js-lingui-explicit-id
+#: ../client/src/errors.ts
+#: ../client/src/members.ts
+msgid "Location"
+msgstr "地點"
+
+#. Form field name
+#. js-lingui-explicit-id
+#: ../client/src/errors.ts
+msgid "Address"
+msgstr "地址"
+
+#. Form field name: an email or reminder subject
+#. js-lingui-explicit-id
+#: ../client/src/errors.ts
+msgid "Subject"
+msgstr "主旨"
+
+#. Form field name
+#. js-lingui-explicit-id
+#: ../client/src/errors.ts
+msgid "Message"
+msgstr "訊息"
+
+#. Form field name
+#. js-lingui-explicit-id
+#: ../client/src/errors.ts
+msgid "Note"
+msgstr "備註"
+
+#. Form field name
+#. js-lingui-explicit-id
+#: ../client/src/errors.ts
+msgid "Reason"
+msgstr "原因"
+
+#. Form field name
+#. Form field name
+#. js-lingui-explicit-id
+#: ../client/src/errors.ts
+msgid "Question"
+msgstr "問題"
+
+#. Form field name
+#. js-lingui-explicit-id
+#: ../client/src/errors.ts
+msgid "Questions"
+msgstr "問題"
+
+#. Form field name
+#. js-lingui-explicit-id
+#: ../client/src/errors.ts
+msgid "Answers"
+msgstr "回答"
+
+#. Form field name
+#. js-lingui-explicit-id
+#: ../client/src/errors.ts
+msgid "Answer"
+msgstr "回答"
+
+#. Form field name
+#. js-lingui-explicit-id
+#: ../client/src/errors.ts
+msgid "Options"
+msgstr "選項"
+
+#. Form field name
+#. js-lingui-explicit-id
+#: ../client/src/errors.ts
+msgid "Icon"
+msgstr "圖示"
+
+#. Form field name
+#. js-lingui-explicit-id
+#: ../client/src/errors.ts
+msgid "Color"
+msgstr "顏色"
+
+#. Form field name
+#. js-lingui-explicit-id
+#: ../client/src/errors.ts
+msgid "Points"
+msgstr "點數"
+
+#. Form field name
+#. Form field name
+#. js-lingui-explicit-id
+#: ../client/src/errors.ts
+msgid "Level"
+msgstr "等級"
+
+#. Form field name
+#. js-lingui-explicit-id
+#: ../client/src/errors.ts
+msgid "Days"
+msgstr "天數"
+
+#. Form field name
+#. js-lingui-explicit-id
+#: ../client/src/errors.ts
+msgid "Weeks"
+msgstr "週數"
+
+#. Form field name
+#. js-lingui-explicit-id
+#: ../client/src/errors.ts
+msgid "Reminder time"
+msgstr "提醒時間"
+
+#. Form field name
+#. js-lingui-explicit-id
+#: ../client/src/errors.ts
+msgid "Blocked words"
+msgstr "禁用字詞"
+
+#. Form field name: the direct message new members get
+#. js-lingui-explicit-id
+#: ../client/src/errors.ts
+msgid "Welcome message"
+msgstr "歡迎私訊"
+
+#. Form field name: an Agent's instructions
+#. js-lingui-explicit-id
+#: ../client/src/errors.ts
+msgid "System prompt"
+msgstr "系統提示詞"
+
+#. Form field name: an AI model
+#. js-lingui-explicit-id
+#: ../client/src/errors.ts
+msgid "Model"
+msgstr "模型"
+
+#. Form field name
+#. js-lingui-explicit-id
+#: ../client/src/errors.ts
+msgid "Suggested questions"
+msgstr "建議問題"
+
+#. Form field name
+#. js-lingui-explicit-id
+#: ../client/src/errors.ts
+msgid "Capabilities"
+msgstr "功能"
+
+#. Form field name
+#. js-lingui-explicit-id
+#: ../client/src/errors.ts
+msgid "Community rules"
+msgstr "社群規範"
+
+#. Form field name
+#. js-lingui-explicit-id
+#: ../client/src/errors.ts
+msgid "Brand color"
+msgstr "品牌色"
+
+#. js-lingui-explicit-id
+#: ../client/src/errors.ts
+msgid "Choose at least {min, plural, one {# item} other {# items}}"
+msgstr "至少選擇 {min, plural, other {# 項}}"
+
+#. js-lingui-explicit-id
+#: ../client/src/errors.ts
+msgid "Can't be less than {min}"
+msgstr "不能小於 {min}"
+
+#. js-lingui-explicit-id
+#: ../client/src/errors.ts
+msgid "Too early"
+msgstr "時間太早"
+
+#. js-lingui-explicit-id
+#: ../client/src/errors.ts
+msgid "Can't be empty"
+msgstr "不能空白"
+
+#. js-lingui-explicit-id
+#: ../client/src/errors.ts
+msgid "At least {min, plural, one {# character} other {# characters}}"
+msgstr "至少 {min, plural, other {# 個字}}"
+
+#. js-lingui-explicit-id
+#: ../client/src/errors.ts
+msgid "At most {max, plural, one {# item} other {# items}}"
+msgstr "最多 {max, plural, other {# 項}}"
+
+#. js-lingui-explicit-id
+#: ../client/src/errors.ts
+msgid "Can't be more than {max}"
+msgstr "不能大於 {max}"
+
+#. js-lingui-explicit-id
+#: ../client/src/errors.ts
+msgid "Too late"
+msgstr "時間太晚"
+
+#. js-lingui-explicit-id
+#: ../client/src/errors.ts
+msgid "At most {max, plural, one {# character} other {# characters}}"
+msgstr "最多 {max, plural, other {# 個字}}"
+
+#. js-lingui-explicit-id
+#: ../client/src/errors.ts
+msgid "Invalid email address"
+msgstr "Email 格式不正確"
+
+#. js-lingui-explicit-id
+#: ../client/src/errors.ts
+msgid "Invalid link. Start it with https://"
+msgstr "連結格式不正確，請以 https:// 開頭"
+
+#. js-lingui-explicit-id
+#: ../client/src/errors.ts
+msgid "Invalid time format"
+msgstr "時間格式不正確"
+
+#. js-lingui-explicit-id
+#: ../client/src/errors.ts
+msgid "Invalid link"
+msgstr "連結無效"
+
+#. js-lingui-explicit-id
+#: ../client/src/errors.ts
+msgid "Invalid format"
+msgstr "格式不正確"
+
+#. js-lingui-explicit-id
+#: ../client/src/errors.ts
+msgid "Required"
+msgstr "必填"
+
+#. js-lingui-explicit-id
+#: ../client/src/errors.ts
+msgid "Pick one of the options"
+msgstr "請從選項中選擇"
+
+#. js-lingui-explicit-id
+#: ../client/src/errors.ts
+msgid "Must be a multiple of {divisor}"
+msgstr "必須是 {divisor} 的倍數"
+
+#. js-lingui-explicit-id
+#: ../client/src/errors.ts
+msgid "Contains something that isn't recognized"
+msgstr "包含無法辨識的內容"
+
+#. js-lingui-explicit-id
+#: ../client/src/errors.ts
+msgid "Invalid link, or the content no longer exists"
+msgstr "連結無效，或內容已不存在"
+
+#. A form field's name and what is wrong with it
+#. js-lingui-explicit-id
+#: ../client/src/errors.ts
+msgid "{field}: {problem}"
+msgstr "{field}：{problem}"
+
+#. js-lingui-explicit-id
+#: ../client/src/errors.ts
+msgid "Check what you entered: {problem}"
+msgstr "請檢查輸入的內容：{problem}"
+
+#. A validation message, then how many other fields need fixing
+#. js-lingui-explicit-id
+#: ../client/src/errors.ts
+msgid "{text} ({count, plural, one {# more field to fix} other {# more fields to fix}})"
+msgstr "{text}（還有 {count, plural, other {# 個欄位需要修正}}）"
+
+#. js-lingui-explicit-id
+#: ../client/src/errors.ts
+msgid "This email is already registered. Just sign in."
+msgstr "這個 Email 已經註冊過，直接登入即可。"
+
+#. js-lingui-explicit-id
+#: ../client/src/errors.ts
+msgid "This email is already registered another way. Sign in with an email code first."
+msgstr "這個 Email 已用其他方式註冊，請先用 Email 驗證碼登入。"
+
+#. js-lingui-explicit-id
+#: ../client/src/errors.ts
+msgid "Third-party sign-in failed. Please try again."
+msgstr "第三方登入失敗，請再試一次。"
+
+#. js-lingui-explicit-id
+#: ../client/src/errors.ts
+msgid "Sign-in expired. Please try again."
+msgstr "登入逾時，請再試一次。"
+
+#. js-lingui-explicit-id
+#: ../client/src/errors.ts
+msgid "Incorrect email or password"
+msgstr "Email 或密碼不正確"
+
+#. js-lingui-explicit-id
+#: ../client/src/errors.ts
+msgid "Password must be at least 8 characters"
+msgstr "密碼至少需要 8 個字元"
+
+#. js-lingui-explicit-id
+#: ../client/src/errors.ts
+msgid "Password is too long"
+msgstr "密碼太長"
+
+#. js-lingui-explicit-id
+#: ../client/src/errors.ts
+msgid "Incorrect code. Check it and try again."
+msgstr "驗證碼不正確，請確認後再試一次。"
+
+#. js-lingui-explicit-id
+#: ../client/src/errors.ts
+msgid "The code has expired. Send a new one."
+msgstr "驗證碼已過期，請重新傳送。"
+
+#. js-lingui-explicit-id
+#: ../client/src/errors.ts
+msgid "Too many attempts. Send a new code."
+msgstr "嘗試次數過多，請重新傳送驗證碼。"
+
+#. js-lingui-explicit-id
+#: ../client/src/errors.ts
+msgid "This link is invalid or has expired. Get a new one."
+msgstr "這個連結無效或已過期，請重新取得。"
+
+#. js-lingui-explicit-id
+#: ../client/src/errors.ts
+msgid "This email was removed from the community and can't sign up again"
+msgstr "這個 Email 已被移出社群，無法再次註冊"
+
+#. js-lingui-explicit-id
+#: ../client/src/errors.ts
+msgid "This community is invite-only. Sign up with an invite link."
+msgstr "這個社群僅限受邀加入，請透過邀請連結註冊。"
+
+#. js-lingui-explicit-id
+#: ../client/src/errors.ts
+msgid "Sign-in canceled"
+msgstr "已取消登入"
+
+#. js-lingui-explicit-id
+#: ../client/src/errors.ts
+msgid "Couldn't get this account's email. Try another way to sign in."
+msgstr "無法取得這個帳號的 Email，請改用其他方式登入。"
+
+#. js-lingui-explicit-id
+#: ../client/src/errors.ts
+msgid "Too many attempts. Please try again later."
+msgstr "嘗試次數過多，請稍後再試。"
+
+#. js-lingui-explicit-id
+#: ../client/src/format.ts
+msgid "just now"
+msgstr "剛剛"
+
+#. js-lingui-explicit-id
+#: ../client/src/format.ts
+msgid "{count, plural, one {# minute ago} other {# minutes ago}}"
+msgstr "{count, plural, other {# 分鐘前}}"
+
+#. js-lingui-explicit-id
+#: ../client/src/format.ts
+msgid "{count, plural, one {# hour ago} other {# hours ago}}"
+msgstr "{count, plural, other {# 小時前}}"
+
+#. js-lingui-explicit-id
+#: ../client/src/format.ts
+#: ../client/src/rail.ts
+msgid "today {time}"
+msgstr "今天 {time}"
+
+#. js-lingui-explicit-id
+#: ../client/src/format.ts
+msgid "yesterday {time}"
+msgstr "昨天 {time}"
+
+#. js-lingui-explicit-id
+#: ../client/src/live-livekit.ts
+msgid "Couldn't connect to the live server. Please try again later."
+msgstr "無法連線到直播伺服器，請稍後再試。"
+
+#. js-lingui-explicit-id
+#: ../client/src/live-livekit.ts
+msgid "Lost connection to the live server"
+msgstr "與直播伺服器的連線已中斷"
+
+#. js-lingui-explicit-id
+#: ../client/src/live-livekit.ts
+msgid "You joined this live somewhere else, so it was disconnected here"
+msgstr "你在其他地方加入了這場直播，因此這裡已中斷連線"
+
+#. Profile field type
+#. js-lingui-explicit-id
+#: ../client/src/members.ts
+msgid "Short text"
+msgstr "短文字"
+
+#. Profile field type
+#. js-lingui-explicit-id
+#: ../client/src/members.ts
+msgid "Long text"
+msgstr "長文字"
+
+#. Profile field type
+#. js-lingui-explicit-id
+#: ../client/src/members.ts
+msgid "Dropdown"
+msgstr "下拉選單"
+
+#. Profile field type
+#. js-lingui-explicit-id
+#: ../client/src/members.ts
+msgid "Number"
+msgstr "數字"
+
+#. Profile field type
+#. js-lingui-explicit-id
+#: ../client/src/members.ts
+msgid "Multiple choice"
+msgstr "多選"
+
+#. Member directory filter operator, e.g. City is Paris
+#. js-lingui-explicit-id
+#: ../client/src/members.ts
+msgid "is"
+msgstr "是"
+
+#. Member directory filter operator
+#. js-lingui-explicit-id
+#: ../client/src/members.ts
+msgid "is not"
+msgstr "不是"
+
+#. Member directory filter operator
+#. js-lingui-explicit-id
+#: ../client/src/members.ts
+msgid "contains"
+msgstr "包含"
+
+#. Member directory filter operator
+#. js-lingui-explicit-id
+#: ../client/src/members.ts
+msgid "doesn't contain"
+msgstr "不包含"
+
+#. Member directory filter operator
+#. js-lingui-explicit-id
+#: ../client/src/members.ts
+msgid "is empty"
+msgstr "是空的"
+
+#. Member directory filter operator
+#. js-lingui-explicit-id
+#: ../client/src/members.ts
+msgid "is not empty"
+msgstr "不是空的"
+
+#. Presence
+#. js-lingui-explicit-id
+#: ../client/src/members.ts
+msgid "Online"
+msgstr "線上"
+
+#. Presence: online but idle
+#. js-lingui-explicit-id
+#: ../client/src/members.ts
+msgid "Away"
+msgstr "閒置"
+
+#. Presence
+#. js-lingui-explicit-id
+#: ../client/src/members.ts
+msgid "Offline"
+msgstr "離線"
+
+#. js-lingui-explicit-id
+#: ../client/src/members.ts
+msgid "Last seen {count, plural, one {# hour ago} other {# hours ago}}"
+msgstr "最後上線：{count, plural, other {# 小時前}}"
+
+#. js-lingui-explicit-id
+#: ../client/src/members.ts
+msgid "Last seen {count, plural, one {# day ago} other {# days ago}}"
+msgstr "最後上線：{count, plural, other {# 天前}}"
+
+#. js-lingui-explicit-id
+#: ../client/src/members.ts
+msgid "Last seen {date}"
+msgstr "最後上線：{date}"
+
+#. Title of an event that has none
+#. js-lingui-explicit-id
+#: ../client/src/notifications.ts
+msgid "Event"
+msgstr "活動"
+
+#. An event's title, then when it starts
+#. js-lingui-explicit-id
+#: ../client/src/notifications.ts
+msgid "{event} ({time})"
+msgstr "{event}（{time}）"
+
+#. Notification center tab
+#. js-lingui-explicit-id
+#: ../client/src/notifications.ts
+msgid "Inbox"
+msgstr "收件匣"
+
+#. Notification category
+#. Notification center tab
+#. Notification filter chip
+#. js-lingui-explicit-id
+#: ../client/src/notifications.ts
+#: ../contract/src/notification-types.ts
+msgid "Mentions"
+msgstr "提及"
+
+#. Notification category: posts and members you follow
+#. Notification center tab: posts and members you follow
+#. js-lingui-explicit-id
+#: ../client/src/notifications.ts
+#: ../contract/src/notification-types.ts
+msgid "Following"
+msgstr "追蹤中"
+
+#. Notification category
+#. Notification center tab
+#. js-lingui-explicit-id
+#: ../client/src/notifications.ts
+#: ../contract/src/notification-types.ts
+msgid "Moderation"
+msgstr "審核"
+
+#. Notification center tab
+#. Notification filter chip
+#. js-lingui-explicit-id
+#: ../client/src/notifications.ts
+#: ../contract/src/notification-types.ts
+msgid "All"
+msgstr "全部"
+
+#. Notification channel
+#. js-lingui-explicit-id
+#: ../client/src/notifications.ts
+msgid "In-app"
+msgstr "站內"
+
+#. Notification channel
+#. js-lingui-explicit-id
+#: ../client/src/notifications.ts
+msgid "Push"
+msgstr "推播"
+
+#. Sort order
+#. Sort order
+#. js-lingui-explicit-id
+#: ../client/src/posts.ts
+msgid "Latest"
+msgstr "最新"
+
+#. Sort order
+#. Sort order
+#. js-lingui-explicit-id
+#: ../client/src/posts.ts
+msgid "Oldest"
+msgstr "最早"
+
+#. Sort order
+#. js-lingui-explicit-id
+#: ../client/src/posts.ts
+msgid "Popular (most comments)"
+msgstr "熱門（最多留言）"
+
+#. Sort order
+#. js-lingui-explicit-id
+#: ../client/src/posts.ts
+msgid "Most liked"
+msgstr "最多讚"
+
+#. Sort order
+#. js-lingui-explicit-id
+#: ../client/src/posts.ts
+msgid "Recent activity"
+msgstr "最近活動"
+
+#. Sort order
+#. js-lingui-explicit-id
+#: ../client/src/posts.ts
+msgid "By title (A–Z)"
+msgstr "依標題（A–Z）"
+
+#. Sort order
+#. js-lingui-explicit-id
+#: ../client/src/posts.ts
+msgid "Top (7 days)"
+msgstr "熱門（7 天）"
+
+#. Sort order
+#. js-lingui-explicit-id
+#: ../client/src/posts.ts
+msgid "Top (30 days)"
+msgstr "熱門（30 天）"
+
+#. Report reason
+#. js-lingui-explicit-id
+#: ../client/src/posts.ts
+msgid "Harassment"
+msgstr "騷擾"
+
+#. Report reason
+#. js-lingui-explicit-id
+#: ../client/src/posts.ts
+msgid "Spam"
+msgstr "垃圾訊息"
+
+#. Report reason
+#. js-lingui-explicit-id
+#: ../client/src/posts.ts
+msgid "Breaks community guidelines"
+msgstr "違反社群規範"
+
+#. Report reason
+#. js-lingui-explicit-id
+#: ../client/src/posts.ts
+msgid "Other"
+msgstr "其他"
+
+#. Why a post waits for review
+#. js-lingui-explicit-id
+#: ../client/src/posts.ts
+msgid "New member's first post"
+msgstr "新成員的第一篇貼文"
+
+#. Why a post waits for review
+#. js-lingui-explicit-id
+#: ../client/src/posts.ts
+msgid "Flagged member"
+msgstr "已標記的成員"
+
+#. Why a post waits for review
+#. js-lingui-explicit-id
+#: ../client/src/posts.ts
+msgid "Matched a sensitive word"
+msgstr "符合敏感字詞"
+
+#. Why a post waits for review
+#. js-lingui-explicit-id
+#: ../client/src/posts.ts
+msgid "Agent needs approval"
+msgstr "Agent 需要核准"
+
+#. A level and the name an admin gave it
+#. js-lingui-explicit-id
+#: ../client/src/posts.ts
+msgid "Level {level} · {name}"
+msgstr "第 {level} 級 · {name}"
+
+#. js-lingui-explicit-id
+#: ../client/src/posts.ts
+msgid "Level {level}"
+msgstr "第 {level} 級"
+
+#. An event that has started and not ended
+#. js-lingui-explicit-id
+#: ../client/src/rail.ts
+msgid "on now"
+msgstr "進行中"
+
+#. js-lingui-explicit-id
+#: ../client/src/rail.ts
+msgid "tomorrow {time}"
+msgstr "明天 {time}"
+
+#. js-lingui-explicit-id
+#: ../client/src/rail.ts
+msgid "{count, plural, one {# waiting for you} other {# waiting for you}}"
+msgstr "{count, plural, other {# 則討論等你回應}}"
+
+#. Carry on with a course: the next lesson's title
+#. js-lingui-explicit-id
+#: ../client/src/rail.ts
+msgid "Continue: {lesson}"
+msgstr "繼續學習：{lesson}"
+
+#. The member's own RSVP to an event
+#. js-lingui-explicit-id
+#: ../client/src/rail.ts
+msgid "Going"
+msgstr "已報名"
+
+#. js-lingui-explicit-id
+#: ../client/src/rail.ts
+msgid "On the waitlist"
+msgstr "候補中"
+
+#. js-lingui-explicit-id
+#: ../client/src/uploads.ts
+msgid "Upload failed. Please try again."
+msgstr "上傳失敗，請再試一次。"
+
+#. js-lingui-explicit-id
+#: ../client/src/uploads.ts
+msgid "Upload failed. Check your network and try again."
+msgstr "上傳失敗，請檢查網路後再試一次。"
+
+#. Video status
+#. js-lingui-explicit-id
+#: ../client/src/videos.ts
+msgid "Uploading"
+msgstr "上傳中"
+
+#. Video status
+#. js-lingui-explicit-id
+#: ../client/src/videos.ts
+msgid "Processing"
+msgstr "處理中"
+
+#. Video status
+#. js-lingui-explicit-id
+#: ../client/src/videos.ts
+msgid "Ready to play"
+msgstr "可以播放"
+
+#. Video status
+#. js-lingui-explicit-id
+#: ../client/src/videos.ts
+msgid "Processing failed"
+msgstr "處理失敗"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Notification not found"
+msgstr "找不到這則通知"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Type your sign-in email exactly to confirm"
+msgstr "請準確輸入你的登入電子郵件以確認"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Only people signed in to the apps can delete their account"
+msgstr "只有在 App 或網頁中登入的人才能刪除帳號"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Make someone else an admin of {communities} before deleting your account"
+msgstr "刪除帳號前，請先把 {communities} 的管理員交給其他人"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Access group not found"
+msgstr "找不到這個存取群組"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "This action can't be used with this trigger"
+msgstr "這個動作無法搭配這個觸發條件使用"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Only active members can be given a role"
+msgstr "只能為正式成員設定角色"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Add at least one keyword"
+msgstr "請至少新增一個關鍵字"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Add at least one option"
+msgstr "請至少新增一個選項"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Only admins can add or remove members"
+msgstr "只有管理員可以新增或移除成員"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Only admins can ban members"
+msgstr "只有管理員可以停權成員"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Admins can't be banned"
+msgstr "無法將管理員停權"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Only admins can change the community logo"
+msgstr "只有管理員可以更換社群標誌"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Only admins can change how people join"
+msgstr "只有管理員可以變更加入方式"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Only admins can edit the community rules and About page"
+msgstr "只有管理員可以編輯社群規範和「關於」頁面"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Only admins can import content"
+msgstr "只有管理員可以匯入內容"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Only admins, moderators and the Agent's owner can handle conversations"
+msgstr "只有管理員、版主和 Agent 的負責人可以處理對話"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Only admins, moderators and Agent owners can view the AI inbox"
+msgstr "只有管理員、版主和 Agent 的負責人可以查看 AI 收件匣"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Only admins and moderators can approve or reject"
+msgstr "只有管理員和版主可以核准或拒絕"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Admins and moderators can't be blocked"
+msgstr "無法封鎖管理員和版主"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Admins and moderators can't be restricted"
+msgstr "無法限制管理員和版主"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Only admins and moderators get these notifications"
+msgstr "只有管理員和版主會收到這類通知"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Only admins and moderators can moderate"
+msgstr "只有管理員和版主可以進行審核"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Only admins and moderators can pin messages"
+msgstr "只有管理員和版主可以置頂訊息"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Only admins and moderators can post in this space"
+msgstr "這個空間只有管理員和版主可以發文"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Only admins and moderators can review join requests"
+msgstr "只有管理員和版主可以審核加入申請"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Only admins and moderators can review reports"
+msgstr "只有管理員和版主可以處理檢舉"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Only admins and moderators can save drafts or schedule posts"
+msgstr "只有管理員和版主可以儲存草稿或排程發文"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Only admins and moderators can see drafts and scheduled posts"
+msgstr "只有管理員和版主可以查看草稿和排程貼文"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Only admins and moderators can use this topic"
+msgstr "只有管理員和版主可以使用這個主題"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Only admins can do this"
+msgstr "只有管理員可以執行這個操作"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "An admin or moderator turned off following for you"
+msgstr "管理員或版主已關閉你的追蹤功能"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Only the Agent's answers can be rated"
+msgstr "只能為 Agent 的回答評分"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Only Agents need approval to send direct messages"
+msgstr "只有 Agent 傳送私訊需要核准"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Agents can't be added to group messages"
+msgstr "無法將 Agent 加入群組私訊"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Agents can't pin messages"
+msgstr "Agent 無法置頂訊息"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "This Agent needs approval before sending direct messages"
+msgstr "這個 Agent 需要先獲得核准才能傳送私訊"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Agents can't take community roles"
+msgstr "Agent 無法擔任社群角色"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Agents can draft lessons, but a person has to do this step"
+msgstr "Agent 可以草擬單元，但這一步需要由人來完成"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Agents can only edit drafts. A person has to change published lessons."
+msgstr "Agent 只能編輯草稿，已發佈的單元需要由人修改。"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Only Agents have wake-ups"
+msgstr "只有 Agent 有喚醒紀錄"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Agents can only write the digest intro. People decide what the digest contains."
+msgstr "Agent 只能撰寫摘要的開場白，摘要內容由人決定。"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "The Agent needs to be a teaching assistant in this course first"
+msgstr "Agent 需要先成為這門課程的助教"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Agents can read reports, but a person decides"
+msgstr "Agent 可以閱讀檢舉，但由人來決定"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Agents can suggest this change, but a person makes it"
+msgstr "Agent 可以建議這項變更，但由人來執行"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Agents can suggest this, but a person decides"
+msgstr "Agent 可以提出建議，但由人來決定"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Agents can suggest resetting points, but an admin does it"
+msgstr "Agent 可以建議重設點數，但由管理員執行"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "This Agent is deactivated"
+msgstr "這個 Agent 已停用"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "This Agent isn't allowed to do this in this space"
+msgstr "這個 Agent 不允許在這個空間執行這個操作"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Agent not found"
+msgstr "找不到這個 Agent"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "An Agent teaching assistant can only draft this. A person decides."
+msgstr "Agent 助教只能草擬，由人來決定。"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "An Agent can be a teaching assistant, but not an instructor"
+msgstr "Agent 可以擔任助教，但不能擔任講師"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "The AI inbox is only for people"
+msgstr "AI 收件匣僅供真人使用"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "You're already in another cohort of this course. Leave that cohort first."
+msgstr "你已經在這門課程的另一個梯次中，請先退出那個梯次。"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "This has already been deleted"
+msgstr "這個內容已經刪除了"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "You're already a member"
+msgstr "你已經是成員了"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "You're already a member of this space"
+msgstr "你已經是這個空間的成員了"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Already restored"
+msgstr "已經還原過了"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Already in this cohort"
+msgstr "已經在這個梯次中"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Already submitted. To make changes, submit again."
+msgstr "已經繳交過了。如需修改，請重新繳交。"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "You've already voted"
+msgstr "你已經投過票了"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Another post in this space already uses this link"
+msgstr "這個空間裡已有貼文使用這個連結"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Answers must match this quiz's questions"
+msgstr "答案必須對應這份測驗的題目"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "This API key can't be used in this space"
+msgstr "這組 API Key 無法用於這個空間"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "This application has already been handled"
+msgstr "這份申請已經處理過了"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Approval card not found"
+msgstr "找不到這張審核卡片"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Approve or reject this post in the moderation inbox"
+msgstr "請在審核收件匣中核准或拒絕這篇貼文"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Ask a question"
+msgstr "請輸入問題"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Your question is too short. Please add a bit more."
+msgstr "問題太短了，請多寫一點。"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Only the author, admins and moderators can change the poll"
+msgstr "只有作者、管理員和版主可以修改投票"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Only the author, admins and moderators can delete a comment"
+msgstr "只有作者、管理員和版主可以刪除留言"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Only the author, admins and moderators can edit this post"
+msgstr "只有作者、管理員和版主可以編輯這篇貼文"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Only the author can edit a comment"
+msgstr "只有作者本人可以編輯留言"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Only the sender can edit a message"
+msgstr "只有傳送者本人可以編輯訊息"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Only the author or a moderator can accept an answer"
+msgstr "只有作者或版主可以採納答案"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Only banned members can be unbanned"
+msgstr "只有被停權的成員才能解除停權"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Block ids must be unique"
+msgstr "內容區塊的 id 不能重複"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Calendar not found"
+msgstr "找不到這個行事曆"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "You can't block yourself"
+msgstr "你無法封鎖自己"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "You can't change your own role"
+msgstr "你無法變更自己的角色"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "You can't change your own status"
+msgstr "你無法變更自己的狀態"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "You can't follow this member"
+msgstr "你無法追蹤這位成員"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "You can't follow yourself"
+msgstr "你無法追蹤自己"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "You can't message yourself"
+msgstr "你無法私訊自己"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "You can't report yourself"
+msgstr "你無法檢舉自己"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "You can't review requests for this space"
+msgstr "你無法審核這個空間的申請"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "You can't suggest action against yourself"
+msgstr "你無法對自己提出處理建議"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "You can't warn yourself"
+msgstr "你無法警告自己"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Capacity must be at least 1"
+msgstr "名額至少為 1"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "This card has already been handled"
+msgstr "這張卡片已經處理過了"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Certificate not found"
+msgstr "找不到這張證書"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Checklist step not found"
+msgstr "找不到這個清單步驟"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "A choice question needs at least two options"
+msgstr "選擇題至少需要兩個選項"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Choose one of this community's Agents"
+msgstr "請選擇這個社群的一個 Agent"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Choose a topic for this post"
+msgstr "請為這篇貼文選擇主題"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Comments are closed"
+msgstr "留言已關閉"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Comment can't be empty"
+msgstr "留言不能空白"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Comment not found. It may have been deleted."
+msgstr "找不到這則留言，可能已被刪除。"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Only community admins can give seats to people who aren't members yet"
+msgstr "只有社群管理員可以將名額發給還不是成員的人"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "This community no longer accepts new requests from you"
+msgstr "這個社群不再接受你的新申請"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "This community doesn't have an Agent answering questions yet"
+msgstr "這個社群還沒有負責回答問題的 Agent"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "This community is invite-only. Ask an admin for an invite link."
+msgstr "這個社群僅限受邀加入，請向管理員索取邀請連結。"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Community not found"
+msgstr "找不到這個社群"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "You've been removed from this community and can't join again"
+msgstr "你已被移出這個社群，無法再次加入"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Sign in yourself to switch or join communities"
+msgstr "請由本人登入才能切換或加入社群"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Verify your email first: sign in with the link or code sent to this email"
+msgstr "請先驗證 Email：使用寄到這個 Email 的連結或驗證碼登入"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Only community members can talk to the community Agent"
+msgstr "只有社群成員可以和社群 Agent 對話"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Conversation not found"
+msgstr "找不到這個對話"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Only this course's instructors and admins can manage cohorts"
+msgstr "只有這門課程的講師和管理員可以管理梯次"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Course not found"
+msgstr "找不到這門課程"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "This course is private"
+msgstr "這門課程是私人課程"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "This course is private. Ask an admin or instructor for access."
+msgstr "這門課程是私人課程，請向管理員或講師申請開通。"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "The deadline must be in the future"
+msgstr "截止時間必須晚於現在"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "This decision can't be undone"
+msgstr "這個決定無法復原"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "You can only delete your own messages"
+msgstr "你只能刪除自己的訊息"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Discussion post not found"
+msgstr "找不到這篇討論貼文"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Draft lessons can't be marked complete"
+msgstr "草稿單元無法標示為完成"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "This draft has already been handled"
+msgstr "這份草稿已經處理過了"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Each week can appear only once"
+msgstr "每一週只能出現一次"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Events can only be created in event spaces"
+msgstr "活動只能在活動空間中建立"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Only the event's hosts, admins and moderators can change its reminders"
+msgstr "只有活動主持人、管理員和版主可以變更活動提醒"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Only the event's hosts, admins and moderators can do this"
+msgstr "只有活動主持人、管理員和版主可以執行這個操作"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Only events in the cohort's event space belong to the cohort"
+msgstr "只有梯次活動空間中的活動才屬於這個梯次"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Events in secret spaces can't take public RSVPs"
+msgstr "秘密空間中的活動無法開放公開報名"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "This event already has a recap"
+msgstr "這個活動已經有回顧了"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "The end time can't be before the start time"
+msgstr "結束時間不能早於開始時間"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "This event has ended"
+msgstr "這個活動已經結束"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "An event can last at most 31 days"
+msgstr "活動最長只能持續 31 天"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "The event link must start with http:// or https://"
+msgstr "活動連結必須以 http:// 或 https:// 開頭"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "An event needs at least one host"
+msgstr "活動至少需要一位主持人"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Enter a name for the event"
+msgstr "請輸入活動名稱"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Event not found"
+msgstr "找不到這個活動"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "This event isn't part of this cohort"
+msgstr "這個活動不屬於這個梯次"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Every lesson must belong to this course"
+msgstr "每個單元都必須屬於這門課程"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Everyone must be an active member of this community"
+msgstr "每個人都必須是這個社群的正式成員"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Everyone must be a student in this course"
+msgstr "每個人都必須是這門課程的學員"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Every section must belong to this course"
+msgstr "每個章節都必須屬於這門課程"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Feedback can't be empty"
+msgstr "意見回饋不能空白"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Feedback not found"
+msgstr "找不到這則意見回饋"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "The file hasn't finished uploading yet"
+msgstr "檔案尚未上傳完成"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "File not found"
+msgstr "找不到這個檔案"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "File uploads aren't set up yet"
+msgstr "尚未設定檔案上傳"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Unlocking on a fixed date needs a date"
+msgstr "依固定日期解鎖需要選擇日期"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Only group messages can be left"
+msgstr "只能退出群組私訊"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "A group message needs at least two other people. To chat with one person, send a direct message."
+msgstr "群組私訊至少需要另外兩個人。若只想和一個人聊天，請傳送私訊。"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "This username is taken"
+msgstr "這個使用者名稱已被使用"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "You haven't voted"
+msgstr "你還沒有投票"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "You don't have a pending request for this space"
+msgstr "你在這個空間沒有待審核的申請"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Hiding applies to content only. To act on a member, ban or flag them."
+msgstr "隱藏只適用於內容。若要處理成員，請將其停權或標記。"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Only admins themselves can manage Agents"
+msgstr "只有管理員本人可以管理 Agent"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Only an admin themselves can ban or unban members"
+msgstr "只有管理員本人可以停權或解除停權成員"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Only an admin themselves can change roles"
+msgstr "只有管理員本人可以變更角色"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Only an admin themselves can reveal imported members"
+msgstr "只有管理員本人可以公開匯入的成員"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Only instructors and admins can change this course"
+msgstr "只有講師和管理員可以修改這門課程"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Only instructors and admins can manage course members"
+msgstr "只有講師和管理員可以管理課程成員"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Only instructors, teaching assistants and admins can see this"
+msgstr "只有講師、助教和管理員可以查看"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Only instructors, teaching assistants and admins can see the roster"
+msgstr "只有講師、助教和管理員可以查看名單"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Instructors and teaching assistants review assignments; they don't submit them"
+msgstr "講師和助教負責批改作業，不需要繳交作業"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Invalid due date"
+msgstr "截止日期無效"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Invites must be accepted by the person, in the app"
+msgstr "邀請必須由本人在 App 中接受"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Invite link not found"
+msgstr "找不到這個邀請連結"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "The invite link doesn't exist or has been revoked"
+msgstr "邀請連結不存在或已被撤銷"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "This invite link has been used up"
+msgstr "這個邀請連結的使用次數已用完"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "We could not check that you are human. Reload the page and try again."
+msgstr "無法確認你是真人。請重新整理頁面後再試一次。"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "This invitation is for another email address. Sign in with the email it was sent to."
+msgstr "這份邀請是寄給其他電子郵件地址的，請用收到邀請的那個 Email 登入。"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "You can only invite people who can see this space"
+msgstr "你只能邀請看得到這個空間的人"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Join request not found"
+msgstr "找不到這筆加入申請"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Join the space to chat"
+msgstr "加入空間後才能聊天"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Join the space to comment"
+msgstr "加入空間後才能留言"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Join the space to post"
+msgstr "加入空間後才能發文"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Join the space to react"
+msgstr "加入空間後才能回應"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Join the space to upload files"
+msgstr "加入空間後才能上傳檔案"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Join the space to vote"
+msgstr "加入空間後才能投票"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Keep at least one reaction"
+msgstr "請至少保留一種回應"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Key not found"
+msgstr "找不到這組 Key"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Uploading an assignment file needs a lesson and an assignment"
+msgstr "上傳作業檔案需要指定單元和作業"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Lesson not found"
+msgstr "找不到這個單元"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Levels go from 1 to 9"
+msgstr "等級範圍為 1 到 9"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Level 1 must start at 0 points"
+msgstr "第 1 級必須從 0 點開始"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "The host can't be removed or have their role changed"
+msgstr "無法移除主持人或變更其角色"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "The live room is full (at most {max} people)"
+msgstr "直播間已滿（最多 {max} 人）"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Only the event's hosts, admins and moderators can manage the live room"
+msgstr "只有活動主持人、管理員和版主可以管理直播間"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Live room not found"
+msgstr "找不到這個直播間"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "The live hasn't started yet or has already ended"
+msgstr "直播尚未開始或已經結束"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "This live runs on a live server. Refresh the page and join again."
+msgstr "這場直播透過直播伺服器進行，請重新整理頁面後再次加入。"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "You're not in this live room"
+msgstr "你不在這個直播間"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "The stage is full (at most {max} guests at a time)"
+msgstr "台上已滿（同時最多 {max} 位來賓）"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "They've left the live room"
+msgstr "對方已離開直播間"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Live rooms are only for members themselves"
+msgstr "直播間僅限成員本人使用"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "The host removed you from the live room. You can rejoin once the host allows it."
+msgstr "主持人已將你移出直播間，主持人允許後即可重新加入。"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "The live server is unavailable right now. Please try again later."
+msgstr "直播伺服器目前無法使用，請稍後再試。"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Links must start with https:// or /"
+msgstr "連結必須以 https:// 或 / 開頭"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Link not found"
+msgstr "找不到這個連結"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "This link isn't valid"
+msgstr "這個連結無效"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "List every profile field exactly once"
+msgstr "每個檔案欄位都必須列出，且只能列一次"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Log entry not found"
+msgstr "找不到這筆紀錄"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Members can't fill in this field themselves"
+msgstr "成員無法自行填寫這個欄位"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "This member is already banned"
+msgstr "這位成員已經被停權了"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "This member can't be set as the author"
+msgstr "無法將這位成員設為作者"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "This member doesn't have this tag"
+msgstr "這位成員沒有這個標籤"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Only the member who asked can hand the conversation to a person"
+msgstr "只有提問的成員可以將對話轉給真人"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "This member has already been unbanned"
+msgstr "這位成員已經解除停權了"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Member not found"
+msgstr "找不到這位成員"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Member tag not found"
+msgstr "找不到這個成員標籤"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Only the member who asked can rate the answer"
+msgstr "只有提問的成員可以為回答評分"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Message can't be empty"
+msgstr "訊息不能空白"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Message not found"
+msgstr "找不到這則訊息"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Only moderators and authorized Agents can suggest changes"
+msgstr "只有版主和獲得授權的 Agent 可以提出變更建議"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Move or delete this section's lessons first"
+msgstr "請先移動或刪除這個章節的單元"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Move or delete the spaces in this group first (including those in the trash)"
+msgstr "請先移動或刪除這個群組中的空間（包含垃圾桶中的空間）"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Posts can only be moved to another topic in the same space"
+msgstr "貼文只能移到同一個空間的其他主題"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Name at least one member"
+msgstr "請至少指定一位成員"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "New post notifications are set per space"
+msgstr "新貼文通知需依空間個別設定"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Nothing to restore"
+msgstr "沒有可還原的內容"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Invalid push token"
+msgstr "推播權杖無效"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "You're not in this cohort"
+msgstr "你不在這個梯次中"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Not a member of this access group"
+msgstr "不是這個存取群組的成員"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Not a member of this space"
+msgstr "不是這個空間的成員"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "This isn't your post"
+msgstr "這不是你的貼文"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "No attempts left. Ask an instructor to reset the quiz."
+msgstr "作答次數已用完，請講師重設測驗。"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "No deleted space to restore"
+msgstr "沒有可還原的已刪除空間"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "You can no longer write here"
+msgstr "你已無法在這裡發言"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "No pending application"
+msgstr "沒有待處理的申請"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Onboarding is only for members"
+msgstr "新手引導僅限成員使用"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Online status must be online, idle or offline"
+msgstr "線上狀態只能是線上、閒置或離線"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Options can't be empty"
+msgstr "選項不能空白"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Options must be different"
+msgstr "選項不能重複"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Option ids must be unique"
+msgstr "選項 id 不能重複"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Option not found"
+msgstr "找不到這個選項"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "The owner must be a person in this community"
+msgstr "負責人必須是這個社群中的真人成員"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "The comment you're replying to doesn't exist or has been deleted"
+msgstr "你要回覆的留言不存在或已被刪除"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Pass this lesson's quiz first"
+msgstr "請先通過這個單元的測驗"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Only people can add or remove space members"
+msgstr "只有真人可以新增或移除空間成員"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Only people can decide on join requests"
+msgstr "加入申請只能由真人決定"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Only people have devices"
+msgstr "只有真人才有裝置"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "People have already voted, so the options can't be changed"
+msgstr "已經有人投票，因此無法變更選項"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "People have already voted, so the poll can't be removed"
+msgstr "已經有人投票，因此無法移除投票"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "The cohort's instructors decide this"
+msgstr "這由梯次的講師決定"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "A person has to fill in members' profile fields"
+msgstr "成員的檔案欄位需要由真人填寫"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Someone is already handling this conversation"
+msgstr "已經有人在處理這個對話"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Polls are for people. Agents can't vote."
+msgstr "投票僅限真人參與，Agent 無法投票。"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Only the poll's creator, admins and moderators can see who voted"
+msgstr "只有投票發起人、管理員和版主可以查看誰投了票"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "This poll has closed"
+msgstr "這個投票已經結束"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Enter a poll question"
+msgstr "請輸入投票問題"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Posts in this space don't have a cover image"
+msgstr "這個空間的貼文沒有封面圖片"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Posts in this space don't have a title"
+msgstr "這個空間的貼文沒有標題"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "The poll's deadline must be later than the time the post is published"
+msgstr "投票截止時間必須晚於貼文發佈時間"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "This post already has an accepted answer, so the Agent skipped it"
+msgstr "這篇貼文已經有採納的答案，因此 Agent 已略過"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "This post is already published"
+msgstr "這篇貼文已經發佈了"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "This post was already sent, and it has been deleted since"
+msgstr "這篇貼文之前已經發出，後來被刪除了"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "The post is already in this space"
+msgstr "這篇貼文已經在這個空間中"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Post can't be empty"
+msgstr "貼文不能空白"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "This post doesn't have a poll"
+msgstr "這篇貼文沒有投票"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Post not found. It may have been deleted."
+msgstr "找不到這篇貼文，可能已被刪除。"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "This post hasn't been published yet"
+msgstr "這篇貼文尚未發佈"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Profile field not found"
+msgstr "找不到這個檔案欄位"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "The publish time can't be in the future"
+msgstr "發佈時間不能晚於現在"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "This publish time has already passed. Pick a later time."
+msgstr "這個發佈時間已經過了，請選擇較晚的時間。"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Question ids must be unique"
+msgstr "問題 id 不能重複"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Enter the question"
+msgstr "請輸入問題"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "This reaction is turned off in this community"
+msgstr "這個社群已關閉這個回應"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Recaps can be posted after the event ends"
+msgstr "活動結束後才能發佈回顧"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "The recap can't be empty"
+msgstr "回顧不能空白"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "The recording link must start with http:// or https://"
+msgstr "錄影連結必須以 http:// 或 https:// 開頭"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Only students in this cohort can write reflections"
+msgstr "只有這個梯次的學員可以撰寫反思"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Reminders can go out at most 60 days before or after the event"
+msgstr "提醒最多只能在活動前後 60 天內傳送"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "A reminder needs a subject and a body"
+msgstr "提醒需要主旨和內文"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Reminder not found"
+msgstr "找不到這則提醒"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Reminders can only be sent by a host or one of this community's Agents"
+msgstr "提醒只能由主持人或這個社群的 Agent 傳送"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "This reminder has already been handled"
+msgstr "這則提醒已經處理過了"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "A repeating event needs an end date or a number of times"
+msgstr "重複活動需要設定結束日期或重複次數"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Report not found"
+msgstr "找不到這則檢舉"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "This report has already been reopened"
+msgstr "這則檢舉已經重新開啟了"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "This report has already been reviewed"
+msgstr "這則檢舉已經審核過了"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Your join request was declined, and an invite link can't override that"
+msgstr "你的加入申請已被拒絕，邀請連結也無法覆蓋這個決定"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Request not found"
+msgstr "找不到這筆申請"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Your request is waiting for review"
+msgstr "你的申請正在等待審核"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "This request has already been reviewed"
+msgstr "這筆申請已經審核過了"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Review not found"
+msgstr "找不到這筆審核"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "This review has been handled again since then"
+msgstr "這筆審核之後已被重新處理"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Uploading a chat attachment needs a conversation"
+msgstr "上傳聊天附件需要指定對話"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "This repeat rule doesn't produce any occurrences"
+msgstr "這個重複規則不會產生任何場次"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Only the cohort's instructors and teaching assistants can add events"
+msgstr "只有梯次的講師和助教可以新增活動"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Only the cohort's instructors and teaching assistants can do this"
+msgstr "只有梯次的講師和助教可以執行這個操作"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Only the cohort's instructors and teaching assistants can schedule events"
+msgstr "只有梯次的講師和助教可以排程活動"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Only the cohort's instructors and teaching assistants can read reflections"
+msgstr "只有梯次的講師和助教可以閱讀反思"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Only the cohort's instructors and teaching assistants can see the roster"
+msgstr "只有梯次的講師和助教可以查看名單"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "This cohort doesn't take applications"
+msgstr "這個梯次不接受申請"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "The end time must be after the start time"
+msgstr "結束時間必須晚於開始時間"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "This cohort doesn't have a discussion space"
+msgstr "這個梯次沒有討論空間"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "This cohort doesn't have an event space"
+msgstr "這個梯次沒有活動空間"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Cohort not found"
+msgstr "找不到這個梯次"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "This cohort takes applications. Please apply instead."
+msgstr "這個梯次需要申請，請改為提交申請。"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "To schedule a draft, use Publish"
+msgstr "若要排程草稿，請使用「發佈」"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Secret spaces can't be pinned to the top bar"
+msgstr "秘密空間無法置頂到頂部列"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Section not found"
+msgstr "找不到這個章節"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "The sender must be an Agent, an admin or a moderator"
+msgstr "傳送者必須是 Agent、管理員或版主"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Sender not found"
+msgstr "找不到傳送者"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Add a location to your profile, or pick a place"
+msgstr "請在個人檔案中填寫位置，或選擇一個地點"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Someone in this group has turned off direct messages"
+msgstr "這個群組中有人已關閉私訊"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Uploading this kind of file needs a space"
+msgstr "上傳這類檔案需要指定空間"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "This space already has a topic with that name"
+msgstr "這個空間已經有同名的主題"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Only space and community moderators can review requests"
+msgstr "只有空間版主和社群版主可以審核申請"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "This space no longer accepts new requests from you"
+msgstr "這個空間不再接受你的新申請"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "You can't post in this space"
+msgstr "你無法在這個空間發文"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "This space doesn't take requests. Contact an admin."
+msgstr "這個空間不接受申請，請聯絡管理員。"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Space group not found"
+msgstr "找不到這個空間群組"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "This space isn't a chat space"
+msgstr "這個空間不是聊天空間"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Space not found"
+msgstr "找不到這個空間"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "This space is open. Just join it directly."
+msgstr "這個空間是公開的，直接加入即可。"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "This space is private. Join it to see its content."
+msgstr "這是私人空間，加入後才能看到內容。"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "This space is private. Request to join, or ask an admin to add you."
+msgstr "這是私人空間，請申請加入，或請管理員將你加入。"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Only admins, moderators and authorized Agents can suggest decisions"
+msgstr "只有管理員、版主和獲得授權的 Agent 可以提出處理建議"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Only admins and moderators can do this"
+msgstr "只有管理員和版主可以執行這個操作"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "This step is checked automatically"
+msgstr "這個步驟會自動勾選"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "This assignment hasn't been submitted yet"
+msgstr "這份作業尚未繳交"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Submission not found"
+msgstr "找不到這份繳交的作業"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Suggestion not found"
+msgstr "找不到這則建議"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "This suggestion has already been handled"
+msgstr "這則建議已經處理過了"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Suggest a title"
+msgstr "請建議一個標題"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "You can only suggest hiding content, or warning, flagging or banning a member"
+msgstr "你只能建議隱藏內容，或是警告、標記或停權成員"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Suggest at least one topic"
+msgstr "請至少建議一個主題"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "The summary can't be empty"
+msgstr "摘要不能空白"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Only YouTube, Vimeo, Bilibili or Loom video links can be embedded"
+msgstr "只能嵌入 YouTube、Vimeo、Bilibili 或 Loom 的影片連結"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "The content format isn't valid. Refresh and try again."
+msgstr "內容格式無效，請重新整理後再試一次。"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "The content is too long. Shorten it and try again."
+msgstr "內容太長，請刪減後再試一次。"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Links must start with http://, https:// or mailto:"
+msgstr "連結必須以 http://、https:// 或 mailto: 開頭"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "System notifications can't be turned off (only their push notifications can)"
+msgstr "系統通知無法關閉（只能關閉推播通知）"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "A tag can have an emoji or an image, not both"
+msgstr "標籤只能使用表情符號或圖片，不能同時使用"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Take over the conversation before replying"
+msgstr "請先接手對話再回覆"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "There's already a headline field"
+msgstr "已經有「一句話介紹」欄位了"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Too many uploads. Please try again later."
+msgstr "上傳次數過多，請稍後再試。"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Topic not found"
+msgstr "找不到這個主題"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "This topic isn't in this space"
+msgstr "這個主題不在這個空間中"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Only top-level messages can be pinned, not thread replies"
+msgstr "只能置頂主訊息，無法置頂討論串回覆"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Transcripts can only be added to videos or embeds"
+msgstr "逐字稿只能加入影片或嵌入內容"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Type must be human or Agent"
+msgstr "類型只能是真人或 Agent"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Unknown access group"
+msgstr "未知的存取群組"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Unknown approval rule"
+msgstr "未知的核准規則"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Unknown event type"
+msgstr "未知的事件類型"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Unknown question"
+msgstr "未知的問題"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Unknown space"
+msgstr "未知的空間"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "The permission table has an unknown space"
+msgstr "權限表中有未知的空間"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Unknown subject"
+msgstr "未知的對象"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Unknown time zone"
+msgstr "未知的時區"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "The uploaded file doesn't match its declared type or size"
+msgstr "上傳的檔案與宣告的類型或大小不符"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Upload not found"
+msgstr "找不到這個上傳的檔案"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "This has already been handled"
+msgstr "這已經處理過了"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "This has already been undone"
+msgstr "這已經復原過了"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "The watch threshold must be a percentage"
+msgstr "觀看門檻必須是百分比"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Webhooks need an https link"
+msgstr "Webhook 需要 https 連結"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Webhook not found"
+msgstr "找不到這個 Webhook"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Weekdays go from 0 (Monday) to 6 (Sunday)"
+msgstr "星期的範圍為 0（週一）到 6（週日）"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "This week isn't part of this cohort"
+msgstr "這一週不屬於這個梯次"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "The welcome message goes out 1 to 5 minutes after joining"
+msgstr "歡迎私訊會在加入後 1 到 5 分鐘內寄出"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Workflow not found"
+msgstr "找不到這個工作流程"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Write a message"
+msgstr "請輸入訊息"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Write something before submitting"
+msgstr "提交前請先寫點內容"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Write something first"
+msgstr "請先寫點內容"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Write a welcome message"
+msgstr "請輸入歡迎訊息"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "An access group named \"{name}\" already exists"
+msgstr "已經有名為「{name}」的存取群組"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "\"{field}\" is filled in by admins"
+msgstr "「{field}」由管理員填寫"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "This Agent has used up today's quota of {quota} actions"
+msgstr "這個 Agent 今天的 {quota} 次操作額度已經用完"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "The Agent's API key needs the \"{action}\" permission"
+msgstr "Agent 的 API Key 需要「{action}」權限"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Agents can't use {mention}"
+msgstr "Agent 無法使用 {mention}"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Please answer: {question}"
+msgstr "請回答：{question}"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "The API key doesn't have the \"{action}\" permission"
+msgstr "這組 API Key 沒有「{action}」權限"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Assignment not found"
+msgstr "找不到這份作業"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Your content contains a blocked word: {words}"
+msgstr "你的內容包含禁用字詞：{words}"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "This course unlocks at level {level}"
+msgstr "這門課程需達到第 {level} 級才能解鎖"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "This course is private. Ask an instructor or admin for access."
+msgstr "這門課程是私人課程，請向講師或管理員申請開通。"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "This course needs to be purchased first"
+msgstr "這門課程需要先購買"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Video not found"
+msgstr "找不到這部影片"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "The video is still processing. Please try again later."
+msgstr "影片仍在處理中，請稍後再試。"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Video hosting isn't set up yet"
+msgstr "尚未設定影片代管"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "The service hosting this video isn't set up"
+msgstr "這部影片所在的代管服務尚未設定"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Upload an MP4, MOV or WebM video"
+msgstr "請上傳 MP4、MOV 或 WebM 影片"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "The video is too large (at most {max} MB)"
+msgstr "影片太大（最多 {max} MB）"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "The video hasn't finished uploading yet"
+msgstr "影片尚未上傳完成"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Couldn't download the video (HTTP {status})"
+msgstr "無法下載影片（HTTP {status}）"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "A video block needs a link or an uploaded video"
+msgstr "影片區塊需要連結或上傳的影片"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "This video isn't part of this course"
+msgstr "這部影片不屬於這門課程"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Another course already uses the link \"{slug}\""
+msgstr "已有其他課程使用連結「{slug}」"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "This course isn't for sale yet"
+msgstr "這門課程尚未開放購買"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Payments aren't set up yet. Please contact an admin."
+msgstr "尚未設定付款功能，請聯絡管理員。"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "The payment service is unavailable right now. Please try again later."
+msgstr "付款服務目前無法使用，請稍後再試。"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Too many orders. Please try again later."
+msgstr "訂單太多，請稍後再試。"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Choose what to buy, and check the email address."
+msgstr "請選擇要購買的內容，並檢查信箱地址。"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Order not found"
+msgstr "找不到訂單"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Only people can buy"
+msgstr "只有真人可以購買"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Only people can join groups"
+msgstr "只有真人可以加入存取群組"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Your membership is awaiting approval"
+msgstr "你的成員資格正在等待審核"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "This sign-in link is invalid or has expired. Sign in with the email you paid with."
+msgstr "這個登入連結無效或已過期，請使用付款時的 Email 登入。"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Group not found"
+msgstr "找不到這個存取群組"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "This group is free to join, not for sale"
+msgstr "這個存取群組可免費加入，不需購買"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "This group can't be joined for free"
+msgstr "這個存取群組無法免費加入"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Another group already uses the link \"{slug}\""
+msgstr "連結「{slug}」已被另一個存取群組使用"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "This price is no longer available. Choose another one."
+msgstr "這個價格已無法使用，請選擇其他價格。"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Use an active Stripe price with a fixed amount: recurring monthly or yearly for those plans, one-time otherwise"
+msgstr "請使用金額固定且有效的 Stripe 價格：月繳或年繳方案需為按月或按年的定期價格，一次性方案需為一次性價格"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "There is no subscription to manage yet"
+msgstr "目前沒有可管理的訂閱"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Open billing from the web app"
+msgstr "請在網頁版中管理帳單"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "This course unlocks {days, plural, one {# day} other {# days}} after you join the community"
+msgstr "加入社群 {days, plural, other {# 天}}後即可解鎖這門課程"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "They only accept messages from Agents they contacted first"
+msgstr "對方只接收自己先聯絡過的 Agent 傳來的訊息"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "You blocked them. Unblock them to send a message."
+msgstr "你已封鎖對方，解除封鎖後才能傳送訊息。"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "They aren't accepting your messages"
+msgstr "對方不接收你的訊息"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "An admin or moderator turned off chat for you"
+msgstr "管理員或版主已關閉你的聊天功能"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Direct messages are turned off in this community"
+msgstr "這個社群已關閉私訊"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "An admin turned off direct messages for you"
+msgstr "管理員已關閉你的私訊功能"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "You turned off direct messages"
+msgstr "你已關閉私訊"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Unlocks at a higher level. You earn points when members like your posts and comments."
+msgstr "達到更高等級後解鎖。成員對你的貼文和留言按讚，你就能獲得點數。"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "New members can send direct messages a few days after joining"
+msgstr "新成員加入幾天後才能傳送私訊"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Days must be between 0 and {max}"
+msgstr "天數必須介於 0 到 {max} 之間"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Enter an email for \"{question}\""
+msgstr "請為「{question}」輸入 Email"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "{field}: enter both latitude and longitude, or neither"
+msgstr "{field}：請同時輸入緯度和經度，或兩者都不填"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "{field}: enter a link starting with http:// or https://"
+msgstr "{field}：請輸入以 http:// 或 https:// 開頭的連結"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "{field}: enter a number"
+msgstr "{field}：請輸入數字"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "{field}: pick a place"
+msgstr "{field}：請選擇一個地點"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "{field}: enter text"
+msgstr "{field}：請輸入文字"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "{field}: latitude is out of range"
+msgstr "{field}：緯度超出範圍"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "{field}: longitude is out of range"
+msgstr "{field}：經度超出範圍"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "{field}: pick one of the options"
+msgstr "{field}：請從選項中選擇"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Fill in \"{field}\""
+msgstr "請填寫「{field}」"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "{field}: at most {max, plural, one {# character} other {# characters}}"
+msgstr "{field}：最多 {max, plural, other {# 個字}}"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "The filter \"{filter}\" needs a value"
+msgstr "篩選條件「{filter}」需要一個值"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "\"{filter}\" doesn't support this kind of filter"
+msgstr "「{filter}」不支援這種篩選方式"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "This form opens on {date}"
+msgstr "這份表單將於 {date} 開放"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "A group message can have at most {max} people"
+msgstr "群組私訊最多 {max} 人"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "{mention} only works in top-level messages, not in thread replies"
+msgstr "{mention} 只能用在主訊息中，無法用在討論串回覆"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Importing needs an API key with the \"import.write\" permission"
+msgstr "匯入需要具有「import.write」權限的 API Key"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "This invite link has expired"
+msgstr "這個邀請連結已過期"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "This invite link has been revoked"
+msgstr "這個邀請連結已被撤銷"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "This lesson opens on {date}"
+msgstr "這個單元將於 {date} 開放"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "This lesson opens {days, plural, one {# day} other {# days}} after you start the course"
+msgstr "這個單元會在你開始課程 {days, plural, other {# 天}}後開放"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Pass the quiz in \"{lesson}\" first"
+msgstr "請先通過「{lesson}」中的測驗"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Finish \"{lesson}\" first"
+msgstr "請先完成「{lesson}」"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "There are {count} levels"
+msgstr "共有 {count} 個等級"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Level {level} must need more points than level {previous}"
+msgstr "第 {level} 級所需的點數必須比第 {previous} 級多"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Members not found: {members}"
+msgstr "找不到這些成員：{members}"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "This member joined the space through the access group {groups}. Remove them there."
+msgstr "這位成員是透過存取群組 {groups} 加入空間的，請從那裡移除。"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Pick an option for \"{question}\""
+msgstr "請為「{question}」選擇一個選項"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "A poll needs 2 to {max} options"
+msgstr "投票需要 2 到 {max} 個選項"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Posting here unlocks at level {level}"
+msgstr "需達到第 {level} 級才能在這裡發文"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Quiz not found"
+msgstr "找不到這份測驗"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "The question \"{question}\" needs at least one correct answer"
+msgstr "題目「{question}」至少需要一個正確答案"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "The question \"{question}\" needs exactly one correct option"
+msgstr "題目「{question}」必須剛好有一個正確選項"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "The question \"{question}\" needs at least one correct option"
+msgstr "題目「{question}」至少需要一個正確選項"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "The question \"{question}\" needs at least two options"
+msgstr "題目「{question}」至少需要兩個選項"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "The question \"{question}\" marks an option that doesn't exist as correct"
+msgstr "題目「{question}」將不存在的選項標為正確"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Rate \"{question}\" from 1 to 5"
+msgstr "請為「{question}」評 1 到 5 分"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Posts and comments can only use these reactions: {emojis}"
+msgstr "貼文和留言只能使用這些回應：{emojis}"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "You can apply again after {date}"
+msgstr "你可以在 {date} 之後再次申請"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Only {free, plural, one {# seat is} other {# seats are}} left in this cohort. Add seats first."
+msgstr "這個梯次只剩 {free, plural, other {# 個名額}}，請先增加名額。"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "A cohort can last at most {max} weeks"
+msgstr "一個梯次最長 {max} 週"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Another post in this space already uses the link \"{slug}\""
+msgstr "這個空間裡已有貼文使用連結「{slug}」"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Someone already answered this post, so the Agent skipped it"
+msgstr "已經有人回答這篇貼文，因此 Agent 已略過"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "You have this space through an access group. Ask an admin to change it."
+msgstr "你是透過存取群組取得這個空間的權限，請管理員調整。"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "You have this space through the access group \"{groups}\". Ask an admin to change it."
+msgstr "你是透過存取群組「{groups}」取得這個空間的權限，請管理員調整。"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "An admin or moderator already answered this post, so the Agent skipped it"
+msgstr "管理員或版主已經回答這篇貼文，因此 Agent 已略過"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Only admins and moderators can use {mention}"
+msgstr "只有管理員和版主可以使用 {mention}"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Summaries are only offered for posts over {chars} characters or with at least {comments} comments"
+msgstr "只有超過 {chars} 個字或至少有 {comments} 則留言的貼文才提供摘要"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "At most {max} blocked words"
+msgstr "禁用字詞最多 {max} 個"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "At most {max} steps"
+msgstr "最多 {max} 個步驟"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "You can invite at most {max} people at a time"
+msgstr "一次最多可邀請 {max} 人"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "At most {max} questions"
+msgstr "最多 {max} 個問題"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "A post can have at most {max} topics"
+msgstr "一篇貼文最多 {max} 個主題"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "At most {max} profile fields"
+msgstr "檔案欄位最多 {max} 個"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "You can give at most {max} seats at a time"
+msgstr "一次最多可發放 {max} 個名額"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "At most {max} links"
+msgstr "最多 {max} 個連結"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "A space can have at most {max} topics"
+msgstr "一個空間最多 {max} 個主題"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "{count, plural, one {# post uses} other {# posts use}} this topic. Choose a topic to move them to first."
+msgstr "有 {count, plural, other {# 篇貼文}}使用這個主題，請先選擇要移入的主題。"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Unknown filter \"{filter}\""
+msgstr "未知的篩選條件「{filter}」"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "The file is empty"
+msgstr "檔案是空的"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Only JPEG, PNG, WebP or GIF images can be uploaded"
+msgstr "只能上傳 JPEG、PNG、WebP 或 GIF 圖片"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "The file is too large (at most {max} MB)"
+msgstr "檔案太大（最多 {max} MB）"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "This file type isn't supported"
+msgstr "不支援這種檔案類型"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "A vote can only be undone within {seconds} seconds"
+msgstr "投票後只能在 {seconds} 秒內撤銷"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Landing page version not found"
+msgstr "找不到這個到達頁版本"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Save a draft of this page before publishing it"
+msgstr "請先儲存這個頁面的草稿，再發佈"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Landing page images must be PNG, JPEG, WebP, GIF, AVIF or SVG files up to {max}"
+msgstr "到達頁圖片必須是 PNG、JPEG、WebP、GIF、AVIF 或 SVG 檔，大小不超過 {max}"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "There is no waitlist right now: sign-ups are open."
+msgstr "目前沒有候補名單：現已開放註冊。"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Waitlist entry not found"
+msgstr "找不到這筆候補名單登記"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Only entries waiting for confirmation can get a new confirmation email"
+msgstr "只有等待確認的登記才能重新寄送確認信"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Watch at least {percent}% of the video first"
+msgstr "請先觀看至少 {percent}% 的影片"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Weeks go from 1 to {max}"
+msgstr "週數範圍為 1 到 {max}"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Something you entered isn't right. Check it and try again."
+msgstr "輸入的內容有誤，請確認後再試一次。"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Please sign in first"
+msgstr "請先登入"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "You don't have permission to do this"
+msgstr "你沒有權限執行這個操作"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "This content wasn't found. It may have been deleted."
+msgstr "找不到這個內容，可能已被刪除。"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "This content has changed. Refresh and try again."
+msgstr "內容已有變更，請重新整理後再試一次。"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "You're doing that too often. Please try again later."
+msgstr "操作太頻繁，請稍後再試。"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "The file is too large"
+msgstr "檔案太大"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Your join request is waiting for review"
+msgstr "你的加入申請正在等待審核"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "You've been removed from this community"
+msgstr "你已被移出這個社群"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Something went wrong on our end. Please try again later."
+msgstr "我們這邊發生問題，請稍後再試。"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "The service is unavailable right now. Please try again later."
+msgstr "服務目前無法使用，請稍後再試。"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Couldn't send the email. Please try again later."
+msgstr "無法寄送 Email，請稍後再試。"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "New sign-ups need a waitlist invitation. Join the waitlist and we'll email you when it's your turn."
+msgstr "目前新註冊需要候補名單的邀請。加入候補名單，輪到你時我們會寄信通知你。"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "This email already has a profile waiting to be claimed. Sign in with the link or code sent to your email."
+msgstr "這個 Email 已有等待認領的個人檔案，請使用寄到你 Email 的連結或驗證碼登入。"
+
+#. Notification category
+#. js-lingui-explicit-id
+#: ../contract/src/notification-types.ts
+msgid "Activity"
+msgstr "動態"
+
+#. js-lingui-explicit-id
+#: ../contract/src/notification-types.ts
+msgid "Likes, comments and replies"
+msgstr "按讚、留言和回覆"
+
+#. js-lingui-explicit-id
+#: ../contract/src/notification-types.ts
+msgid "Someone @mentions you, or notifies everyone in a chat"
+msgstr "有人 @ 你，或在聊天中通知所有人"
+
+#. Notification category
+#. js-lingui-explicit-id
+#: ../contract/src/notification-types.ts
+msgid "Direct messages"
+msgstr "私訊"
+
+#. js-lingui-explicit-id
+#: ../contract/src/notification-types.ts
+msgid "Direct messages, group messages and threads you're in"
+msgstr "私訊、群組私訊和你參與的討論串"
+
+#. Notification category
+#. js-lingui-explicit-id
+#: ../contract/src/notification-types.ts
+msgid "New posts"
+msgstr "新貼文"
+
+#. js-lingui-explicit-id
+#: ../contract/src/notification-types.ts
+msgid "Set per space"
+msgstr "依空間設定"
+
+#. js-lingui-explicit-id
+#: ../contract/src/notification-types.ts
+msgid "New comments on posts you follow and new posts from members you follow (unfollow to stop)"
+msgstr "你追蹤的貼文有新留言、你追蹤的成員發了新貼文（取消追蹤即可停止）"
+
+#. js-lingui-explicit-id
+#: ../contract/src/notification-types.ts
+msgid "Join requests, reports and content awaiting review"
+msgstr "加入申請、檢舉和待審核的內容"
+
+#. Notification category
+#. js-lingui-explicit-id
+#: ../contract/src/notification-types.ts
+msgid "System notifications"
+msgstr "系統通知"
+
+#. js-lingui-explicit-id
+#: ../contract/src/notification-types.ts
+msgid "Moderation results, join decisions, access changes, course reminders and certificates, event invitations, confirmations and reminders, and payments"
+msgstr "審核結果、加入申請結果、權限變更、課程提醒與證書、活動邀請、確認與提醒，以及付款"
+
+#. Follows the actor's name, e.g. "Ana commented on your post"
+#. js-lingui-explicit-id
+#: ../contract/src/notification-types.ts
+msgid "commented on your post"
+msgstr "在你的貼文中留言"
+
+#. Follows the actor's name, e.g. "Ana commented on your post"
+#. js-lingui-explicit-id
+#: ../contract/src/notification-types.ts
+msgid "replied to your comment"
+msgstr "回覆了你的留言"
+
+#. Follows the actor's name, e.g. "Ana commented on your post"
+#. js-lingui-explicit-id
+#: ../contract/src/notification-types.ts
+msgid "reacted to your post"
+msgstr "回應了你的貼文"
+
+#. Follows the actor's name, e.g. "Ana commented on your post"
+#. js-lingui-explicit-id
+#: ../contract/src/notification-types.ts
+msgid "reacted to your comment"
+msgstr "回應了你的留言"
+
+#. Follows the actor's name, e.g. "Ana commented on your post"
+#. js-lingui-explicit-id
+#: ../contract/src/notification-types.ts
+msgid "reacted to your message"
+msgstr "回應了你的訊息"
+
+#. Follows the name of the member whose like leveled you up
+#. js-lingui-explicit-id
+#: ../contract/src/notification-types.ts
+msgid "helped you level up with a like"
+msgstr "的讚讓你升級了"
+
+#. Follows the actor's name, e.g. "Ana commented on your post"
+#. js-lingui-explicit-id
+#: ../contract/src/notification-types.ts
+msgid "says your poll has closed"
+msgstr "通知你：你的投票已結束"
+
+#. Follows the actor's name, e.g. "Ana commented on your post"
+#. js-lingui-explicit-id
+#: ../contract/src/notification-types.ts
+msgid "submitted an assignment"
+msgstr "繳交了作業"
+
+#. Follows the actor's name, e.g. "Ana commented on your post"
+#. js-lingui-explicit-id
+#: ../contract/src/notification-types.ts
+msgid "replied to your assignment"
+msgstr "回覆了你的作業"
+
+#. Follows the actor's name, e.g. "Ana commented on your post"
+#. js-lingui-explicit-id
+#: ../contract/src/notification-types.ts
+msgid "drafted assignment feedback for your approval"
+msgstr "草擬了作業回饋，等你核准"
+
+#. Follows the actor's name, e.g. "Ana commented on your post"
+#. js-lingui-explicit-id
+#: ../contract/src/notification-types.ts
+msgid "did not pass the quiz"
+msgstr "沒有通過測驗"
+
+#. Follows the actor's name, e.g. "Ana commented on your post"
+#. js-lingui-explicit-id
+#: ../contract/src/notification-types.ts
+msgid "mentioned you in a post"
+msgstr "在貼文中提到你"
+
+#. Follows the actor's name, e.g. "Ana commented on your post"
+#. js-lingui-explicit-id
+#: ../contract/src/notification-types.ts
+msgid "mentioned you in a comment"
+msgstr "在留言中提到你"
+
+#. Follows the actor's name, e.g. "Ana commented on your post"
+#. js-lingui-explicit-id
+#: ../contract/src/notification-types.ts
+msgid "mentioned you in a chat"
+msgstr "在聊天中提到你"
+
+#. Follows the actor's name, e.g. "Ana commented on your post"
+#. js-lingui-explicit-id
+#: ../contract/src/notification-types.ts
+msgid "mentioned everyone in a chat"
+msgstr "在聊天中通知了所有人"
+
+#. Follows the actor's name, e.g. "Ana commented on your post"
+#. js-lingui-explicit-id
+#: ../contract/src/notification-types.ts
+msgid "sent you a direct message"
+msgstr "傳了私訊給你"
+
+#. Follows the actor's name, e.g. "Ana commented on your post"
+#. js-lingui-explicit-id
+#: ../contract/src/notification-types.ts
+msgid "sent a group message"
+msgstr "在群組私訊中傳了訊息"
+
+#. Follows the actor's name, e.g. "Ana commented on your post"
+#. js-lingui-explicit-id
+#: ../contract/src/notification-types.ts
+msgid "replied to a thread you joined"
+msgstr "回覆了你參與的討論串"
+
+#. Follows the actor's name, e.g. "Ana commented on your post"
+#. js-lingui-explicit-id
+#: ../contract/src/notification-types.ts
+msgid "published a new post"
+msgstr "發佈了新貼文"
+
+#. Follows the actor's name, e.g. "Ana commented on your post"
+#. js-lingui-explicit-id
+#: ../contract/src/notification-types.ts
+msgid "commented on a post you follow"
+msgstr "在你追蹤的貼文中留言"
+
+#. Follows the actor's name, e.g. "Ana commented on your post"
+#. js-lingui-explicit-id
+#: ../contract/src/notification-types.ts
+msgid "published a new post (you follow them)"
+msgstr "發佈了新貼文（你追蹤了對方）"
+
+#. Follows the actor's name, e.g. "Ana commented on your post"
+#. js-lingui-explicit-id
+#: ../contract/src/notification-types.ts
+msgid "requested to join the community"
+msgstr "申請加入社群"
+
+#. Follows the actor's name, e.g. "Ana commented on your post"
+#. js-lingui-explicit-id
+#: ../contract/src/notification-types.ts
+msgid "requested to join a private space"
+msgstr "申請加入私人空間"
+
+#. Follows the actor's name, e.g. "Ana commented on your post"
+#. js-lingui-explicit-id
+#: ../contract/src/notification-types.ts
+msgid "submitted a report"
+msgstr "提交了檢舉"
+
+#. Follows the actor's name, e.g. "Ana commented on your post"
+#. js-lingui-explicit-id
+#: ../contract/src/notification-types.ts
+msgid "has content awaiting review"
+msgstr "有內容等待審核"
+
+#. Follows the actor's name, e.g. "Ana commented on your post"
+#. js-lingui-explicit-id
+#: ../contract/src/notification-types.ts
+msgid "submitted a moderation suggestion"
+msgstr "提交了審核建議"
+
+#. Follows the actor's name, e.g. "Ana commented on your post"
+#. js-lingui-explicit-id
+#: ../contract/src/notification-types.ts
+msgid "purchased a course"
+msgstr "購買了課程"
+
+#. Follows the actor's name, e.g. "Ana commented on your post"
+#. js-lingui-explicit-id
+#: ../contract/src/notification-types.ts
+msgid "bought access to a group"
+msgstr "購買了存取群組"
+
+#. Follows the actor's name, e.g. "Ana commented on your post"
+#. js-lingui-explicit-id
+#: ../contract/src/notification-types.ts
+msgid "started a subscription"
+msgstr "開始了訂閱"
+
+#. Follows the actor's name, e.g. "Ana commented on your post"
+#. js-lingui-explicit-id
+#: ../contract/src/notification-types.ts
+msgid "paid for an order that needs your review"
+msgstr "付了款，但訂單需要你審核"
+
+#. Admin notification; the Stripe subscription id and link follow
+#. js-lingui-explicit-id
+#: ../contract/src/notification-types.ts
+msgid "Could not cancel the subscription of a deleted member; cancel it in Stripe"
+msgstr "\"無法取消已刪除成員的訂閱；請在 Stripe 中取消"
+
+#. Admin notification; the Stripe subscription id and link follow
+#. js-lingui-explicit-id
+#: ../contract/src/notification-types.ts
+msgid "A deleted member still has a subscription that may be someone else's; check who pays for it in Stripe"
+msgstr "已刪除的成員仍有一個訂閱，可能是別人在付款；請在 Stripe 裡核對付款人"
+
+#. Follows the actor's name, e.g. "Ana commented on your post"
+#. js-lingui-explicit-id
+#: ../contract/src/notification-types.ts
+msgid "wants to send a message and needs your approval"
+msgstr "想傳送訊息，需要你核准"
+
+#. Follows the actor's name, e.g. "Ana commented on your post"
+#. js-lingui-explicit-id
+#: ../contract/src/notification-types.ts
+msgid "requested a human response"
+msgstr "請求真人回覆"
+
+#. Follows the actor's name, e.g. "Ana commented on your post"
+#. js-lingui-explicit-id
+#: ../contract/src/notification-types.ts
+msgid "replied to your assistant conversation"
+msgstr "回覆了你的知了對話"
+
+#. Follows the actor's name, e.g. "Ana commented on your post"
+#. js-lingui-explicit-id
+#: ../contract/src/notification-types.ts
+msgid "approved your community request"
+msgstr "核准了你的社群加入申請"
+
+#. Follows the actor's name, e.g. "Ana commented on your post"
+#. js-lingui-explicit-id
+#: ../contract/src/notification-types.ts
+msgid "declined your community request"
+msgstr "拒絕了你的社群加入申請"
+
+#. Follows the actor's name, e.g. "Ana commented on your post"
+#. js-lingui-explicit-id
+#: ../contract/src/notification-types.ts
+msgid "approved your space request"
+msgstr "核准了你的空間加入申請"
+
+#. Follows the actor's name, e.g. "Ana commented on your post"
+#. js-lingui-explicit-id
+#: ../contract/src/notification-types.ts
+msgid "declined your space request"
+msgstr "拒絕了你的空間加入申請"
+
+#. Follows the actor's name, e.g. "Ana commented on your post"
+#. js-lingui-explicit-id
+#: ../contract/src/notification-types.ts
+msgid "added you to a space"
+msgstr "將你加入了空間"
+
+#. Follows the actor's name, e.g. "Ana commented on your post"
+#. js-lingui-explicit-id
+#: ../contract/src/notification-types.ts
+msgid "added you to an access group"
+msgstr "將你加入了存取群組"
+
+#. Follows the actor's name, e.g. "Ana commented on your post"
+#. js-lingui-explicit-id
+#: ../contract/src/notification-types.ts
+msgid "changed your access groups and removed some space access"
+msgstr "調整了你的存取群組，並移除了部分空間的存取權限"
+
+#. Follows the actor's name, e.g. "Ana commented on your post"
+#. js-lingui-explicit-id
+#: ../contract/src/notification-types.ts
+msgid "approved your content"
+msgstr "核准了你的內容"
+
+#. Follows the actor's name, e.g. "Ana commented on your post"
+#. js-lingui-explicit-id
+#: ../contract/src/notification-types.ts
+msgid "did not approve your content"
+msgstr "未核准你的內容"
+
+#. Follows the actor's name, e.g. "Ana commented on your post"
+#. js-lingui-explicit-id
+#: ../contract/src/notification-types.ts
+msgid "sent you a warning"
+msgstr "向你發出警告"
+
+#. Follows the actor's name, e.g. "Ana commented on your post"
+#. js-lingui-explicit-id
+#: ../contract/src/notification-types.ts
+msgid "made you the author of a post"
+msgstr "將你設為一篇貼文的作者"
+
+#. Follows the actor's name, e.g. "Ana commented on your post"
+#. js-lingui-explicit-id
+#: ../contract/src/notification-types.ts
+msgid "asked you to complete your profile"
+msgstr "請你完善個人檔案"
+
+#. Follows the actor's name, e.g. "Ana commented on your post"
+#. js-lingui-explicit-id
+#: ../contract/src/notification-types.ts
+msgid "let you know your subscription ended, so its access was removed"
+msgstr "通知你：訂閱已結束，相應的存取權限已收回"
+
+#. Follows the actor's name, e.g. "Ana commented on your post"
+#. js-lingui-explicit-id
+#: ../contract/src/notification-types.ts
+msgid "gave you access to a course"
+msgstr "為你開通了課程"
+
+#. Follows the actor's name, e.g. "Ana commented on your post"
+#. js-lingui-explicit-id
+#: ../contract/src/notification-types.ts
+msgid "opened a new course section"
+msgstr "開放了新的課程章節"
+
+#. Follows the actor's name, e.g. "Ana commented on your post"
+#. js-lingui-explicit-id
+#: ../contract/src/notification-types.ts
+msgid "issued your course certificate"
+msgstr "頒發了你的課程證書"
+
+#. Follows the actor's name, e.g. "Ana commented on your post"
+#. js-lingui-explicit-id
+#: ../contract/src/notification-types.ts
+msgid "reminded you to continue your course"
+msgstr "提醒你繼續學習課程"
+
+#. Follows the actor's name, e.g. "Ana commented on your post"
+#. js-lingui-explicit-id
+#: ../contract/src/notification-types.ts
+msgid "assigned work due within 24 hours"
+msgstr "指派的作業將在 24 小時內截止"
+
+#. Follows the actor's name, e.g. "Ana commented on your post"
+#. js-lingui-explicit-id
+#: ../contract/src/notification-types.ts
+msgid "enrolled you in a course run"
+msgstr "將你加入了課程梯次"
+
+#. Follows the actor's name, e.g. "Ana commented on your post"
+#. js-lingui-explicit-id
+#: ../contract/src/notification-types.ts
+msgid "says the course run is full and you are on the waitlist"
+msgstr "通知你：課程梯次已額滿，你已列入候補名單"
+
+#. Follows the actor's name, e.g. "Ana commented on your post"
+#. js-lingui-explicit-id
+#: ../contract/src/notification-types.ts
+msgid "moved you from the waitlist into the course run"
+msgstr "已將你從候補名單轉入課程梯次"
+
+#. Follows the actor's name, e.g. "Ana commented on your post"
+#. js-lingui-explicit-id
+#: ../contract/src/notification-types.ts
+msgid "approved your course run application"
+msgstr "核准了你的課程梯次申請"
+
+#. Follows the actor's name, e.g. "Ana commented on your post"
+#. js-lingui-explicit-id
+#: ../contract/src/notification-types.ts
+msgid "declined your course run application"
+msgstr "拒絕了你的課程梯次申請"
+
+#. Follows the actor's name, e.g. "Ana commented on your post"
+#. js-lingui-explicit-id
+#: ../contract/src/notification-types.ts
+msgid "removed you from a course run"
+msgstr "將你移出了課程梯次"
+
+#. Follows the actor's name, e.g. "Ana commented on your post"
+#. js-lingui-explicit-id
+#: ../contract/src/notification-types.ts
+msgid "applied to a course run"
+msgstr "申請加入課程梯次"
+
+#. Follows the actor's name, e.g. "Ana commented on your post"
+#. js-lingui-explicit-id
+#: ../contract/src/notification-types.ts
+msgid "prepared a summary of learner reflections"
+msgstr "整理了學員反思摘要"
+
+#. Follows the actor's name, e.g. "Ana commented on your post"
+#. js-lingui-explicit-id
+#: ../contract/src/notification-types.ts
+msgid "published a recap in the course discussion"
+msgstr "在課程討論區發佈了回顧"
+
+#. Follows the actor's name, e.g. "Ana commented on your post"
+#. js-lingui-explicit-id
+#: ../contract/src/notification-types.ts
+msgid "invited you to an event"
+msgstr "邀請你參加活動"
+
+#. Follows the actor's name, e.g. "Ana commented on your post"
+#. js-lingui-explicit-id
+#: ../contract/src/notification-types.ts
+msgid "confirmed your event registration"
+msgstr "確認了你的活動報名"
+
+#. Follows the actor's name, e.g. "Ana commented on your post"
+#. js-lingui-explicit-id
+#: ../contract/src/notification-types.ts
+msgid "moved you from the waitlist into the event"
+msgstr "已將你從候補名單轉入活動"
+
+#. Follows the actor's name, e.g. "Ana commented on your post"
+#. js-lingui-explicit-id
+#: ../contract/src/notification-types.ts
+msgid "changed the time or location of your event"
+msgstr "變更了你的活動時間或地點"
+
+#. Follows the actor's name, e.g. "Ana commented on your post"
+#. js-lingui-explicit-id
+#: ../contract/src/notification-types.ts
+msgid "canceled your event"
+msgstr "取消了你的活動"
+
+#. Follows the host's name, e.g. "Ana went live"; an event's live room just started
+#. js-lingui-explicit-id
+#: ../contract/src/notification-types.ts
+msgid "went live"
+msgstr "開始了直播"
+
+#. Follows the actor's name, e.g. "Ana commented on your post"
+#. js-lingui-explicit-id
+#: ../contract/src/notification-types.ts
+msgid "sent an event reminder"
+msgstr "傳送了活動提醒"
+
+#. Notification to the buyer; the course or group name follows
+#. js-lingui-explicit-id
+#: ../contract/src/notification-types.ts
+msgid "Your purchase is complete"
+msgstr "購買成功"
+
+#. Notification text about a payment; it may follow a name
+#. js-lingui-explicit-id
+#: ../contract/src/notification-types.ts
+msgid "payment succeeded"
+msgstr "付款成功"
+
+#. Notification text about a payment; it may follow a name
+#. js-lingui-explicit-id
+#: ../contract/src/notification-types.ts
+msgid "payment failed"
+msgstr "付款失敗"
+
+#. Follows the actor's name, e.g. "Ana commented on your post"
+#. js-lingui-explicit-id
+#: ../contract/src/notification-types.ts
+msgid "replied to your first post"
+msgstr "回覆了你的第一篇貼文"
+
+#. Notification filter chip
+#. js-lingui-explicit-id
+#: ../contract/src/notification-types.ts
+msgid "Comments"
+msgstr "留言"
+
+#. Notification filter chip
+#. js-lingui-explicit-id
+#: ../contract/src/notification-types.ts
+msgid "Replies"
+msgstr "回覆"
+
+#. Notification filter chip: likes and other reactions
+#. js-lingui-explicit-id
+#: ../contract/src/notification-types.ts
+msgid "Likes"
+msgstr "按讚"
+
+#. Notification filter chip
+#. js-lingui-explicit-id
+#: ../contract/src/notification-types.ts
+msgid "Events"
+msgstr "活動"
+
+#. Notification filter chip: direct messages
+#. js-lingui-explicit-id
+#: ../contract/src/notification-types.ts
+msgid "Messages"
+msgstr "訊息"
+
+#. Reaction name
+#. js-lingui-explicit-id
+#: ../contract/src/reactions.ts
+msgid "Like"
+msgstr "讚"
+
+#. Reaction name
+#. js-lingui-explicit-id
+#: ../contract/src/reactions.ts
+msgid "Celebrate"
+msgstr "慶祝"
+
+#. Reaction name
+#. js-lingui-explicit-id
+#: ../contract/src/reactions.ts
+msgid "Support"
+msgstr "支持"
+
+#. Reaction name
+#. js-lingui-explicit-id
+#: ../contract/src/reactions.ts
+msgid "Love"
+msgstr "喜愛"
+
+#. Reaction name
+#. js-lingui-explicit-id
+#: ../contract/src/reactions.ts
+msgid "Insightful"
+msgstr "有收穫"
+
+#. Reaction name
+#. js-lingui-explicit-id
+#: ../contract/src/reactions.ts
+msgid "Funny"
+msgstr "好笑"

@@ -1,0 +1,4935 @@
+msgid ""
+msgstr ""
+"POT-Creation-Date: 2026-12-01 16:05-0600\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: @lingui/cli\n"
+"Language: zh-TW\n"
+
+#. js-lingui-explicit-id
+#: src/lib/short-relative.ts
+msgid "now"
+msgstr "剛剛"
+
+#. Minutes ago, as short as the language has it
+#. js-lingui-explicit-id
+#: src/lib/short-relative.ts
+msgid "{mins}m"
+msgstr "{mins}分鐘"
+
+#. Hours ago, as short as the language has it
+#. js-lingui-explicit-id
+#: src/lib/short-relative.ts
+msgid "{hours}h"
+msgstr "{hours}小時"
+
+#. Days ago, as short as the language has it
+#. js-lingui-explicit-id
+#: src/lib/short-relative.ts
+msgid "{days}d"
+msgstr "{days}天"
+
+#. Between items of a list, e.g. the options picked in a multi-select field
+#. Between items of a list, e.g. the options picked in a multi-select field
+#. Between items of a list, e.g. the options picked in a multi-select field
+#. Separator between items in a short inline list
+#: src/app/admin/moderation.tsx
+#: src/app/settings/profile.tsx
+#: src/app/spaces/[spaceId].tsx
+msgctxt "list separator"
+msgid ", "
+msgstr "、"
+
+#: src/app/admin/moderation.tsx
+msgid "(Deleted by the author)"
+msgstr "（作者已刪除）"
+
+#: src/app/assistant.tsx
+msgid "(Human reply)"
+msgstr "（真人回覆）"
+
+#: src/app/admin/moderation.tsx
+msgid "(No answer)"
+msgstr "（未填寫）"
+
+#: src/app/pending.tsx
+msgid "(optional)"
+msgstr "（選填）"
+
+#: src/components/course-activities.tsx
+msgid "(select all that apply)"
+msgstr "（可複選）"
+
+#. placeholder {0}: community.memberCount
+#: src/app/login.tsx
+msgid "{0, plural, one {{count} member} other {{count} members}}"
+msgstr "{0, plural, other {{count} 位成員}}"
+
+#. placeholder {0}: c.progress.total
+#: src/app/courses/[courseId].tsx
+msgid "{0, plural, one {{done} of # lesson completed} other {{done} of # lessons completed}}"
+msgstr "{0, plural, other {已完成 {done} / # 個單元}}"
+
+#. placeholder {0}: w?.memberCount ?? 0
+#: src/app/welcome.tsx
+msgid "{0, plural, one {{members} member in {community}.} other {{members} members in {community}.}}"
+msgstr "{0, plural, other {{community}有 {members} 位成員。}}"
+
+#. placeholder {0}: events.length
+#. placeholder {0}: sorted.length
+#: src/components/event-calendar.tsx
+msgid "{0, plural, one {# event} other {# events}}"
+msgstr "{0, plural, other {# 個活動}}"
+
+#. placeholder {0}: p.followerCount
+#: src/app/members/[actorId].tsx
+msgid "{0, plural, one {# follower} other {# followers}}"
+msgstr "{0, plural, other {# 位追蹤者}}"
+
+#. placeholder {0}: e.goingCount
+#: src/app/events/[eventId].tsx
+#: src/components/events.tsx
+msgid "{0, plural, one {# going} other {# going}}"
+msgstr "{0, plural, other {# 人報名}}"
+
+#. placeholder {0}: course.lessonCount
+#: src/app/(tabs)/(home)/courses.tsx
+msgid "{0, plural, one {# lesson} other {# lessons}}"
+msgstr "{0, plural, other {# 個單元}}"
+
+#. placeholder {0}: first.audience
+#: src/components/home-feed.ios.tsx
+#: src/components/home-feed.tsx
+msgid "{0, plural, one {# member of {spaceName} can see it now. We'll tell you as soon as someone replies.} other {# members of {spaceName} can see it now. We'll tell you as soon as someone replies.}}"
+msgstr "{0, plural, other {{spaceName}的 # 位成員現在都看得到。有人回覆時，我們會第一時間通知你。}}"
+
+#. placeholder {0}: a.memberCount
+#. placeholder {0}: s.memberCount
+#: src/app/about.tsx
+#: src/app/spaces/[spaceId].tsx
+msgid "{0, plural, one {# member} other {# members}}"
+msgstr "{0, plural, other {# 位成員}}"
+
+#. placeholder {0}: reports.length
+#: src/app/admin/moderation.tsx
+msgid "{0, plural, one {# more report is waiting ({reasons}). Please handle it on the web.} other {# more reports are waiting ({reasons}). Please handle them on the web.}}"
+msgstr "{0, plural, other {另有 # 則檢舉待處理（{reasons}），請到網頁版處理。}}"
+
+#. placeholder {0}: e.waitlistCount
+#: src/app/events/[eventId].tsx
+msgid "{0, plural, one {# on the waitlist} other {# on the waitlist}}"
+msgstr "{0, plural, other {# 人候補}}"
+
+#. placeholder {0}: room.participants.length
+#: src/components/live-roster.tsx
+msgid "{0, plural, one {# online} other {# online}}"
+msgstr "{0, plural, other {# 人在線上}}"
+
+#. placeholder {0}: pinned.length
+#: src/app/messages/[roomId].tsx
+msgid "{0, plural, one {# pinned} other {# pinned}}"
+msgstr "{0, plural, other {# 則置頂}}"
+
+#. placeholder {0}: l.minPoints
+#: src/app/(tabs)/(home)/leaderboard.tsx
+msgid "{0, plural, one {# point · {share} of members} other {# points · {share} of members}}"
+msgstr "{0, plural, other {# 點 · {share} 的成員}}"
+
+#. placeholder {0}: f.questions.length
+#: src/app/runs/[runId].tsx
+msgid "{0, plural, one {# question} other {# questions}}"
+msgstr "{0, plural, other {# 個問題}}"
+
+#. placeholder {0}: thread.data.root.replyCount
+#: src/app/messages/[roomId].tsx
+msgid "{0, plural, one {# reply} other {# replies}}"
+msgstr "{0, plural, other {# 則回覆}}"
+
+#. placeholder {0}: c.studentCount
+#: src/app/courses/[courseId].tsx
+msgid "{0, plural, one {# student} other {# students}}"
+msgstr "{0, plural, other {# 位學員}}"
+
+#. placeholder {0}: room.unreadCount
+#: src/app/(tabs)/(messages)/messages.ios.tsx
+#: src/app/(tabs)/(messages)/messages.tsx
+msgid "{0, plural, one {# unread} other {# unread}}"
+msgstr "{0, plural, other {# 則未讀}}"
+
+#. placeholder {0}: r.weekCount
+#: src/app/courses/[courseId].tsx
+#: src/app/runs/[runId].tsx
+msgid "{0, plural, one {# week} other {# weeks}}"
+msgstr "{0, plural, other {# 週}}"
+
+#. placeholder {0}: w.similar.length
+#: src/app/welcome.tsx
+msgid "{0, plural, one {Meet the # person most like you.} other {Meet the # people most like you.}}"
+msgstr "{0, plural, other {先認識 # 位跟你最像的人。}}"
+
+#. placeholder {0}: community.role
+#: src/app/communities.tsx
+msgid "{0, select, admin {Admin} moderator {Moderator} other {Member}}"
+msgstr "{0, select, admin {管理員} moderator {版主} other {成員}}"
+
+#. placeholder {0}: course.progress.completed
+#. placeholder {1}: course.progress.total
+#: src/app/(tabs)/(home)/courses.tsx
+msgid "{0} of {1} complete"
+msgstr "已完成 {0}/{1}"
+
+#: src/components/ui.tsx
+msgid "{agentName} did this for you: {message}"
+msgstr "{agentName} 已代你完成：{message}"
+
+#: src/components/course-activities.tsx
+msgid "{attempts, plural, one {Attempted # time} other {Attempted # times}}"
+msgstr "{attempts, plural, other {已作答 # 次}}"
+
+#: src/components/course-activities.tsx
+msgid "{attemptsLeft, plural, one {You can try # more time.} other {You can try # more times.}}"
+msgstr "{attemptsLeft, plural, other {還可以再試 # 次。}}"
+
+#: src/components/course-activities.tsx
+msgid "{author} (drafted by {drafter})"
+msgstr "{author}（{drafter} 草擬）"
+
+#: src/app/admin/moderation.tsx
+msgid "{by} suggests approving: {reason}"
+msgstr "{by} 建議核准：{reason}"
+
+#: src/app/admin/moderation.tsx
+msgid "{by} suggests rejecting: {reason}"
+msgstr "{by} 建議拒絕：{reason}"
+
+#: src/components/post-card-hooks.ts
+msgid "{comments, plural, one {From the post and # comment} other {From the post and # comments}}"
+msgstr "{comments, plural, other {來自貼文與 # 則留言}}"
+
+#: src/components/events.tsx
+msgid "{communityTime} community time"
+msgstr "社群時間 {communityTime}"
+
+#: src/components/post-card-hooks.ts
+msgid "{count, plural, one {# comment} other {# comments}}"
+msgstr "{count, plural, other {# 則留言}}"
+
+#: src/app/admin/community.tsx
+msgid "{count, plural, one {# imported member who hasn't claimed their account will appear in the member directory, marked \"Unclaimed\". Members explicitly set to hidden are not affected; once they claim their accounts they can decide for themselves. This is recorded in the audit log.} other {# imported members who haven't claimed their accounts will appear in the member directory, marked \"Unclaimed\". Members explicitly set to hidden are not affected; once they claim their accounts they can decide for themselves. This is recorded in the audit log.}}"
+msgstr "{count, plural, other {# 位尚未認領帳號的匯入成員會出現在成員名錄中，並標示「未認領」。明確設為隱藏的成員不受影響；他們認領帳號後可以自行決定。此操作會記錄在稽核紀錄中。}}"
+
+#: src/app/admin/community.tsx
+msgid "{count, plural, one {# member} other {# members}}"
+msgstr "{count, plural, other {# 位成員}}"
+
+#: src/app/messages/[roomId].tsx
+msgid "{count, plural, one {# person is typing…} other {# people are typing…}}"
+msgstr "{count, plural, other {# 人正在輸入…}}"
+
+#: src/components/reactions.ios.tsx
+#: src/components/reactions.tsx
+msgid "{count, plural, one {# person reacted} other {# people reacted}}"
+msgstr "{count, plural, other {# 人回應}}"
+
+#: src/components/unread.tsx
+msgid "{count, plural, one {# unread} other {# unread}}"
+msgstr "{count, plural, other {# 則未讀}}"
+
+#: src/lib/notification-center.ts
+msgid "{count, plural, one {Deleted # read notification} other {Deleted # read notifications}}"
+msgstr "{count, plural, other {已刪除 # 則已讀通知}}"
+
+#: src/components/poll.ios.tsx
+#: src/components/poll.tsx
+msgid "{countdown} ({time})"
+msgstr "{countdown}（{time}）"
+
+#: src/app/lessons/[lessonId].tsx
+msgid "{course}, {percent} complete"
+msgstr "{course}，已完成 {percent}"
+
+#: src/app/events/new.tsx
+msgid "{d, plural, one {# minute} other {# minutes}}"
+msgstr "{d, plural, other {# 分鐘}}"
+
+#: src/components/event-calendar.tsx
+msgid "{dateLabel}, {eventsLabel}"
+msgstr "{dateLabel}，{eventsLabel}"
+
+#: src/components/event-calendar.tsx
+msgid "{dateLabel}, today, {eventsLabel}"
+msgstr "{dateLabel}，今天，{eventsLabel}"
+
+#: src/components/poll-editor.ios.tsx
+#: src/components/poll-editor.tsx
+msgid "{days, plural, one {# day} other {# days}}"
+msgstr "{days, plural, other {# 天}}"
+
+#: src/app/messages/[roomId].tsx
+msgid "{first} and {second} are typing…"
+msgstr "{first}和{second}正在輸入…"
+
+#: src/app/messages/[roomId].tsx
+msgid "{first} is typing…"
+msgstr "{first}正在輸入…"
+
+#: src/components/comments.ios.tsx
+#: src/components/comments.tsx
+msgid "{hidden, plural, one {View # more reply} other {View # more replies}}"
+msgstr "{hidden, plural, other {查看另外 # 則回覆}}"
+
+#: src/app/events/new.tsx
+msgid "{hours, plural, one {# hour} other {# hours}}"
+msgstr "{hours, plural, other {# 小時}}"
+
+#: src/app/admin/moderation.tsx
+msgid "{label}, selected"
+msgstr "{label}，已選取"
+
+#: src/components/events.tsx
+msgid "{left, plural, one {# place left} other {# places left}}"
+msgstr "{left, plural, other {剩 # 個名額}}"
+
+#: src/app/events/[eventId].tsx
+msgid "{left, plural, one {# spot left} other {# spots left}}"
+msgstr "{left, plural, other {剩 # 個名額}}"
+
+#: src/components/live-entry.tsx
+msgid "{max, plural, one {Small video live room, up to # person} other {Small video live room, up to # people}}"
+msgstr "{max, plural, other {小型視訊直播間，最多 # 人}}"
+
+#: src/components/course-activities.tsx
+msgid "{maxAttempts, plural, one {# attempt allowed} other {# attempts allowed}}"
+msgstr "{maxAttempts, plural, other {可作答 # 次}}"
+
+#: src/components/rich-text.tsx
+msgid "{more, plural, one {Image, # more} other {Image, # more}}"
+msgstr "{more, plural, other {圖片，還有 # 張}}"
+
+#: src/components/live-roster.tsx
+msgid "{name} · {role}"
+msgstr "{name} · {role}"
+
+#: src/components/live-roster.tsx
+msgid "{name} (you) · {role}"
+msgstr "{name}（你） · {role}"
+
+#: src/app/spaces/[spaceId].tsx
+msgid "{name} is a private space"
+msgstr "{name}是私人空間"
+
+#: src/components/discussion-line.tsx
+msgid "{name} replied"
+msgstr "{name} 回覆了"
+
+#: src/components/discussion-line.tsx
+msgid "{name} replied: {excerpt}"
+msgstr "{name} 回覆：{excerpt}"
+
+#: src/app/me.tsx
+msgid "{name}, my profile"
+msgstr "{name}，我的個人檔案"
+
+#: src/components/hub-header.tsx
+msgid "{name}, switch community"
+msgstr "{name}，切換社群"
+
+#: src/components/live-stage.tsx
+msgid "{name}'s video ({role})"
+msgstr "{name}的畫面（{role}）"
+
+#: src/components/members.tsx
+msgid "{needed, plural, one {# more point to reach level {nextLevel}} other {# more points to reach level {nextLevel}}}"
+msgstr "{needed, plural, other {再 # 點即可升到第 {nextLevel} 級}}"
+
+#: src/components/first-steps.tsx
+msgid "{number} of {total}: {next}"
+msgstr "第 {number} 步（共 {total} 步）：{next}"
+
+#: src/components/poll.ios.tsx
+msgid "{option}, your vote"
+msgstr "{option}，你的選擇"
+
+#: src/components/events.tsx
+msgid "{others, plural, one {Hosted by {host} and # other} other {Hosted by {host} and # others}}"
+msgstr "{others, plural, other {{host} 與另外 # 人主持}}"
+
+#: src/app/assistant.ios.tsx
+#: src/app/assistant.tsx
+msgid "{owner} will reply to you here. The AI assistant is paused for now."
+msgstr "{owner} 會在這裡回覆你，知了暫時不回答。"
+
+#: src/app/lessons/[lessonId].tsx
+msgid "{percent} complete"
+msgstr "已完成 {percent}"
+
+#: src/app/members/[actorId].tsx
+#: src/components/members.tsx
+msgid "{points, plural, one {# point} other {# points}}"
+msgstr "{points, plural, other {# 點}}"
+
+#: src/components/course-activities.tsx
+msgid "{questionCount, plural, one {# question} other {# questions}}"
+msgstr "{questionCount, plural, other {# 題}}"
+
+#: src/components/chat-threads.tsx
+msgid "{replier}: "
+msgstr "{replier}："
+
+#: src/components/chat-threads.tsx
+#: src/components/chat.ios.tsx
+#: src/components/chat.tsx
+msgid "{replyCount, plural, one {# reply} other {# replies}}"
+msgstr "{replyCount, plural, other {# 則回覆}}"
+
+#: src/app/admin/community.tsx
+msgid "{revealed, plural, one {Made # imported member visible} other {Made # imported members visible}}"
+msgstr "{revealed, plural, other {已公開 # 位匯入成員}}"
+
+#: src/app/messages/new.ios.tsx
+#: src/app/messages/new.tsx
+msgid "{size, plural, one {Create a group chat with # person} other {Create a group chat with # people}}"
+msgstr "{size, plural, other {建立 # 人群組}}"
+
+#: src/components/course-activities.tsx
+msgid "{stateLeft, plural, one {# left} other {# left}}"
+msgstr "{stateLeft, plural, other {還剩 # 次}}"
+
+#: src/components/course-activities.tsx
+msgid "{submissionCount, plural, one {# submission received. Review it on the web.} other {# submissions received. Review them on the web.}}"
+msgstr "{submissionCount, plural, other {已收到 # 份繳交，請到網頁版批改。}}"
+
+#: src/app/assistant.ios.tsx
+#: src/app/assistant.tsx
+msgid "{takenOver} is replying to you"
+msgstr "{takenOver} 正在回覆你"
+
+#: src/components/members.tsx
+msgid "{total, plural, one {# post or comment in the past 12 months} other {# posts and comments in the past 12 months}}"
+msgstr "{total, plural, other {過去 12 個月發文與留言 # 次}}"
+
+#: src/components/reactions.ios.tsx
+msgid "{total, plural, one {See reactions, # person} other {See reactions, # people}}"
+msgstr "{total, plural, other {查看回應，# 人}}"
+
+#: src/components/poll.ios.tsx
+#: src/components/poll.tsx
+msgid "{totalVotes, plural, one {# vote} other {# votes}}"
+msgstr "{totalVotes, plural, other {# 票}}"
+
+#: src/components/chat-threads.tsx
+msgid "{where}, {author}: {text}, {replies}"
+msgstr "{where}，{author}：{text}，{replies}"
+
+#: src/components/chat-threads.tsx
+msgid "{where}, {author}: {text}, {replies}, {unreadCount} unread"
+msgstr "{where}，{author}：{text}，{replies}，{unreadCount} 則未讀"
+
+#: src/components/discussion-line.tsx
+msgid "{who} replied"
+msgstr "{who} 回覆了"
+
+#: src/components/discussion-line.tsx
+msgid "{who} replied:"
+msgstr "{who} 回覆："
+
+#: src/components/comments.ios.tsx
+#: src/components/comments.tsx
+msgid "<0>{name}</0> replied to your first post"
+msgstr "<0>{name}</0> 回覆了你的第一篇貼文"
+
+#: src/app/(tabs)/(home)/leaderboard.tsx
+msgid "30 days"
+msgstr "30 天"
+
+#: src/app/(tabs)/(home)/leaderboard.tsx
+msgid "7 days"
+msgstr "7 天"
+
+#: src/app/messages/new.ios.tsx
+#: src/app/messages/new.tsx
+msgid "A group chat can have up to 10 people."
+msgstr "群組最多 10 人。"
+
+#: src/app/events/[eventId].tsx
+msgid "A host may have canceled it, or you don't have access to the space it's in."
+msgstr "可能已被主持人取消，或是你沒有它所在空間的存取權限。"
+
+#: src/lib/discard.ts
+msgid "A kept draft is here the next time you write a post."
+msgstr "保留的草稿會在你下次發文時出現。"
+
+#: src/app/spaces/[spaceId].tsx
+msgid "A message for the admins (optional)"
+msgstr "想對管理員說的話（選填）"
+
+#: src/components/rich-editor.ts
+msgid "A picture isn't saved on this phone."
+msgstr "有一張圖片沒有儲存在這支手機上。"
+
+#: src/app/members/[actorId].tsx
+msgid "About"
+msgstr "關於"
+
+#: src/app/settings/profile.tsx
+msgid "About me"
+msgstr "關於我"
+
+#: src/app/about.tsx
+#: src/app/me.tsx
+msgid "About the community"
+msgstr "關於社群"
+
+#: src/components/comments.ios.tsx
+#: src/components/comments.tsx
+msgid "Accept as answer"
+msgstr "採納為解答"
+
+#: src/components/comments.ios.tsx
+#: src/components/comments.tsx
+msgid "Accepted answer"
+msgstr "已採納的解答"
+
+#: src/components/comments.ios.tsx
+#: src/components/comments.tsx
+msgid "Accepted answer · Undo"
+msgstr "已採納的解答 · 復原"
+
+#: src/components/course-activities.tsx
+msgid "Accepted answers: {accepted}"
+msgstr "可接受的答案：{accepted}"
+
+#: src/app/me.tsx
+#: src/app/settings/account.tsx
+msgid "Account"
+msgstr "帳號"
+
+#: src/app/settings/subscriptions.tsx
+msgctxt "subscription status"
+msgid "Active"
+msgstr "生效中"
+
+#: src/app/members/[actorId].tsx
+msgid "Activity"
+msgstr "動態"
+
+#: src/components/format-bar.tsx
+msgid "Add"
+msgstr "新增"
+
+#: src/components/rich-editor.ts
+msgid "Add a link to \"{selected}\""
+msgstr "幫「{selected}」加上連結"
+
+#: src/app/report.tsx
+msgid "Add details (optional)"
+msgstr "補充說明（選填）"
+
+#: src/components/format-bar.tsx
+#: src/components/rich-editor.ts
+msgid "Add link"
+msgstr "新增連結"
+
+#: src/components/poll-editor.ios.tsx
+#: src/components/poll-editor.tsx
+msgid "Add option"
+msgstr "新增選項"
+
+#: src/components/chat.ios.tsx
+#: src/components/chat.tsx
+#: src/components/comment-pictures.tsx
+#: src/components/course-activities.tsx
+msgid "Add picture"
+msgstr "新增圖片"
+
+#: src/components/post-card-hooks.ts
+#: src/components/reactions.ios.tsx
+#: src/components/reactions.tsx
+msgid "Add reaction"
+msgstr "新增回應"
+
+#: src/app/events/[eventId].tsx
+#: src/components/rsvp-hooks.ts
+msgid "Add to calendar"
+msgstr "加入行事曆"
+
+#: src/app/events/[eventId].tsx
+msgid "Add to Google Calendar"
+msgstr "加入 Google 日曆"
+
+#: src/app/(tabs)/(home)/members.tsx
+msgid "Add your location"
+msgstr "填寫所在地"
+
+#: src/app/(tabs)/(home)/members.tsx
+msgid "Add your location in your profile and save its coordinates to see members near you."
+msgstr "在個人檔案填寫所在地並儲存座標後，就能看到你附近的成員。"
+
+#: src/app/events/new.tsx
+msgid "Address"
+msgstr "地址"
+
+#: src/app/me.tsx
+#: src/app/members/[actorId].tsx
+#: src/lib/communities.ts
+msgid "Admin"
+msgstr "管理後台"
+
+#: src/app/about.tsx
+msgid "Admins"
+msgstr "管理員"
+
+#: src/components/reactions.ios.tsx
+#: src/components/reactions.tsx
+msgid "Admins and moderators can see who reacted."
+msgstr "管理員和版主可以看到誰做了回應。"
+
+#: src/app/report.tsx
+msgid "Admins and moderators will review it. They won't know it was you."
+msgstr "管理員和版主會審核處理，他們不會知道是你檢舉的。"
+
+#: src/app/admin/moderation.tsx
+msgid "After 7 days"
+msgstr "7 天後"
+
+#: src/app/about.tsx
+msgid "After signing up, answer a few questions. You can join once an admin approves you."
+msgstr "註冊後回答幾個問題，管理員核准後即可加入。"
+
+#: src/components/notification-avatar.tsx
+msgid "Agent"
+msgstr "Agent"
+
+#: src/lib/chat-screens.ts
+msgid "Agents"
+msgstr "Agent"
+
+#: src/app/(tabs)/(home)/members.tsx
+#: src/app/(tabs)/(search)/search.tsx
+msgid "Agents only"
+msgstr "只看 Agent"
+
+#: src/app/(tabs)/(search)/search.tsx
+msgid "AI assistant"
+msgstr "知了"
+
+#: src/lib/assistant.ts
+msgid "AI paused"
+msgstr "AI 已暫停"
+
+#: src/components/post-card.ios.tsx
+#: src/components/post-card.tsx
+msgid "AI summary"
+msgstr "AI 摘要"
+
+#. All topics
+#. Profile activity filter
+#. Search every type
+#: src/app/(tabs)/(search)/search.tsx
+#: src/app/members/[actorId].tsx
+#: src/app/spaces/[spaceId].tsx
+#: src/components/chat-threads.tsx
+#: src/lib/chat-screens.ts
+msgid "All"
+msgstr "全部"
+
+#: src/app/(tabs)/(home)/members.tsx
+msgctxt "member filter"
+msgid "All"
+msgstr "全部"
+
+#: src/components/saved-hooks.ts
+msgctxt "saved filter"
+msgid "All"
+msgstr "全部"
+
+#: src/app/(tabs)/(home)/courses.tsx
+msgid "All courses"
+msgstr "所有課程"
+
+#: src/app/(tabs)/(search)/search.tsx
+msgid "All members"
+msgstr "所有成員"
+
+#: src/components/chat-threads.tsx
+msgid "All the threads you're in or following"
+msgstr "你參與或追蹤的所有討論串"
+
+#. Leaderboard period
+#: src/app/(tabs)/(home)/leaderboard.tsx
+msgid "All time"
+msgstr "全部"
+
+#: src/components/live-roster.tsx
+msgid "Allow back in"
+msgstr "允許重新進入"
+
+#: src/app/spaces/[spaceId].tsx
+msgid "an admin"
+msgstr "管理員"
+
+#: src/app/pending.tsx
+msgid "An admin removed you from the community. You can't apply to join again."
+msgstr "管理員已將你移出社群，你無法再次申請加入。"
+
+#: src/app/settings/messages.tsx
+msgid "An admin turned off your direct messages. You can still talk with admins and moderators."
+msgstr "管理員關閉了你的私訊功能。你仍然可以和管理員、版主對話。"
+
+#: src/components/course-activities.tsx
+msgid "Answer to question {num}"
+msgstr "第 {num} 題的答案"
+
+#: src/app/assistant.ios.tsx
+#: src/app/assistant.tsx
+msgid "Any question about the community"
+msgstr "關於社群的任何問題"
+
+#: src/app/(tabs)/(search)/search.tsx
+msgid "Any time"
+msgstr "不限時間"
+
+#: src/app/admin/moderation.tsx
+msgid "Anytime"
+msgstr "隨時"
+
+#: src/app/me.tsx
+#: src/app/settings/appearance.tsx
+msgid "Appearance"
+msgstr "外觀"
+
+#: src/components/apple-native-sign-in.ios.tsx
+msgid "Apple didn't return sign-in credentials. Please try again."
+msgstr "Apple 沒有傳回登入憑證，請再試一次。"
+
+#: src/components/apple-native-sign-in.ios.tsx
+msgid "Apple sign-in failed. Please try again."
+msgstr "Apple 登入失敗，請再試一次。"
+
+#: src/app/runs/[runId].tsx
+msgid "Apply to join"
+msgstr "申請加入"
+
+#: src/app/about.tsx
+msgid "Approval required"
+msgstr "需經審核"
+
+#: src/app/admin/moderation.tsx
+msgid "Approve"
+msgstr "核准"
+
+#: src/app/admin/moderation.tsx
+msgid "Approved. The content is now published."
+msgstr "已核准，內容已發佈。"
+
+#: src/app/admin/moderation.tsx
+msgid "Approved. They've joined the space."
+msgstr "已核准，對方已加入空間。"
+
+#: src/app/assistant.ios.tsx
+#: src/app/assistant.tsx
+#: src/app/me.tsx
+#: src/components/community-hub.tsx
+msgid "Ask AI"
+msgstr "問知了"
+
+#: src/app/(tabs)/(search)/search.tsx
+msgid "Ask AI: \"{q}\""
+msgstr "問知了：「{q}」"
+
+#: src/app/spaces/[spaceId].tsx
+msgid "Ask to join"
+msgstr "申請加入"
+
+#: src/app/pending.tsx
+msgid "Ask to join the community"
+msgstr "申請加入社群"
+
+#: src/components/course-activities.tsx
+msgid "Assignment"
+msgstr "作業"
+
+#: src/components/course-activities.tsx
+msgid "Assignment picture"
+msgstr "作業圖片"
+
+#: src/app/login.tsx
+msgid "At least 8 characters"
+msgstr "至少 8 個字元"
+
+#: src/app/(tabs)/(messages)/messages.ios.tsx
+#: src/app/(tabs)/(messages)/messages.tsx
+#: src/app/messages/[roomId].tsx
+#: src/components/chat-threads.tsx
+#: src/components/rich-editor.ts
+#: src/components/rich-text.tsx
+msgid "Attachment"
+msgstr "附件"
+
+#: src/app/lessons/[lessonId].tsx
+msgid "Attachments and resources"
+msgstr "附件與資源"
+
+#: src/components/live-room.tsx
+msgid "Audio only: no camera available"
+msgstr "僅音訊：沒有可用的相機"
+
+#: src/app/me.tsx
+msgid "Avatar, headline and profile fields"
+msgstr "大頭貼、一句話介紹和檔案欄位"
+
+#: src/app/communities.tsx
+msgid "Awaiting approval"
+msgstr "等待核准"
+
+#: src/components/post-card-hooks.ts
+msgid "Awaiting review"
+msgstr "等待審核"
+
+#: src/components/comments.ios.tsx
+#: src/components/comments.tsx
+msgid "Awaiting review. Only you can see it for now."
+msgstr "等待審核中，目前只有你看得到。"
+
+#: src/app/_layout.tsx
+#: src/app/messages/[roomId].tsx
+#: src/components/community-hub.tsx
+msgid "Back"
+msgstr "返回"
+
+#: src/app/lessons/[lessonId].tsx
+msgid "Back to courses"
+msgstr "回到課程列表"
+
+#: src/components/home-feed.ios.tsx
+#: src/components/home-feed.tsx
+msgid "Back to feed"
+msgstr "回到動態"
+
+#: src/app/+not-found.tsx
+#: src/app/admin/moderation.tsx
+msgid "Back to home"
+msgstr "回到首頁"
+
+#: src/components/event-calendar.tsx
+msgid "Back to today"
+msgstr "回到今天"
+
+#: src/components/search.tsx
+msgid "Based only on content you can see"
+msgstr "僅根據你看得到的內容"
+
+#: src/components/course-activities.tsx
+msgid "best score {bestScore}"
+msgstr "最高 {bestScore} 分"
+
+#: src/app/members/[actorId].tsx
+#: src/components/post-card-hooks.ts
+msgid "Block"
+msgstr "封鎖"
+
+#: src/components/post-card-hooks.ts
+msgid "Block {author}?"
+msgstr "要封鎖 {author} 嗎？"
+
+#: src/app/members/[actorId].tsx
+msgid "Block {name}?"
+msgstr "要封鎖 {name} 嗎？"
+
+#: src/components/post-card-hooks.ts
+msgid "Block author"
+msgstr "封鎖作者"
+
+#: src/app/settings/messages.tsx
+msgid "Blocked ({count})"
+msgstr "已封鎖（{count}）"
+
+#: src/components/post-card-hooks.ts
+msgid "Blocked {author}. You can unblock them in Privacy and messages."
+msgstr "已封鎖 {author}，可以在「隱私與私訊」中解除封鎖。"
+
+#: src/app/settings/messages.tsx
+msgid "Blocked {date}"
+msgstr "{date} 封鎖"
+
+#: src/app/members/[actorId].tsx
+msgid "Blocked {name}"
+msgstr "已封鎖 {name}"
+
+#: src/components/post-card-editor.tsx
+msgid "Body"
+msgstr "內文"
+
+#: src/components/format-bar.ios.tsx
+#: src/components/format-bar.tsx
+msgid "Body text"
+msgstr "內文"
+
+#: src/components/format-bar.ios.tsx
+#: src/components/format-bar.tsx
+msgid "Bold"
+msgstr "粗體"
+
+#: src/app/posts/[postId].tsx
+msgid "Browse spaces"
+msgstr "瀏覽空間"
+
+#: src/components/format-bar.ios.tsx
+#: src/components/format-bar.tsx
+msgid "Bulleted list"
+msgstr "項目符號清單"
+
+#: src/components/legal-consent.tsx
+msgid "By continuing, you agree to the <0>Terms of Service</0> and <1>Privacy Policy</1>."
+msgstr "繼續即表示你同意<0>服務條款</0>和<1>隱私權政策</1>。"
+
+#: src/app/(tabs)/(home)/events.tsx
+msgid "Calendar view"
+msgstr "行事曆檢視"
+
+#: src/components/live-stage.tsx
+msgid "Camera off"
+msgstr "相機已關閉"
+
+#: src/components/live-stage.tsx
+msgid "Camera on"
+msgstr "開啟相機"
+
+#: src/app/(tabs)/(home)/courses.tsx
+#: src/app/courses/[courseId].tsx
+msgid "Can be activated on the web"
+msgstr "可在網頁版開通"
+
+#: src/app/admin/moderation.tsx
+msgid "Can reapply after 30 days"
+msgstr "30 天後可重新申請"
+
+#: src/app/events/[eventId].tsx
+msgid "Can't go"
+msgstr "不去了"
+
+#: src/app/admin/moderation.tsx
+msgid "Can't reapply"
+msgstr "不可重新申請"
+
+#: src/app/(tabs)/(messages)/messages.ios.tsx
+#: src/app/(tabs)/(search)/search.tsx
+#: src/app/admin/community.tsx
+#: src/components/comments.tsx
+#: src/components/compose-screen.ios.tsx
+#: src/components/course-activities.tsx
+#: src/components/format-bar.ios.tsx
+#: src/components/format-bar.tsx
+#: src/components/native-sheets.ios.tsx
+#: src/components/rich-editor.ts
+#: src/components/ui.tsx
+#: src/lib/confirm.android.ts
+#: src/lib/confirm.ts
+msgid "Cancel"
+msgstr "取消"
+
+#: src/app/events/[eventId].tsx
+msgid "Cancel event"
+msgstr "取消活動"
+
+#: src/components/comments.ios.tsx
+#: src/components/comments.tsx
+msgid "Cancel reply"
+msgstr "取消回覆"
+
+#: src/app/events/[eventId].tsx
+#: src/components/rsvp-hooks.ts
+msgid "Cancel RSVP"
+msgstr "取消報名"
+
+#: src/app/events/[eventId].tsx
+msgid "Cancel this event?"
+msgstr "要取消這個活動嗎？"
+
+#: src/app/settings/subscriptions.tsx
+msgctxt "subscription status"
+msgid "Canceled"
+msgstr "已取消"
+
+#: src/app/settings/profile.tsx
+msgid "Change avatar"
+msgstr "更換大頭貼"
+
+#: src/app/(tabs)/(home)/spaces.tsx
+msgctxt "space type"
+msgid "Chat"
+msgstr "聊天"
+
+#: src/app/(tabs)/(home)/leaderboard.tsx
+msgid "Chat in \"{name}\""
+msgstr "在「{name}」聊天"
+
+#: src/app/saved.tsx
+msgid "Chat space"
+msgstr "聊天空間"
+
+#: src/app/saved.tsx
+msgid "Choose \"Save\" in a comment's \"More\" menu, and it will be here."
+msgstr "在留言的「更多」選單中選擇「收藏」，就會出現在這裡。"
+
+#: src/app/saved.tsx
+msgid "Choose \"Save\" in the menu of a post, comment, event, lesson or chat message, and it will be here."
+msgstr "在貼文、留言、活動、單元或聊天訊息的選單中選擇「收藏」，就會出現在這裡。"
+
+#: src/app/events/new.tsx
+msgid "Choose a start time"
+msgstr "請選擇開始時間"
+
+#: src/app/settings/profile.tsx
+msgid "Choose myself"
+msgstr "自己選擇"
+
+#: src/components/home-feed.tsx
+msgid "Choose Save in the More menu of a post, and it will show up here."
+msgstr "在貼文的「更多」選單中選擇收藏，它就會出現在這裡。"
+
+#: src/components/home-feed.ios.tsx
+msgid "Choose Save under a post or in the More menu, and it will show up here."
+msgstr "在貼文下方或「更多」選單中選擇「收藏」，就會出現在這裡。"
+
+#: src/app/settings/timezone.tsx
+msgid "Choose time zone"
+msgstr "選擇時區"
+
+#: src/app/settings/profile.tsx
+msgid "City, e.g. London"
+msgstr "城市，例如：台北"
+
+#: src/components/course-activities.tsx
+msgid "Classmates can see and review your submission once it's in"
+msgstr "繳交後，同學可以看到並互評你的作業"
+
+#: src/components/course-activities.tsx
+msgid "Classmates' work ({count})"
+msgstr "同學的作業（{count}）"
+
+#: src/app/(tabs)/(home)/members.tsx
+#: src/app/(tabs)/(search)/search.tsx
+#: src/components/material-search-bar.tsx
+msgid "Clear"
+msgstr "清除"
+
+#: src/app/admin/community.tsx
+msgid "Clear community time zone"
+msgstr "清除社群時區"
+
+#: src/app/communities.tsx
+#: src/app/picture.tsx
+#: src/components/home-feed.ios.tsx
+#: src/components/live-roster.tsx
+#: src/components/ui.tsx
+msgid "Close"
+msgstr "關閉"
+
+#: src/components/post-card-hooks.ts
+msgid "Close comments"
+msgstr "關閉留言"
+
+#: src/components/poll-editor.ios.tsx
+#: src/components/poll-editor.tsx
+msgid "Closes"
+msgstr "截止"
+
+#: src/components/poll-hooks.ts
+msgid "Closes in {days}d {hours}h"
+msgstr "{days} 天 {hours} 小時後截止"
+
+#: src/components/poll-hooks.ts
+msgid "Closes in {hours}h {minutes}m"
+msgstr "{hours} 小時 {minutes} 分後截止"
+
+#: src/components/poll-hooks.ts
+msgid "Closes in {minutes}m {seconds}s"
+msgstr "{minutes} 分 {seconds} 秒後截止"
+
+#: src/components/rich-editor.ts
+msgid "Code block"
+msgstr "程式碼區塊"
+
+#: src/app/runs/[runId].tsx
+msgid "Cohort"
+msgstr "梯次"
+
+#: src/app/runs/[runId].tsx
+msgid "Cohort discussion"
+msgstr "梯次討論"
+
+#: src/app/runs/[runId].tsx
+msgid "Cohort not found"
+msgstr "找不到這個梯次"
+
+#: src/app/courses/[courseId].tsx
+msgid "Cohorts"
+msgstr "梯次"
+
+#: src/components/comment-hooks.ts
+#: src/components/saved-hooks.ts
+msgctxt "noun"
+msgid "Comment"
+msgstr "留言"
+
+#: src/app/admin/moderation.tsx
+msgid "Comment · {time}"
+msgstr "留言 · {time}"
+
+#: src/components/comments.ios.tsx
+#: src/components/comments.tsx
+msgid "Comment deleted"
+msgstr "此留言已刪除"
+
+#: src/components/first-steps.tsx
+msgid "Comment on a post"
+msgstr "在貼文下留言"
+
+#: src/app/members/[actorId].tsx
+msgid "Commented in {space} · {title} · {when}"
+msgstr "在 {space} 留言 · {title} · {when}"
+
+#. Profile activity filter
+#: src/app/members/[actorId].tsx
+#: src/components/comments.ios.tsx
+#: src/components/comments.tsx
+#: src/components/saved-hooks.ts
+#: src/components/search.tsx
+msgid "Comments"
+msgstr "留言"
+
+#: src/app/posts/[postId].tsx
+msgid "Comments are closed. Existing comments stay, but no new ones can be posted."
+msgstr "留言已關閉。現有留言會保留，但無法再發表新留言。"
+
+#: src/app/posts/[postId].tsx
+msgid "Comments are hidden from members. Only admins and moderators can see them."
+msgstr "留言已對成員隱藏，只有管理員和版主看得到。"
+
+#: src/app/communities.tsx
+msgid "Communities"
+msgstr "社群"
+
+#: src/app/me.tsx
+msgid "Community"
+msgstr "社群"
+
+#: src/app/members/[actorId].tsx
+msgid "Community Agent"
+msgstr "社群 Agent"
+
+#: src/app/about.tsx
+msgid "Community not found"
+msgstr "找不到社群"
+
+#: src/app/(tabs)/(home)/spaces.tsx
+#: src/app/me.tsx
+#: src/app/rules.tsx
+#: src/app/spaces/[spaceId].tsx
+msgid "Community rules"
+msgstr "社群規則"
+
+#: src/app/admin/community.tsx
+#: src/app/me.tsx
+msgid "Community settings"
+msgstr "社群設定"
+
+#: src/app/events/[eventId].tsx
+msgid "Community time ({zone}) · {communityTime}"
+msgstr "社群時間（{zone}）· {communityTime}"
+
+#: src/components/events.tsx
+msgid "Community time {communityTime}"
+msgstr "社群時間 {communityTime}"
+
+#: src/app/admin/community.tsx
+msgid "Community time zone"
+msgstr "社群時區"
+
+#: src/app/me.tsx
+msgid "Community time zone and visibility of imported members"
+msgstr "社群時區與匯入成員的可見性"
+
+#: src/app/lessons/[lessonId].tsx
+msgid "Complete and continue"
+msgstr "完成並繼續"
+
+#: src/app/lessons/[lessonId].tsx
+msgid "Complete lesson"
+msgstr "完成單元"
+
+#: src/components/first-steps.tsx
+msgid "Complete your profile"
+msgstr "完善個人資料"
+
+#: src/app/(tabs)/(home)/courses.tsx
+#: src/app/lessons/[lessonId].tsx
+msgctxt "lesson status"
+msgid "Completed"
+msgstr "已完成"
+
+#: src/components/live-room.tsx
+msgid "Connecting to the live server…"
+msgstr "正在連線至直播伺服器…"
+
+#: src/components/live-room.tsx
+#: src/components/live-stage.tsx
+msgid "Connecting…"
+msgstr "連線中…"
+
+#: src/components/rich-editor.ts
+msgid "Content"
+msgstr "內容"
+
+#: src/app/login.tsx
+msgid "Continue"
+msgstr "繼續"
+
+#: src/components/social-sign-in.tsx
+msgid "Continue with Apple"
+msgstr "使用 Apple 繼續"
+
+#: src/components/social-sign-in.tsx
+msgid "Continue with Google"
+msgstr "使用 Google 繼續"
+
+#: src/app/courses/[courseId].tsx
+msgid "Continue: {next}"
+msgstr "繼續：{next}"
+
+#: src/app/lessons/[lessonId].tsx
+msgid "Continue: {title}"
+msgstr "繼續：{title}"
+
+#: src/app/messages/[roomId].tsx
+msgid "Conversation not found"
+msgstr "找不到這個對話"
+
+#: src/app/messages/[roomId].tsx
+msgid "Conversation settings"
+msgstr "對話設定"
+
+#: src/app/settings/profile.tsx
+msgid "Coordinates saved. You'll appear in People nearby."
+msgstr "已儲存座標，你會出現在「附近的人」中。"
+
+#: src/lib/clipboard.ts
+msgid "Copied"
+msgstr "已複製"
+
+#: src/components/chat.ios.tsx
+#: src/components/chat.tsx
+#: src/components/comment-hooks.ts
+msgid "Copy"
+msgstr "複製"
+
+#: src/components/post-card-hooks.ts
+msgid "Copy text"
+msgstr "複製文字"
+
+#: src/components/course-activities.tsx
+msgid "Correct answer"
+msgstr "正確答案"
+
+#: src/lib/clipboard.ts
+msgid "Couldn't copy. Try again."
+msgstr "無法複製，請再試一次。"
+
+#: src/lib/open-file.ts
+msgid "Couldn't download the file. Check your connection and try again."
+msgstr "無法下載檔案。請檢查網路連線後再試一次。"
+
+#: src/app/courses/[courseId].tsx
+msgid "Couldn't find this course"
+msgstr "找不到這門課程"
+
+#: src/app/settings/profile.tsx
+msgid "Couldn't get your location. Allow location access and try again."
+msgstr "無法取得你的位置。請允許存取位置後再試一次。"
+
+#: src/app/pending.tsx
+#: src/components/home-feed.ios.tsx
+#: src/components/ui.tsx
+msgid "Couldn't load this"
+msgstr "無法載入"
+
+#: src/components/list-footer.tsx
+msgid "Couldn't load. Tap to try again."
+msgstr "無法載入。點按再試一次。"
+
+#: src/components/compose-hooks.ts
+msgid "Couldn't move your pictures to that space, so it stays as it was. Try again."
+msgstr "無法把圖片移到那個空間，因此維持原狀。請再試一次。"
+
+#: src/lib/calendar.ts
+msgid "Couldn't open your calendar. Try again later."
+msgstr "無法開啟行事曆，請稍後再試。"
+
+#: src/lib/open-file.ts
+msgid "Couldn't save the file there. Choose another folder."
+msgstr "無法把檔案儲存到那裡。請選擇其他資料夾。"
+
+#: src/app/login.tsx
+msgid "Couldn't send the code. Please try again."
+msgstr "無法傳送驗證碼，請再試一次。"
+
+#: src/app/login.tsx
+#: src/components/social-sign-in.tsx
+msgid "Couldn't sign in with that account. Try again."
+msgstr "無法使用該帳號登入，請再試一次。"
+
+#: src/components/live-room.tsx
+msgid "Couldn't turn on the camera or microphone"
+msgstr "無法開啟相機或麥克風"
+
+#: src/app/courses/[courseId].tsx
+msgid "Course"
+msgstr "課程"
+
+#: src/app/(tabs)/(home)/spaces.tsx
+msgctxt "space type"
+msgid "Course"
+msgstr "課程"
+
+#: src/app/courses/[courseId].tsx
+msgid "Course certificate earned"
+msgstr "已取得課程證書"
+
+#: src/app/(tabs)/(home)/courses.tsx
+#: src/app/courses/[courseId].tsx
+#: src/app/lessons/[lessonId].tsx
+msgid "Course progress"
+msgstr "課程進度"
+
+#: src/app/(tabs)/(home)/courses.tsx
+#: src/components/hub-header.tsx
+msgid "Courses"
+msgstr "課程"
+
+#: src/app/(tabs)/(home)/courses.tsx
+msgid "Courses appear here once an admin publishes them."
+msgstr "管理員發佈課程後，就會出現在這裡。"
+
+#: src/components/post-card.ios.tsx
+msgid "Cover of {title}"
+msgstr "{title}的封面"
+
+#: src/app/login.tsx
+msgid "Create an account"
+msgstr "建立帳號"
+
+#: src/app/messages/new.ios.tsx
+msgid "Create group"
+msgstr "建立群組"
+
+#: src/app/communities.tsx
+msgid "Current"
+msgstr "目前"
+
+#: src/app/settings/notifications.tsx
+msgid "Daily unread summary"
+msgstr "每日未讀摘要"
+
+#: src/lib/theme.ts
+msgid "Dark"
+msgstr "深色"
+
+#: src/components/event-start.tsx
+msgid "Date"
+msgstr "日期"
+
+#: src/app/(tabs)/(notifications)/notifications.ios.tsx
+#: src/app/(tabs)/(notifications)/notifications.tsx
+#: src/components/chat-outbox.tsx
+#: src/components/chat.ios.tsx
+#: src/components/chat.tsx
+#: src/components/comment-hooks.ts
+#: src/components/comment-outbox.tsx
+#: src/components/post-card-hooks.ts
+#: src/lib/chat-screens.ts
+msgid "Delete"
+msgstr "刪除"
+
+#: src/app/settings/account.tsx
+#: src/app/settings/delete-account.tsx
+msgid "Delete account"
+msgstr "刪除帳號"
+
+#: src/app/(tabs)/(notifications)/notifications.ios.tsx
+#: src/app/(tabs)/(notifications)/notifications.tsx
+msgid "Delete all read notifications?"
+msgstr "要刪除所有已讀通知嗎？"
+
+#: src/components/comment-hooks.ts
+msgid "Delete as a moderator. This is recorded in the moderation log."
+msgstr "以版主身分刪除，會記錄在審核紀錄中。"
+
+#: src/lib/discard.ts
+msgid "Delete draft"
+msgstr "刪除草稿"
+
+#: src/app/(tabs)/(notifications)/notifications.tsx
+msgid "Delete notification"
+msgstr "刪除通知"
+
+#: src/components/post-card-hooks.ts
+msgid "Delete post"
+msgstr "刪除貼文"
+
+#: src/app/(tabs)/(notifications)/notifications.ios.tsx
+#: src/app/(tabs)/(notifications)/notifications.tsx
+msgid "Delete read"
+msgstr "刪除已讀"
+
+#: src/app/(tabs)/(notifications)/notifications.tsx
+msgid "Delete the notification from {from}"
+msgstr "刪除來自 {from} 的通知"
+
+#: src/components/comment-hooks.ts
+msgid "Delete this comment?"
+msgstr "要刪除這則留言嗎？"
+
+#: src/lib/chat-screens.ts
+msgid "Delete this message?"
+msgstr "要刪除這則訊息嗎？"
+
+#: src/components/post-card-hooks.ts
+msgid "Delete this post?"
+msgstr "要刪除這篇貼文嗎？"
+
+#: src/components/comment-hooks.ts
+msgid "Delete this reply?"
+msgstr "要刪除這則回覆嗎？"
+
+#: src/app/settings/delete-account.tsx
+msgid "Delete your account?"
+msgstr "刪除你的帳號？"
+
+#: src/app/settings/delete-account.tsx
+msgid "Deleting your account cancels your paid subscriptions at once. The period already paid is not refunded."
+msgstr "刪除帳號會立即取消您的付費訂閱，已付費的當期費用不予退還。"
+
+#: src/app/events/[eventId].tsx
+#: src/app/events/new.tsx
+msgid "Details"
+msgstr "詳細資訊"
+
+#: src/app/events/new.tsx
+msgid "Details: what you'll talk about, who it's for, what to prepare"
+msgstr "詳細資訊：要聊什麼、適合誰、需要準備什麼"
+
+#: src/app/login.tsx
+msgid "Didn't get it? Send again"
+msgstr "沒收到？重新傳送"
+
+#: src/components/comments.ios.tsx
+#: src/components/comments.tsx
+msgid "Didn't send: {sendError}. Your text is still here, so you can try again."
+msgstr "未送出：{sendError}。你的文字還在，可以再試一次。"
+
+#: src/app/saved.tsx
+msgctxt "noun"
+msgid "Direct message"
+msgstr "私訊"
+
+#: src/app/settings/messages.tsx
+msgid "Direct messages unlock at level {level}"
+msgstr "達到第 {level} 級即可使用私訊"
+
+#: src/components/ui.tsx
+#: src/lib/discard.ts
+msgid "Discard"
+msgstr "捨棄"
+
+#: src/components/ui.tsx
+msgid "Discard changes?"
+msgstr "要捨棄變更嗎？"
+
+#: src/app/events/new.tsx
+msgid "Discard this event?"
+msgstr "要捨棄這個活動嗎？"
+
+#: src/components/first-steps.tsx
+msgid "Dismiss getting started"
+msgstr "關閉新手指引"
+
+#: src/components/rich-editor.ts
+msgid "Divider"
+msgstr "分隔線"
+
+#: src/components/live-roster.tsx
+msgid "Done"
+msgstr "完成"
+
+#: src/components/file-row.tsx
+msgid "Downloading {percent}"
+msgstr "下載中 {percent}"
+
+#: src/components/post-card-hooks.ts
+msgid "Draft"
+msgstr "草稿"
+
+#: src/components/events.tsx
+msgctxt "event status"
+msgid "Draft"
+msgstr "草稿"
+
+#: src/components/course-activities.tsx
+msgctxt "submission status"
+msgid "Draft"
+msgstr "草稿"
+
+#: src/components/course-activities.tsx
+msgid "Draft saved {savedClock}"
+msgstr "草稿已於 {savedClock} 儲存"
+
+#: src/app/events/[eventId].tsx
+msgid "Draft: only hosts and admins can see it."
+msgstr "草稿：只有主持人和管理員看得到。"
+
+#: src/components/course-activities.tsx
+msgid "Due {dueText}"
+msgstr "{dueText} 截止"
+
+#: src/components/course-activities.tsx
+msgid "Due {dueText} (passed)"
+msgstr "{dueText} 截止（已逾期）"
+
+#: src/app/events/new.tsx
+msgid "Duration"
+msgstr "時長"
+
+#: src/app/settings/profile.tsx
+msgid "e.g. Indie developer building a budgeting app"
+msgstr "例如：獨立開發者，正在做一款記帳 App"
+
+#: src/app/(tabs)/(home)/leaderboard.tsx
+msgid "Each like on your posts and comments earns 1 point. Admins, Agents and members who chose not to appear in the member directory aren't ranked."
+msgstr "貼文和留言每收到一個讚得 1 分。管理員、Agent 和選擇不出現在成員名錄中的成員不參與排名。"
+
+#: src/app/runs/[runId].tsx
+#: src/components/chat.ios.tsx
+#: src/components/chat.tsx
+#: src/components/comment-hooks.ts
+#: src/components/post-card-hooks.ts
+msgid "Edit"
+msgstr "編輯"
+
+#: src/components/course-activities.tsx
+msgid "Edit and resubmit"
+msgstr "編輯後重新提交"
+
+#: src/components/comments.ios.tsx
+#: src/components/comments.tsx
+msgid "Edit comment"
+msgstr "編輯留言"
+
+#: src/components/chat-edit.tsx
+msgid "Edit message"
+msgstr "編輯訊息"
+
+#: src/app/events/[eventId].tsx
+msgid "Edit on the web"
+msgstr "在網頁版編輯"
+
+#: src/components/post-card-editor.tsx
+msgid "Edit post"
+msgstr "編輯貼文"
+
+#: src/app/me.tsx
+#: src/app/members/[actorId].tsx
+#: src/app/settings/profile.tsx
+msgid "Edit profile"
+msgstr "編輯個人檔案"
+
+#: src/components/course-activities.tsx
+msgid "Edit submission"
+msgstr "編輯繳交內容"
+
+#: src/components/chat.ios.tsx
+#: src/components/chat.tsx
+#: src/components/comments.ios.tsx
+#: src/components/comments.tsx
+msgctxt "message"
+msgid "Edited"
+msgstr "已編輯"
+
+#. Notification channel
+#: src/app/login.tsx
+#: src/app/pending.tsx
+#: src/app/settings/notifications.tsx
+msgid "Email"
+msgstr "Email"
+
+#: src/app/login.tsx
+msgid "Email code"
+msgstr "Email 驗證碼"
+
+#: src/app/settings/notifications.tsx
+msgid "Email digests"
+msgstr "Email 摘要"
+
+#: src/components/live-room.tsx
+msgctxt "live"
+msgid "End"
+msgstr "結束"
+
+#: src/components/live-entry.tsx
+#: src/components/live-room.tsx
+msgid "End live"
+msgstr "結束直播"
+
+#: src/components/live-entry.tsx
+#: src/components/live-room.tsx
+msgid "End this live session?"
+msgstr "要結束這場直播嗎？"
+
+#: src/app/(tabs)/(search)/search.tsx
+msgctxt "event time filter"
+msgid "Ended"
+msgstr "已結束"
+
+#: src/app/settings/subscriptions.tsx
+msgid "Ended on {date}"
+msgstr "已於 {date} 結束"
+
+#: src/app/settings/subscriptions.tsx
+msgid "Ends on {date}"
+msgstr "將於 {date} 結束"
+
+#: src/app/runs/[runId].tsx
+msgid "Enroll"
+msgstr "報名"
+
+#: src/app/runs/[runId].tsx
+msgid "Enroll in this cohort"
+msgstr "報名這個梯次"
+
+#: src/components/course-activities.tsx
+msgid "Enroll in this course to take the quiz."
+msgstr "報名這門課程後才能參加測驗。"
+
+#: src/components/rich-editor.ts
+msgid "Enter a link address"
+msgstr "輸入連結網址"
+
+#: src/components/event-start.tsx
+msgid "Enter a time like 19:30"
+msgstr "請以 19:30 的格式輸入時間"
+
+#: src/lib/communities.ts
+msgid "Enter an invite code or a community link"
+msgstr "請輸入邀請碼或社群連結"
+
+#: src/app/communities.tsx
+msgid "Enter an invite code or invite link, or a community's link or handle."
+msgstr "輸入邀請碼或邀請連結，也可以輸入社群的連結或代號。"
+
+#: src/app/about.tsx
+msgid "Enter community"
+msgstr "進入社群"
+
+#: src/app/welcome.tsx
+msgid "Enter the community"
+msgstr "進入社群"
+
+#: src/app/events/[eventId].tsx
+#: src/components/saved-hooks.ts
+msgid "Event"
+msgstr "活動"
+
+#: src/components/live-room.tsx
+msgctxt "fallback title"
+msgid "Event"
+msgstr "活動"
+
+#: src/app/events/[eventId].tsx
+msgid "Event canceled. People who signed up will be notified."
+msgstr "活動已取消，已報名的人會收到通知。"
+
+#: src/app/events/new.tsx
+msgid "Event name"
+msgstr "活動名稱"
+
+#: src/app/events/new.tsx
+msgid "Event name, e.g. Thursday online book club"
+msgstr "活動名稱，例如：週四線上讀書會"
+
+#: src/app/admin/community.tsx
+msgid "Event pages show the community's time next to each member's own time zone."
+msgstr "活動頁面會在每位成員自己的時區旁顯示社群時間。"
+
+#: src/app/settings/profile.tsx
+msgid "Event times and reminders use this time zone. The language is what the app shows you."
+msgstr "活動時間和提醒會使用這個時區；語言則是 App 對你顯示的語言。"
+
+#: src/components/events.tsx
+#: src/components/hub-header.tsx
+#: src/components/saved-hooks.ts
+#: src/components/search.tsx
+msgid "Events"
+msgstr "活動"
+
+#: src/app/(tabs)/(home)/spaces.tsx
+msgctxt "space type"
+msgid "Events"
+msgstr "活動"
+
+#: src/components/live-entry.tsx
+#: src/components/live-room.tsx
+msgid "Everyone will be removed from the live room."
+msgstr "所有人都會被移出直播間。"
+
+#. A post summary quoted from the text, not written by AI
+#: src/components/post-card-hooks.ts
+msgid "Excerpt"
+msgstr "摘錄"
+
+#: src/components/post-card-hooks.ts
+msgid "Existing comments stay, but no one can add new ones"
+msgstr "現有留言會保留，但無法再新增留言"
+
+#: src/app/settings/subscriptions.tsx
+msgctxt "subscription status"
+msgid "Expired"
+msgstr "已過期"
+
+#: src/components/course-activities.tsx
+msgid "Explanation: {explanation}"
+msgstr "解析：{explanation}"
+
+#: src/components/hub-header.tsx
+msgid "Feed"
+msgstr "動態"
+
+#: src/components/course-activities.tsx
+msgid "Feedback · {author}"
+msgstr "回饋 · {author}"
+
+#: src/components/course-activities.tsx
+msgid "Feedback · {author} (drafted by {drafter})"
+msgstr "回饋 · {author}（{drafter} 草擬）"
+
+#: src/app/runs/[runId].tsx
+msgid "Fill in"
+msgstr "去填寫"
+
+#: src/app/settings/profile.tsx
+msgid "Filled in by an admin"
+msgstr "由管理員填寫"
+
+#: src/app/welcome.tsx
+msgid "Finish the sentence in your own words, then post it."
+msgstr "用你自己的話把句子寫完，然後發布。"
+
+#: src/components/live-stage.tsx
+msgid "Flip"
+msgstr "翻轉"
+
+#: src/components/members.tsx
+msgid "Follow"
+msgstr "追蹤"
+
+#: src/components/comments.ios.tsx
+#: src/components/comments.tsx
+msgid "Follow {name}"
+msgstr "追蹤 {name}"
+
+#: src/app/settings/language.tsx
+#: src/app/settings/profile.tsx
+msgid "Follow community ({communityLanguage})"
+msgstr "跟隨社群（{communityLanguage}）"
+
+#: src/app/settings/profile.tsx
+msgid "Follow device ({zone})"
+msgstr "跟隨裝置（{zone}）"
+
+#: src/components/post-card-hooks.ts
+msgid "Follow post"
+msgstr "追蹤貼文"
+
+#: src/app/messages/[roomId].tsx
+msgid "Follow thread"
+msgstr "追蹤討論串"
+
+#: src/components/comments.ios.tsx
+#: src/components/comments.tsx
+#: src/components/members.tsx
+msgid "Following"
+msgstr "追蹤中"
+
+#: src/app/members/[actorId].tsx
+msgid "Following {following}"
+msgstr "追蹤 {following} 人"
+
+#: src/app/messages/[roomId].tsx
+msgid "Following the thread. New replies will show up in Threads."
+msgstr "已追蹤討論串，新回覆會出現在「討論串」中。"
+
+#: src/app/admin/moderation.tsx
+msgid "For example: please add an introduction before reapplying"
+msgstr "例如：請補充自我介紹後再重新申請"
+
+#: src/app/events/new.tsx
+msgid "For example: Thursday online book club"
+msgstr "例如：週四線上讀書會"
+
+#: src/app/assistant.ios.tsx
+#: src/app/assistant.tsx
+msgid "For example: where can I download the template from lesson 3?"
+msgstr "例如：第 3 單元的範本要去哪裡下載？"
+
+#: src/components/events.tsx
+msgid "From someone you blocked"
+msgstr "來自你封鎖的人"
+
+#: src/components/post-card-hooks.ts
+msgid "From the post"
+msgstr "來自貼文"
+
+#: src/app/events/[eventId].tsx
+msgid "Full"
+msgstr "已額滿"
+
+#: src/components/events.tsx
+msgctxt "event"
+msgid "Full"
+msgstr "已額滿"
+
+#: src/app/events/[eventId].tsx
+msgid "Full. You can join the waitlist."
+msgstr "已額滿，你可以加入候補。"
+
+#: src/components/post-card-hooks.ts
+msgid "Get notified about new comments"
+msgstr "有新留言時通知我"
+
+#: src/components/first-steps.tsx
+msgid "Getting started"
+msgstr "新手指引"
+
+#: src/components/rsvp-hooks.ts
+msgid "Give up your spot?"
+msgstr "放棄名額？"
+
+#: src/app/events/live.tsx
+#: src/app/me.tsx
+#: src/components/community-hub.tsx
+#: src/components/live-entry.tsx
+#: src/components/live-room.tsx
+msgid "Go live"
+msgstr "開始直播"
+
+#: src/components/events.tsx
+msgctxt "rsvp"
+msgid "Going"
+msgstr "已報名"
+
+#: src/app/messages/new.ios.tsx
+#: src/app/messages/new.tsx
+msgid "Group chat name (optional)"
+msgstr "群組名稱（選填）"
+
+#: src/components/live-roster.tsx
+#: src/components/live-stage.tsx
+msgid "Guest"
+msgstr "來賓"
+
+#: src/lib/assistant.ts
+msgid "Handed off to a person"
+msgstr "已轉給真人處理"
+
+#: src/app/admin/moderation.tsx
+msgid "Handle reports, the moderation log and rule settings on the Moderation page on the web."
+msgstr "檢舉、審核紀錄和規則設定，請到網頁版的「審核」頁面處理。"
+
+#: src/app/spaces/[spaceId].tsx
+msgid "Have a look around. Join to post and comment."
+msgstr "先四處看看吧。加入後就能發文和留言。"
+
+#. Chip for a heading the mobile editor cannot show
+#: src/components/format-bar.ios.tsx
+#: src/components/format-bar.tsx
+#: src/components/rich-editor.ts
+msgid "Heading"
+msgstr "標題"
+
+#: src/components/format-bar.ios.tsx
+#: src/components/format-bar.tsx
+msgid "Heading style"
+msgstr "標題樣式"
+
+#: src/app/settings/profile.tsx
+msgid "Headline"
+msgstr "一句話介紹"
+
+#: src/app/assistant.ios.tsx
+#: src/app/assistant.tsx
+msgid "Helpful"
+msgstr "有幫助"
+
+#: src/app/(tabs)/(search)/search.tsx
+msgid "Here's the most relevant content in the community:"
+msgstr "以下是社群中最相關的內容："
+
+#: src/app/welcome.tsx
+msgid "Hi everyone, I'm {name}"
+msgstr "大家好，我是{name}"
+
+#: src/app/welcome.tsx
+msgid "Hi! I'm {myName}, I just joined. Nice to meet you."
+msgstr "嗨！我是剛加入的{myName}，很高興認識你。"
+
+#: src/app/admin/community.tsx
+msgid "Hidden because visibility is unknown"
+msgstr "因可見性未知而隱藏"
+
+#: src/app/members/[actorId].tsx
+msgid "Hidden from the member directory"
+msgstr "不在成員名錄中顯示"
+
+#: src/app/assistant.ios.tsx
+#: src/app/assistant.tsx
+msgid "History"
+msgstr "紀錄"
+
+#: src/components/app-tabs.android.tsx
+#: src/components/app-tabs.tsx
+#: src/components/app-tabs.web.tsx
+msgid "Home"
+msgstr "首頁"
+
+#: src/components/live-roster.tsx
+#: src/components/live-stage.tsx
+msgid "Host"
+msgstr "主持人"
+
+#: src/components/events.tsx
+msgid "Hosted by {host}"
+msgstr "主持人：{host}"
+
+#: src/app/events/[eventId].tsx
+msgid "Hosts"
+msgstr "主持人"
+
+#: src/app/assistant.ios.tsx
+msgid "Human reply"
+msgstr "真人回覆"
+
+#: src/components/comment-hooks.ts
+msgid "If it has replies, it will show \"Comment deleted.\""
+msgstr "如果有回覆，會顯示「此留言已刪除」。"
+
+#: src/components/rich-editor.ts
+#: src/components/rich-text.tsx
+msgid "Image"
+msgstr "圖片"
+
+#: src/app/(tabs)/(home)/spaces.tsx
+msgctxt "space type"
+msgid "Images"
+msgstr "圖片"
+
+#: src/app/admin/community.tsx
+msgid "Imported members"
+msgstr "匯入的成員"
+
+#: src/app/admin/community.tsx
+msgid "Imported members are hidden at first if the import didn't say whether they were listed in the member directory. Once visible they are still marked \"Unclaimed\"; after claiming their accounts they can decide for themselves."
+msgstr "如果匯入時沒有註明成員是否列在成員名錄中，這些匯入成員一開始會先隱藏。公開後仍會標示「未認領」；他們認領帳號後可以自行決定。"
+
+#. Notification channel
+#: src/app/settings/notifications.tsx
+msgid "In app"
+msgstr "App 內"
+
+#: src/components/events.tsx
+msgid "In person"
+msgstr "實體"
+
+#: src/app/events/new.tsx
+msgctxt "event place"
+msgid "In person"
+msgstr "實體"
+
+#: src/app/settings/subscriptions.tsx
+msgctxt "subscription status"
+msgid "Incomplete"
+msgstr "未完成"
+
+#: src/components/format-bar.ios.tsx
+#: src/components/format-bar.tsx
+msgid "Insert picture"
+msgstr "插入圖片"
+
+#: src/components/course-activities.tsx
+msgid "Instructor preview: your answers don't count toward student stats."
+msgstr "講師預覽：你的作答不會計入學員統計。"
+
+#: src/app/welcome.tsx
+msgid "Introduce yourself"
+msgstr "介紹一下自己"
+
+#: src/app/welcome.tsx
+msgid "Introduction"
+msgstr "自我介紹"
+
+#: src/app/communities.tsx
+msgid "Invite code or community link"
+msgstr "邀請碼或社群連結"
+
+#: src/app/communities.tsx
+msgid "Invite code or link"
+msgstr "邀請碼或連結"
+
+#: src/app/(tabs)/(home)/members.tsx
+msgid "Invite friends to join and they'll show up here."
+msgstr "邀請朋友加入，他們就會出現在這裡。"
+
+#: src/app/about.tsx
+#: src/app/pending.tsx
+msgid "Invite only"
+msgstr "僅限受邀者"
+
+#: src/components/live-roster.tsx
+msgid "Invite to stage"
+msgstr "邀請上台"
+
+#: src/app/runs/[runId].tsx
+msgid "It may have been deleted, or it's only visible to people who were invited."
+msgstr "它可能已被刪除，或只有受邀者看得到。"
+
+#: src/app/spaces/[spaceId].tsx
+msgid "It may have been deleted, or you don't have permission to see it."
+msgstr "它可能已被刪除，或你沒有權限查看。"
+
+#: src/app/lessons/[lessonId].tsx
+msgid "It may have been deleted, or you haven't joined this course yet."
+msgstr "它可能已被刪除，或你還沒加入這門課程。"
+
+#: src/app/posts/[postId].tsx
+msgid "It may have been deleted."
+msgstr "它可能已被刪除。"
+
+#: src/components/format-bar.ios.tsx
+#: src/components/format-bar.tsx
+msgid "Italic"
+msgstr "斜體"
+
+#: src/components/live-entry.tsx
+msgctxt "live"
+msgid "Join"
+msgstr "加入"
+
+#: src/app/(tabs)/(home)/spaces.tsx
+msgctxt "verb"
+msgid "Join"
+msgstr "加入"
+
+#: src/app/spaces/[spaceId].tsx
+msgid "Join {group} for free"
+msgstr "免費加入{group}"
+
+#: src/app/communities.tsx
+msgid "Join a community"
+msgstr "加入社群"
+
+#: src/app/about.tsx
+msgid "Join community"
+msgstr "加入社群"
+
+#. Button: join a free access group, which opens its spaces
+#: src/app/spaces/[spaceId].tsx
+msgid "Join free"
+msgstr "免費加入"
+
+#: src/components/live-entry.tsx
+msgid "Join live"
+msgstr "加入直播"
+
+#: src/app/admin/moderation.tsx
+msgid "Join request approved"
+msgstr "已核准加入申請"
+
+#: src/app/admin/moderation.tsx
+msgid "Join request rejected"
+msgstr "已拒絕加入申請"
+
+#. Moderation tab
+#: src/app/admin/moderation.tsx
+msgid "Join requests"
+msgstr "加入申請"
+
+#: src/app/spaces/[spaceId].tsx
+msgid "Join space"
+msgstr "加入空間"
+
+#: src/components/home-feed.ios.tsx
+#: src/components/home-feed.tsx
+msgid "Join spaces you're interested in, or write the first post. Everyone's activity will show up here."
+msgstr "加入你感興趣的空間，或發佈第一篇貼文，大家的動態都會出現在這裡。"
+
+#: src/app/posts/[postId].tsx
+msgid "Join the space to see it. You can find it in the space list and ask to join."
+msgstr "加入這個空間後才能查看。你可以在空間列表中找到它並申請加入。"
+
+#: src/app/messages/[roomId].tsx
+msgid "Join the space to send messages"
+msgstr "加入空間後才能傳送訊息"
+
+#: src/app/runs/[runId].tsx
+msgid "Join the waitlist"
+msgstr "加入候補"
+
+#: src/app/communities.tsx
+msgid "Join this community"
+msgstr "加入這個社群"
+
+#: src/app/spaces/[spaceId].tsx
+msgid "Join to see the chat and send messages."
+msgstr "加入後才能查看聊天內容並傳送訊息。"
+
+#: src/app/spaces/[spaceId].tsx
+msgid "Join to see the discussion. The admins will see why you want to join."
+msgstr "加入後才能查看討論。管理員會看到你想加入的原因。"
+
+#: src/app/events/[eventId].tsx
+#: src/components/events.tsx
+msgid "Join waitlist"
+msgstr "加入候補"
+
+#: src/app/(tabs)/(home)/spaces.tsx
+msgid "Joined"
+msgstr "已加入"
+
+#: src/app/spaces/[spaceId].tsx
+msgctxt "space membership status"
+msgid "Joined"
+msgstr "已加入"
+
+#: src/app/(tabs)/(home)/members.tsx
+#: src/app/members/[actorId].tsx
+msgid "Joined {joined}"
+msgstr "{joined} 加入"
+
+#: src/app/communities.tsx
+msgid "Joining…"
+msgstr "加入中…"
+
+#: src/app/(tabs)/(search)/search.tsx
+msgid "Keep asking"
+msgstr "繼續提問"
+
+#: src/lib/discard.ts
+msgid "Keep draft"
+msgstr "保留草稿"
+
+#: src/components/ui.tsx
+#: src/lib/discard.ts
+msgid "Keep editing"
+msgstr "繼續編輯"
+
+#: src/components/rsvp-hooks.ts
+msgid "Keep my spot"
+msgstr "保留名額"
+
+#: src/lib/discard.ts
+msgid "Keep this draft?"
+msgstr "保留這份草稿？"
+
+#: src/app/login.tsx
+#: src/app/me.tsx
+#: src/app/settings/language.tsx
+#: src/app/settings/profile.tsx
+msgid "Language"
+msgstr "語言"
+
+#: src/components/format-bar.ios.tsx
+#: src/components/format-bar.tsx
+msgid "Large heading"
+msgstr "大標題"
+
+#: src/components/post-action-row.tsx
+msgid "last comment {when}"
+msgstr "最後留言 {when}"
+
+#: src/components/course-activities.tsx
+msgctxt "submission"
+msgid "Late"
+msgstr "逾期"
+
+#: src/components/comments.ios.tsx
+#: src/components/comments.tsx
+#: src/lib/home-feed.ts
+msgid "Latest"
+msgstr "最新"
+
+#: src/app/(tabs)/(search)/search.tsx
+msgctxt "search sort"
+msgid "Latest"
+msgstr "最新"
+
+#: src/components/hub-header.tsx
+msgid "Leaderboard"
+msgstr "排行榜"
+
+#: src/app/messages/[roomId].tsx
+#: src/lib/chat-screens.ts
+msgid "Leave"
+msgstr "離開"
+
+#: src/app/(tabs)/(messages)/messages.ios.tsx
+msgctxt "leave group swipe action"
+msgid "Leave"
+msgstr "退出"
+
+#: src/components/live-stage.tsx
+msgctxt "live room"
+msgid "Leave"
+msgstr "離開"
+
+#: src/app/assistant.ios.tsx
+#: src/app/assistant.tsx
+msgid "Leave a message for the person in charge…"
+msgstr "留言給負責人…"
+
+#: src/lib/live-guard.ts
+msgid "Leave and open"
+msgstr "離開並開啟"
+
+#: src/app/(tabs)/(messages)/messages.ios.tsx
+msgid "Leave group"
+msgstr "退出群組"
+
+#: src/app/messages/[roomId].tsx
+msgid "Leave group chat"
+msgstr "退出群組"
+
+#: src/components/live-room.tsx
+msgid "Leave live"
+msgstr "離開直播"
+
+#: src/lib/live-guard.ts
+msgid "Leave the live room?"
+msgstr "要離開直播間嗎？"
+
+#: src/app/runs/[runId].tsx
+msgid "Leave the waitlist"
+msgstr "退出候補"
+
+#: src/app/runs/[runId].tsx
+#: src/components/rsvp-hooks.ts
+msgid "Leave the waitlist?"
+msgstr "要退出候補嗎？"
+
+#: src/app/runs/[runId].tsx
+msgid "Leave this cohort"
+msgstr "退出這個梯次"
+
+#: src/app/runs/[runId].tsx
+msgid "Leave this cohort?"
+msgstr "要退出這個梯次嗎？"
+
+#: src/app/messages/[roomId].tsx
+msgid "Leave this group chat?"
+msgstr "要退出這個群組嗎？"
+
+#: src/lib/chat-screens.ts
+msgid "Leave this group?"
+msgstr "要退出這個群組嗎？"
+
+#: src/app/events/[eventId].tsx
+#: src/components/rsvp-hooks.ts
+msgid "Leave waitlist"
+msgstr "退出候補"
+
+#: src/app/lessons/[lessonId].tsx
+#: src/components/saved-hooks.ts
+msgid "Lesson"
+msgstr "單元"
+
+#: src/app/lessons/[lessonId].tsx
+msgid "Lesson {number} of {total}"
+msgstr "第 {number} 單元（共 {total} 單元）"
+
+#: src/app/lessons/[lessonId].tsx
+msgid "Lesson not found"
+msgstr "找不到這個單元"
+
+#: src/components/lesson-video.tsx
+msgid "Lesson video"
+msgstr "單元影片"
+
+#: src/components/saved-hooks.ts
+#: src/components/search.tsx
+msgid "Lessons"
+msgstr "單元"
+
+#: src/app/settings/messages.tsx
+msgid "Let Agents message me first"
+msgstr "允許 Agent 主動傳訊息給我"
+
+#: src/components/actor.tsx
+#: src/components/members.tsx
+msgid "Level {level}"
+msgstr "第 {level} 級"
+
+#: src/app/members/[actorId].tsx
+msgid "Level {number}"
+msgstr "第 {number} 級"
+
+#: src/app/(tabs)/(home)/leaderboard.tsx
+msgid "Levels"
+msgstr "等級"
+
+#: src/lib/theme.ts
+msgid "Light"
+msgstr "淺色"
+
+#: src/components/post-action-row.tsx
+msgid "Like"
+msgstr "讚"
+
+#: src/components/format-bar.ios.tsx
+#: src/components/format-bar.tsx
+#: src/components/rich-editor.ts
+msgid "Link"
+msgstr "連結"
+
+#: src/components/format-bar.tsx
+msgid "Link address"
+msgstr "連結網址"
+
+#: src/lib/share.ts
+msgid "Link copied"
+msgstr "已複製連結"
+
+#: src/app/events/new.tsx
+msgid "Links must start with http:// or https://"
+msgstr "連結必須以 http:// 或 https:// 開頭"
+
+#: src/components/rich-editor.ts
+msgid "List"
+msgstr "清單"
+
+#: src/app/(tabs)/(home)/events.tsx
+msgid "List view"
+msgstr "清單檢視"
+
+#: src/components/live-entry.tsx
+msgctxt "section"
+msgid "Live"
+msgstr "直播"
+
+#: src/components/live-entry.tsx
+#: src/lib/live-session.ts
+msgid "Live · {count}/{max} people"
+msgstr "直播中 · {count}/{max} 人"
+
+#: src/lib/live-session.ts
+msgid "Live ended"
+msgstr "直播已結束"
+
+#: src/app/events/live.tsx
+msgid "Live rooms start from events: create an event in an events space first, then its hosts can go live here."
+msgstr "直播間從活動開始：先在活動空間建立活動，主持人就能在這裡開始直播。"
+
+#: src/app/(tabs)/(search)/search.tsx
+msgid "Load more"
+msgstr "載入更多"
+
+#: src/components/comments.ios.tsx
+#: src/components/comments.tsx
+msgid "Load more comments"
+msgstr "載入更多留言"
+
+#: src/components/rich-input.tsx
+#: src/components/ui.tsx
+msgid "Loading"
+msgstr "載入中"
+
+#: src/components/lesson-video.tsx
+msgid "Loading video…"
+msgstr "正在載入影片…"
+
+#: src/app/admin/community.tsx
+msgid "Loading…"
+msgstr "載入中…"
+
+#: src/components/events.tsx
+msgid "Location TBD"
+msgstr "地點待定"
+
+#: src/components/chat.tsx
+msgid "Long press for more actions"
+msgstr "長按以查看更多動作"
+
+#: src/app/saved.tsx
+msgid "Long-press a chat message and choose \"Save\", so important words don't get buried in the chat."
+msgstr "長按聊天訊息並選擇「收藏」，重要的內容就不會被洗掉。"
+
+#: src/app/messages/threads.tsx
+msgid "Long-press a message and choose \"Reply in thread\" to start one. Threads you join, are mentioned in or follow show up here."
+msgstr "長按訊息並選擇「在討論串中回覆」即可開始討論串。你參與、被提及或追蹤的討論串都會出現在這裡。"
+
+#: src/app/welcome.tsx
+msgid "Look around first"
+msgstr "先逛逛"
+
+#: src/app/admin/community.tsx
+msgid "Make all these imported members visible?"
+msgstr "要公開所有這些匯入成員嗎？"
+
+#: src/app/admin/community.tsx
+msgid "Make all visible"
+msgstr "全部公開"
+
+#: src/app/settings/delete-account.tsx
+msgid "Make someone else an admin of {communities} before you delete your account."
+msgstr "刪除帳號前，請先把 {communities} 的管理員交給其他人。"
+
+#: src/app/(tabs)/(notifications)/notifications.ios.tsx
+#: src/app/(tabs)/(notifications)/notifications.tsx
+#: src/app/messages/[roomId].tsx
+msgid "Mark all as read"
+msgstr "全部標為已讀"
+
+#: src/components/first-steps.tsx
+msgid "Mark as done"
+msgstr "標為完成"
+
+#: src/components/first-steps.tsx
+msgid "Mark as not done"
+msgstr "標為未完成"
+
+#: src/app/(tabs)/(messages)/messages.ios.tsx
+#: src/app/(tabs)/(notifications)/notifications.ios.tsx
+msgid "Mark as read"
+msgstr "標為已讀"
+
+#: src/components/chat.ios.tsx
+#: src/components/chat.tsx
+msgid "Mark as unread"
+msgstr "標為未讀"
+
+#: src/lib/chat-screens.ts
+msgid "Marked as unread"
+msgstr "已標為未讀"
+
+#: src/app/admin/moderation.tsx
+msgid "Matched: {words}"
+msgstr "符合：{words}"
+
+#. Title of the member's own tab: profile, saved items, settings
+#: src/app/me.tsx
+#: src/components/community-hub.tsx
+#: src/components/tab-stack.android.tsx
+#: src/components/tab-stack.tsx
+msgid "Me"
+msgstr "我"
+
+#: src/app/events/new.tsx
+msgid "Meeting link"
+msgstr "會議連結"
+
+#: src/app/events/new.tsx
+msgid "Meeting link (visible after RSVP)"
+msgstr "會議連結（報名後可見）"
+
+#: src/app/members/[actorId].tsx
+#: src/lib/communities.ts
+msgid "Member"
+msgstr "成員"
+
+#: src/app/members/[actorId].tsx
+msgid "Member not found"
+msgstr "找不到這位成員"
+
+#: src/components/hub-header.tsx
+#: src/components/search.tsx
+msgid "Members"
+msgstr "成員"
+
+#: src/components/poll-editor.ios.tsx
+#: src/components/poll-editor.tsx
+msgid "Members can see results"
+msgstr "成員可查看結果"
+
+#: src/app/spaces/[spaceId].tsx
+msgid "Members of {group} can open this space. Joining is free and opens it right away."
+msgstr "{group}的成員可以進入這個空間。免費加入，加入後立即開放。"
+
+#: src/app/(tabs)/(home)/members.tsx
+msgid "Members show up here once they add their location to their profile."
+msgstr "成員在個人檔案中填寫所在地後，就會出現在這裡。"
+
+#: src/components/mention-list.tsx
+msgid "Mention {name}"
+msgstr "提及 {name}"
+
+#: src/components/format-bar.ios.tsx
+#: src/components/format-bar.tsx
+#: src/components/mention-list.tsx
+msgid "Mention a member"
+msgstr "提及成員"
+
+#: src/components/saved-hooks.ts
+msgid "Message"
+msgstr "訊息"
+
+#: src/app/messages/new.ios.tsx
+#: src/components/members.tsx
+msgctxt "verb"
+msgid "Message"
+msgstr "傳訊息"
+
+#: src/app/messages/new.ios.tsx
+#: src/app/messages/new.tsx
+msgid "Message {first}"
+msgstr "私訊 {first}"
+
+#: src/components/chat.tsx
+msgid "Message actions"
+msgstr "訊息操作"
+
+#: src/components/chat-threads.tsx
+#: src/components/chat.ios.tsx
+#: src/components/chat.tsx
+msgid "Message deleted"
+msgstr "訊息已刪除"
+
+#: src/components/chat.ios.tsx
+#: src/components/chat.tsx
+msgid "Message from {author}"
+msgstr "{author} 的訊息"
+
+#: src/app/(tabs)/(home)/leaderboard.tsx
+msgid "Message other members"
+msgstr "私訊其他成員"
+
+#: src/components/chat-edit.tsx
+msgid "Message text"
+msgstr "訊息內容"
+
+#: src/app/(tabs)/(messages)/_layout.tsx
+#: src/app/messages/[roomId].tsx
+#: src/components/app-tabs.android.tsx
+#: src/components/app-tabs.tsx
+#: src/components/app-tabs.web.tsx
+#: src/components/saved-hooks.ts
+#: src/components/search.tsx
+msgid "Messages"
+msgstr "私訊"
+
+#: src/app/me.tsx
+#: src/app/settings/messages.tsx
+msgid "Messages and blocking"
+msgstr "私訊與封鎖"
+
+#: src/app/messages/[roomId].tsx
+msgid "Messages and blocking settings"
+msgstr "私訊與封鎖設定"
+
+#: src/components/members.tsx
+msgid "Messaging unlocks at level {minLevel}"
+msgstr "等級 {minLevel} 解鎖私訊"
+
+#: src/app/admin/moderation.tsx
+msgid "Moderation queue"
+msgstr "審核佇列"
+
+#: src/app/members/[actorId].tsx
+#: src/lib/communities.ts
+msgid "Moderator"
+msgstr "版主"
+
+#: src/app/settings/subscriptions.tsx
+msgid "Monthly"
+msgstr "按月"
+
+#: src/app/(tabs)/(messages)/messages.ios.tsx
+#: src/app/(tabs)/(messages)/messages.tsx
+#: src/app/(tabs)/(notifications)/notifications.ios.tsx
+#: src/app/(tabs)/(notifications)/notifications.tsx
+#: src/components/more-menu.android.tsx
+#: src/components/more-menu.ios.tsx
+#: src/components/more-menu.tsx
+msgid "More"
+msgstr "更多"
+
+#: src/app/(tabs)/(messages)/messages.tsx
+msgid "More actions for {name}"
+msgstr "{name} 的更多操作"
+
+#: src/app/(tabs)/(notifications)/notifications.tsx
+msgid "More actions for the notification from {from}"
+msgstr "來自 {from} 的通知的更多操作"
+
+#: src/app/(tabs)/(notifications)/notifications.tsx
+msgid "More actions for this notification"
+msgstr "這則通知的更多操作"
+
+#: src/app/(tabs)/(search)/search.tsx
+msgid "Most relevant"
+msgstr "最相關"
+
+#: src/components/compose-screen.ios.tsx
+#: src/components/compose-screen.tsx
+msgid "Moving your pictures…"
+msgstr "正在移動圖片…"
+
+#: src/app/(tabs)/(messages)/messages.ios.tsx
+#: src/app/(tabs)/(messages)/messages.tsx
+#: src/components/live-stage.tsx
+msgid "Mute"
+msgstr "靜音"
+
+#: src/app/(tabs)/(messages)/messages.ios.tsx
+#: src/app/(tabs)/(messages)/messages.tsx
+msgid "Muted"
+msgstr "已靜音"
+
+#: src/app/(tabs)/(home)/courses.tsx
+msgid "My cohorts"
+msgstr "我的梯次"
+
+#: src/app/(tabs)/(home)/courses.tsx
+msgid "My courses"
+msgstr "我的課程"
+
+#: src/components/events.tsx
+msgid "My events"
+msgstr "我的活動"
+
+#: src/app/settings/profile.tsx
+msgid "My location"
+msgstr "我的位置"
+
+#: src/app/me.tsx
+msgid "My profile"
+msgstr "我的個人檔案"
+
+#: src/app/runs/[runId].tsx
+msgid "My status: {statusLabel}"
+msgstr "我的狀態：{statusLabel}"
+
+#: src/components/course-activities.tsx
+msgid "My submission"
+msgstr "我的作業"
+
+#: src/app/login.tsx
+#: src/app/settings/profile.tsx
+msgid "Name"
+msgstr "名稱"
+
+#: src/app/(tabs)/(home)/members.tsx
+msgid "Nearby"
+msgstr "附近"
+
+#: src/app/communities.tsx
+#: src/components/unread.tsx
+msgid "New activity"
+msgstr "有新內容"
+
+#: src/app/assistant.ios.tsx
+#: src/app/assistant.tsx
+msgid "New chat"
+msgstr "新對話"
+
+#: src/app/(tabs)/(home)/events.tsx
+#: src/app/events/new.tsx
+#: src/app/spaces/[spaceId].tsx
+#: src/components/hub-header.tsx
+msgid "New event"
+msgstr "新增活動"
+
+#: src/app/(tabs)/(messages)/messages.ios.tsx
+#: src/app/(tabs)/(messages)/messages.tsx
+#: src/app/messages/new.ios.tsx
+#: src/app/messages/new.tsx
+msgid "New message"
+msgstr "新訊息"
+
+#: src/components/compose-screen.ios.tsx
+#: src/components/compose-screen.tsx
+#: src/components/hub-header.tsx
+#: src/components/post-fab.tsx
+msgid "New post"
+msgstr "發文"
+
+#: src/app/settings/notifications.tsx
+msgid "New posts in spaces · All spaces"
+msgstr "空間裡的新貼文 · 所有空間"
+
+#: src/app/spaces/[spaceId].tsx
+msgid "New posts will show up here."
+msgstr "有新貼文時會顯示在這裡。"
+
+#: src/app/lessons/[lessonId].tsx
+msgid "Next course: {name}"
+msgstr "下一門課程：{name}"
+
+#: src/app/lessons/[lessonId].tsx
+msgid "Next lesson"
+msgstr "下一個單元"
+
+#: src/app/(tabs)/(home)/courses.tsx
+msgid "Next lesson · {number} of {total}"
+msgstr "下一單元 · {number}/{total}"
+
+#: src/components/event-calendar.tsx
+msgid "Next month"
+msgstr "下個月"
+
+#: src/components/live-room.tsx
+msgid "No camera or microphone access, so you can't go live. Allow Terminus to use the camera and microphone in Settings."
+msgstr "沒有相機或麥克風權限，無法開始直播。請到「設定」允許 Terminus 使用相機和麥克風。"
+
+#: src/app/assistant.ios.tsx
+#: src/app/assistant.tsx
+msgid "No chats yet."
+msgstr "還沒有對話。"
+
+#: src/components/comments.ios.tsx
+#: src/components/comments.tsx
+msgid "No comments yet. Be the first to say something."
+msgstr "還沒有留言，來說第一句吧。"
+
+#: src/app/members/[actorId].tsx
+msgid "No comments you can see yet"
+msgstr "還沒有你能看到的留言"
+
+#: src/app/rules.tsx
+msgid "No community rules yet. Edit them on the Community rules page on the web."
+msgstr "還沒有社群規則。請到網頁版的「社群規則」頁面編輯。"
+
+#: src/components/network-banner.tsx
+msgid "No connection. Showing saved content."
+msgstr "沒有網路連線，正在顯示已儲存的內容。"
+
+#: src/app/admin/moderation.tsx
+msgid "No content waiting for review"
+msgstr "沒有等待審核的內容"
+
+#: src/app/(tabs)/(messages)/messages.ios.tsx
+msgid "No conversations found"
+msgstr "找不到對話"
+
+#: src/app/(tabs)/(messages)/messages.ios.tsx
+#: src/app/(tabs)/(messages)/messages.tsx
+msgid "No conversations yet"
+msgstr "還沒有對話"
+
+#: src/app/(tabs)/(home)/courses.tsx
+msgid "No courses yet"
+msgstr "還沒有課程"
+
+#: src/components/poll-editor.ios.tsx
+#: src/components/poll-editor.tsx
+msgid "No deadline"
+msgstr "無截止期限"
+
+#: src/components/event-calendar.tsx
+msgid "No events"
+msgstr "沒有活動"
+
+#: src/components/event-calendar.tsx
+msgid "No events on this day"
+msgstr "這天沒有活動"
+
+#: src/app/events/live.tsx
+msgid "No events to go live from"
+msgstr "沒有可以直播的活動"
+
+#: src/app/admin/community.tsx
+msgid "No imported members are hidden because of unknown visibility."
+msgstr "沒有因可見性不明而隱藏的匯入成員。"
+
+#: src/lib/api.ts
+msgid "No internet connection. Connect and try again."
+msgstr "目前沒有網路連線，請連線後再試一次。"
+
+#: src/app/(tabs)/(home)/members.tsx
+msgid "No matching members"
+msgstr "沒有符合條件的成員"
+
+#: src/app/messages/new.ios.tsx
+#: src/app/messages/new.tsx
+#: src/components/mention-list.tsx
+msgid "No members found"
+msgstr "找不到成員"
+
+#: src/app/(tabs)/(home)/members.tsx
+msgid "No members near you have shared their location yet"
+msgstr "附近還沒有分享位置的成員"
+
+#: src/app/(tabs)/(messages)/messages.ios.tsx
+#: src/app/(tabs)/(messages)/messages.tsx
+msgid "No messages yet"
+msgstr "還沒有訊息"
+
+#: src/app/messages/[roomId].tsx
+msgid "No messages yet. Say hello!"
+msgstr "還沒有訊息，打聲招呼吧！"
+
+#: src/app/admin/moderation.tsx
+msgid "No new join requests"
+msgstr "沒有新的加入申請"
+
+#: src/app/admin/moderation.tsx
+msgid "No new space requests"
+msgstr "沒有新的空間申請"
+
+#: src/app/(tabs)/(notifications)/notifications.ios.tsx
+#: src/app/(tabs)/(notifications)/notifications.tsx
+msgid "No notifications yet"
+msgstr "還沒有通知"
+
+#: src/app/(tabs)/(home)/leaderboard.tsx
+msgid "No one has earned points in the last 30 days."
+msgstr "最近 30 天還沒有人獲得點數。"
+
+#: src/app/(tabs)/(home)/leaderboard.tsx
+msgid "No one has earned points in the last 7 days."
+msgstr "最近 7 天還沒有人獲得點數。"
+
+#: src/app/(tabs)/(home)/leaderboard.tsx
+msgid "No one has earned points yet."
+msgstr "還沒有人獲得點數。"
+
+#: src/app/(tabs)/(home)/leaderboard.tsx
+msgid "No one has earned points yet. Like the posts and comments you enjoy."
+msgstr "還沒有人獲得點數。替喜歡的貼文和留言按讚吧。"
+
+#: src/app/events/[eventId].tsx
+msgid "No one has signed up yet"
+msgstr "還沒有人報名"
+
+#: src/components/events.tsx
+msgid "No past events yet"
+msgstr "還沒有過去的活動"
+
+#: src/app/spaces/[spaceId].tsx
+msgid "No posts here yet"
+msgstr "這裡還沒有貼文"
+
+#: src/components/home-feed.ios.tsx
+#: src/components/home-feed.tsx
+msgid "No posts in your feed yet"
+msgstr "動態裡還沒有貼文"
+
+#: src/app/members/[actorId].tsx
+msgid "No posts or comments you can see yet"
+msgstr "還沒有你能看到的貼文或留言"
+
+#: src/app/members/[actorId].tsx
+msgid "No posts you can see yet"
+msgstr "還沒有你能看到的貼文"
+
+#: src/lib/notification-center.ts
+msgid "No read notifications"
+msgstr "沒有已讀通知"
+
+#: src/app/saved.tsx
+msgid "No saved comments yet"
+msgstr "還沒有收藏的留言"
+
+#: src/app/saved.tsx
+msgid "No saved events yet"
+msgstr "還沒有收藏的活動"
+
+#: src/app/saved.tsx
+msgid "No saved lessons yet"
+msgstr "還沒有收藏的單元"
+
+#: src/app/saved.tsx
+msgid "No saved messages yet"
+msgstr "還沒有收藏的訊息"
+
+#: src/app/saved.tsx
+msgid "No saved posts yet"
+msgstr "還沒有收藏的貼文"
+
+#: src/app/(tabs)/(home)/spaces.tsx
+msgid "No spaces yet"
+msgstr "還沒有空間"
+
+#: src/app/messages/threads.tsx
+msgid "No threads yet"
+msgstr "還沒有討論串"
+
+#: src/app/(tabs)/(messages)/messages.ios.tsx
+#: src/app/(tabs)/(messages)/messages.tsx
+msgid "No unread messages"
+msgstr "沒有未讀訊息"
+
+#: src/app/messages/threads.tsx
+msgid "No unread threads"
+msgstr "沒有未讀的討論串"
+
+#: src/components/events.tsx
+msgid "No upcoming events right now"
+msgstr "目前沒有即將開始的活動"
+
+#: src/components/poll.ios.tsx
+#: src/components/poll.tsx
+msgid "No votes yet"
+msgstr "還沒有人投票"
+
+#: src/app/login.tsx
+msgid "Not a member yet? Learn about this community"
+msgstr "還不是成員？認識這個社群"
+
+#: src/components/comments.ios.tsx
+#: src/components/comments.tsx
+msgid "Not approved"
+msgstr "未通過審核"
+
+#: src/app/assistant.ios.tsx
+#: src/app/assistant.tsx
+msgid "Not helpful"
+msgstr "沒幫助"
+
+#: src/app/assistant.ios.tsx
+#: src/app/assistant.tsx
+msgid "Not helpful? Hand off to {owner}"
+msgstr "沒幫助？轉給負責人（{owner}）"
+
+#: src/app/assistant.ios.tsx
+#: src/app/assistant.tsx
+msgid "Not helpful? Hand off to the person in charge"
+msgstr "沒幫助？轉給負責人"
+
+#: src/lib/live-session.ts
+msgid "Not live yet"
+msgstr "直播尚未開始"
+
+#: src/components/home-feed.ios.tsx
+#: src/components/home-feed.tsx
+msgid "Not now"
+msgstr "暫時不要"
+
+#: src/components/settings-form.ios.tsx
+msgid "Not selected"
+msgstr "未選取"
+
+#: src/app/settings/notifications.tsx
+msgid "Not sent when there are fewer than 2 new posts that week"
+msgstr "當週新貼文少於 2 篇時不寄送"
+
+#: src/components/chat-outbox.tsx
+#: src/components/comment-outbox.tsx
+msgid "Not sent. Tap to try again."
+msgstr "未傳送。點一下再試一次。"
+
+#: src/app/admin/community.tsx
+msgid "Not set"
+msgstr "未設定"
+
+#: src/app/admin/moderation.tsx
+msgid "Note (optional)"
+msgstr "備註（選填）"
+
+#: src/app/pending.tsx
+#: src/app/spaces/[spaceId].tsx
+msgid "Note from the admin: {note}"
+msgstr "管理員備註：{note}"
+
+#: src/app/runs/[runId].tsx
+msgid "Note from the instructor: {reviewNote}"
+msgstr "講師備註：{reviewNote}"
+
+#: src/app/(tabs)/(search)/search.tsx
+msgid "Nothing found for \"{q}\""
+msgstr "找不到與「{q}」相關的內容"
+
+#: src/app/(tabs)/(search)/search.tsx
+msgid "Nothing relevant found in the community yet."
+msgstr "社群裡還沒有找到相關內容。"
+
+#: src/app/saved.tsx
+#: src/components/home-feed.ios.tsx
+#: src/components/home-feed.tsx
+msgid "Nothing saved yet"
+msgstr "還沒有收藏"
+
+#: src/app/runs/[runId].tsx
+msgid "Nothing scheduled this week yet"
+msgstr "這週還沒有排定任何事"
+
+#: src/app/(tabs)/(notifications)/notifications.ios.tsx
+#: src/app/(tabs)/(notifications)/notifications.tsx
+#: src/app/settings/notifications.tsx
+msgid "Notification settings"
+msgstr "通知設定"
+
+#: src/app/(tabs)/(notifications)/_layout.tsx
+#: src/app/me.tsx
+#: src/components/app-tabs.android.tsx
+#: src/components/app-tabs.tsx
+#: src/components/app-tabs.web.tsx
+#: src/lib/push.ts
+msgid "Notifications"
+msgstr "通知"
+
+#: src/components/format-bar.ios.tsx
+#: src/components/format-bar.tsx
+msgid "Numbered list"
+msgstr "編號清單"
+
+#: src/app/report.tsx
+#: src/components/rich-editor.ts
+#: src/lib/confirm.android.ts
+msgid "OK"
+msgstr "好"
+
+#: src/components/comments.ios.tsx
+#: src/components/comments.tsx
+msgid "Oldest"
+msgstr "最舊"
+
+#: src/app/events/[eventId].tsx
+msgid "On the waitlist. You'll be moved in automatically when a spot opens."
+msgstr "候補中，有名額時會自動遞補。"
+
+#: src/components/home-feed.ios.tsx
+#: src/components/home-feed.tsx
+msgid "Once a moderator has reviewed it, members of {spaceName} can see it. We'll tell you as soon as someone replies."
+msgstr "版主審核後，{spaceName}的成員就能看到。有人回覆時，我們會第一時間通知你。"
+
+#: src/components/live-room.tsx
+msgid "Once you start, members who can see this event can join and watch."
+msgstr "開始後，能看到這個活動的成員就能進來觀看。"
+
+#: src/app/events/[eventId].tsx
+#: src/components/events.tsx
+msgid "Online"
+msgstr "線上"
+
+#: src/app/events/new.tsx
+msgctxt "event place"
+msgid "Online"
+msgstr "線上"
+
+#: src/app/events/[eventId].tsx
+msgid "Online (link visible after you RSVP)"
+msgstr "線上（報名後可看到連結）"
+
+#: src/app/settings/notifications.tsx
+msgid "Only account and security emails are kept"
+msgstr "只保留帳號和安全性相關的電子郵件"
+
+#: src/components/compose-screen.ios.tsx
+#: src/components/compose-screen.tsx
+msgid "Only admins and moderators can post in this space. Try another space."
+msgstr "這個空間只有管理員和版主可以發文，換個空間試試吧。"
+
+#: src/app/admin/moderation.tsx
+msgid "Only admins and moderators can use the moderation queue"
+msgstr "只有管理員和版主能使用審核佇列"
+
+#: src/app/settings/appearance.tsx
+msgid "Only applies to this device."
+msgstr "只對這台裝置生效。"
+
+#: src/components/course-activities.tsx
+msgid "Only instructors and TAs can see your submission"
+msgstr "只有講師和助教能看到你的作業"
+
+#: src/components/poll.ios.tsx
+#: src/components/poll.tsx
+msgid "Only the creator and admins can see results"
+msgstr "只有發起人和管理員能看到結果"
+
+#: src/components/first-steps.tsx
+msgid "Open"
+msgstr "開啟"
+
+#: src/app/lessons/[lessonId].tsx
+msgid "Open content"
+msgstr "開啟內容"
+
+#: src/app/settings/notifications.tsx
+#: src/components/live-room.tsx
+msgid "Open Settings"
+msgstr "開啟設定"
+
+#: src/app/about.tsx
+msgid "Open to join"
+msgstr "開放加入"
+
+#: src/lib/live-guard.ts
+msgid "Opening this link will take you out of the live room."
+msgstr "開啟這個連結會離開直播間。"
+
+#: src/components/discussion-line.tsx
+msgid "Opens the comments"
+msgstr "開啟留言"
+
+#: src/components/poll-editor.ios.tsx
+#: src/components/poll-editor.tsx
+msgid "Option {number}"
+msgstr "選項 {number}"
+
+#: src/components/social-sign-in.tsx
+msgctxt "sign-in divider"
+msgid "or"
+msgstr "或"
+
+#: src/app/runs/[runId].tsx
+msgid "Other events"
+msgstr "其他活動"
+
+#: src/app/(tabs)/(home)/spaces.tsx
+msgid "Other spaces"
+msgstr "其他空間"
+
+#: src/app/login.tsx
+msgid "Other ways to sign in"
+msgstr "其他登入方式"
+
+#: src/components/post-card-hooks.ts
+msgid "Others can see this post once an admin or moderator approves it ({why}). For now, only you, admins and moderators can see it."
+msgstr "管理員或版主核准後，其他人才能看到這篇貼文（{why}）。目前只有你、管理員和版主看得到。"
+
+#: src/components/post-card-hooks.ts
+msgid "Others can see this post once an admin or moderator approves it. For now, only you, admins and moderators can see it."
+msgstr "管理員或版主核准後，其他人才能看到這篇貼文。目前只有你、管理員和版主看得到。"
+
+#: src/app/members/[actorId].tsx
+msgid "Owner: {owner}"
+msgstr "負責人：{owner}"
+
+#: src/app/+not-found.tsx
+msgid "Page not found"
+msgstr "找不到頁面"
+
+#: src/app/spaces/[spaceId].tsx
+msgid "Part of {groups}"
+msgstr "屬於{groups}"
+
+#: src/components/course-activities.tsx
+msgid "Pass mark {passPercent}"
+msgstr "及格分數 {passPercent}"
+
+#: src/components/course-activities.tsx
+msgid "Pass this quiz to unlock the lessons after it."
+msgstr "通過這個測驗後，才會解鎖後面的單元。"
+
+#: src/components/course-activities.tsx
+msgid "Passed (best score {bestScore})"
+msgstr "已通過（最高分 {bestScore}）"
+
+#: src/app/login.tsx
+msgid "Password"
+msgstr "密碼"
+
+#: src/app/login.tsx
+msgid "Password (at least 8 characters)"
+msgstr "密碼（至少 8 個字元）"
+
+#: src/components/events.tsx
+msgid "Past"
+msgstr "過去"
+
+#: src/app/assistant.ios.tsx
+#: src/app/assistant.tsx
+msgid "Past chats"
+msgstr "過去的對話"
+
+#: src/app/settings/subscriptions.tsx
+msgctxt "subscription status"
+msgid "Past due"
+msgstr "逾期未付"
+
+#: src/app/settings/subscriptions.tsx
+msgctxt "subscription status"
+msgid "Paused"
+msgstr "已暫停"
+
+#: src/app/settings/subscriptions.tsx
+msgid "Payment past due — access until {date}"
+msgstr "付款逾期，存取權限保留至 {date}"
+
+#: src/app/welcome.tsx
+msgid "People most like you"
+msgstr "和你最相似的人"
+
+#: src/app/(tabs)/(search)/search.tsx
+msgid "People only"
+msgstr "只看真人"
+
+#: src/app/events/[eventId].tsx
+msgid "People who signed up or are on the waitlist will be notified."
+msgstr "已報名和候補的人會收到通知。"
+
+#: src/app/(tabs)/(home)/courses.tsx
+msgid "Pick a course under \"All\" to start learning."
+msgstr "在「全部」裡選一門課程開始學習。"
+
+#: src/components/chat-outbox.tsx
+#: src/components/comment-outbox.tsx
+msgid "Picture"
+msgstr "圖片"
+
+#. placeholder {0}: i + 1
+#. placeholder {1}: pictures.length
+#: src/app/picture.tsx
+msgid "Picture {0} of {1}"
+msgstr "第 {0} 張圖片（共 {1} 張）"
+
+#: src/components/chat.ios.tsx
+#: src/components/chat.tsx
+#: src/components/post-card-hooks.ts
+msgid "Pin"
+msgstr "置頂"
+
+#: src/components/post-card-hooks.ts
+msgid "Pin to the top of the space"
+msgstr "在空間內置頂"
+
+#: src/components/chat.ios.tsx
+#: src/components/post-byline.tsx
+#: src/components/post-card-hooks.ts
+msgid "Pinned"
+msgstr "已置頂"
+
+#: src/app/messages/[roomId].tsx
+msgctxt "status"
+msgid "Pinned"
+msgstr "已置頂"
+
+#: src/app/events/new.tsx
+msgid "Place"
+msgstr "地點"
+
+#: src/app/lessons/[lessonId].tsx
+#: src/components/rich-text.tsx
+msgid "Play video"
+msgstr "播放影片"
+
+#: src/components/compose-screen.ios.tsx
+#: src/components/compose-screen.tsx
+#: src/components/poll-editor.ios.tsx
+msgid "Poll"
+msgstr "投票"
+
+#: src/components/poll.ios.tsx
+#: src/components/poll.tsx
+msgid "Poll closed"
+msgstr "投票已截止"
+
+#: src/components/poll-editor.ios.tsx
+#: src/components/poll-editor.tsx
+msgid "Poll question"
+msgstr "投票問題"
+
+#: src/lib/home-feed.ts
+msgid "Popular"
+msgstr "熱門"
+
+#: src/components/post-card-hooks.ts
+#: src/components/saved-hooks.ts
+msgctxt "noun"
+msgid "Post"
+msgstr "貼文"
+
+#: src/app/spaces/[spaceId].tsx
+#: src/components/compose-screen.ios.tsx
+#: src/components/compose-screen.tsx
+msgctxt "verb"
+msgid "Post"
+msgstr "發文"
+
+#: src/app/admin/moderation.tsx
+msgid "Post · {time}"
+msgstr "貼文 · {time}"
+
+#: src/components/post-card.ios.tsx
+#: src/components/post-card.tsx
+msgid "Post cover"
+msgstr "貼文封面"
+
+#: src/app/(tabs)/(home)/leaderboard.tsx
+msgid "Post in \"{name}\""
+msgstr "在「{name}」發文"
+
+#: src/components/compose-screen.tsx
+msgid "Post in: {current}"
+msgstr "發布到：{current}"
+
+#: src/app/welcome.tsx
+msgid "Post it"
+msgstr "發佈"
+
+#: src/app/posts/[postId].tsx
+msgid "Post not found"
+msgstr "找不到這篇貼文"
+
+#: src/components/compose-screen.ios.tsx
+msgid "Post to"
+msgstr "發佈到"
+
+#: src/app/members/[actorId].tsx
+msgid "Posted in {space} · {when}"
+msgstr "發佈於 {space} · {when}"
+
+#: src/components/post-card-hooks.ts
+msgid "Posted in {spaceName}"
+msgstr "發佈於 {spaceName}"
+
+#: src/components/compose-screen.ios.tsx
+#: src/components/compose-screen.tsx
+msgid "Posting in this space unlocks at level {requiredLevel}. You're level {level} now."
+msgstr "在這個空間發文需達等級 {requiredLevel}，你目前是等級 {level}。"
+
+#: src/app/spaces/[spaceId].tsx
+msgid "Posting unlocks at level {requiredLevel}"
+msgstr "等級 {requiredLevel} 解鎖發文"
+
+#: src/components/compose-screen.ios.tsx
+#: src/components/compose-screen.tsx
+msgid "Posting…"
+msgstr "正在發佈…"
+
+#. Profile activity filter
+#: src/app/members/[actorId].tsx
+#: src/components/saved-hooks.ts
+#: src/components/search.tsx
+msgid "Posts"
+msgstr "貼文"
+
+#: src/app/(tabs)/(home)/spaces.tsx
+msgctxt "space type"
+msgid "Posts"
+msgstr "貼文"
+
+#: src/app/members/[actorId].tsx
+msgid "Posts and comments"
+msgstr "貼文和留言"
+
+#: src/app/me.tsx
+msgid "Posts and join requests waiting for review, and the community time zone. Use the web for everything else."
+msgstr "待審核的貼文和加入申請，以及社群時區。其他功能請使用網頁版。"
+
+#: src/app/me.tsx
+msgid "Posts and join requests waiting for review. Use the web for everything else."
+msgstr "待審核的貼文和加入申請。其他功能請使用網頁版。"
+
+#: src/app/courses/[courseId].tsx
+msgid "Preview"
+msgstr "試看"
+
+#: src/app/lessons/[lessonId].tsx
+msgid "Previous lesson"
+msgstr "上一個單元"
+
+#: src/components/event-calendar.tsx
+msgid "Previous month"
+msgstr "上個月"
+
+#: src/app/me.tsx
+msgid "Privacy Policy"
+msgstr "隱私權政策"
+
+#: src/components/search.tsx
+msgid "Private"
+msgstr "私密"
+
+#: src/app/spaces/[spaceId].tsx
+msgid "Private space"
+msgstr "私密空間"
+
+#: src/app/members/[actorId].tsx
+#: src/app/settings/profile.tsx
+msgid "Profile"
+msgstr "個人檔案"
+
+#: src/app/settings/profile.tsx
+msgid "Profile saved"
+msgstr "個人檔案已儲存"
+
+#: src/app/events/new.tsx
+msgid "Publish event"
+msgstr "發佈活動"
+
+#: src/components/post-card-hooks.ts
+msgid "Publish now"
+msgstr "立即發佈"
+
+#. Notification channel
+#: src/app/settings/notifications.tsx
+msgid "Push"
+msgstr "推播"
+
+#: src/app/settings/notifications.tsx
+msgid "Push notifications are turned off in system settings, so the Push switches below won't take effect for now."
+msgstr "系統設定已關閉推播通知，下方的「推播」開關暫時不會生效。"
+
+#: src/app/settings/notifications.tsx
+msgid "Push on this device"
+msgstr "這台裝置的推播"
+
+#: src/app/assistant.ios.tsx
+#: src/app/assistant.tsx
+msgid "Question"
+msgstr "問題"
+
+#: src/components/course-activities.tsx
+msgid "Quiz"
+msgstr "測驗"
+
+#: src/components/format-bar.ios.tsx
+#: src/components/format-bar.tsx
+#: src/components/rich-editor.ts
+msgid "Quote"
+msgstr "引用"
+
+#: src/app/(tabs)/(home)/leaderboard.tsx
+msgid "Ranking"
+msgstr "排名"
+
+#: src/components/chat.ios.tsx
+msgid "React"
+msgstr "回應"
+
+#: src/components/reactions.tsx
+msgctxt "verb"
+msgid "React"
+msgstr "回應"
+
+#: src/components/chat.tsx
+msgid "React with {e}"
+msgstr "以 {e} 回應"
+
+#: src/components/reactions.ios.tsx
+#: src/components/reactions.tsx
+msgid "Reactions"
+msgstr "回應"
+
+#: src/app/(tabs)/(messages)/messages.ios.tsx
+#: src/app/(tabs)/(notifications)/notifications.ios.tsx
+msgctxt "mark as read swipe action"
+msgid "Read"
+msgstr "已讀"
+
+#: src/components/post-card.ios.tsx
+#: src/components/post-card.tsx
+#: src/components/rich-text.tsx
+msgid "Read more"
+msgstr "展開"
+
+#: src/app/admin/moderation.tsx
+msgid "Reapplying"
+msgstr "重新申請"
+
+#: src/components/post-card-hooks.ts
+msgid "Reason: {note}"
+msgstr "原因：{note}"
+
+#: src/app/settings/messages.tsx
+msgid "Receive direct messages"
+msgstr "接收私訊"
+
+#: src/lib/home-feed.ts
+msgid "Recent activity"
+msgstr "最新動態"
+
+#: src/app/(tabs)/(search)/search.tsx
+msgid "Recent searches"
+msgstr "最近搜尋"
+
+#: src/app/runs/[runId].tsx
+msgid "Reflections"
+msgstr "心得"
+
+#: src/app/runs/[runId].tsx
+msgid "Refund policy: {refund}"
+msgstr "退款政策：{refund}"
+
+#: src/app/admin/moderation.tsx
+msgid "Reject"
+msgstr "拒絕"
+
+#. placeholder {0}: rejecting.name
+#: src/app/admin/moderation.tsx
+msgid "Reject {0}"
+msgstr "拒絕 {0}"
+
+#: src/app/admin/moderation.tsx
+msgid "Reject…"
+msgstr "拒絕…"
+
+#: src/app/admin/moderation.tsx
+msgid "Rejected"
+msgstr "已拒絕"
+
+#: src/app/admin/moderation.tsx
+msgid "Rejected. The author will see your note."
+msgstr "已拒絕，作者會看到你的說明。"
+
+#: src/components/live-room.tsx
+msgid "Rejoin"
+msgstr "重新加入"
+
+#. Tag on a search result found by meaning, not by its words
+#: src/components/search.tsx
+msgid "Related"
+msgstr "相關"
+
+#: src/components/live-roster.tsx
+msgctxt "live room"
+msgid "Remove"
+msgstr "移出"
+
+#. placeholder {0}: p.displayName
+#: src/app/messages/new.ios.tsx
+#: src/app/messages/new.tsx
+msgid "Remove {0}"
+msgstr "移除 {0}"
+
+#: src/components/live-roster.tsx
+msgid "Remove {name}?"
+msgstr "要移出 {name} 嗎？"
+
+#: src/app/settings/profile.tsx
+msgid "Remove avatar"
+msgstr "移除大頭貼"
+
+#: src/app/events/[eventId].tsx
+msgid "Remove from saved"
+msgstr "取消收藏"
+
+#: src/components/live-roster.tsx
+msgid "Remove from stage"
+msgstr "請下台"
+
+#: src/components/live-roster.tsx
+msgid "Remove from the live room?"
+msgstr "要移出直播間嗎？"
+
+#: src/components/poll-editor.ios.tsx
+#: src/components/poll-editor.tsx
+msgid "Remove option {number}"
+msgstr "移除選項 {number}"
+
+#: src/components/chat.ios.tsx
+#: src/components/chat.tsx
+#: src/components/comment-pictures.tsx
+#: src/components/course-activities.tsx
+msgid "Remove picture"
+msgstr "移除圖片"
+
+#: src/components/poll-editor.ios.tsx
+#: src/components/poll-editor.tsx
+msgid "Remove poll"
+msgstr "移除投票"
+
+#: src/components/live-roster.tsx
+msgid "Removed"
+msgstr "已移出"
+
+#: src/app/settings/subscriptions.tsx
+msgid "Renews on {date}"
+msgstr "將於 {date} 續訂"
+
+#: src/components/post-card-hooks.ts
+msgid "Reopen comments"
+msgstr "重新開放留言"
+
+#: src/components/comments.ios.tsx
+#: src/components/comments.tsx
+msgid "Replied"
+msgstr "已回覆"
+
+#: src/lib/chat-screens.ts
+msgid "Replies in the thread will stay."
+msgstr "討論串裡的回覆會保留。"
+
+#: src/app/(tabs)/(notifications)/notifications.ios.tsx
+#: src/app/(tabs)/(notifications)/notifications.tsx
+msgid "Replies, @mentions and approval results will show up here."
+msgstr "回覆、@提及和審核結果會顯示在這裡。"
+
+#: src/app/settings/notifications.tsx
+msgid "Replies, direct messages and mentions are pushed to this device"
+msgstr "回覆、私訊和提及會推播到這台裝置"
+
+#: src/components/comments.ios.tsx
+#: src/components/comments.tsx
+msgctxt "verb"
+msgid "Reply"
+msgstr "回覆"
+
+#: src/components/comments.ios.tsx
+#: src/components/comments.tsx
+msgid "Reply \"Thanks for the welcome!\""
+msgstr "回覆「謝謝歡迎！」"
+
+#: src/app/messages/[roomId].tsx
+#: src/components/chat.ios.tsx
+#: src/components/chat.tsx
+msgid "Reply in thread"
+msgstr "在討論串中回覆"
+
+#: src/components/comments.ios.tsx
+#: src/components/comments.tsx
+msgid "Reply to {name}"
+msgstr "回覆 {name}"
+
+#: src/components/chat.ios.tsx
+#: src/components/chat.tsx
+msgid "Report"
+msgstr "檢舉"
+
+#: src/components/comment-hooks.ts
+msgid "Report comment"
+msgstr "檢舉留言"
+
+#: src/app/members/[actorId].tsx
+msgid "Report member"
+msgstr "檢舉成員"
+
+#: src/components/post-card-hooks.ts
+msgid "Report post"
+msgstr "檢舉貼文"
+
+#: src/app/report.tsx
+msgid "Report: {label}"
+msgstr "檢舉：{label}"
+
+#: src/app/report.tsx
+msgid "Reported"
+msgstr "已檢舉"
+
+#: src/app/report.tsx
+msgid "Reports go to the admins and moderators."
+msgstr "檢舉會交由管理員和版主處理。"
+
+#: src/app/pending.tsx
+msgid "Request not approved"
+msgstr "申請未通過"
+
+#: src/app/spaces/[spaceId].tsx
+msgid "Request pending"
+msgstr "申請審核中"
+
+#: src/app/spaces/[spaceId].tsx
+msgid "Request sent"
+msgstr "申請已送出"
+
+#: src/app/(tabs)/(home)/spaces.tsx
+#: src/app/about.tsx
+msgid "Request to join"
+msgstr "申請加入"
+
+#: src/app/admin/moderation.tsx
+msgid "Requested to join {space}"
+msgstr "申請加入 {space}"
+
+#: src/app/admin/moderation.tsx
+msgid "Requested to join the community · {time}"
+msgstr "申請加入社群 · {time}"
+
+#: src/components/course-activities.tsx
+msgid "Resubmit"
+msgstr "重新提交"
+
+#: src/app/me.tsx
+msgid "Review queue"
+msgstr "審核佇列"
+
+#: src/components/course-activities.tsx
+msgid "Reviewed"
+msgstr "已批改"
+
+#: src/app/events/[eventId].tsx
+#: src/components/events.tsx
+msgid "RSVP"
+msgstr "報名"
+
+#: src/app/events/[eventId].tsx
+#: src/app/picture.tsx
+#: src/app/settings/profile.tsx
+#: src/components/chat-edit.tsx
+#: src/components/comments.ios.tsx
+#: src/components/comments.tsx
+#: src/components/post-card-editor.tsx
+msgid "Save"
+msgstr "收藏"
+
+#: src/app/lessons/[lessonId].tsx
+#: src/components/chat.ios.tsx
+#: src/components/chat.tsx
+#: src/components/comment-hooks.ts
+#: src/components/post-card-hooks.ts
+#: src/components/post-card.tsx
+msgctxt "bookmark"
+msgid "Save"
+msgstr "收藏"
+
+#: src/app/events/new.tsx
+msgid "Save as draft"
+msgstr "儲存為草稿"
+
+#: src/app/me.tsx
+#: src/app/saved.tsx
+#: src/components/chat.ios.tsx
+#: src/components/community-hub.tsx
+#: src/components/home-feed.ios.tsx
+#: src/components/home-feed.tsx
+#: src/lib/open-file.ts
+msgid "Saved"
+msgstr "收藏"
+
+#: src/app/settings/profile.tsx
+#: src/components/course-activities.tsx
+msgid "Saving…"
+msgstr "儲存中…"
+
+#: src/app/welcome.tsx
+msgid "Say hello"
+msgstr "打聲招呼"
+
+#: src/app/welcome.tsx
+msgid "Say something in {space}"
+msgstr "在{space}說點什麼"
+
+#: src/app/runs/[runId].tsx
+msgid "Schedule"
+msgstr "排程"
+
+#: src/components/post-card-hooks.ts
+msgid "Scheduled · {when}"
+msgstr "已排程 · {when}"
+
+#: src/app/events/[eventId].tsx
+msgid "Scheduled to publish."
+msgstr "已排程發佈。"
+
+#: src/components/course-activities.tsx
+msgid "Score: {score}. {missing} more to pass."
+msgstr "得分 {score}，還差 {missing} 分及格。"
+
+#: src/components/course-activities.tsx
+msgid "Score: {score}. You passed!"
+msgstr "得分 {score}，你通過了！"
+
+#: src/app/(tabs)/(search)/_layout.tsx
+#: src/app/(tabs)/(search)/search.tsx
+#: src/components/app-tabs.android.tsx
+#: src/components/app-tabs.tsx
+#: src/components/app-tabs.web.tsx
+#: src/components/material-search-bar.tsx
+msgid "Search"
+msgstr "搜尋"
+
+#: src/app/settings/timezone.tsx
+msgid "Search by city or UTC offset"
+msgstr "搜尋城市或 UTC 時差"
+
+#: src/app/messages/new.ios.tsx
+#: src/app/messages/new.tsx
+msgid "Search by name or username"
+msgstr "搜尋名稱或使用者名稱"
+
+#: src/app/(tabs)/(messages)/messages.ios.tsx
+msgid "Search conversations"
+msgstr "搜尋對話"
+
+#: src/app/(tabs)/(home)/members.tsx
+#: src/app/messages/new.tsx
+msgid "Search members"
+msgstr "搜尋成員"
+
+#: src/components/material-search-bar.tsx
+msgid "Search posts, messages, members, spaces…"
+msgstr "搜尋貼文、訊息、成員、空間…"
+
+#: src/app/spaces/[spaceId].tsx
+msgid "Secret space"
+msgstr "秘密空間"
+
+#: src/app/(tabs)/(search)/search.tsx
+msgid "See all"
+msgstr "查看全部"
+
+#: src/app/courses/[courseId].tsx
+msgid "See all courses"
+msgstr "查看所有課程"
+
+#: src/app/spaces/[spaceId].tsx
+msgid "See how to level up"
+msgstr "看看如何升級"
+
+#: src/app/events/[eventId].tsx
+msgid "See other events"
+msgstr "查看其他活動"
+
+#: src/components/comments.ios.tsx
+#: src/components/post-card-hooks.ts
+#: src/components/reactions.ios.tsx
+#: src/components/reactions.tsx
+msgid "See reactions"
+msgstr "查看回應"
+
+#: src/components/poll.ios.tsx
+#: src/components/poll.tsx
+msgid "See voters"
+msgstr "查看投票者"
+
+#: src/components/live-room.tsx
+msgid "See who's here"
+msgstr "看看誰在這裡"
+
+#: src/app/assistant.tsx
+#: src/app/spaces/[spaceId].tsx
+#: src/components/chat.tsx
+#: src/components/keyboard-bar.tsx
+msgid "Send"
+msgstr "傳送"
+
+#: src/app/(tabs)/(home)/members.tsx
+#: src/app/messages/[roomId].tsx
+#: src/components/chat.ios.tsx
+#: src/components/chat.tsx
+msgid "Send a message"
+msgstr "傳送訊息"
+
+#: src/app/messages/[roomId].tsx
+#: src/app/spaces/[spaceId].tsx
+msgid "Send messages"
+msgstr "傳送訊息"
+
+#: src/app/(tabs)/(messages)/messages.ios.tsx
+#: src/app/(tabs)/(messages)/messages.tsx
+msgid "Send someone a direct message from their member page, or join a chat space."
+msgstr "從成員頁面私訊對方，或加入聊天空間。"
+
+#: src/components/chat-outbox.tsx
+#: src/components/comment-outbox.tsx
+msgid "Sending"
+msgstr "傳送中"
+
+#: src/app/me.tsx
+msgid "Settings"
+msgstr "設定"
+
+#: src/app/events/[eventId].tsx
+#: src/app/picture.tsx
+#: src/app/spaces/[spaceId].tsx
+msgid "Share"
+msgstr "分享"
+
+#: src/components/post-card-hooks.ts
+msgid "Share link"
+msgstr "分享連結"
+
+#: src/components/home-feed.ios.tsx
+#: src/components/home-feed.tsx
+msgid "Share with friends"
+msgstr "分享給朋友"
+
+#: src/app/(tabs)/(notifications)/notifications.ios.tsx
+msgid "Show"
+msgstr "顯示"
+
+#: src/app/settings/profile.tsx
+msgid "Show me in the member directory"
+msgstr "在成員名錄中顯示我"
+
+#: src/app/(tabs)/(home)/members.tsx
+msgid "Show members"
+msgstr "顯示成員"
+
+#: src/components/rich-text.tsx
+msgid "Show more"
+msgstr "顯示更多"
+
+#: src/components/event-calendar.tsx
+msgid "Shown in your time zone ({tz})"
+msgstr "以你的時區（{tz}）顯示"
+
+#: src/app/login.tsx
+msgid "Sign in"
+msgstr "登入"
+
+#: src/app/login.tsx
+msgid "Sign in with a password"
+msgstr "使用密碼登入"
+
+#: src/app/login.tsx
+msgid "Sign in with an email code"
+msgstr "使用電子郵件驗證碼登入"
+
+#: src/app/(tabs)/_layout.tsx
+#: src/app/me.tsx
+#: src/app/pending.tsx
+msgid "Sign out"
+msgstr "登出"
+
+#: src/app/me.tsx
+msgid "Sign out?"
+msgstr "要登出嗎？"
+
+#: src/app/login.tsx
+msgid "Sign up"
+msgstr "註冊"
+
+#: src/app/settings/profile.tsx
+msgid "Some required fields are still empty: {missingList}"
+msgstr "還有必填欄位沒填：{missingList}"
+
+#: src/app/(tabs)/(notifications)/notifications.ios.tsx
+#: src/app/(tabs)/(notifications)/notifications.tsx
+#: src/app/messages/[roomId].tsx
+#: src/components/home-next.tsx
+msgid "Someone"
+msgstr "有人"
+
+#: src/app/login.tsx
+msgid "Something went wrong. Please try again."
+msgstr "發生錯誤，請再試一次。"
+
+#: src/components/ui.tsx
+msgid "Something went wrong. Try again later."
+msgstr "發生問題，請稍後再試。"
+
+#: src/app/spaces/[spaceId].tsx
+msgid "Sort"
+msgstr "排序"
+
+#: src/components/home-feed.ios.tsx
+#: src/components/home-feed.tsx
+msgid "Sort feed"
+msgstr "動態排序"
+
+#: src/app/events/new.tsx
+#: src/app/spaces/[spaceId].tsx
+msgid "Space"
+msgstr "空間"
+
+#: src/app/spaces/[spaceId].tsx
+msgid "Space not found"
+msgstr "找不到這個空間"
+
+#. Moderation tab
+#: src/app/admin/moderation.tsx
+msgid "Space requests"
+msgstr "空間申請"
+
+#: src/components/hub-header.tsx
+#: src/components/search.tsx
+msgid "Spaces"
+msgstr "空間"
+
+#: src/app/(tabs)/(home)/spaces.tsx
+msgid "Spaces appear here once an admin creates them."
+msgstr "管理員建立空間後會顯示在這裡。"
+
+#: src/components/live-entry.tsx
+msgctxt "live"
+msgid "Start"
+msgstr "開始"
+
+#: src/app/courses/[courseId].tsx
+msgid "Start learning"
+msgstr "開始學習"
+
+#: src/components/event-start.tsx
+msgid "Start time"
+msgstr "開始時間"
+
+#: src/components/event-start.ios.tsx
+msgctxt "event"
+msgid "Starts"
+msgstr "開始"
+
+#: src/lib/live-guard.ts
+msgid "Stay in the live room"
+msgstr "留在直播間"
+
+#: src/components/first-steps.tsx
+msgid "Still missing: {fields}"
+msgstr "還缺少：{fields}"
+
+#: src/components/format-bar.ios.tsx
+#: src/components/format-bar.tsx
+msgid "Strikethrough"
+msgstr "刪除線"
+
+#: src/components/format-bar.ios.tsx
+#: src/components/format-bar.tsx
+msgid "Subheading"
+msgstr "小標題"
+
+#: src/app/report.tsx
+#: src/app/runs/[runId].tsx
+#: src/components/course-activities.tsx
+msgid "Submit"
+msgstr "送出"
+
+#: src/components/course-activities.tsx
+msgid "Submit answers"
+msgstr "送出答案"
+
+#: src/components/course-activities.tsx
+msgid "Submit answers ({unanswered} unanswered)"
+msgstr "送出答案（{unanswered} 題未答）"
+
+#: src/components/course-activities.tsx
+msgid "Submit assignment"
+msgstr "繳交作業"
+
+#: src/app/pending.tsx
+msgid "Submit request"
+msgstr "送出申請"
+
+#: src/components/course-activities.tsx
+msgid "Submitted"
+msgstr "已送出"
+
+#: src/app/runs/[runId].tsx
+msgid "Submitted. You can still edit it."
+msgstr "已送出，仍可編輯。"
+
+#: src/app/runs/[runId].tsx
+msgid "Subscribe to calendar"
+msgstr "訂閱行事曆"
+
+#: src/app/settings/subscriptions.tsx
+msgid "Subscription"
+msgstr "訂閱"
+
+#: src/app/me.tsx
+#: src/app/settings/delete-account.tsx
+#: src/app/settings/subscriptions.tsx
+msgid "Subscriptions"
+msgstr "訂閱"
+
+#: src/app/pending.tsx
+#: src/components/hub-header.tsx
+msgid "Switch community"
+msgstr "切換社群"
+
+#: src/app/communities.tsx
+msgid "Switching…"
+msgstr "切換中…"
+
+#: src/app/settings/notifications.tsx
+msgid "System notifications still arrive in the app and by email"
+msgstr "系統通知仍會在 App 內和以電子郵件送達"
+
+#: src/app/(tabs)/(home)/leaderboard.tsx
+msgid "Take the course \"{name}\""
+msgstr "修讀課程「{name}」"
+
+#: src/app/saved.tsx
+msgid "Tap save at the top right of a lesson page, and it will be here."
+msgstr "在單元頁面右上角點「收藏」，就會出現在這裡。"
+
+#: src/app/saved.tsx
+msgid "Tap save at the top right of an event page, and it will be here."
+msgstr "在活動頁面右上角點「收藏」，就會出現在這裡。"
+
+#: src/app/saved.tsx
+msgid "Tap save under a post, or choose \"Save\" in its \"More\" menu, and it will be here."
+msgstr "點貼文下方的「收藏」，或在「更多」選單中選「收藏」，就會出現在這裡。"
+
+#: src/components/lesson-video.tsx
+msgid "Tap to try again"
+msgstr "點按再試一次"
+
+#: src/app/events/new.tsx
+msgctxt "event place"
+msgid "TBD"
+msgstr "待定"
+
+#: src/components/home-feed.ios.tsx
+#: src/components/home-feed.tsx
+msgid "Tell me when someone replies"
+msgstr "有人回覆時通知我"
+
+#: src/app/me.tsx
+msgid "Terms of Service"
+msgstr "服務條款"
+
+#: src/components/comments.ios.tsx
+#: src/components/comments.tsx
+msgid "Thanks"
+msgstr "謝謝"
+
+#: src/components/comment-hooks.ts
+msgid "Thanks for the welcome!"
+msgstr "謝謝歡迎！"
+
+#: src/components/rich-editor.ts
+msgid "That link address isn't valid"
+msgstr "連結網址無效"
+
+#: src/app/rules.tsx
+msgid "The admins haven't written any community rules yet."
+msgstr "管理員還沒有撰寫社群規則。"
+
+#: src/app/(tabs)/(search)/search.tsx
+#: src/app/assistant.ios.tsx
+#: src/app/assistant.tsx
+msgid "The AI assistant is looking…"
+msgstr "知了正在查找…"
+
+#: src/app/admin/moderation.tsx
+msgid "The author will see your note."
+msgstr "作者會看到你的說明。"
+
+#: src/components/live-room.tsx
+msgid "The host hasn't started yet. This page updates automatically when they do."
+msgstr "主持人還沒開始，開始後這個頁面會自動更新。"
+
+#: src/components/live-room.tsx
+msgid "The host removed you from the live room. You can come back once the host allows it."
+msgstr "主持人已將你移出直播間，主持人允許後你才能再回來。"
+
+#: src/components/live-stage.tsx
+msgid "The host stepped away. The video comes back automatically when they return."
+msgstr "主持人暫時離開了，回來後畫面會自動恢復。"
+
+#: src/components/rich-editor.ts
+msgid "The image was uploaded but can't be shown. Try again."
+msgstr "圖片已上傳，但無法顯示，請再試一次。"
+
+#: src/app/runs/[runId].tsx
+msgid "The instructor will let you know once they've read your answers."
+msgstr "講師看過你的答案後會通知你。"
+
+#: src/components/rsvp-hooks.ts
+msgid "The last spot was just taken. You're on the waitlist."
+msgstr "最後一個名額剛剛被占了。你已進入候補名單。"
+
+#: src/app/+not-found.tsx
+msgid "The link may have expired, or the content was deleted."
+msgstr "連結可能已失效，或內容已被刪除。"
+
+#: src/components/live-room.tsx
+msgid "The live session has ended. It wasn't recorded."
+msgstr "直播已結束，這次沒有錄影。"
+
+#: src/app/messages/[roomId].tsx
+msgid "The message may have been deleted."
+msgstr "訊息可能已被刪除。"
+
+#: src/app/assistant.ios.tsx
+#: src/app/assistant.tsx
+msgid "The person in charge is replying to you"
+msgstr "負責人正在回覆你"
+
+#: src/app/assistant.ios.tsx
+#: src/app/assistant.tsx
+msgid "The person in charge will reply to you here. The AI assistant is paused for now."
+msgstr "負責人會在這裡回覆你，知了暫停回答。"
+
+#: src/components/lesson-video.tsx
+msgid "The playback link expired. Tap to refresh."
+msgstr "播放連結已過期，點一下重新整理。"
+
+#: src/app/events/new.tsx
+msgid "The start time has already passed"
+msgstr "開始時間已經過了"
+
+#: src/components/lesson-video.tsx
+msgid "The video can't play here. You can open it in your browser:"
+msgstr "影片無法在這裡播放，你可以在瀏覽器中開啟："
+
+#: src/components/post-card-hooks.ts
+msgid "They can't message you anymore and won't be notified"
+msgstr "對方無法再私訊你，也不會收到通知"
+
+#: src/app/members/[actorId].tsx
+msgid "They won't be able to message you, and they aren't notified"
+msgstr "對方將無法私訊你，也不會收到通知"
+
+#: src/app/settings/messages.tsx
+msgid "They'll be able to message you again."
+msgstr "對方將可以再次私訊你。"
+
+#: src/app/admin/moderation.tsx
+msgid "They'll get a notification with your note."
+msgstr "對方會收到附有你說明的通知。"
+
+#: src/app/(tabs)/(notifications)/notifications.ios.tsx
+#: src/app/(tabs)/(notifications)/notifications.tsx
+#: src/app/settings/delete-account.tsx
+msgid "This can't be undone."
+msgstr "此操作無法復原。"
+
+#: src/components/comment-hooks.ts
+msgid "This comment has formatting. Please edit it on the web."
+msgstr "這則留言含有格式，請到網頁版編輯。"
+
+#: src/app/about.tsx
+msgid "This community can only be joined with an invite link. Ask an admin for one. Members can sign in directly."
+msgstr "這個社群只能透過邀請連結加入，請向管理員索取。成員可以直接登入。"
+
+#: src/app/login.tsx
+msgid "This community doesn't exist"
+msgstr "這個社群不存在"
+
+#: src/app/settings/messages.tsx
+msgid "This community has turned off direct messages between members."
+msgstr "這個社群已關閉成員之間的私訊。"
+
+#: src/app/assistant.ios.tsx
+#: src/app/assistant.tsx
+msgid "This community hasn't set up its AI assistant yet."
+msgstr "這個社群還沒有設定知了。"
+
+#: src/app/pending.tsx
+msgid "This community needs admin approval."
+msgstr "這個社群需要管理員審核。"
+
+#: src/app/pending.tsx
+msgid "This community needs admin approval. Please answer a few questions first."
+msgstr "這個社群需要管理員審核。請先回答幾個問題。"
+
+#: src/app/pending.tsx
+msgid "This community no longer accepts applications from you."
+msgstr "這個社群不再接受你的申請。"
+
+#: src/app/pending.tsx
+msgid "This community only accepts invited members. Ask an admin for an invite link."
+msgstr "這個社群只接受受邀成員，請向管理員索取邀請連結。"
+
+#: src/app/lessons/[lessonId].tsx
+msgid "This course requires watching {required} of the video before you can complete the lesson."
+msgstr "這門課程要求看完影片的 {required} 才能完成這個單元。"
+
+#: src/app/events/[eventId].tsx
+msgid "This event doesn't exist or was canceled"
+msgstr "這個活動不存在或已取消"
+
+#: src/components/rsvp-hooks.ts
+msgid "This event has a limited number of places."
+msgstr "本場活動名額有限。"
+
+#: src/app/spaces/[spaceId].tsx
+msgid "This is an announcement space. Only admins and moderators post here, but you can comment on posts."
+msgstr "這是公告空間，只有管理員和版主能發文，但你可以在貼文下留言。"
+
+#: src/components/ui.tsx
+msgid "This is taking too long. Check your connection."
+msgstr "載入時間過長。請檢查網路連線。"
+
+#: src/app/+not-found.tsx
+msgid "This page doesn't exist"
+msgstr "這個頁面不存在"
+
+#: src/components/ui.tsx
+msgid "This page isn't saved on your phone yet."
+msgstr "這個頁面還沒有儲存到你的手機上。"
+
+#: src/components/post-card-hooks.ts
+msgid "This post didn't pass review. Only you and admins can see it."
+msgstr "這篇貼文未通過審核，只有你和管理員看得到。"
+
+#: src/app/posts/[postId].tsx
+msgid "This post is in a private space"
+msgstr "這篇貼文在私密空間裡"
+
+#: src/app/spaces/[spaceId].tsx
+msgid "This space doesn't take requests. Ask {admins} to add you."
+msgstr "這個空間不接受申請。請聯絡 {admins} 把你加入。"
+
+#: src/app/spaces/[spaceId].tsx
+msgid "This space is part of {groups}. It can be activated on the web."
+msgstr "這個空間屬於{groups}，可在網頁版開通。"
+
+#: src/components/course-activities.tsx
+msgid "This submission has formatting or attachments. Please edit it on the web."
+msgstr "這份作業含有格式或附件，請到網頁版編輯。"
+
+#: src/app/messages/[roomId].tsx
+msgid "Thread"
+msgstr "討論串"
+
+#: src/app/messages/threads.tsx
+msgid "Thread filter"
+msgstr "討論串篩選"
+
+#: src/app/messages/[roomId].tsx
+msgid "Thread not found"
+msgstr "找不到這個討論串"
+
+#: src/app/(tabs)/(messages)/messages.ios.tsx
+#: src/app/(tabs)/(messages)/messages.tsx
+#: src/app/messages/threads.tsx
+#: src/components/chat-threads.tsx
+msgid "Threads"
+msgstr "討論串"
+
+#: src/app/messages/threads.tsx
+msgid "Threads with new replies show up here."
+msgstr "有新回覆的討論串會顯示在這裡。"
+
+#: src/components/chat-threads.tsx
+msgid "Threads, {unread} with new replies"
+msgstr "討論串，{unread} 個有新回覆"
+
+#: src/app/events/new.tsx
+msgid "Time"
+msgstr "時間"
+
+#: src/app/admin/community.tsx
+#: src/app/settings/profile.tsx
+msgid "Time zone"
+msgstr "時區"
+
+#: src/app/settings/profile.tsx
+msgid "Time zone and language"
+msgstr "時區與語言"
+
+#: src/app/events/[eventId].tsx
+msgid "Time, capacity, repeats and reminders"
+msgstr "時間、名額、重複和提醒"
+
+#: src/components/compose-screen.ios.tsx
+#: src/components/compose-screen.tsx
+#: src/components/post-card-editor.tsx
+msgid "Title"
+msgstr "標題"
+
+#: src/components/compose-screen.ios.tsx
+#: src/components/compose-screen.tsx
+msgid "Title (optional)"
+msgstr "標題（選填）"
+
+#. Moderation tab: held posts and comments
+#: src/app/admin/moderation.tsx
+msgid "To review"
+msgstr "待審核"
+
+#: src/components/event-calendar.tsx
+msgid "Today"
+msgstr "今天"
+
+#: src/components/event-start.tsx
+msgid "Today, {date}"
+msgstr "今天，{date}"
+
+#: src/components/event-start.tsx
+msgid "Tomorrow, {date}"
+msgstr "明天，{date}"
+
+#: src/components/members.tsx
+msgid "Top level reached"
+msgstr "已達最高等級"
+
+#: src/components/compose-screen.ios.tsx
+#: src/components/compose-screen.tsx
+msgid "Topics (required), up to 5"
+msgstr "主題（必填），最多 5 個"
+
+#: src/components/compose-screen.ios.tsx
+#: src/components/compose-screen.tsx
+msgid "Topics, up to 5"
+msgstr "主題，最多 5 個"
+
+#: src/app/settings/subscriptions.tsx
+msgctxt "subscription status"
+msgid "Trial"
+msgstr "試用中"
+
+#: src/app/(tabs)/(home)/members.tsx
+#: src/app/messages/new.ios.tsx
+#: src/app/messages/new.tsx
+msgid "Try a different search."
+msgstr "換個關鍵字試試。"
+
+#: src/components/compose-screen.ios.tsx
+#: src/components/compose-screen.tsx
+#: src/components/course-activities.tsx
+#: src/components/home-feed.ios.tsx
+#: src/components/live-room.tsx
+#: src/components/ui.tsx
+msgid "Try again"
+msgstr "再試一次"
+
+#: src/app/assistant.ios.tsx
+#: src/app/assistant.tsx
+msgid "Try asking"
+msgstr "可以這樣問"
+
+#: src/app/(tabs)/(search)/search.tsx
+msgid "Try different keywords, or ask AI directly."
+msgstr "換個關鍵字，或直接問知了。"
+
+#: src/app/(tabs)/(messages)/messages.ios.tsx
+msgid "Try the person's name, or words from a message."
+msgstr "試試對方的名字，或訊息裡的文字。"
+
+#: src/app/settings/notifications.tsx
+msgid "Turn all off"
+msgstr "全部關閉"
+
+#: src/app/settings/notifications.tsx
+msgid "Turn on"
+msgstr "開啟"
+
+#: src/app/settings/delete-account.tsx
+msgid "Type your sign-in email to confirm"
+msgstr "輸入你的登入電子郵件以確認"
+
+#: src/components/comments.ios.tsx
+msgid "Unaccept answer"
+msgstr "取消採納"
+
+#: src/app/members/[actorId].tsx
+#: src/app/settings/messages.tsx
+msgid "Unblock"
+msgstr "解除封鎖"
+
+#: src/app/settings/messages.tsx
+msgid "Unblock {name}?"
+msgstr "要解除封鎖 {name} 嗎？"
+
+#: src/app/members/[actorId].tsx
+msgid "Unblocked {name}"
+msgstr "已解除封鎖 {name}"
+
+#: src/components/ui.tsx
+msgid "Unclaimed"
+msgstr "未認領"
+
+#: src/components/ui.tsx
+msgid "Undo"
+msgstr "復原"
+
+#: src/components/poll.ios.tsx
+#: src/components/poll.tsx
+msgid "Undo vote ({seconds}s)"
+msgstr "取消投票（{seconds} 秒）"
+
+#: src/components/post-card-hooks.ts
+msgid "Unfollow"
+msgstr "取消追蹤"
+
+#: src/app/messages/[roomId].tsx
+msgid "Unfollow thread"
+msgstr "取消追蹤討論串"
+
+#: src/app/messages/[roomId].tsx
+msgid "Unfollowed the thread"
+msgstr "已取消追蹤討論串"
+
+#: src/components/post-action-row.tsx
+msgid "Unlike"
+msgstr "收回讚"
+
+#: src/app/(tabs)/(messages)/messages.ios.tsx
+#: src/app/(tabs)/(messages)/messages.tsx
+#: src/components/live-stage.tsx
+msgid "Unmute"
+msgstr "取消靜音"
+
+#: src/app/settings/subscriptions.tsx
+msgctxt "subscription status"
+msgid "Unpaid"
+msgstr "未付款"
+
+#: src/components/chat.ios.tsx
+#: src/components/chat.tsx
+#: src/components/post-card-hooks.ts
+msgid "Unpin"
+msgstr "取消置頂"
+
+#: src/app/(tabs)/(notifications)/notifications.tsx
+#: src/lib/chat-screens.ts
+msgid "Unread"
+msgstr "未讀"
+
+#: src/components/chat-threads.tsx
+msgctxt "filter"
+msgid "Unread"
+msgstr "未讀"
+
+#: src/app/(tabs)/(messages)/messages.ios.tsx
+msgctxt "mark as unread swipe action"
+msgid "Unread"
+msgstr "未讀"
+
+#: src/app/(tabs)/(notifications)/notifications.ios.tsx
+msgid "Unread, {name} {label}, {time}"
+msgstr "未讀，{name} {label}，{time}"
+
+#: src/app/lessons/[lessonId].tsx
+#: src/app/saved.tsx
+#: src/components/chat.ios.tsx
+#: src/components/chat.tsx
+#: src/components/comment-hooks.ts
+#: src/components/post-card-hooks.ts
+#: src/components/post-card.tsx
+msgid "Unsave"
+msgstr "取消收藏"
+
+#: src/components/live-room.tsx
+msgid "Unstable connection. Reconnecting…"
+msgstr "連線不穩定，正在重新連線…"
+
+#: src/app/settings/notifications.tsx
+msgid "Unsubscribe from all email"
+msgstr "取消訂閱所有電子郵件"
+
+#: src/app/(tabs)/(search)/search.tsx
+#: src/components/events.tsx
+msgid "Upcoming"
+msgstr "即將開始"
+
+#: src/app/rules.tsx
+msgid "Updated {date}"
+msgstr "更新於 {date}"
+
+#: src/app/settings/profile.tsx
+#: src/components/course-activities.tsx
+msgid "Uploading…"
+msgstr "上傳中…"
+
+#: src/app/login.tsx
+msgid "Use a password"
+msgstr "使用密碼"
+
+#: src/app/settings/profile.tsx
+msgid "Use my current location's coordinates"
+msgstr "使用目前位置的座標"
+
+#: src/lib/theme.ts
+msgid "Use system setting"
+msgstr "跟隨系統設定"
+
+#: src/app/settings/language.tsx
+msgid "Used in the app, on the web and in emails sent to you."
+msgstr "用於 App、網頁和寄給你的電子郵件。"
+
+#: src/app/login.tsx
+msgid "Verification code"
+msgstr "驗證碼"
+
+#: src/components/actor.tsx
+#: src/components/post-card-hooks.ts
+#: src/components/post-card.ios.tsx
+#: src/components/post-card.tsx
+msgid "via {agent}"
+msgstr "透過 {agent}"
+
+#: src/components/chat.ios.tsx
+#: src/components/chat.tsx
+#: src/components/comments.ios.tsx
+#: src/components/comments.tsx
+msgid "via {viaAgent}"
+msgstr "透過 {viaAgent}"
+
+#: src/app/videos/[videoId].tsx
+#: src/components/rich-editor.ts
+msgid "Video"
+msgstr "影片"
+
+#: src/app/messages/[roomId].tsx
+msgid "View {otherName}'s profile"
+msgstr "查看 {otherName} 的個人檔案"
+
+#: src/app/lessons/[lessonId].tsx
+msgid "View certificate"
+msgstr "查看證書"
+
+#: src/app/report.tsx
+msgid "View community rules"
+msgstr "查看社群規則"
+
+#: src/app/spaces/[spaceId].tsx
+msgid "View content"
+msgstr "查看內容"
+
+#: src/app/posts/[postId].tsx
+#: src/components/home-feed.ios.tsx
+#: src/components/home-feed.tsx
+#: src/components/post-card.ios.tsx
+msgid "View post"
+msgstr "查看貼文"
+
+#: src/app/(tabs)/(messages)/messages.ios.tsx
+msgid "View profile"
+msgstr "查看個人檔案"
+
+#: src/app/(tabs)/(messages)/messages.ios.tsx
+#: src/app/messages/[roomId].tsx
+msgid "View space"
+msgstr "查看空間"
+
+#: src/components/live-roster.tsx
+#: src/components/live-stage.tsx
+msgid "Viewer"
+msgstr "觀眾"
+
+#: src/app/members/[actorId].tsx
+#: src/app/settings/profile.tsx
+msgid "Visible to admins only"
+msgstr "僅管理員可見"
+
+#: src/components/poll.ios.tsx
+#: src/components/poll.tsx
+msgid "Voters"
+msgstr "投票者"
+
+#: src/app/pending.tsx
+msgid "Waiting for approval"
+msgstr "等待審核"
+
+#: src/app/events/[eventId].tsx
+msgid "Waiting for review."
+msgstr "等待審核中。"
+
+#: src/components/home-next.tsx
+msgid "Waiting for you"
+msgstr "等你回應"
+
+#: src/components/events.tsx
+msgctxt "my events"
+msgid "Waitlist"
+msgstr "候補中"
+
+#: src/components/events.tsx
+msgid "Waitlisted"
+msgstr "候補中"
+
+#: src/app/events/[eventId].tsx
+msgid "Want to go?"
+msgstr "要參加嗎？"
+
+#: src/app/about.tsx
+msgid "Watch intro video"
+msgstr "觀看介紹影片"
+
+#: src/app/welcome.tsx
+msgid "Watch the intro video"
+msgstr "觀看介紹影片"
+
+#: src/app/events/[eventId].tsx
+msgid "Watch the recording"
+msgstr "觀看錄影"
+
+#: src/app/runs/[runId].tsx
+msgid "Watch the replay"
+msgstr "觀看重播"
+
+#: src/app/about.tsx
+msgid "We couldn't find this community."
+msgstr "找不到這個社群。"
+
+#: src/app/login.tsx
+msgid "We sent a 6-digit code to {email}. It expires in 5 minutes."
+msgstr "我們已將 6 位數驗證碼寄到 {email}，5 分鐘內有效。"
+
+#: src/components/events.tsx
+msgid "We'll let you know when there's a new event."
+msgstr "有新活動時會通知你。"
+
+#: src/app/runs/[runId].tsx
+msgid "Week {number} · {range}"
+msgstr "第 {number} 週 · {range}"
+
+#: src/app/settings/notifications.tsx
+msgid "Weekly highlights"
+msgstr "每週精選"
+
+#: src/app/welcome.tsx
+msgid "Welcome"
+msgstr "歡迎"
+
+#: src/app/welcome.tsx
+msgid "Welcome, {name}"
+msgstr "歡迎你，{name}"
+
+#: src/app/settings/delete-account.tsx
+msgid "What is deleted"
+msgstr "會刪除的內容"
+
+#: src/app/settings/delete-account.tsx
+msgid "What stays"
+msgstr "會保留的內容"
+
+#: src/components/ui.tsx
+#: src/lib/discard.ts
+msgid "What you wrote won't be saved."
+msgstr "你寫的內容不會儲存。"
+
+#: src/app/events/new.tsx
+msgid "What you'll talk about, who it's for, what to prepare"
+msgstr "要聊什麼、適合誰、需要準備什麼"
+
+#: src/app/settings/messages.tsx
+msgid "When off, an Agent can only reply in conversations you started"
+msgstr "關閉後，Agent 只能在你先開啟的對話中回覆"
+
+#: src/app/settings/messages.tsx
+msgid "When off, direct messages are hidden, except conversations with admins and moderators"
+msgstr "關閉後會隱藏私訊，但與管理員和版主的對話除外"
+
+#: src/app/settings/profile.tsx
+msgid "When off, you won't appear in the member directory, member search or the leaderboard."
+msgstr "關閉後，你不會出現在成員名錄、成員搜尋和排行榜中。"
+
+#: src/app/spaces/[spaceId].tsx
+msgid "Why you want to join (optional)"
+msgstr "想加入的原因（選填）"
+
+#: src/app/settings/profile.tsx
+msgid "With none selected, follows the community ({communityLanguage})"
+msgstr "未選擇時跟隨社群（{communityLanguage}）"
+
+#: src/app/runs/[runId].tsx
+msgid "Withdraw application"
+msgstr "撤回申請"
+
+#: src/app/spaces/[spaceId].tsx
+msgid "Withdraw request"
+msgstr "撤回申請"
+
+#: src/app/runs/[runId].tsx
+msgid "Withdraw your application?"
+msgstr "要撤回申請嗎？"
+
+#: src/app/settings/profile.tsx
+msgid "Without coordinates you won't appear in People nearby."
+msgstr "沒有座標就不會出現在「附近的人」中。"
+
+#: src/components/comments.ios.tsx
+#: src/components/comments.tsx
+msgid "Write a comment"
+msgstr "寫留言"
+
+#: src/components/comments.ios.tsx
+#: src/components/comments.tsx
+msgid "Write a comment…"
+msgstr "寫留言…"
+
+#: src/app/spaces/[spaceId].tsx
+msgid "Write a post"
+msgstr "發文"
+
+#: src/components/comments.ios.tsx
+#: src/components/comments.tsx
+msgid "Write a reply…"
+msgstr "寫回覆…"
+
+#: src/components/compose-screen.ios.tsx
+#: src/components/compose-screen.tsx
+msgid "Write something to share with everyone…"
+msgstr "寫點什麼和大家分享…"
+
+#: src/components/course-activities.tsx
+msgid "Write submission"
+msgstr "撰寫作業"
+
+#: src/app/spaces/[spaceId].tsx
+msgid "Write the first one and get the conversation started."
+msgstr "寫下第一篇，開啟大家的討論。"
+
+#: src/components/home-feed.ios.tsx
+#: src/components/home-feed.tsx
+msgid "Write the first post"
+msgstr "發佈第一篇貼文"
+
+#: src/components/course-activities.tsx
+msgid "Write your assignment here. Drafts save automatically."
+msgstr "在這裡撰寫作業，草稿會自動儲存。"
+
+#: src/components/post-card.ios.tsx
+msgid "Writing the summary"
+msgstr "正在產生摘要"
+
+#: src/app/settings/subscriptions.tsx
+msgid "Yearly"
+msgstr "按年"
+
+#: src/app/settings/delete-account.tsx
+msgid "You are signed out on every device. Your sign-in methods, profile, devices and preferences in every community are removed. This can't be undone."
+msgstr "你會在所有裝置上登出。你的登入方式，以及在每個社群中的個人資料、裝置和偏好設定都會被刪除。此操作無法復原。"
+
+#: src/app/settings/delete-account.tsx
+msgid "You are the only admin"
+msgstr "你是唯一的管理員"
+
+#: src/app/spaces/[spaceId].tsx
+msgid "You asked to join on {asked}. You'll get a notification once {admins} has handled it."
+msgstr "你在 {asked} 申請加入，{admins} 處理後你會收到通知。"
+
+#: src/app/pending.tsx
+msgid "You can apply again after {after}."
+msgstr "你可以在 {after} 之後再次申請。"
+
+#: src/app/spaces/[spaceId].tsx
+msgid "You can ask again after {after}."
+msgstr "{after} 之後可以再次申請。"
+
+#: src/app/events/new.tsx
+msgid "You can set capacity, repeats, invitations and reminders on the web later. People who sign up get a reminder 24 hours before it starts."
+msgstr "名額、重複、邀請和提醒之後可以在網頁版設定。報名的人會在活動開始前 24 小時收到提醒。"
+
+#: src/components/course-activities.tsx
+msgid "You can try again."
+msgstr "你可以再試一次。"
+
+#: src/app/spaces/[spaceId].tsx
+msgid "You can't ask again."
+msgstr "無法再次申請。"
+
+#: src/app/events/new.tsx
+msgid "You can't create events in any events space yet."
+msgstr "你目前無法在任何活動空間建立活動。"
+
+#: src/app/runs/[runId].tsx
+msgid "You can't enroll right now"
+msgstr "目前無法報名"
+
+#: src/app/settings/messages.tsx
+msgid "You can't message members first yet: {restriction}"
+msgstr "你目前還不能主動私訊成員：{restriction}"
+
+#: src/app/messages/[roomId].tsx
+msgid "You can't send messages here right now"
+msgstr "目前無法在這裡傳送訊息"
+
+#: src/app/settings/subscriptions.tsx
+msgid "You don't have any subscriptions."
+msgstr "你目前沒有任何訂閱。"
+
+#: src/components/course-activities.tsx
+msgid "You earned the course certificate. View and share it on the web."
+msgstr "你已獲得課程證書，可以到網頁版查看和分享。"
+
+#: src/app/settings/messages.tsx
+msgid "You haven't blocked anyone. People you block can't message you, and they aren't notified."
+msgstr "你還沒有封鎖任何人。被你封鎖的人無法私訊你，也不會收到通知。"
+
+#: src/app/(tabs)/(home)/courses.tsx
+msgid "You haven't joined any courses yet"
+msgstr "你還沒有加入任何課程"
+
+#: src/components/compose-screen.ios.tsx
+#: src/components/compose-screen.tsx
+msgid "You haven't joined any space you can post in. Join one in Spaces first."
+msgstr "你還沒有加入可以發文的空間，先到「空間」加入一個吧。"
+
+#: src/app/spaces/[spaceId].tsx
+msgid "You haven't joined this space yet"
+msgstr "你還沒有加入這個空間"
+
+#: src/components/events.tsx
+msgid "You haven't signed up for any upcoming events"
+msgstr "你還沒有報名即將開始的活動"
+
+#: src/lib/live-session.ts
+msgid "You joined this live room somewhere else, so it was disconnected here"
+msgstr "你在其他地方進入了這個直播間，因此這裡已中斷連線"
+
+#: src/components/live-room.tsx
+msgid "You left the live room"
+msgstr "你已離開直播間"
+
+#: src/app/messages/[roomId].tsx
+msgid "You may have left this group chat, or you don't have permission to see it."
+msgstr "你可能已離開這個群組聊天，或沒有權限查看。"
+
+#: src/app/pending.tsx
+msgid "You no longer have access to this community"
+msgstr "你已無法存取這個社群"
+
+#: src/app/pending.tsx
+msgid "You sent your join request on {submitted}. We'll let you know once an admin has reviewed it."
+msgstr "你已在 {submitted} 送出加入申請，管理員審核後會通知你。"
+
+#: src/app/messages/[roomId].tsx
+msgid "You won't see any messages sent after you leave."
+msgstr "離開後，你將看不到之後傳送的訊息。"
+
+#: src/lib/chat-screens.ts
+msgid "You won't see new messages after you leave."
+msgstr "離開後，你將看不到新訊息。"
+
+#: src/components/rsvp-hooks.ts
+msgid "You'd lose your place in line."
+msgstr "你將失去排隊順位。"
+
+#: src/app/admin/moderation.tsx
+msgid "You'll be notified of new requests."
+msgstr "有新申請時會通知你。"
+
+#: src/app/runs/[runId].tsx
+msgid "You'll leave this cohort's discussion and events."
+msgstr "你將離開這個梯次的討論和活動。"
+
+#: src/app/spaces/[spaceId].tsx
+msgid "You're at level {myLevel}. Likes on your posts and comments help you level up. You can still read posts and comments here."
+msgstr "你目前是等級 {myLevel}。你的貼文和留言獲得按讚可以幫助你升級。你仍然可以在這裡閱讀貼文和留言。"
+
+#: src/app/events/[eventId].tsx
+msgid "You're going"
+msgstr "你已報名"
+
+#: src/app/events/[eventId].tsx
+msgid "You're invited"
+msgstr "你受到邀請"
+
+#: src/components/ui.tsx
+msgid "You're offline"
+msgstr "目前處於離線狀態"
+
+#: src/components/course-activities.tsx
+msgid "You've used all your attempts. Ask your instructor to reset them."
+msgstr "你已用完所有作答次數，請聯絡講師重設。"
+
+#: src/components/course-activities.tsx
+msgid "You've used all your attempts. Your instructor has been notified and can reset them for you."
+msgstr "你已用完所有作答次數，講師已收到通知，可以為你重設。"
+
+#: src/app/pending.tsx
+#: src/components/course-activities.tsx
+msgid "Your answer"
+msgstr "你的答案"
+
+#: src/components/post-card-editor.tsx
+msgid "Your changes will be sent for review again."
+msgstr "你的修改會重新送交審核。"
+
+#: src/components/home-feed.ios.tsx
+#: src/components/home-feed.tsx
+msgid "Your first post is live"
+msgstr "你的第一篇貼文已發佈"
+
+#: src/components/home-feed.ios.tsx
+#: src/components/home-feed.tsx
+msgid "Your first post was submitted"
+msgstr "你的第一篇貼文已送出"
+
+#: src/app/spaces/[spaceId].tsx
+msgid "Your last request wasn't approved"
+msgstr "你上次的申請未通過"
+
+#: src/components/compose-hooks.ts
+msgid "Your post is kept as a draft. {reason}"
+msgstr "貼文已保存為草稿。{reason}"
+
+#: src/app/settings/delete-account.tsx
+msgid "Your posts, comments and messages stay, shown as from a deleted member. Orders are kept as the law requires, without your email."
+msgstr "你的貼文、留言和訊息會保留，顯示為來自已刪除的成員。訂單依法律要求保留，但不含你的電子郵件。"
+
+#: src/app/(tabs)/(search)/search.tsx
+msgid "Your spaces"
+msgstr "你的空間"
+
+#: src/app/events/[eventId].tsx
+msgid "Your time · {myTime}"
+msgstr "你的時間 · {myTime}"
+
+#: src/components/poll.tsx
+msgid "Your vote"
+msgstr "你的投票"

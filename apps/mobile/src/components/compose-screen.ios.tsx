@@ -1,10 +1,10 @@
-import { Host } from "@expo/ui";
+import { Trans, useLingui } from "@lingui/react/macro";
+
 import { Picker, Text as NativeText } from "@expo/ui/swift-ui";
 import { pickerStyle, tag, tint } from "@expo/ui/swift-ui/modifiers";
 import { closeScreen } from "@/lib/close-screen";
 import { Stack } from "expo-router";
-import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
-import { levelUnlockText } from "@terminus/client";
+import { ScrollView, StyleSheet, Text, TextInput, useWindowDimensions, View } from "react-native";
 import { useColors, useSheetHeader } from "@/lib/colors";
 import { haptics } from "@/lib/haptics";
 import { useCompose } from "@/components/compose-hooks";
@@ -13,21 +13,25 @@ import { FormatBar } from "@/components/format-bar";
 import { emptyPoll, PollEditor } from "@/components/poll";
 import { RichInput } from "@/components/rich-input";
 import { FORMAT_BAR_HEIGHT } from "@/components/rich-editor";
-import { Symbol } from "@/components/symbol";
-import { Chip, Notice } from "@/components/ui";
+import { Button, Chip, Notice } from "@/components/ui";
 import { useHostColorScheme } from "@/lib/theme";
+import { InlineHost } from "@/components/inline-host";
 
 /**
- * 发帖 on iOS, a native writing page in the page sheet: 取消 and 发布 as text items in the navigation bar, the space as
+ * New post on iOS, a native writing page in the page sheet: Cancel and Post as text items in the navigation bar, the space as
  * a system pop-up menu, borderless title and rich-text body on the system background, with the formatting toolbar
  * (bold, lists, link, photo, @, poll) as the keyboard's accessory view. System colors throughout (header and body agree in every appearance).
  */
 export function ComposeScreen() {
   const c = useColors();
+  const large = useWindowDimensions().fontScale >= 1.6;
   const hostScheme = useHostColorScheme();
   const sheetHeader = useSheetHeader();
+  const { t } = useLingui();
   const f = useCompose();
   const s = f.space;
+  const requiredLevel = s?.levelLock?.requiredLevel;
+  const level = s?.levelLock?.level;
   const line = <View style={{ marginLeft: 16, height: StyleSheet.hairlineWidth, backgroundColor: c.separator }} />;
   const note = { fontSize: 13, color: c.secondaryLabel } as const;
   return (
@@ -41,61 +45,76 @@ export function ComposeScreen() {
         style={{ flex: 1, backgroundColor: c.systemBackground }}
         contentContainerStyle={{ paddingBottom: 24 }}
       >
-        {f.postable.length > 0 && (
+        <View pointerEvents={f.sending ? "none" : "auto"} style={{ opacity: f.sending ? 0.5 : 1 }}>
+        {f.choices.length > 0 && (
           <>
-            <View style={{ minHeight: 44, flexDirection: "row", alignItems: "center", gap: 12, paddingLeft: 16, paddingRight: 8 }}>
+            {/* At large text the space goes under its label rather than over it. */}
+            <View style={{ minHeight: 44, flexDirection: large ? "column" : "row", alignItems: large ? "flex-start" : "center", gap: large ? 0 : 12, paddingLeft: 16, paddingRight: 8 }}>
               <Text dynamicTypeRamp="body" style={{ fontSize: 17, color: c.secondaryLabel }}>
-                发布到
+                <Trans>Post to</Trans>
               </Text>
-              <View style={{ flex: 1, alignItems: "flex-end" }}>
-                <Host matchContents colorScheme={hostScheme}>
+              <View style={large ? { alignSelf: "stretch", alignItems: "flex-start" } : { flex: 1, alignItems: "flex-end" }}>
+                <InlineHost matchContents colorScheme={hostScheme}>
                   <Picker
-                    label="发布到"
+                    key={f.moveFailures}
+                    label={t`Post to`}
                     selection={f.chosen ?? ""}
                     onSelectionChange={(v) => {
                       haptics.selection();
-                      f.chooseSpace(v as string);
+                      void f.chooseSpace(v as string);
                     }}
-                    modifiers={[pickerStyle("menu"), tint(c.tint)]}
+                    modifiers={[pickerStyle("menu"), tint(c.label)]}
                   >
-                    {f.postable.map((sp) => (
+                    {f.choices.map((sp) => (
                       <NativeText key={sp.id} modifiers={[tag(sp.id)]}>
                         {`${sp.emoji ? `${sp.emoji} ` : ""}${sp.name}`}
                       </NativeText>
                     ))}
                   </Picker>
-                </Host>
+                </InlineHost>
               </View>
             </View>
             {line}
           </>
         )}
-        {(f.spaces.isSuccess && f.postable.length === 0) || (s && !s.canPost) ? (
+        {f.unreachable && (
+          <View style={{ padding: 16, gap: 8 }}>
+            <Notice tone="danger">{f.unreachable.message}</Notice>
+            <Button label={t`Try again`} variant="outline" onPress={f.retry} />
+          </View>
+        )}
+        {(f.spaces.isSuccess && f.choices.length === 0) || (s && !s.canPost) ? (
           <View style={{ padding: 16 }}>
             <Notice>
-              {f.postable.length === 0
-                ? "你还没有加入可以发帖的空间。先去「空间」加入一个吧。"
+              {f.choices.length === 0
+                ? t`You haven't joined any space you can post in. Join one in Spaces first.`
                 : s?.levelLock
-                  ? `这个空间${levelUnlockText(s.levelLock.requiredLevel)}发帖，你现在是第 ${s.levelLock.level} 级。`
-                  : "这个空间只有管理员和版主可以发帖，换一个空间吧。"}
+                  ? t`Posting in this space unlocks at level ${requiredLevel}. You're level ${level} now.`
+                  : t`Only admins and moderators can post in this space. Try another space.`}
             </Notice>
           </View>
         ) : null}
         {f.settings?.allowTitles && (
           <>
             <TextInput
-              accessibilityLabel="标题"
-              placeholder="标题（可选）"
+              accessibilityLabel={t`Title`}
+              placeholder={t`Title (optional)`}
               placeholderTextColor={c.placeholderText}
               maxLength={300}
               value={f.title}
               onChangeText={f.setTitle}
+              editable={!f.sending}
               style={{ minHeight: 52, paddingHorizontal: 16, paddingTop: 12, paddingBottom: 8, fontSize: 22, fontWeight: "700", color: c.label }}
             />
             {line}
           </>
         )}
-        <RichInput editor={f.editor} autoFocus placeholder="写点什么，和大家分享…" style={{ minHeight: 180, paddingHorizontal: 16, paddingTop: 12, paddingBottom: 12 }} />
+        {f.moving && (
+          <Text accessibilityLiveRegion="polite" dynamicTypeRamp="footnote" style={[note, { paddingHorizontal: 16, paddingTop: 8 }]}>
+            <Trans>Moving your pictures…</Trans>
+          </Text>
+        )}
+        {f.editor.ready && <RichInput editor={f.editor} autoFocus={!f.sending} editable={!f.sending} placeholder={t`Write something to share with everyone…`} style={{ minHeight: 180, paddingHorizontal: 16, paddingTop: 12, paddingBottom: 12 }} />}
         <View style={{ paddingHorizontal: 16, paddingBottom: f.editor.mentions.active ? 12 : 0 }}>
           <MentionList mentions={f.editor.mentions} />
         </View>
@@ -107,20 +126,20 @@ export function ComposeScreen() {
         {f.topics.length > 0 && (
           <View style={{ gap: 8, paddingHorizontal: 16, paddingVertical: 12 }}>
             <Text dynamicTypeRamp="footnote" style={note}>
-              话题{f.settings?.topicRequired ? "（必选）" : ""}，最多 5 个
+              {f.settings?.topicRequired ? t`Topics (required), up to 5` : t`Topics, up to 5`}
             </Text>
             <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
-              {f.topics.map((t) => {
-                const on = f.topicIds.includes(t.id);
+              {f.topics.map((topic) => {
+                const on = f.topicIds.includes(topic.id);
                 return (
                   <Chip
-                    key={t.id}
-                    label={t.name}
+                    key={topic.id}
+                    label={topic.name}
                     selected={on}
                     disabled={!on && f.topicIds.length >= 5}
                     onPress={() => {
                       haptics.selection();
-                      f.toggleTopic(t.id);
+                      f.toggleTopic(topic.id);
                     }}
                   />
                 );
@@ -133,37 +152,23 @@ export function ComposeScreen() {
             <PollEditor value={f.poll} onChange={f.setPoll} onRemove={() => f.setPoll(null)} />
           </View>
         )}
-        {!f.poll && (
-          <Pressable
-            accessibilityRole="button"
-            onPress={() => {
-              haptics.selection();
-              f.setPoll(emptyPoll());
-            }}
-            style={({ pressed }) => ({ minHeight: 44, flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: 16, opacity: pressed ? 0.5 : 1 })}
-          >
-            <Symbol name="chart.bar" size={20} color={c.tint} />
-            <Text dynamicTypeRamp="body" style={{ fontSize: 17, color: c.tint }}>
-              添加投票
-            </Text>
-          </Pressable>
-        )}
         {f.error && (
           <Text dynamicTypeRamp="footnote" style={{ fontSize: 13, color: c.systemRed, paddingHorizontal: 16 }}>
             {f.error.message}
           </Text>
         )}
+        </View>
       </ScrollView>
-      <FormatBar editor={f.editor} extra={[{ icon: "chart.bar", label: "投票", on: !!f.poll, disabled: !!f.poll, onPress: () => f.setPoll(emptyPoll()) }]} />
-      <Stack.Screen options={{ title: "发帖", ...sheetHeader }} />
+      <FormatBar editor={f.editor} extra={[{ icon: "chart.bar", label: t`Poll`, on: !!f.poll, disabled: !!f.poll, onPress: () => f.setPoll(emptyPoll()) }]} />
+      <Stack.Screen options={{ title: f.sending ? t`Posting…` : t`New post`, ...sheetHeader }} />
       <Stack.Toolbar placement="left">
-        <Stack.Toolbar.Button accessibilityLabel="取消" onPress={closeScreen}>
-          取消
+        <Stack.Toolbar.Button accessibilityLabel={t`Cancel`} onPress={closeScreen}>
+          {t`Cancel`}
         </Stack.Toolbar.Button>
       </Stack.Toolbar>
       <Stack.Toolbar placement="right">
         <Stack.Toolbar.Button
-          accessibilityLabel="发布"
+          accessibilityLabel={t({ message: "Post", context: "verb" })}
           disabled={!f.canSubmit}
           tintColor={c.tint}
           style={{ fontWeight: "600" }}
@@ -172,7 +177,7 @@ export function ComposeScreen() {
             void f.submit();
           }}
         >
-          发布
+          {t({ message: "Post", context: "verb" })}
         </Stack.Toolbar.Button>
       </Stack.Toolbar>
     </>

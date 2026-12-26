@@ -8,19 +8,27 @@
     "userInterfaceStyle": "automatic",
     "ios": {
       "supportsTablet": true,
+      "bundleIdentifier": "com.example.opencommunity",
+      "usesAppleSignIn": true,
       "infoPlist": {
-        "NSCameraUsageDescription": "允许 Terminus 使用相机，以便你在活动直播中出镜。",
-        "NSMicrophoneUsageDescription": "允许 Terminus 使用麦克风，以便你在活动直播中发言。",
-        "CFBundleDevelopmentRegion": "zh-Hans",
+        "NSCameraUsageDescription": "Allow Terminus to use the camera so you can appear on video in event live rooms.",
+        "NSMicrophoneUsageDescription": "Allow Terminus to use the microphone so you can speak in event live rooms.",
+        "CFBundleDevelopmentRegion": "en",
         "CFBundleLocalizations": [
-          "zh-Hans"
+          "en",
+          "zh-Hans",
+          "zh-Hant",
+          "es",
+          "fr"
         ],
         "UIBackgroundModes": [
           "audio"
-        ]
+        ],
+        "ITSAppUsesNonExemptEncryption": false
       }
     },
     "android": {
+      "package": "com.example.opencommunity",
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE",
         "foregroundImage": "./assets/android-icon-foreground.png",
@@ -41,17 +49,37 @@
       "favicon": "./assets/favicon.png"
     },
     "scheme": "terminus",
+    "locales": {
+      "en": "./locales/en.json",
+      "zh-Hans": "./locales/zh-Hans.json",
+      "zh-Hant": "./locales/zh-Hant.json",
+      "es": "./locales/es.json",
+      "fr": "./locales/fr.json"
+    },
     "plugins": [
       "expo-router",
       "expo-secure-store",
+      "expo-apple-authentication",
       "expo-notifications",
       "expo-image",
       [
+        "expo-localization",
+        {
+          "supportedLocales": [
+            "en",
+            "zh-Hans",
+            "zh-Hant",
+            "es",
+            "fr"
+          ]
+        }
+      ],
+      [
         "expo-image-picker",
         {
-          "photosPermission": "允许 Terminus 访问你的相册，以便上传头像和帖子图片。",
-          "cameraPermission": "允许 Terminus 使用相机，以便你在活动直播中出镜。",
-          "microphonePermission": "允许 Terminus 使用麦克风，以便你在活动直播中发言。"
+          "photosPermission": "Allow Terminus to access your photos so you can upload an avatar and post images.",
+          "cameraPermission": "Allow Terminus to use the camera so you can appear on video in event live rooms.",
+          "microphonePermission": "Allow Terminus to use the microphone so you can speak in event live rooms."
         }
       ],
       [
@@ -61,7 +89,6 @@
           "supportsPictureInPicture": true
         }
       ],
-      "./plugins/with-scene-lifecycle",
       "./plugins/with-material3-theme",
       "./plugins/with-predictive-back",
       "@livekit/react-native-expo-plugin"

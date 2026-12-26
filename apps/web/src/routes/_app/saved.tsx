@@ -1,26 +1,31 @@
 import { ActorAvatar } from "@/components/actor";
 import { useInfiniteQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import type { Client } from "@terminus/client";
-import { Bookmark, BookmarkX, CalendarDays, GraduationCap, MessageCircle, MoreHorizontal, NotebookText, type LucideIcon } from "lucide-react";
+import { titleText, type Client } from "@terminus/client";
+import { Bookmark, BookmarkX, CalendarDays, GraduationCap, MessageCircle, MessagesSquare, MoreHorizontal, NotebookText, type LucideIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { PageHead } from "@/components/ui/page-head";
 import { Menu, MenuItem } from "@/components/ui/menu";
 import { EmptyState, QueryState, SkeletonList } from "@/components/ui/states";
 import { toast } from "@/components/ui/toast";
 import { client, orpc } from "@/lib/api";
 import { formatFull, formatRelative } from "@/lib/posts";
+import { LoadMore } from "@/components/ui/load-more";
+import { msg } from "@lingui/core/macro";
+import { Trans, useLingui } from "@lingui/react/macro";
 
 type Item = Awaited<ReturnType<Client["bookmarks"]["list"]>>["items"][number];
 
 const TABS = {
-  all: { label: "全部", empty: "还没有收藏", hint: "在帖子、评论、活动和课时上点书签，之后都在这里。", icon: Bookmark },
-  post: { label: "帖子", empty: "还没有收藏的帖子", hint: "在帖子下点书签图标，或在「更多」菜单里选「收藏」。", icon: NotebookText },
-  comment: { label: "评论", empty: "还没有收藏的评论", hint: "在评论的「更多」菜单里选「收藏」，好评论不会被刷走。", icon: MessageCircle },
-  event: { label: "活动", empty: "还没有收藏的活动", hint: "在活动页点书签，到时候不会错过。", icon: CalendarDays },
-  lesson: { label: "课时", empty: "还没有收藏的课时", hint: "在课时页点书签，复习时从这里直接回来。", icon: GraduationCap },
-} as const;
+  all: { label: msg({ message: "All", context: "saved filter" }), empty: msg`Nothing saved yet`, hint: msg`Bookmark posts, comments, events, lessons and chat messages, and you'll find them all here.`, icon: Bookmark },
+  post: { label: msg`Posts`, empty: msg`No saved posts yet`, hint: msg`Tap the bookmark icon under a post, or choose Save in its More menu.`, icon: NotebookText },
+  comment: { label: msg`Comments`, empty: msg`No saved comments yet`, hint: msg`Choose Save in a comment's More menu so good comments don't get buried.`, icon: MessageCircle },
+  event: { label: msg`Events`, empty: msg`No saved events yet`, hint: msg`Bookmark an event on its page so you don't miss it.`, icon: CalendarDays },
+  lesson: { label: msg`Lessons`, empty: msg`No saved lessons yet`, hint: msg`Bookmark a lesson on its page to come straight back when you review.`, icon: GraduationCap },
+  message: { label: msg`Messages`, empty: msg`No saved messages yet`, hint: msg`Choose Save in a chat message's More menu so important messages don't get buried.`, icon: MessagesSquare },
+};
 type Tab = keyof typeof TABS;
-const KIND_ICON: Record<Item["kind"], LucideIcon> = { post: NotebookText, comment: MessageCircle, event: CalendarDays, lesson: GraduationCap };
+const KIND_ICON: Record<Item["kind"], LucideIcon> = { post: NotebookText, comment: MessageCircle, event: CalendarDays, lesson: GraduationCap, message: MessagesSquare };
 
 export const Route = createFileRoute("/_app/saved")({
   validateSearch: (search: Record<string, unknown>): { type?: Exclude<Tab, "all"> } => ({
@@ -30,6 +35,7 @@ export const Route = createFileRoute("/_app/saved")({
 });
 
 function Saved() {
+  const { t } = useLingui();
   const { type = "all" } = Route.useSearch();
   const navigate = Route.useNavigate();
   const queryClient = useQueryClient();
@@ -43,42 +49,42 @@ function Saved() {
   const remove = useMutation({
     mutationFn: (item: Item) => client.bookmarks.unsave({ kind: item.kind, id: item.subjectId }),
     onSuccess: async () => {
-      await Promise.all([orpc.bookmarks, orpc.comments, orpc.events, orpc.courses, orpc.posts, orpc.feed].map((r) => queryClient.invalidateQueries({ queryKey: r.key() })));
-      toast({ message: "已取消收藏" });
+      await Promise.all([orpc.bookmarks, orpc.comments, orpc.events, orpc.courses, orpc.posts, orpc.feed, orpc.chat].map((r) => queryClient.invalidateQueries({ queryKey: r.key() })));
+      toast({ message: t`Removed from saved` });
     },
     onError: (e) => toast({ message: e.message, tone: "error" }),
   });
   const empty = TABS[type];
   return (
     <div className="space-y-5">
-      <h1 className="font-heading text-title">我的收藏</h1>
-      <div className="flex flex-wrap gap-1" role="tablist">
-        {(Object.keys(TABS) as Tab[]).map((t) => (
-          <Button key={t} role="tab" aria-selected={type === t} size="sm" variant={type === t ? "secondary" : "ghost"} onClick={() => navigate({ search: { type: t === "all" ? undefined : t } })}>
-            {TABS[t].label}
+      <PageHead
+        title={<Trans>Saved</Trans>}
+        tabs={(Object.keys(TABS) as Tab[]).map((k) => (
+          <Button key={k} role="tab" aria-selected={type === k} size="sm" variant={type === k ? "selected" : "ghost"} onClick={() => navigate({ search: { type: k === "all" ? undefined : k } })}>
+            {t(TABS[k].label)}
           </Button>
         ))}
-      </div>
+      />
       <QueryState
         query={list}
         skeleton={<SkeletonList />}
         isEmpty={(d) => d.pages[0]?.items.length === 0}
-        empty={<EmptyState icon={empty.icon} title={empty.empty} description={empty.hint} action={<Button size="sm" variant="outline" nativeButton={false} render={<Link to="/" />}>回到动态</Button>} />}
+        empty={<EmptyState icon={empty.icon} title={t(empty.empty)}
+            description={t(empty.hint)}
+            action={
+              <Button size="sm" variant="outline" nativeButton={false} render={<Link to="/" />}>
+                <Trans>Back to feed</Trans>
+              </Button>
+            } />}
       >
         {(data) => (
           <>
-            <div className="divide-y overflow-hidden rounded-2xl border">
+            <div className="divide-y overflow-hidden rounded-xl border">
               {data.pages.flatMap((p) => p.items).map((item) => (
                 <SavedRow key={item.id} item={item} onRemove={() => remove.mutate(item)} />
               ))}
             </div>
-            {list.hasNextPage && (
-              <div className="flex justify-center">
-                <Button variant="outline" size="sm" disabled={list.isFetchingNextPage} onClick={() => list.fetchNextPage()}>
-                  {list.isFetchingNextPage ? "加载中…" : "加载更多"}
-                </Button>
-              </div>
-            )}
+            <LoadMore query={list} />
           </>
         )}
       </QueryState>
@@ -87,17 +93,25 @@ function Saved() {
 }
 
 function SavedRow({ item, onRemove }: { item: Item; onRemove: () => void }) {
+  const { t } = useLingui();
+  const title = item.title && titleText(item.title);
+  const author = item.author?.displayName ?? t`Message`;
+  const space = item.kind === "message" ? (item.spaceId ? t`Chat space` : t`Direct message`) : item.spaceName;
+  const start = item.startsAt ? formatFull(item.startsAt) : "";
+  const saved = formatRelative(item.createdAt);
   const Icon = KIND_ICON[item.kind];
   const body = (
     <>
-      {item.author ? <ActorAvatar actor={item.author} size={36} /> : <span className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-[10px] bg-muted text-muted-foreground">
+      {item.author ? <ActorAvatar actor={item.author} size={36} /> : <span className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground">
         <Icon className="size-4" aria-hidden />
       </span>}
       <span className="min-w-0 flex-1 space-y-0.5">
-        <span className="block truncate text-body font-medium">{item.kind === "comment" ? `评论于「${item.title}」` : item.title}</span>
+        <span className="block truncate text-body font-medium">
+          {item.kind === "comment" ? t`Comment on "${title}"` : item.kind === "message" ? `${author} · ${title}` : title}
+        </span>
         {item.excerpt && item.kind !== "event" && <span className="line-clamp-2 whitespace-pre-line text-sm text-muted-foreground">{item.excerpt}</span>}
-        <span className="block text-xs text-muted-foreground">
-          {item.spaceName} · {item.kind === "event" && item.startsAt ? `${formatFull(item.startsAt)} 开始` : `收藏于 ${formatRelative(item.createdAt)}`}
+        <span className="block text-meta text-muted-foreground">
+          {space} · {item.kind === "event" && item.startsAt ? t`Starts ${start}` : t`Saved ${saved}`}
         </span>
       </span>
     </>
@@ -107,6 +121,10 @@ function SavedRow({ item, onRemove }: { item: Item; onRemove: () => void }) {
     <div className="flex items-center">
       {item.kind === "lesson" ? (
         <Link to="/lessons/$lessonId" params={{ lessonId: item.subjectId }} className={className}>
+          {body}
+        </Link>
+      ) : item.kind === "message" ? (
+        <Link to="/messages/$roomId" params={{ roomId: item.roomId! }} search={{ thread: item.threadId ?? undefined }} className={className}>
           {body}
         </Link>
       ) : item.kind === "event" ? (
@@ -119,11 +137,11 @@ function SavedRow({ item, onRemove }: { item: Item; onRemove: () => void }) {
         </Link>
       )}
       <span className="pr-2">
-        <Menu label="收藏操作" trigger={<MoreHorizontal className="size-4" />}>
+        <Menu label={t`Saved item actions`} trigger={<MoreHorizontal className="size-4" />}>
           <MenuItem danger onClick={onRemove}>
             <span className="flex items-center gap-2">
-              <BookmarkX className="size-4" />
-              取消收藏
+              <BookmarkX className="size-4 shrink-0" />
+              <Trans>Remove from saved</Trans>
             </span>
           </MenuItem>
         </Menu>

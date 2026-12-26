@@ -2,10 +2,10 @@ import { type QueryClient, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useSyncExternalStore } from "react";
 import { AppState } from "react-native";
 import { orpc, streamClient } from "./api";
-import { invalidateForEvent } from "./stream-invalidation";
+import { chatInvalidationKeys, invalidateForEvent } from "./stream-invalidation";
 import { liveStream } from "./live-stream";
 
-type ChatEvent = { type: string; roomId: string; actorId: string; messageId?: string; parentId?: string | null; spaceId?: string; postId?: string };
+type ChatEvent = { type: string; roomId: string; actorId: string | null; messageId?: string; parentId?: string | null; spaceId?: string; postId?: string };
 
 // Who is typing where (roomId → actorId → until, ms) and whether the live stream is up.
 const typing = new Map<string, Map<string, number>>();
@@ -24,6 +24,7 @@ const subscribe = (l: () => void) => {
 /** Actor ids typing in a room right now. */
 export function useTyping(roomId: string) {
   useSyncExternalStore(subscribe, () => version);
+  // eslint-disable-next-line react-hooks/purity -- typing entries expire by time; each render must filter against the current clock, not one frozen at the last store change.
   const now = Date.now();
   return [...(typing.get(roomId)?.entries() ?? [])].filter(([, until]) => until > now).map(([id]) => id);
 }
@@ -37,9 +38,11 @@ export function useChatPollInterval(fallback = 4000) {
   return connected ? 60_000 : fallback;
 }
 
+const keys = chatInvalidationKeys(orpc);
 let queryClient: QueryClient | null = null;
 const handle = (event: ChatEvent) => {
   if (event.type === "typing") {
+    if (!event.actorId) return;
     const room = typing.get(event.roomId) ?? new Map<string, number>();
     room.set(event.actorId, Date.now() + 4000);
     typing.set(event.roomId, room);
@@ -47,13 +50,8 @@ const handle = (event: ChatEvent) => {
     setTimeout(bump, 4100);
     return;
   }
-  if (event.type === "message.created") typing.get(event.roomId)?.delete(event.actorId);
-  if (queryClient)
-    invalidateForEvent(
-      queryClient,
-      { spaces: orpc.spaces.list.key(), communities: orpc.me.communities.key(), chat: orpc.chat.key(), notifications: orpc.notifications.key() },
-      event,
-    );
+  if (event.type === "message.created" && event.actorId) typing.get(event.roomId)?.delete(event.actorId);
+  if (queryClient) invalidateForEvent(queryClient, keys, event);
 };
 const stream = liveStream({
   open: (signal) => streamClient.chat.events(undefined, { signal }),

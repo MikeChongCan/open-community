@@ -3,14 +3,16 @@ import { BottomSheet, Button, ConfirmationDialog, Group, RNHostView, Text } from
 import { presentationDragIndicator } from "@expo/ui/swift-ui/modifiers";
 import type { ReactNode } from "react";
 import { View } from "react-native";
+import { useLingui } from "@lingui/react/macro";
 
 type Action = { label: string; onPress: () => void; danger?: boolean };
 
 /** Runs an action once the dialog has gone, so a confirmation or another sheet can present after it. */
 const afterDismiss = (fn: () => void) => setTimeout(fn, 350);
 
-/** SwiftUI's confirmation dialog: the iOS action sheet (取消 is added by the system). */
+/** SwiftUI's confirmation dialog: the iOS action sheet (Cancel is added by the system). */
 export function NativeActionSheet({ open, title, actions, onClose }: { open: boolean; title?: string; actions: Action[]; onClose: () => void }) {
+  const { t } = useLingui();
   return (
     <Host matchContents style={{ position: "absolute" }}>
       <ConfirmationDialog title={title ?? ""} titleVisibility={title ? "visible" : "hidden"} isPresented={open} onIsPresentedChange={(v) => !v && onClose()}>
@@ -21,7 +23,7 @@ export function NativeActionSheet({ open, title, actions, onClose }: { open: boo
           {actions.map((a) => (
             <Button key={a.label} label={a.label} role={a.danger ? "destructive" : "default"} onPress={() => (onClose(), afterDismiss(a.onPress))} />
           ))}
-          <Button label="取消" role="cancel" onPress={onClose} />
+          <Button label={t`Cancel`} role="cancel" onPress={onClose} />
         </ConfirmationDialog.Actions>
       </ConfirmationDialog>
     </Host>

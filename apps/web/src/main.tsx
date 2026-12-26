@@ -1,8 +1,14 @@
+import { i18n } from "@lingui/core";
+import { I18nProvider } from "@lingui/react";
+import { Trans } from "@lingui/react/macro";
 import { MutationCache, QueryCache, QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { createRouter, RouterProvider } from "@tanstack/react-router";
-import { StrictMode, useCallback, useEffect } from "react";
+import { followSavedTimeZone } from "@terminus/client";
+import { StrictMode, useCallback, useEffect, useRef } from "react";
 import { createRoot } from "react-dom/client";
 import { ErrorState, NotFound } from "./components/ui/states";
+import { orpc } from "./lib/api";
+import { activateLocale, initialLocale, useLocale } from "./lib/i18n";
 import { routeTree } from "./routeTree.gen";
 import "./styles.css";
 
@@ -21,10 +27,14 @@ const queryClient = new QueryClient({
   mutationCache: new MutationCache({ onError }),
   defaultOptions: { queries: { staleTime: 30_000, retry: (count, error) => ![401, 403].includes((error as { status?: number }).status ?? 0) && count < 2 } },
 });
+// Every date and time on screen is in the member's saved zone (`me.timezone`).
+followSavedTimeZone(queryClient, orpc.me.get.queryKey());
 const router = createRouter({
   routeTree,
   context: { queryClient },
   defaultPreload: "intent",
+  // Another post, lesson or space is another page: nothing typed, chosen or open on the last one comes along.
+  defaultRemountDeps: ({ params }) => params,
   // Unknown paths: the app's own 404 rather than the router's bare "Not Found".
   defaultNotFoundComponent: () => (
     <div className="mx-auto max-w-md px-4">
@@ -47,6 +57,10 @@ function RouteError({ error, reset }: { error: unknown; reset: () => void }) {
   return (
     <div className="mx-auto max-w-md px-4 py-16">
       <ErrorState error={error} onRetry={retry} />
+      {/* A phone's detail screen has no header or tabs to leave by. */}
+      <a href="/" className="mx-auto mt-2 flex min-h-11 w-fit items-center px-3 text-sm font-medium text-primary hover:underline">
+        <Trans>Home</Trans>
+      </a>
     </div>
   );
 }
@@ -57,13 +71,46 @@ declare module "@tanstack/react-router" {
   }
 }
 
-createRoot(document.getElementById("root")!).render(
-  <StrictMode>
-    <QueryClientProvider client={queryClient}>
-      <RouterProvider router={router} />
-    </QueryClientProvider>
-  </StrictMode>,
-);
+/** Re-renders the whole app when the language changes (dates and words computed outside Lingui hooks included). */
+function LocaleRoot() {
+  const locale = useLocale();
+  // Labels the API translates (notification types, reactions, levels) are refetched in the new language.
+  const first = useRef(true);
+  useEffect(() => {
+    if (first.current) first.current = false;
+    else void queryClient.invalidateQueries();
+  }, [locale]);
+  return <RouterProvider key={locale} router={router} />;
+}
+
+/** No catalog at all (even English failed twice): plain HTML, no i18n. */
+function renderLoadFailure(root: HTMLElement) {
+  root.replaceChildren();
+  const p = document.createElement("p");
+  p.textContent = "Couldn't load the page. 页面加载失败。";
+  const button = document.createElement("button");
+  button.type = "button";
+  button.textContent = "Reload";
+  button.addEventListener("click", () => location.reload());
+  root.append(p, button);
+}
+
+// The first paint is already in the person's language: the catalog loads before rendering. activateLocale retries
+// once, then English; if English fails too, a plain error with Reload still paints (never a blank page).
+const rootEl = document.getElementById("root")!;
+void activateLocale(initialLocale())
+  .then(() => {
+    createRoot(rootEl).render(
+      <StrictMode>
+        <I18nProvider i18n={i18n}>
+          <QueryClientProvider client={queryClient}>
+            <LocaleRoot />
+          </QueryClientProvider>
+        </I18nProvider>
+      </StrictMode>,
+    );
+  })
+  .catch(() => renderLoadFailure(rootEl));
 
 // Fetch every page's code once the app is idle, so moving between pages offline shows the page's own error state
 // instead of a failed chunk download reloading into the browser's offline page.

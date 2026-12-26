@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, gt, isNull, lt, ne, or, sql } from "drizzle-orm";
+import { and, asc, desc, eq, gt, isNotNull, isNull, lt, ne, or, sql } from "drizzle-orm";
 import { schema } from "@terminus/db";
 import { DomainError, type Ctx } from "./context";
 import { assertScope, isStaff, loadSpaceAccess, moderatesSpace, spaceAudience } from "./permissions";
@@ -12,6 +12,7 @@ import { mentionedActorIds, toPlainText, validateRichText } from "./richtext";
 import { holdForReview, logModeration, reviewReasons, reviewsOf } from "./moderation";
 import type { Tx } from "./audit";
 import { assertAgentMayAnswer, mayAcceptAnswer } from "./agents";
+import { commentSeenByViewer } from "./comment-visibility";
 
 const { comments, postFollows, posts, spaces } = schema;
 type CommentRow = typeof comments.$inferSelect;
@@ -78,7 +79,7 @@ export async function listComments(ctx: Ctx, input: { postId: string; cursor?: s
           isNull(comments.deletedAt),
           and(isNull(comments.parentId), visibleReply),
         ),
-        or(eq(comments.status, "published"), eq(comments.authorId, ctx.viewer.id)),
+        ...commentSeenByViewer(ctx),
         input.cursor ? (latest ? lt(comments.id, input.cursor) : gt(comments.id, input.cursor)) : undefined,
       ),
     )
@@ -92,7 +93,21 @@ export async function listComments(ctx: Ctx, input: { postId: string; cursor?: s
   };
 }
 
-export async function createComment(ctx: Ctx, input: { postId: string; parentId?: string; body: CommentRow["body"] }) {
+/** As for posts (`postSentWith`). One deleted since comes back as the placeholder threads show. */
+async function commentSentWith(ctx: Ctx, clientKey: string | undefined) {
+  if (!clientKey) return null;
+  const [row] = await ctx.db.select().from(comments).where(and(eq(comments.authorId, ctx.viewer.id), eq(comments.clientKey, clientKey)));
+  if (!row) return null;
+  const post = await getPostRow(ctx, row.postId, { includeBlocked: true });
+  assertScope(ctx, "comments.create", post.spaceId);
+  const [comment] = await hydrate(ctx, [row]);
+  return comment!;
+}
+
+/** A `clientKey` the viewer already used returns the comment it created, and does nothing else. */
+export async function createComment(ctx: Ctx, input: { postId: string; parentId?: string; body: CommentRow["body"]; clientKey?: string }) {
+  const sent = await commentSentWith(ctx, input.clientKey);
+  if (sent) return sent;
   const post = await getPostRow(ctx, input.postId);
   assertScope(ctx, "comments.create", post.spaceId);
   const { canWrite } = await loadSpaceAccess(ctx, post.spaceId);
@@ -133,16 +148,21 @@ export async function createComment(ctx: Ctx, input: { postId: string; parentId?
         body: input.body,
         bodyText,
         status: held.reasons.length ? "pending" : "published",
+        clientKey: input.clientKey,
       })
+      .onConflictDoNothing({ target: [comments.authorId, comments.clientKey], where: isNotNull(comments.clientKey) })
       .returning();
-    await audit(ctx, tx, "comments.create", "comment", created!.id, { postId: post.id, ...(held.reasons.length ? { held: held.reasons } : {}) });
+    // The same request got here first.
+    if (!created) return null;
+    await audit(ctx, tx, "comments.create", "comment", created.id, { postId: post.id, ...(held.reasons.length ? { held: held.reasons } : {}) });
     if (held.reasons.length) {
-      await holdForReview(ctx, tx, { subjectType: "comment", subjectId: created!.id, authorId: ctx.viewer.id, postId: post.id, ...held });
+      await holdForReview(ctx, tx, { subjectType: "comment", subjectId: created.id, authorId: ctx.viewer.id, postId: post.id, ...held });
     } else {
-      await notifyNewComment(ctx, tx, created!);
+      await notifyNewComment(ctx, tx, created);
     }
-    return created!;
+    return created;
   });
+  if (!row) return (await commentSentWith(ctx, input.clientKey))!;
   const [comment] = await hydrate(ctx, [row]);
   return comment!;
 }
@@ -220,11 +240,11 @@ export async function acceptAnswer(ctx: Ctx, input: { postId: string; commentId:
   return { postId: post.id, acceptedCommentId: input.commentId };
 }
 
-export async function liveComment(ctx: Ctx, commentId: string) {
+export async function liveComment(ctx: Ctx, commentId: string, options: { includeBlocked?: boolean } = {}) {
   const [row] = await ctx.db.select().from(comments).where(and(eq(comments.id, commentId), isNull(comments.deletedAt)));
   if (!row) throw new DomainError("NOT_FOUND", "Comment not found", "COMMENT_NOT_FOUND");
   // Seeing the post (and its space) is required, as for reading the comment; held comments are their author's.
-  const post = await getPostRow(ctx, row.postId);
+  const post = await getPostRow(ctx, row.postId, options);
   await loadSpaceAccess(ctx, post.spaceId);
   if (row.status !== "published" && row.authorId !== ctx.viewer.id && !(await moderatesSpace(ctx, post.spaceId))) {
     throw new DomainError("NOT_FOUND", "Comment not found", "COMMENT_NOT_FOUND");
@@ -278,12 +298,12 @@ export async function updateComment(ctx: Ctx, input: { commentId: string; body: 
 
 /**
  * Deletes a comment: its author, or (people only) admins and the space's moderators. A soft delete: the row stays,
- * and if it has replies the thread shows "该评论已删除" in its place. An accepted answer stops being the answer.
+ * and if it has replies the thread shows "This comment was deleted" in its place. An accepted answer stops being the answer.
  * Someone else's comment is removed as a moderation decision: it goes into the moderation log (with its author),
  * from where it can be restored.
  */
 export async function deleteComment(ctx: Ctx, commentId: string) {
-  const { row, post } = await liveComment(ctx, commentId);
+  const { row, post } = await liveComment(ctx, commentId, { includeBlocked: true });
   assertScope(ctx, "comments.delete", post.spaceId);
   const mine = row.authorId === ctx.viewer.id;
   const moderator = ctx.viewer.kind === "human" && (isStaff(ctx) || (await moderatesSpace(ctx, post.spaceId)));

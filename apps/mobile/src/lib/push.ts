@@ -1,12 +1,15 @@
 import Constants from "expo-constants";
 import * as Notifications from "expo-notifications";
+// Named import: eslint-plugin-import cannot see enums in expo-notifications' compiled namespace.
+import { AndroidImportance } from "expo-notifications";
 import { router } from "expo-router";
 import { useQueryClient, type QueryClient } from "@tanstack/react-query";
 import { useCallback, useEffect, useState } from "react";
 import { Linking, Platform } from "react-native";
 import { client } from "./api";
-import { pushPathHref } from "./links";
+import { pushHref } from "./links";
 import { openUnlessLive } from "./live-guard";
+import { t } from "@lingui/core/macro";
 
 // Notifications that arrive while the app is open still show as a banner.
 Notifications.setNotificationHandler({
@@ -24,7 +27,7 @@ export async function registerPushToken(ask = false) {
   if (Platform.OS === "web") return null;
   try {
     if (Platform.OS === "android") {
-      await Notifications.setNotificationChannelAsync("default", { name: "通知", importance: Notifications.AndroidImportance.DEFAULT });
+      await Notifications.setNotificationChannelAsync("default", { name: t`Notifications`, importance: AndroidImportance.DEFAULT });
     }
     let { status, canAskAgain } = await Notifications.getPermissionsAsync();
     if (status !== "granted" && ask && canAskAgain) ({ status } = await Notifications.requestPermissionsAsync());
@@ -85,7 +88,7 @@ async function openResponse(response: Notifications.NotificationResponse, queryC
     }
   }
   if (typeof data.notificationId === "string") client.notifications.markRead({ ids: [data.notificationId] }).catch(() => {});
-  openUnlessLive(() => router.push(pushPathHref(data.path)));
+  openUnlessLive(() => router.push(pushHref(data)));
 }
 
 let handledLaunch = false;

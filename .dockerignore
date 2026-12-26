@@ -9,3 +9,12 @@
 !**/.env.example
 # Local uploads (UPLOAD_DIR default in development)
 apps/api/data
+# Native app trees are not inputs to the server or web image.
+apps/mobile/ios
+apps/mobile/android
+apps/mobile/.expo
+# Local chat exports and audit notes are not build inputs.
+.audit/
+2026-12-02-222457-system-reminder.txt
+**/*-do-not-read-the-export-yourself-first-give-the-r.txt
+t12.txt

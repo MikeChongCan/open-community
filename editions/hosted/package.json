@@ -9,10 +9,13 @@
     "start": "bun src/server.ts",
     "worker": "bun src/worker.ts",
     "migrate": "bun src/migrate.ts",
+    "admin": "bun src/admin.ts",
     "typecheck": "tsc"
   },
   "dependencies": {
     "@terminus/api": "workspace:*",
+    "@terminus/commerce-stripe": "workspace:*",
+    "@terminus/live-livekit": "workspace:*",
     "@terminus/newsletter": "workspace:*"
   },
   "devDependencies": {

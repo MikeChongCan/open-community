@@ -1,3 +1,6 @@
+import { msg } from "@lingui/core/macro";
+import { useLingui } from "@lingui/react/macro";
+import type { MessageDescriptor } from "@lingui/core";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { NOTIFICATION_CATEGORY_LABELS, type Client } from "@terminus/client";
 import { Stack } from "expo-router";
@@ -9,28 +12,30 @@ import { SkeletonRows } from "@/components/ui";
 type Update = Parameters<Client["notifications"]["updatePreferences"]>[0];
 type Channels = { inApp: boolean; email: boolean; push: boolean };
 type Channel = keyof Channels;
-const CHANNELS: [Channel, string][] = [
-  ["inApp", "站内"],
-  ["email", "邮件"],
-  ["push", "推送"],
+const CHANNELS: [Channel, MessageDescriptor][] = [
+  ["inApp", msg({ message: "In app", comment: "Notification channel" })],
+  ["email", msg({ message: "Email", comment: "Notification channel" })],
+  ["push", msg({ message: "Push", comment: "Notification channel" })],
 ];
 
-/** One switch per channel (站内 / 邮件 / 推送) for one row of the matrix. */
+/** One switch per channel (in app / email / push) for one row of the matrix. */
 function ChannelToggles({ row, locked = [], disabled, onChange }: { row: Channels; locked?: Channel[]; disabled: boolean; onChange: (c: Channel, v: boolean) => void }) {
+  const { t } = useLingui();
   return (
     <>
       {CHANNELS.map(([c, name]) => (
-        <SettingsToggle key={c} label={name} value={row[c]} disabled={disabled || locked.includes(c)} onChange={(v) => onChange(c, v)} />
+        <SettingsToggle key={c} label={t(name)} value={row[c]} disabled={disabled || locked.includes(c)} onChange={(v) => onChange(c, v)} />
       ))}
     </>
   );
 }
 
 /**
- * 通知设置: the same matrix as the web (categories and joined spaces × 站内 / 邮件 / 推送), all spaces at once,
+ * Notification settings: the same matrix as the web (categories and joined spaces × in app / email / push), all spaces at once,
  * turn everything off, email unsubscribe and the digest emails.
  */
 export default function NotificationSettings() {
+  const { t } = useLingui();
   const queryClient = useQueryClient();
   const prefs = useQuery(orpc.notifications.preferences.queryOptions());
   const update = useMutation(
@@ -40,7 +45,7 @@ export default function NotificationSettings() {
   );
   const p = prefs.data;
   const push = usePushPermission();
-  // Turning a 推送 switch on is when the system asks for permission (never at sign-in).
+  // Turning a push switch on is when the system asks for permission (never at sign-in).
   const save = (input: Update) => {
     if (push.status === "undetermined" && JSON.stringify(input).includes('"push":true')) void push.enable();
     update.mutate(input);
@@ -49,24 +54,24 @@ export default function NotificationSettings() {
   const all = (c: Channel) => !!p?.spaces.length && p.spaces.every((s) => s[c]);
   return (
     <>
-      <Stack.Screen options={{ headerShown: true, title: "通知设置" }} />
+      <Stack.Screen options={{ headerShown: true, title: t`Notification settings` }} />
       {!p ? (
-        <SkeletonRows />
+        <SkeletonRows of={prefs} />
       ) : (
         <SettingsForm>
           {(push.status === "undetermined" || push.status === "denied") && (
-            <SettingsSection footer={push.status === "denied" ? "推送已在系统设置里关闭，下面的「推送」开关暂时不会生效。" : undefined}>
+            <SettingsSection footer={push.status === "denied" ? t`Push notifications are turned off in system settings, so the Push switches below won't take effect for now.` : undefined}>
               <SettingsAction
-                label="这台设备的推送"
-                note="回复、私信和提及会推送到这台设备"
-                action={push.status === "denied" ? "去设置" : "开启"}
+                label={t`Push on this device`}
+                note={t`Replies, direct messages and mentions are pushed to this device`}
+                action={push.status === "denied" ? t`Open Settings` : t`Turn on`}
                 onPress={() => void push.enable()}
               />
             </SettingsSection>
           )}
           <SettingsSection>
-            <SettingsToggle label="全部关闭" note="系统通知仍会在站内和邮件中送达" value={p.allOff} disabled={busy} onChange={(v) => save({ allOff: v })} />
-            <SettingsToggle label="退订所有邮件" note="只保留账号和安全相关的邮件" value={p.emailUnsubscribed} disabled={busy} onChange={(v) => save({ emailUnsubscribed: v })} />
+            <SettingsToggle label={t`Turn all off`} note={t`System notifications still arrive in the app and by email`} value={p.allOff} disabled={busy} onChange={(v) => save({ allOff: v })} />
+            <SettingsToggle label={t`Unsubscribe from all email`} note={t`Only account and security emails are kept`} value={p.emailUnsubscribed} disabled={busy} onChange={(v) => save({ emailUnsubscribed: v })} />
           </SettingsSection>
           {p.categories.map((c) => {
             const l = NOTIFICATION_CATEGORY_LABELS[c.category];
@@ -82,7 +87,7 @@ export default function NotificationSettings() {
             );
           })}
           {p.spaces.length > 0 && (
-            <SettingsSection title="空间里的新帖子 · 所有空间">
+            <SettingsSection title={t`New posts in spaces · All spaces`}>
               <ChannelToggles
                 row={{ inApp: all("inApp"), email: all("email"), push: all("push") }}
                 locked={p.emailUnsubscribed ? ["email"] : []}
@@ -96,9 +101,9 @@ export default function NotificationSettings() {
               <ChannelToggles row={s} locked={p.emailUnsubscribed ? ["email"] : []} disabled={busy || p.allOff} onChange={(ch, v) => save({ spaces: [{ spaceId: s.spaceId, [ch]: v }] })} />
             </SettingsSection>
           ))}
-          <SettingsSection title="邮件摘要">
-            <SettingsToggle label="每日未读汇总" value={p.dailySummary} disabled={busy || p.emailUnsubscribed} onChange={(v) => save({ dailySummary: v })} />
-            <SettingsToggle label="每周精选" note="本周新帖少于 2 篇时不发" value={p.weeklyDigest} disabled={busy || p.emailUnsubscribed} onChange={(v) => save({ weeklyDigest: v })} />
+          <SettingsSection title={t`Email digests`}>
+            <SettingsToggle label={t`Daily unread summary`} value={p.dailySummary} disabled={busy || p.emailUnsubscribed} onChange={(v) => save({ dailySummary: v })} />
+            <SettingsToggle label={t`Weekly highlights`} note={t`Not sent when there are fewer than 2 new posts that week`} value={p.weeklyDigest} disabled={busy || p.emailUnsubscribed} onChange={(v) => save({ weeklyDigest: v })} />
           </SettingsSection>
           {update.error && (
             <SettingsSection>

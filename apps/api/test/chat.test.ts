@@ -100,7 +100,9 @@ test("1:1 DMs: one conversation per pair, private to the two, unread counts and 
   // Read, then mark the last one unread again.
   const messages = (await call(bob.key, "GET", `/conversations/${roomId}/messages`)).json.items;
   expect(messages.map((m: any) => m.bodyText)).toEqual(["Are you there?", "Hi Bob"]);
-  expect((await call(bob.key, "POST", `/conversations/${roomId}/read`, {})).status).toBe(200);
+  // Reading says where the reader had got to (nowhere yet), so a client can mark where the new messages start.
+  expect((await call(bob.key, "POST", `/conversations/${roomId}/read`, {})).json).toEqual({ ok: true, previous: null });
+  expect((await call(bob.key, "POST", `/conversations/${roomId}/read`, {})).json).toEqual({ ok: true, previous: messages[0].id });
   expect((await inbox(bob.key)).items.find((c: any) => c.id === roomId).unreadCount).toBe(0);
   await call(bob.key, "POST", `/conversations/${roomId}/unread`, { messageId: messages[0].id });
   expect((await inbox(bob.key)).items.find((c: any) => c.id === roomId).unreadCount).toBe(1);

@@ -1,16 +1,17 @@
-import { Check, X } from "lucide-react";
+import { Trans, useLingui } from "@lingui/react/macro";
+import { AlertCircle, Check, X } from "lucide-react";
 import { useEffect, useState, useSyncExternalStore } from "react";
-import { cn } from "@/lib/utils";
+import { cn, firstChar } from "@/lib/utils";
 
 /**
- * Toasts (design system §6: Sonner) and the "代做 → 撤销" pattern (§5 rule 6): after an action that can be taken
- * back, one line says what happened, with 撤销. When an agent did it for the member, the line names the agent:
- * "知了已代你报名 · 撤销".
+ * Toasts (design system §6: Sonner) and the "done for you → Undo" pattern (§5 rule 6): after an action that can be taken
+ * back, one line says what happened, with Undo. When an agent did it for the member, the line names the agent:
+ * "Assistant did this for you: registered · Undo".
  */
 type Toast = {
   id: number;
   message: string;
-  /** The agent that acted for the member, shown as "X 已代你…". */
+  /** The agent that acted for the member, shown as "X did this for you: …". */
   agent?: { displayName: string } | null;
   undo?: () => unknown;
   undoLabel?: string;
@@ -30,7 +31,7 @@ export function toast(input: Omit<Toast, "id" | "duration"> & { duration?: numbe
   return t.id;
 }
 
-/** "已收藏 · 撤销", or with an agent "知了已代你报名 · 撤销". */
+/** "Saved · Undo", or with an agent "Assistant did this for you: registered · Undo". */
 export const undoToast = (message: string, undo: () => unknown, agent?: { displayName: string } | null) => toast({ message, undo, agent });
 
 const dismiss = (id: number) => {
@@ -47,7 +48,7 @@ const subscribe = (l: () => void) => {
 export function Toaster() {
   const items = useSyncExternalStore(subscribe, () => toasts);
   return (
-    <div className="pointer-events-none fixed inset-x-0 bottom-[calc(72px+env(safe-area-inset-bottom))] z-50 flex flex-col items-center gap-2 px-4 md:right-auto md:bottom-6 md:left-6 md:items-start md:px-0" aria-live="polite">
+    <div className="pointer-events-none fixed inset-x-0 bottom-[calc(72px+env(safe-area-inset-bottom))] z-50 flex flex-col items-center gap-2 px-4 shell:right-auto shell:bottom-6 shell:left-6 shell:items-start shell:px-0" aria-live="polite">
       {items.map((t) => (
         <ToastItem key={t.id} toast={t} />
       ))}
@@ -55,46 +56,51 @@ export function Toaster() {
   );
 }
 
-function ToastItem({ toast: t }: { toast: Toast }) {
+function ToastItem({ toast }: { toast: Toast }) {
+  const { t } = useLingui();
+  const item = toast;
+  const Icon = item.tone === "error" ? AlertCircle : Check;
   const [busy, setBusy] = useState(false);
   useEffect(() => {
-    const timer = setTimeout(() => dismiss(t.id), t.duration);
+    const timer = setTimeout(() => dismiss(item.id), item.duration);
     return () => clearTimeout(timer);
-  }, [t.id, t.duration]);
+  }, [item.id, item.duration]);
   return (
     <div
       role="status"
       className={cn(
-        "pointer-events-auto flex max-w-[calc(100vw-2rem)] min-w-64 items-center gap-3 rounded-xl bg-foreground py-2.5 pr-2 pl-3.5 text-sm text-background shadow-lg animate-in fade-in slide-in-from-bottom-2",
-        t.tone === "error" && "bg-destructive text-destructive-foreground",
+        "pointer-events-auto flex max-w-[calc(100vw-2rem)] min-w-64 items-center gap-3 rounded-xl bg-foreground py-2.5 pr-2 pl-3.5 text-sm text-background shadow-float animate-in fade-in slide-in-from-bottom-2 duration-(--motion-base)",
+        item.tone === "error" && "bg-destructive text-destructive-foreground",
       )}
     >
-      {t.agent ? (
-        <span className="flex size-6 shrink-0 items-center justify-center rounded-[7px] border border-background/30 text-xs font-semibold">{t.agent.displayName.slice(0, 1)}</span>
+      {item.agent ? (
+        <span className="flex min-h-6 min-w-6 shrink-0 items-center justify-center rounded-sm border border-background/30 text-xs font-semibold">{firstChar(item.agent.displayName)}</span>
       ) : (
-        <Check className="size-4 shrink-0 opacity-80" aria-hidden />
+        <Icon className="size-4 shrink-0 opacity-80" aria-hidden />
       )}
-      <span className="min-w-0 flex-1">{t.agent ? `${t.agent.displayName}已代你${t.message}` : t.message}</span>
-      {t.undo && (
+      <span className="min-w-0 flex-1 wrap-anywhere">{item.agent ? <AgentDid name={item.agent.displayName} message={item.message} /> : item.message}</span>
+      {item.undo && (
         <button
           type="button"
           disabled={busy}
-          className="shrink-0 rounded-md px-2 py-1 font-semibold underline-offset-2 hover:underline disabled:opacity-60"
+          className="-my-2 min-h-11 min-w-11 shrink-0 rounded-md px-2 font-semibold underline-offset-2 hover:underline disabled:opacity-60"
           onClick={async () => {
             setBusy(true);
             try {
-              await t.undo!();
+              await item.undo!();
             } finally {
-              dismiss(t.id);
+              dismiss(item.id);
             }
           }}
         >
-          {t.undoLabel ?? "撤销"}
+          {item.undoLabel ?? t`Undo`}
         </button>
       )}
-      <button type="button" aria-label="关闭" className="shrink-0 rounded-md p-1 opacity-70 hover:opacity-100" onClick={() => dismiss(t.id)}>
+      <button type="button" aria-label={t`Close`} className="-my-2 -mr-1.5 inline-flex size-11 shrink-0 items-center justify-center rounded-md opacity-70 hover:opacity-100" onClick={() => dismiss(item.id)}>
         <X className="size-4" />
       </button>
     </div>
   );
 }
+
+const AgentDid = ({ name, message }: { name: string; message: string }) => <Trans>{name} did this for you: {message}</Trans>;

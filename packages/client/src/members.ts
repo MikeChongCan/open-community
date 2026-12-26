@@ -1,57 +1,85 @@
-/** Member directory and profile labels, shared by web and mobile. */
+import { i18n } from "@lingui/core";
+import { contrastRatio, HEX_COLOR, MIN_BRAND_CONTRAST, oklabToHex, toOklab } from "@terminus/contract";
+import { formatDate } from "./format";
+import { formatList, translatedLabels } from "./labels";
 
-export const PROFILE_FIELD_TYPE_LABELS = {
-  short_text: "短文本",
-  long_text: "长文本",
-  dropdown: "下拉选择",
-  link: "链接",
-  number: "数字",
-  multi_select: "多选",
-  location: "地理位置",
-  headline: "一句话介绍",
-} as const;
+/** Member directory and profile labels (translated when read), shared by web and mobile. */
 
-export const FILTER_OP_LABELS = {
-  is: "是",
-  is_not: "不是",
-  contains: "包含",
-  not_contains: "不包含",
-  empty: "为空",
-  not_empty: "不为空",
-} as const;
+export const PROFILE_FIELD_TYPE_LABELS = translatedLabels({
+  short_text: /* i18n */ { id: "Short text", comment: "Profile field type" },
+  long_text: /* i18n */ { id: "Long text", comment: "Profile field type" },
+  dropdown: /* i18n */ { id: "Dropdown", comment: "Profile field type" },
+  link: /* i18n */ { id: "Link", comment: "Profile field type" },
+  number: /* i18n */ { id: "Number", comment: "Profile field type" },
+  multi_select: /* i18n */ { id: "Multiple choice", comment: "Profile field type" },
+  location: /* i18n */ { id: "Location", comment: "Profile field type: a place on the map" },
+  headline: /* i18n */ { id: "Headline", comment: "Profile field type: a one-line introduction" },
+});
 
-/** Human admins and moderators cannot be blocked (the server refuses), so 屏蔽 is not offered for them. */
+export const FILTER_OP_LABELS = translatedLabels({
+  is: /* i18n */ { id: "is", comment: "Member directory filter operator, e.g. City is Paris" },
+  is_not: /* i18n */ { id: "is not", comment: "Member directory filter operator" },
+  contains: /* i18n */ { id: "contains", comment: "Member directory filter operator" },
+  not_contains: /* i18n */ { id: "doesn't contain", comment: "Member directory filter operator" },
+  empty: /* i18n */ { id: "is empty", comment: "Member directory filter operator" },
+  not_empty: /* i18n */ { id: "is not empty", comment: "Member directory filter operator" },
+});
+
+/** Human admins and moderators cannot be blocked (the server refuses), so Block is not offered for them. */
 export const isBlockable = (actor: { kind: "human" | "agent"; role?: "admin" | "moderator" | "member" }) => !(actor.kind === "human" && (actor.role === "admin" || actor.role === "moderator"));
 
-export const ONLINE_LABELS = { online: "在线", idle: "闲置", offline: "离线" } as const;
+export const ONLINE_LABELS = translatedLabels({
+  online: /* i18n */ { id: "Online", comment: "Presence" },
+  idle: /* i18n */ { id: "Away", comment: "Presence: online but idle" },
+  offline: /* i18n */ { id: "Offline", comment: "Presence" },
+});
 
-/** "在线", "闲置", or "最后在线 3 小时前" (or "离线" when never seen). */
+/** "Online", "Away", or "Last seen 3 hours ago" (or "Offline" when never seen). */
 export function onlineLabel(online: { status: keyof typeof ONLINE_LABELS; lastSeenAt: Date | null }, now = Date.now()) {
   if (online.status !== "offline" || !online.lastSeenAt) return ONLINE_LABELS[online.status];
   const minutes = Math.floor((now - online.lastSeenAt.getTime()) / 60_000);
-  const ago = minutes < 60 * 24 ? `${Math.max(1, Math.floor(minutes / 60))} 小时前` : minutes < 60 * 24 * 30 ? `${Math.floor(minutes / 1440)} 天前` : online.lastSeenAt.toLocaleDateString("zh-CN");
-  return `最后在线 ${ago}`;
+  if (minutes < 60 * 24) return i18n._(/* i18n */ { id: "Last seen {count, plural, one {# hour ago} other {# hours ago}}", values: { count: Math.max(1, Math.floor(minutes / 60)) } });
+  if (minutes < 60 * 24 * 30) return i18n._(/* i18n */ { id: "Last seen {count, plural, one {# day ago} other {# days ago}}", values: { count: Math.floor(minutes / 1440) } });
+  return i18n._(/* i18n */ { id: "Last seen {date}", values: { date: formatDate(online.lastSeenAt) } });
 }
 
 type FieldValue = string | number | string[] | { label: string; lat?: number | null; lng?: number | null };
 
-/** A profile field value as text. */
+/** A profile field value as text (a list in the active language's style). */
 export function formatFieldValue(value: FieldValue | null | undefined) {
   if (value === null || value === undefined) return "";
-  if (Array.isArray(value)) return value.join("、");
+  if (Array.isArray(value)) return formatList(value);
   if (typeof value === "object") return value.label;
   return String(value);
 }
 
-/** Readable text colour for a tag chip on its own background `#rrggbb`: near-black on light colours, white on dark. */
+const TAG_INK = "#26231f";
+
+/**
+ * Readable text colour for a tag chip on its own background `#rrggbb`: white on dark colours, near-black on light ones,
+ * black for the few in between where near-black falls short of 4.5:1.
+ */
 export function tagTextColor(background: string): string {
-  const m = /^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(background.trim());
-  if (!m) return "#26231f";
-  const [r, g, b] = [m[1]!, m[2]!, m[3]!].map((h) => {
-    const v = parseInt(h, 16) / 255;
-    return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
-  }) as [number, number, number];
-  const luminance = 0.2126 * r + 0.7152 * g + 0.0722 * b;
-  // Contrast against white is 1.05 / (L + 0.05), against near-black about (L + 0.05) / 0.02.
-  return luminance > 0.18 ? "#26231f" : "#ffffff";
+  const hex = `#${background.trim().replace(/^#/, "")}`;
+  if (!HEX_COLOR.test(hex)) return TAG_INK;
+  if (contrastRatio("#ffffff", hex) >= MIN_BRAND_CONTRAST) return "#ffffff";
+  return contrastRatio(TAG_INK, hex) >= MIN_BRAND_CONTRAST ? TAG_INK : "#000000";
+}
+
+/** OKLab lightness of the dark theme's tag chip and of the text on it, and the most colour either may carry. */
+const DARK_TAG = { background: 0.31, text: 0.9, chroma: 0.07 };
+
+/**
+ * A tag's chip in one theme, from the one colour an admin gave it. Light: that colour, with ink or white on it. Dark: a
+ * deep tint of the same hue under light text of that hue, so a pale tag does not glare on a dark card.
+ */
+export function tagColors(color: string, theme: "light" | "dark"): { background: string; text: string } {
+  if (theme === "light") return { background: color, text: tagTextColor(color) };
+  // Anything that is not a colour gets the grey chip.
+  const [, a, b] = HEX_COLOR.test(color) ? toOklab(color) : [0, 0, 0];
+  // A pale colour carries little chroma: lift it, so its hue still tells the tags apart.
+  const chroma = Math.min(Math.hypot(a, b) * 1.8, DARK_TAG.chroma);
+  const hue = Math.atan2(b, a);
+  const at = (lightness: number) => oklabToHex([lightness, chroma * Math.cos(hue), chroma * Math.sin(hue)]);
+  return { background: at(DARK_TAG.background), text: at(DARK_TAG.text) };
 }

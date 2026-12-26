@@ -2,6 +2,10 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { Bot, CalendarClock, Check, CircleHelp, ClipboardList, Eye, EyeOff, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { msg } from "@lingui/core/macro";
+import type { MessageDescriptor } from "@lingui/core";
+import { Plural, Trans, useLingui } from "@lingui/react/macro";
+import { formatClock } from "@terminus/client";
 import { ActorAvatar } from "@/components/actor";
 import { DocView } from "@/components/course-blocks";
 import { RichTextEditor, type RichTextEditorHandle } from "@/components/editor";
@@ -12,6 +16,8 @@ import type { AssignmentBlock, QuizAttemptResult, QuizBlock, QuizState, Submissi
 import { formatTime } from "@/lib/posts";
 import { EMPTY_DOC, isEmptyDoc, type Doc } from "@/lib/richtext";
 import { cn } from "@/lib/utils";
+import { QueryState, Skeleton } from "@/components/ui/states";
+import { Badge, type BadgeTone } from "@/components/ui/badge";
 
 // --- Quiz ----------------------------------------------------------------------------------------
 
@@ -22,6 +28,7 @@ type Answers = Record<string, { optionIds?: string[]; text?: string }>;
  * instant feedback, the right answers and explanations. A gating quiz says that later lessons wait for it.
  */
 export function QuizBlockView({ lessonId, block, state, canTake, teaches }: { lessonId: string; block: QuizBlock; state?: QuizState; canTake: boolean; teaches: boolean }) {
+  const { t } = useLingui();
   const queryClient = useQueryClient();
   const [answers, setAnswers] = useState<Answers>({});
   const [result, setResult] = useState<QuizAttemptResult | null>(null);
@@ -34,6 +41,13 @@ export function QuizBlockView({ lessonId, block, state, canTake, teaches }: { le
     }),
   );
   const outOfAttempts = state?.attemptsLeft === 0;
+  const title = block.title || t`Quiz`;
+  const questionCount = block.questions.length;
+  const passPercent = block.passPercent;
+  const maxAttempts = block.maxAttempts;
+  const bestScore = state?.bestScore;
+  const attempts = state?.attempts ?? 0;
+  const attemptsLeft = state?.attemptsLeft ?? 0;
   const byQuestion = new Map(result?.results.map((r) => [r.questionId, r]));
   const locked = !!result || outOfAttempts || !canTake;
   const toggle = (qid: string, oid: string, multiple: boolean) =>
@@ -44,37 +58,51 @@ export function QuizBlockView({ lessonId, block, state, canTake, teaches }: { le
     });
 
   return (
-    <section className="space-y-4 rounded-2xl border p-5" aria-label={block.title || "测验"}>
+    <section className="space-y-4 rounded-xl border p-5" aria-label={title}>
       <header className="flex flex-wrap items-center gap-2">
-        <CircleHelp className="size-5 text-muted-foreground" />
-        <h3 className="font-heading text-lg">{block.title || "测验"}</h3>
-        <span className="text-xs text-muted-foreground">
-          {block.questions.length} 题 · {block.passPercent} 分及格
-          {block.maxAttempts ? ` · 可作答 ${block.maxAttempts} 次` : ""}
+        <CircleHelp className="size-5 shrink-0 text-muted-foreground" />
+        <h3 className="min-w-0 font-sans font-semibold text-h2">{title}</h3>
+        <span className="text-meta text-muted-foreground">
+          <Plural value={questionCount} one="# question" other="# questions" /> · <Trans>{passPercent}% to pass</Trans>
+          {maxAttempts ? (
+            <>
+              {" · "}
+              <Plural value={maxAttempts} one="# attempt allowed" other="# attempts allowed" />
+            </>
+          ) : null}
         </span>
         {state?.passed && (
           <span className="ml-auto inline-flex items-center gap-1 text-sm font-medium text-success">
-            <Check className="size-4" /> 已通过（最高 {state.bestScore} 分）
+            <Check className="size-4 shrink-0" /> <Trans>Passed (best score {bestScore})</Trans>
           </span>
         )}
       </header>
-      {block.gate && !state?.passed && !teaches && <p className="rounded-xl bg-muted px-3 py-2 text-sm">通过这个测验后，后面的课时才会解锁。</p>}
-      {teaches && <p className="text-xs text-muted-foreground">讲师预览：你的作答不计入学员统计。</p>}
+      {block.gate && !state?.passed && !teaches && (
+        <p className="rounded-xl bg-muted px-3 py-2 text-sm">
+          <Trans>Pass this quiz to unlock the lessons after it.</Trans>
+        </p>
+      )}
+      {teaches && (
+        <p className="text-meta text-muted-foreground">
+          <Trans>Instructor preview: your answers don't count toward student stats.</Trans>
+        </p>
+      )}
 
       <ol className="space-y-4">
         {block.questions.map((q, i) => {
           const r = byQuestion.get(q.id);
           return (
             <li key={q.id} className="space-y-2">
-              <p className="text-body font-medium">
+              <p id={`question-${q.id}`} className="text-body font-medium">
                 {i + 1}. {q.prompt}
-                {q.kind === "multiple" && <span className="ml-1 text-xs font-normal text-muted-foreground">（多选）</span>}
-                {r && (r.correct ? <Check className="ml-1 inline size-4 text-success" aria-label="正确" /> : <X className="ml-1 inline size-4 text-destructive" aria-label="错误" />)}
+                {q.kind === "multiple" && <span className="ml-1 text-meta font-normal text-muted-foreground">{t`(select all that apply)`}</span>}
+                {r && (r.correct ? <Check className="ml-1 inline size-4 text-success" aria-label={t`Correct`} /> : <X className="ml-1 inline size-4 text-destructive" aria-label={t`Incorrect`} />)}
               </p>
               {q.kind === "short" ? (
                 <input
+                  aria-labelledby={`question-${q.id}`}
                   className={inputClass}
-                  placeholder="你的答案"
+                  placeholder={t`Your answer`}
                   disabled={locked}
                   value={answers[q.id]?.text ?? ""}
                   onChange={(e) => setAnswers((a) => ({ ...a, [q.id]: { text: e.target.value } }))}
@@ -92,15 +120,19 @@ export function QuizBlockView({ lessonId, block, state, canTake, teaches }: { le
                           checked={answers[q.id]?.optionIds?.includes(o.id) ?? false}
                           onChange={() => toggle(q.id, o.id, q.kind === "multiple")}
                         />
-                        <span className="flex-1">{o.text}</span>
-                        {right && <span className="text-xs text-success">正确答案</span>}
+                        <span className="min-w-0 flex-1">{o.text}</span>
+                        {right && (
+                          <span className="shrink-0 text-meta text-success">
+                            <Trans>Correct answer</Trans>
+                          </span>
+                        )}
                       </label>
                     );
                   })}
                 </div>
               )}
-              {r?.acceptedAnswers && r.acceptedAnswers.length > 0 && !r.correct && <p className="text-sm text-muted-foreground">参考答案：{r.acceptedAnswers.join(" / ")}</p>}
-              {r?.explanation && <p className="text-sm text-muted-foreground">解析：{r.explanation}</p>}
+              {r?.acceptedAnswers && r.acceptedAnswers.length > 0 && !r.correct && <p className="text-sm text-muted-foreground">{t`Accepted answers: ${r.acceptedAnswers.join(" / ")}`}</p>}
+              {r?.explanation && <p className="text-sm text-muted-foreground">{t`Explanation: ${r.explanation}`}</p>}
             </li>
           );
         })}
@@ -109,14 +141,22 @@ export function QuizBlockView({ lessonId, block, state, canTake, teaches }: { le
       {result && (
         <div className={cn("rounded-xl px-4 py-3 text-sm", result.attemptPassed ? "bg-success/10" : "bg-muted")} role="status">
           <p className="font-medium">
-            得分 {result.score}，{result.attemptPassed ? "通过了 🎉" : `还差 ${Math.max(0, block.passPercent - result.score)} 分及格`}
+            <ResultLine score={result.score} passed={result.attemptPassed} short={Math.max(0, block.passPercent - result.score)} />
           </p>
           {!result.attemptPassed && (
-            <p className="text-muted-foreground">{result.attemptsLeft === 0 ? "作答次数已用完，讲师已收到通知，可以为你重置。" : result.attemptsLeft === null ? "可以再试一次。" : `还可以再试 ${result.attemptsLeft} 次。`}</p>
+            <p className="text-muted-foreground">
+              {result.attemptsLeft === 0 ? (
+                <Trans>You're out of attempts. Your instructor has been notified and can reset them for you.</Trans>
+              ) : result.attemptsLeft === null ? (
+                <Trans>You can try again.</Trans>
+              ) : (
+                <Plural value={result.attemptsLeft} one="You can try # more time." other="You can try # more times." />
+              )}
+            </p>
           )}
           {result.certificate && (
             <Link to="/certificates/$code" params={{ code: result.certificate.code }} className="text-accent-foreground hover:underline">
-              你获得了课程证书，去看看
+              <Trans>You earned a course certificate. Take a look</Trans>
             </Link>
           )}
         </div>
@@ -127,7 +167,7 @@ export function QuizBlockView({ lessonId, block, state, canTake, teaches }: { le
         {result ? (
           result.attemptsLeft !== 0 && (
             <Button variant="outline" onClick={() => (setResult(null), setAnswers({}))}>
-              再试一次
+              <Trans>Try again</Trans>
             </Button>
           )
         ) : (
@@ -135,16 +175,31 @@ export function QuizBlockView({ lessonId, block, state, canTake, teaches }: { le
             disabled={!canTake || outOfAttempts || attempt.isPending}
             onClick={() => attempt.mutate({ lessonId, blockId: block.id, answers: Object.entries(answers).map(([questionId, a]) => ({ questionId, ...a })) })}
           >
-            提交答案
+            <Trans>Submit answers</Trans>
           </Button>
         )}
         {state && state.attempts > 0 && !result && (
           <span className="text-sm text-muted-foreground">
-            已作答 {state.attempts} 次{state.bestScore !== null && `，最高 ${state.bestScore} 分`}
-            {state.attemptsLeft !== null && `，还剩 ${state.attemptsLeft} 次`}
+            <Plural value={attempts} one="# attempt" other="# attempts" />
+            {state.bestScore !== null && (
+              <>
+                {", "}
+                <Trans>best score {bestScore}</Trans>
+              </>
+            )}
+            {state.attemptsLeft !== null && (
+              <>
+                {", "}
+                <Plural value={attemptsLeft} one="# left" other="# left" />
+              </>
+            )}
           </span>
         )}
-        {outOfAttempts && !result && !state?.passed && <span className="text-sm text-muted-foreground">作答次数已用完，请联系讲师重置。</span>}
+        {outOfAttempts && !result && !state?.passed && (
+          <span className="text-sm text-muted-foreground">
+            <Trans>You're out of attempts. Ask your instructor to reset them.</Trans>
+          </span>
+        )}
       </div>
     </section>
   );
@@ -152,18 +207,30 @@ export function QuizBlockView({ lessonId, block, state, canTake, teaches }: { le
 
 // --- Assignment ----------------------------------------------------------------------------------
 
-const STATUS: Record<Submission["status"], { label: string; className: string }> = {
-  draft: { label: "草稿", className: "bg-muted text-muted-foreground" },
-  submitted: { label: "已提交", className: "bg-accent text-accent-foreground" },
-  reviewed: { label: "已批阅", className: "bg-success/10 text-success" },
+const STATUS: Record<Submission["status"], { label: MessageDescriptor; tone: BadgeTone }> = {
+  draft: { label: msg`Draft`, tone: "neutral" },
+  submitted: { label: msg`Submitted`, tone: "neutral" },
+  reviewed: { label: msg`Reviewed`, tone: "success" },
 };
 
-export const StatusPill = ({ status, late }: { status: Submission["status"]; late?: boolean }) => (
-  <span className="inline-flex items-center gap-1">
-    <span className={cn("rounded-full px-2 py-0.5 text-xs font-medium", STATUS[status].className)}>{STATUS[status].label}</span>
-    {late && <span className="rounded-full bg-destructive/10 px-2 py-0.5 text-xs font-medium text-destructive">逾期</span>}
-  </span>
-);
+export function StatusPill({ status, late }: { status: Submission["status"]; late?: boolean }) {
+  const { t } = useLingui();
+  return (
+    <span className="inline-flex flex-wrap items-center gap-1">
+      <Badge tone={STATUS[status].tone}>{t(STATUS[status].label)}</Badge>
+      {late && (
+        <Badge tone="danger">
+          <Trans>Late</Trans>
+        </Badge>
+      )}
+    </span>
+  );
+}
+
+/** The score after an attempt: passed, or how far from the pass mark. */
+function ResultLine({ score, passed, short }: { score: number; passed: boolean; short: number }) {
+  return passed ? <Trans>Score {score}. You passed 🎉</Trans> : <Trans>Score {score}. {short} more to pass.</Trans>;
+}
 
 /**
  * An assignment block (Maven projects): instructions and due date; the student writes in place with drafts saved
@@ -171,33 +238,36 @@ export const StatusPill = ({ status, late }: { status: Submission["status"]; lat
  * with the course. Instructors see a link to the review queue instead of a form.
  */
 export function AssignmentBlockView({ lessonId, courseId, block }: { lessonId: string; courseId: string; block: AssignmentBlock }) {
+  const { t } = useLingui();
   const view = useQuery(orpc.courseOps.assignment.queryOptions({ input: { lessonId, blockId: block.id } }));
   const due = block.dueAt ? new Date(block.dueAt) : null;
   const v = view.data;
+  const dueText = due ? formatTime(due) : "";
+  const received = v?.submissions.length ?? 0;
   return (
-    <section className="space-y-4 rounded-2xl border p-5" aria-label={block.title}>
+    <section className="space-y-4 rounded-xl border p-5" aria-label={block.title}>
       <header className="space-y-1">
-        <h3 className="flex items-center gap-2 font-heading text-lg">
+        <h3 className="flex items-center gap-2 font-sans font-semibold text-h2">
           <ClipboardList className="size-5 text-muted-foreground" /> {block.title}
         </h3>
-        <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
+        <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-meta text-muted-foreground">
           {due && (
             <span className={cn("inline-flex items-center gap-1", due < new Date() && "text-destructive")}>
-              <CalendarClock className="size-3.5" /> {formatTime(due)} 截止{due < new Date() && "（已过）"}
+              <CalendarClock className="size-3.5 shrink-0" /> {due < new Date() ? t`Due ${dueText} (passed)` : t`Due ${dueText}`}
             </span>
           )}
           <span className="inline-flex items-center gap-1">
             {block.visibility === "course" ? <Eye className="size-3.5" /> : <EyeOff className="size-3.5" />}
-            {block.visibility === "course" ? "提交后同学可以看到并互评" : "只有讲师和助教能看到你的提交"}
+            {block.visibility === "course" ? t`Classmates can see and review it after you submit` : t`Only instructors and TAs can see your submission`}
           </span>
         </p>
       </header>
       <DocView doc={block.instructions} />
       {v?.teaches ? (
         <p className="text-sm">
-          已收到 {v.submissions.length} 份提交 ·{" "}
+          <Plural value={received} one="# submission received" other="# submissions received" /> ·{" "}
           <Link to="/courses/$courseId/submissions" params={{ courseId }} className="text-accent-foreground hover:underline">
-            去批阅
+            <Trans>Review</Trans>
           </Link>
         </p>
       ) : v ? (
@@ -205,7 +275,9 @@ export function AssignmentBlockView({ lessonId, courseId, block }: { lessonId: s
           {v.canSubmit || v.mine ? <MyWork lessonId={lessonId} blockId={block.id} mine={v.mine} canSubmit={v.canSubmit} /> : null}
           {v.submissions.length > 0 && (
             <details className="space-y-3">
-              <summary className="cursor-pointer text-sm font-medium">同学的作业（{v.submissions.length}）</summary>
+              <summary className="cursor-pointer text-sm font-medium">
+                <Trans>Classmates' work ({received})</Trans>
+              </summary>
               <div className="mt-3 space-y-3">
                 {v.submissions.map((sub) => (
                   <SubmissionCard key={sub.id} submission={sub} teaches={false} />
@@ -214,15 +286,16 @@ export function AssignmentBlockView({ lessonId, courseId, block }: { lessonId: s
             </details>
           )}
         </>
-      ) : view.error ? (
-        <p className="text-sm text-destructive">{view.error.message}</p>
-      ) : null}
+      ) : (
+        <QueryState compact query={view} skeleton={<Skeleton className="h-24 rounded-xl" />} />
+      )}
     </section>
   );
 }
 
 /** The student's own work: an autosaving editor (text, images and files) while it is a draft, then the submission with its feedback. */
 function MyWork({ lessonId, blockId, mine, canSubmit }: { lessonId: string; blockId: string; mine: Submission | null; canSubmit: boolean }) {
+  const { t } = useLingui();
   const queryClient = useQueryClient();
   const [editing, setEditing] = useState(!mine || mine.status === "draft");
   const [body, setBody] = useState<Doc>(() => mine?.body ?? EMPTY_DOC);
@@ -235,11 +308,11 @@ function MyWork({ lessonId, blockId, mine, canSubmit }: { lessonId: string; bloc
   // Drafts save themselves a moment after typing stops (and nothing is lost when leaving the page).
   useEffect(() => {
     if (!dirty.current || !draftMode || !editing) return;
-    const t = setTimeout(() => {
+    const timer = setTimeout(() => {
       dirty.current = false;
       save.mutate({ lessonId, blockId, body }, { onSuccess: (r) => setSavedAt(r.updatedAt) });
     }, 1200);
-    return () => clearTimeout(t);
+    return () => clearTimeout(timer);
   }, [body, draftMode, editing, lessonId, blockId]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const submit = () =>
@@ -260,7 +333,7 @@ function MyWork({ lessonId, blockId, mine, canSubmit }: { lessonId: string; bloc
         <SubmissionCard submission={mine} teaches={false} own />
         {canSubmit && (
           <Button variant="ghost" size="sm" onClick={() => setEditing(true)}>
-            修改后重新提交
+            <Trans>Edit and resubmit</Trans>
           </Button>
         )}
       </div>
@@ -271,8 +344,8 @@ function MyWork({ lessonId, blockId, mine, canSubmit }: { lessonId: string; bloc
       {canSubmit ? (
         <RichTextEditor
           value={body}
-          label="我的作业"
-          placeholder="在这里写你的作业；图片和文件可以直接拖进来，草稿会自动保存"
+          label={t`My assignment`}
+          placeholder={t`Write your assignment here. Drag in images and files; drafts save automatically.`}
           onChange={(doc) => {
             dirty.current = true;
             setBody(doc);
@@ -286,15 +359,15 @@ function MyWork({ lessonId, blockId, mine, canSubmit }: { lessonId: string; bloc
       )}
       <div className="flex flex-wrap items-center gap-3">
         <Button disabled={!canSubmit || isEmptyDoc(body) || uploading || save.isPending} onClick={submit}>
-          {mine && mine.status !== "draft" ? "重新提交" : "提交作业"}
+          {mine && mine.status !== "draft" ? t`Resubmit` : t`Submit assignment`}
         </Button>
         {mine && mine.status !== "draft" && (
           <Button variant="ghost" onClick={() => (setEditing(false), setBody(mine.body))}>
-            取消
+            <Trans>Cancel</Trans>
           </Button>
         )}
-        <span className="text-xs text-muted-foreground" aria-live="polite">
-          {save.isPending ? "保存中…" : draftMode && savedAt ? `草稿已保存 ${savedAt.toLocaleTimeString("zh-CN", { hour: "2-digit", minute: "2-digit" })}` : ""}
+        <span className="text-meta text-muted-foreground" aria-live="polite">
+          {save.isPending ? t`Saving…` : draftMode && savedAt ? t`Draft saved ${formatClock(new Date(savedAt))}` : ""}
         </span>
       </div>
       {save.error && <p className="text-sm text-destructive">{save.error.message}</p>}
@@ -307,6 +380,7 @@ function MyWork({ lessonId, blockId, mine, canSubmit }: { lessonId: string; bloc
  * people who teach: agent feedback drafts as approval cards (edit, send or discard) and the review status.
  */
 export function SubmissionCard({ submission: sub, teaches, own }: { submission: Submission; teaches: boolean; own?: boolean }) {
+  const { t } = useLingui();
   const queryClient = useQueryClient();
   const [reply, setReply] = useState<Doc>(EMPTY_DOC);
   const replyBox = useRef<RichTextEditorHandle>(null);
@@ -318,12 +392,12 @@ export function SubmissionCard({ submission: sub, teaches, own }: { submission: 
   const published = sub.comments.filter((c) => c.status === "published");
   const drafts = sub.comments.filter((c) => c.status === "draft");
   return (
-    <article className="space-y-3 rounded-2xl border p-4">
+    <article className="space-y-3 rounded-xl border p-4">
       <div className="flex flex-wrap items-center gap-2 text-sm">
         <ActorAvatar actor={sub.author} size={28} />
-        <span className="font-medium">{own ? "我的提交" : sub.author.displayName}</span>
+        <span className="font-medium">{own ? t`My submission` : sub.author.displayName}</span>
         <StatusPill status={sub.status} late={sub.late} />
-        {sub.submittedAt && <span className="text-xs text-muted-foreground">{formatTime(sub.submittedAt)} 提交</span>}
+        {sub.submittedAt && <span className="text-meta text-muted-foreground">{t`Submitted ${formatTime(sub.submittedAt)}`}</span>}
         {teaches && sub.status !== "draft" && (
           <Button
             variant="ghost"
@@ -332,7 +406,7 @@ export function SubmissionCard({ submission: sub, teaches, own }: { submission: 
             disabled={status.isPending}
             onClick={() => status.mutate({ submissionId: sub.id, status: sub.status === "reviewed" ? "submitted" : "reviewed" })}
           >
-            {sub.status === "reviewed" ? "改回待批阅" : "标记为已批阅"}
+            {sub.status === "reviewed" ? t`Mark as not reviewed` : t`Mark as reviewed`}
           </Button>
         )}
       </div>
@@ -341,10 +415,10 @@ export function SubmissionCard({ submission: sub, teaches, own }: { submission: 
         <ul className="space-y-2 border-l-2 pl-3">
           {published.map((c) => (
             <li key={c.id} className="space-y-1 text-sm">
-              <p className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+              <p className="flex flex-wrap items-center gap-2 text-meta text-muted-foreground">
                 <span className="font-medium text-foreground">{c.author.displayName}</span>
-                {c.kind === "feedback" && <span className="rounded-sm bg-accent px-1.5 text-accent-foreground">反馈</span>}
-                {c.draftedBy && <span>由 {c.draftedBy.displayName}（Agent）起草</span>}
+                {c.kind === "feedback" && <Badge>{t`Feedback`}</Badge>}
+                {c.draftedBy && <span>{t`Drafted by ${c.draftedBy.displayName} (Agent)`}</span>}
                 <span>{formatTime(c.createdAt)}</span>
               </p>
               <DocView doc={c.body} />
@@ -357,13 +431,13 @@ export function SubmissionCard({ submission: sub, teaches, own }: { submission: 
         <RichTextEditor
           ref={replyBox}
           compact
-          label={teaches ? "写反馈" : "回复"}
-          placeholder={teaches ? "写反馈（发送后标记为已批阅）" : own ? "回复讲师" : "给同学的建议"}
+          label={teaches ? t`Write feedback` : t({ message: "Reply", context: "noun" })}
+          placeholder={teaches ? t`Write feedback (marked as reviewed once sent)` : own ? t`Reply to the instructor` : t`Suggestions for your classmate`}
           onChange={setReply}
           contentClassName="min-h-10"
           actions={
             <Button size="sm" disabled={isEmptyDoc(reply) || comment.isPending} onClick={() => comment.mutate({ submissionId: sub.id, body: reply })}>
-              {teaches ? "发送反馈" : "发送"}
+              {teaches ? t`Send feedback` : t`Send`}
             </Button>
           }
         />
@@ -375,6 +449,7 @@ export function SubmissionCard({ submission: sub, teaches, own }: { submission: 
 
 /** An agent TA's feedback draft on an approval card (amber: a person decides): edit it, send it, or discard it. */
 function FeedbackDraftCard({ draft }: { draft: Submission["comments"][number] }) {
+  const { t } = useLingui();
   const queryClient = useQueryClient();
   const [body, setBody] = useState<Doc>(draft.body);
   const [edited, setEdited] = useState(false);
@@ -386,16 +461,20 @@ function FeedbackDraftCard({ draft }: { draft: Submission["comments"][number] })
       <p className="flex flex-wrap items-center gap-2 text-sm">
         <Bot className="size-4 text-agent" />
         <span className="font-medium text-agent">{draft.author.displayName}</span>
-        <span className="rounded-sm border border-agent-border px-1 text-xs font-medium text-agent">Agent 起草</span>
-        <span className="text-xs text-muted-foreground">学员看不到，确认后以你的名义发送</span>
+        <span className="rounded-sm border border-agent-border px-1 text-xs font-medium text-agent">
+          <Trans>Agent draft</Trans>
+        </span>
+        <span className="text-meta text-muted-foreground">
+          <Trans>Students can't see this. Once you confirm, it's sent in your name.</Trans>
+        </span>
       </p>
-      <RichTextEditor value={draft.body} onChange={(doc) => (setBody(doc), setEdited(true))} label="反馈草稿" className="bg-background" contentClassName="min-h-20" />
+      <RichTextEditor value={draft.body} onChange={(doc) => (setBody(doc), setEdited(true))} label={t`Feedback draft`} className="bg-background" contentClassName="min-h-20" />
       <div className="flex flex-wrap gap-2">
         <Button size="sm" disabled={isEmptyDoc(body) || approve.isPending} onClick={() => approve.mutate({ commentId: draft.id, body: edited ? body : undefined })}>
-          {edited ? "发送修改后的反馈" : "确认发送"}
+          {edited ? t`Send edited feedback` : t`Confirm and send`}
         </Button>
         <Button size="sm" variant="ghost" disabled={discard.isPending} onClick={() => discard.mutate({ commentId: draft.id })}>
-          放弃
+          <Trans>Discard</Trans>
         </Button>
       </div>
       {(approve.error ?? discard.error) && <p className="text-sm text-destructive">{(approve.error ?? discard.error)!.message}</p>}

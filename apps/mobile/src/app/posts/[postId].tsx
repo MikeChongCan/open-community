@@ -1,93 +1,102 @@
+import { useLingui } from "@lingui/react/macro";
 import { useQuery } from "@tanstack/react-query";
-import { router, Stack, useLocalSearchParams } from "expo-router";
-import { useCallback, useRef, useState } from "react";
-import { Pressable, ScrollView, Text, View } from "react-native";
+import { router, useLocalSearchParams } from "expo-router";
+import { useState } from "react";
+import { ScrollView, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { orpc } from "@/lib/api";
-import { useColors, useGroupedHeader } from "@/lib/colors";
-import type { Comment } from "@/lib/types";
+import { useColors } from "@/lib/colors";
 import { RevealHighlight } from "@/components/comment-hooks";
+import { DiscussionFrame, useDiscussion } from "@/components/discussion";
 import { CommentBar, Comments, FirstReplyBanner } from "@/components/comments";
+import { BottomEdgeScrim } from "@/components/bottom-fade";
+import { Hairline, PushedNavHeader, useScrollBottomInset } from "@/components/community-hub";
 import { PostCard } from "@/components/post-card";
-import { Symbol } from "@/components/symbol";
-import { EmptyState, ErrorState, Notice, RestrictedAction, SkeletonRows } from "@/components/ui";
+import { EmptyState, ErrorState, Notice, PostSkeletons, RestrictedAction } from "@/components/ui";
+import { useScrollTitle } from "@/lib/scroll-title";
+import { pageError } from "@/lib/screen-state";
 
 const ios = process.env.EXPO_OS === "ios";
 
 /**
- * A post with its comments. Opened from the first-reply notification (`reply`), the reply is highlighted with quick
- * responses (key moment 3); opened at a comment (`comment`, from saved items), that comment is highlighted. Either
- * way the screen scrolls to it. Private posts say why they cannot be read. iOS: grouped background, the space name only
- * in the navigation bar, and the comment bar pinned above the keyboard.
+ * A post with its comments on a flat reading canvas (20 pt side insets, systemBackground).
+ * On iOS the comment bar floats above the keyboard; on Android/web it sits docked below the ScrollView and clears the
+ * system navigation bar.
  */
 export default function PostScreen() {
-  const { postId, reply, comment } = useLocalSearchParams<{ postId: string; reply?: string; comment?: string }>();
+  const { t } = useLingui();
+  const { postId, reply, comment, write, comments } = useLocalSearchParams<{ postId: string; reply?: string; comment?: string; write?: string; comments?: string }>();
   const highlightId = reply ?? comment;
-  const scrollRef = useRef<ScrollView>(null);
-  const contentRef = useRef<View>(null!);
-  const reveal = useCallback((view: View | null) => {
-    if (!view) return;
-    requestAnimationFrame(() => {
-      if (contentRef.current) view.measureLayout(contentRef.current, (_x, y) => scrollRef.current?.scrollTo({ y: Math.max(0, y - 96), animated: true }));
-    });
-  }, []);
+  const { inputRef, reply: replyTo, reveal, scroll, section, showComments: goToComments, writing, marked, onSent } = useDiscussion(postId, { highlightId, write: !!write, atComments: !!comments });
   const c = useColors();
-  const groupedHeader = useGroupedHeader();
+  const insets = useSafeAreaInsets();
+  const bottomInset = useScrollBottomInset();
   const post = useQuery({ ...orpc.posts.get.queryOptions({ input: { postId } }), retry: false });
   const me = useQuery(orpc.me.get.queryOptions());
   const spaces = useQuery(orpc.spaces.list.queryOptions());
-  const [replyTo, setReplyTo] = useState<Comment | null>(null);
   const [barHeight, setBarHeight] = useState(0);
   const p = post.data;
+  const { title: navTitle, scrolled, onTitleLayout, scroll: titleScroll } = useScrollTitle(p?.title ?? "");
   const code = (post.error as { code?: string } | null)?.code;
   const spaceName = p ? spaces.data?.spaces.find((s) => s.id === p.spaceId)?.name : undefined;
   const showComments = !!p && p.status === "published" && (!p.commentsHidden || p.canModerate);
   const commentsDisabled = !!p && (p.commentsClosed || p.commentsHidden) && !p.canModerate;
-  // iOS writes comments in the bar at the bottom; elsewhere the comment list opens its sheet.
-  const bar = !!CommentBar && showComments && !commentsDisabled;
+  const bar = showComments && !commentsDisabled;
+  const effectiveBarHeight = barHeight > 0 ? barHeight : 64 + Math.max(insets.bottom, 12);
+  const scrollBottom = ios ? (bar ? effectiveBarHeight + insets.bottom + 16 : bottomInset) : bar ? 24 : bottomInset;
   return (
-    <>
+    <DiscussionFrame>
+    <View style={{ flex: 1, backgroundColor: c.systemBackground }}>
+      {!p && <PushedNavHeader title="" />}
       <ScrollView
-        ref={scrollRef}
-        innerViewRef={contentRef}
+        {...scroll}
+        {...titleScroll}
         contentInsetAdjustmentBehavior="automatic"
-        automaticallyAdjustKeyboardInsets
+        automaticallyAdjustKeyboardInsets={ios}
         keyboardDismissMode="interactive"
         keyboardShouldPersistTaps="handled"
-        className={ios ? undefined : "flex-1 bg-background"}
-        style={ios ? { flex: 1, backgroundColor: c.systemGroupedBackground } : undefined}
-        contentContainerClassName={ios ? undefined : "gap-5 p-4 pb-16"}
-        contentContainerStyle={ios ? { gap: 20, padding: 16, paddingBottom: (bar ? barHeight : 0) + 24 } : undefined}
-        scrollIndicatorInsets={bar ? { bottom: barHeight } : undefined}
+        style={{ flex: 1, backgroundColor: c.systemBackground }}
+        contentContainerStyle={{ gap: 20, paddingTop: ios ? 8 : 12, paddingBottom: scrollBottom }}
+        scrollIndicatorInsets={ios && bar ? { bottom: effectiveBarHeight } : undefined}
       >
         {code === "FORBIDDEN" ? (
-          <RestrictedAction title="这篇帖子在私密空间里" reason="加入这个空间后才能查看。可以在空间列表里找到它并申请加入。" blocked="查看帖子" action={{ label: "浏览空间", onPress: () => router.push("/spaces") }} />
+          <View style={{ paddingHorizontal: 20 }}>
+            <RestrictedAction title={t`This post is in a private space`} reason={t`Join the space to see it. You can find it in the space list and ask to join.`} blocked={t`View post`} action={{ label: t`Browse spaces`, onPress: () => router.navigate("/spaces") }} />
+          </View>
         ) : code === "NOT_FOUND" ? (
-          <EmptyState title="找不到这篇帖子" description="它可能已被删除。" />
-        ) : post.error ? (
+          <EmptyState title={t`Post not found`} description={t`It may have been deleted.`} />
+        ) : pageError(post) ? (
           <ErrorState error={post.error} onRetry={() => post.refetch()} />
         ) : !p ? (
-          <SkeletonRows count={3} />
+          <PostSkeletons of={post} count={1} />
         ) : (
           <>
-            {process.env.EXPO_OS === "web" && spaceName && (
-              <Pressable accessibilityRole="link" onPress={() => router.push({ pathname: "/spaces/[spaceId]", params: { spaceId: p.spaceId } })} className="flex-row items-center gap-1">
-                <Symbol name="chevron.left" size={14} color={c.secondaryLabel} />
-                <Text className="text-sm text-muted-foreground">{spaceName}</Text>
-              </Pressable>
+            {reply && (
+              <View style={{ paddingHorizontal: 20 }}>
+                <FirstReplyBanner postId={p.id} commentId={reply} canReply={bar} />
+              </View>
             )}
-            {reply && <FirstReplyBanner postId={p.id} commentId={reply} />}
-            <PostCard post={p} detail />
+            <PostCard post={p} detail spaceName={spaceName} onComment={bar ? goToComments : undefined} navTitle={navTitle} navScrolled={scrolled} onTitleLayout={onTitleLayout} />
             {showComments && (
-              <View className="gap-4">
-                {p.commentsHidden && <Notice>评论区已对成员隐藏，只有管理员和版主能看到。</Notice>}
-                {p.commentsClosed && <Notice>评论已关闭。已有的评论会保留，但不能再发表新评论。</Notice>}
+              <View ref={section} collapsable={false} style={{ gap: 16 }}>
+                <Hairline />
+                {p.commentsHidden && (
+                  <View style={{ paddingHorizontal: 20 }}>
+                    <Notice>{t`Comments are hidden from members. Only admins and moderators can see them.`}</Notice>
+                  </View>
+                )}
+                {p.commentsClosed && (
+                  <View style={{ paddingHorizontal: 20 }}>
+                    <Notice>{t`Comments are closed. Existing comments stay, but no new ones can be posted.`}</Notice>
+                  </View>
+                )}
                 <RevealHighlight value={reveal}>
                   <Comments
                     postId={p.id}
                     disabled={commentsDisabled}
-                    highlightId={highlightId}
-                    answer={{ acceptedCommentId: p.acceptedCommentId, canAccept: me.data?.kind === "human" && (p.canModerate || p.author.id === me.data.id) }}
-                    onReply={bar ? setReplyTo : undefined}
+                    highlightId={marked}
+                    answer={{ acceptedCommentId: p.acceptedCommentId, canAccept: me.data?.kind === "human" && (p.canModerate || p.author?.id === me.data.id), asked: p.author?.id === me.data?.id }}
+                    onReply={replyTo}
                   />
                 </RevealHighlight>
               </View>
@@ -95,8 +104,8 @@ export default function PostScreen() {
           </>
         )}
       </ScrollView>
-      {bar && CommentBar && p && <CommentBar postId={p.id} replyTo={replyTo} onCancelReply={() => setReplyTo(null)} onHeight={setBarHeight} />}
-      <Stack.Screen options={{ ...groupedHeader, headerShown: true, title: spaceName ?? "帖子" }} />
-    </>
+      {bar && p ? <CommentBar postId={p.id} inputRef={inputRef} autoFocus={writing} onHeight={setBarHeight} onSent={onSent} /> : <BottomEdgeScrim mode="nav" />}
+    </View>
+    </DiscussionFrame>
   );
 }

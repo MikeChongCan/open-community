@@ -1,3 +1,5 @@
+import { plural } from "@lingui/core/macro";
+import { useLingui } from "@lingui/react/macro";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { router, Stack, useLocalSearchParams } from "expo-router";
 import { cloneElement, useState, type ReactElement } from "react";
@@ -8,11 +10,13 @@ import { useColors, useGroupedHeader } from "@/lib/colors";
 import { confirmAction } from "@/lib/confirm";
 import { haptics } from "@/lib/haptics";
 import type { RunDetail } from "@/lib/types";
+import { RADIUS } from "@/lib/style";
 import { EventRow } from "@/components/events";
 import { Cell, EmojiTile, InsetGroup } from "@/components/inset-grouped";
 import { Capsule } from "@/components/screen-controls";
 import { Symbol } from "@/components/symbol";
-import { Button, EmptyState, FormSheet, Heading, IconTile, Notice, RestrictedAction, SkeletonRows } from "@/components/ui";
+import { Button, EmptyState, ErrorState, FormSheet, Heading, IconTile, Notice, RestrictedAction, SkeletonRows } from "@/components/ui";
+import { isGone, pageError } from "@/lib/screen-state";
 
 const ios = process.env.EXPO_OS === "ios";
 
@@ -42,7 +46,7 @@ function Answers({ questions, values, onChange }: { questions: Question[]; value
                 >
                   <Text
                     className={values[q.id] === String(n) ? "text-background" : "text-foreground"}
-                    style={ios ? { fontSize: 17, fontWeight: "600", fontVariant: ["tabular-nums"], color: values[q.id] === String(n) ? "#FFFFFF" : c.label } : undefined}
+                    style={ios ? { fontSize: 17, fontWeight: "600", fontVariant: ["tabular-nums"], color: values[q.id] === String(n) ? c.onPrimary : c.label } : undefined}
                   >
                     {n}
                   </Text>
@@ -54,7 +58,7 @@ function Answers({ questions, values, onChange }: { questions: Question[]; value
               accessibilityLabel={q.prompt}
               multiline
               className={ios ? undefined : "min-h-20 rounded-lg border border-input bg-background px-3 py-2.5 text-body text-foreground"}
-              style={[{ textAlignVertical: "top" }, ios ? { minHeight: 80, paddingHorizontal: 12, paddingVertical: 10, borderRadius: 10, borderCurve: "continuous", backgroundColor: c.tertiarySystemFill, fontSize: 17, color: c.label } : null]}
+              style={[{ textAlignVertical: "top" }, ios ? { minHeight: 80, paddingHorizontal: 12, paddingVertical: 10, borderRadius: RADIUS.field, borderCurve: "continuous", backgroundColor: c.tertiarySystemFill, fontSize: 17, color: c.label } : null]}
               placeholderTextColor={ios ? c.placeholderText : "#8f8a80"}
               value={values[q.id] ?? ""}
               onChangeText={(v) => onChange(q.id, v)}
@@ -74,6 +78,7 @@ const toAnswers = (values: Record<string, string>) => Object.entries(values).map
  * weekly timeline (modules, events, replays), the discussion space and the reflections.
  */
 export default function Run() {
+  const { t } = useLingui();
   const c = useColors();
   const groupedHeader = useGroupedHeader();
   const { runId } = useLocalSearchParams<{ runId: string }>();
@@ -91,38 +96,58 @@ export default function Run() {
   const apply = useMutation(orpc.courseRuns.apply.mutationOptions({ onSuccess: (r) => (onSuccess(r), setApplying(false)) }));
   const leave = useMutation(orpc.courseRuns.leave.mutationOptions({ onSuccess }));
   const r = run.data;
-  if (run.isError) {
+  const failed = pageError(run);
+  if (failed) {
     return (
       <View className="flex-1 bg-background" style={ios ? { backgroundColor: c.systemGroupedBackground } : undefined}>
-        <Stack.Screen options={{ ...groupedHeader, headerShown: true, title: "班级" }} />
-        <EmptyState icon="person.3" title="找不到这一期" description="它可能已被删除，或者只对受邀的人可见。" />
+        <Stack.Screen options={{ ...groupedHeader, headerShown: true, title: t`Cohort` }} />
+        {isGone(failed) ? (
+          <EmptyState icon="person.3" title={t`Cohort not found`} description={t`It may have been deleted, or it's only visible to people who were invited.`} />
+        ) : (
+          <ErrorState error={failed} onRetry={() => void run.refetch()} />
+        )}
       </View>
     );
   }
   if (!r) {
     return (
       <View className="flex-1 bg-background" style={ios ? { backgroundColor: c.systemGroupedBackground } : undefined}>
-        <Stack.Screen options={{ ...groupedHeader, headerShown: true, title: "班级" }} />
-        <SkeletonRows />
+        <Stack.Screen options={{ ...groupedHeader, headerShown: true, title: t`Cohort` }} />
+        <SkeletonRows of={run} />
       </View>
     );
   }
   const status = r.viewer.status;
   const inRun = status === "enrolled" || r.teaches;
   const error = enroll.error ?? leave.error;
-  const leaveLabel = status === "enrolled" ? "退出这一期" : status === "applied" ? "撤回申请" : "退出候补";
+  const leaveLabel = status === "enrolled" ? t`Leave this cohort` : status === "applied" ? t`Withdraw application` : t`Leave the waitlist`;
   const openCourse = () => router.push({ pathname: "/courses/[courseId]", params: { courseId: r.courseId } });
   const canEnroll = !r.enrollGate && !inRun && status !== "applied" && status !== "waitlisted" && r.enrollmentOpen;
-  const enrollLabel = r.admission === "application" ? "申请加入" : r.full ? "加入候补" : "报名这一期";
+  const enrollLabel = r.admission === "application" ? t`Apply to join` : r.full ? t`Join the waitlist` : t`Enroll in this cohort`;
   const onEnroll = () => (r.admission === "application" ? setApplying(true) : enroll.mutate({ runId }));
   const canLeave = (status === "enrolled" || status === "applied" || status === "waitlisted") && !r.teaches;
-  const onLeave = () => confirmAction(`${leaveLabel}？`, status === "enrolled" ? "你会离开这一期的讨论和活动。" : undefined, leaveLabel, () => leave.mutate({ runId }));
+  const leaveConfirm = status === "enrolled" ? t`Leave this cohort?` : status === "applied" ? t`Withdraw your application?` : t`Leave the waitlist?`;
+  const onLeave = () => confirmAction(leaveConfirm, status === "enrolled" ? t`You'll leave this cohort's discussion and events.` : undefined, leaveLabel, () => leave.mutate({ runId }));
+  const dates = runDates(r);
+  const phase = PHASE_LABELS[r.phase];
+  const schedule = `${dates} · ${plural(r.weekCount, { one: "# week", other: "# weeks" })} · ${phase}`;
+  const statusLabel = status ? RUN_STATUS_LABELS[status] : "";
+  const myStatus = t`My status: ${statusLabel}`;
+  const refund = r.refundPolicy ?? "";
+  const refundLine = t`Refund policy: ${refund}`;
+  const reviewNote = r.application?.reviewNote ?? "";
+  const instructorNote = t`Note from the instructor: ${reviewNote}`;
+  const weekTitle = (w: RunDetail["weeks"][number]) => {
+    const number = w.number;
+    const range = weekDates(w);
+    return t`Week ${number} · ${range}`;
+  };
   const applySheet = (
     <FormSheet
       open={applying}
-      title="申请加入"
-      submit={{ label: "提交", disabled: !complete(r.applicationQuestions, answers) || apply.isPending, onPress: () => apply.mutate({ runId, answers: toAnswers(answers) }) }}
-      description="讲师看过你的回答后会通知你结果。"
+      title={t`Apply to join`}
+      submit={{ label: t`Submit`, disabled: !complete(r.applicationQuestions, answers) || apply.isPending, onPress: () => apply.mutate({ runId, answers: toAnswers(answers) }) }}
+      description={t`The instructor will let you know once they've read your answers.`}
       onClose={() => setApplying(false)}
     >
       <Answers questions={r.applicationQuestions} values={answers} onChange={(id, v) => setAnswers((a) => ({ ...a, [id]: v }))} />
@@ -147,26 +172,26 @@ export default function Run() {
         </InsetGroup>
         <View style={{ gap: 6, paddingHorizontal: 20 }}>
           <Text dynamicTypeRamp="subheadline" style={foot}>
-            {runDates(r)} · {r.weekCount} 周 · {PHASE_LABELS[r.phase]}
+            {schedule}
           </Text>
           <Text dynamicTypeRamp="subheadline" style={foot}>
             {ADMISSION_LABELS[r.admission]} · {seatsText(r)}
           </Text>
           {status && (
             <Text dynamicTypeRamp="subheadline" style={{ fontSize: 15, fontWeight: "600", color: c.label }}>
-              我的状态：{RUN_STATUS_LABELS[status]}
+              {myStatus}
             </Text>
           )}
           {r.refundPolicy && (
             <Text dynamicTypeRamp="footnote" style={{ fontSize: 13, color: c.secondaryLabel }}>
-              退款说明：{r.refundPolicy}
+              {refundLine}
             </Text>
           )}
         </View>
         {(r.application?.reviewNote || (r.enrollGate && !inRun && status !== "applied" && status !== "waitlisted") || canEnroll || canLeave || error) && (
           <View style={{ gap: 12, paddingHorizontal: 16 }}>
-            {r.application?.reviewNote && <Notice>讲师备注：{r.application.reviewNote}</Notice>}
-            {r.enrollGate && !inRun && status !== "applied" && status !== "waitlisted" && <RestrictedAction title="暂时不能报名" reason={r.enrollGate.reason} blocked="报名" />}
+            {r.application?.reviewNote && <Notice>{instructorNote}</Notice>}
+            {r.enrollGate && !inRun && status !== "applied" && status !== "waitlisted" && <RestrictedAction title={t`You can't enroll right now`} reason={r.enrollGate.reason} blocked={t`Enroll`} />}
             {(canEnroll || canLeave) && (
               <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8, paddingHorizontal: 4 }}>
                 {canEnroll && <Capsule prominent label={enrollLabel} disabled={enroll.isPending} onPress={onEnroll} />}
@@ -186,14 +211,14 @@ export default function Run() {
               <Cell
                 leading={<IconTile icon="bubble.left.and.bubble.right.fill" color={c.systemGreen} />}
                 inset={57}
-                title="班级讨论"
+                title={t`Cohort discussion`}
                 chevron
                 separator={!!r.calendarFeedPath}
                 onPress={() => router.push({ pathname: "/spaces/[spaceId]", params: { spaceId: r.spaceId! } })}
               />
             )}
             {r.calendarFeedPath && (
-              <Cell leading={<IconTile icon="calendar.badge.plus" color={c.systemRed} />} inset={57} title="订阅日历" chevron separator={false} onPress={() => Linking.openURL(`${baseUrl}${r.calendarFeedPath}`)} />
+              <Cell leading={<IconTile icon="calendar.badge.plus" color={c.systemRed} />} inset={57} title={t`Subscribe to calendar`} chevron separator={false} onPress={() => Linking.openURL(`${baseUrl}${r.calendarFeedPath}`)} />
             )}
           </InsetGroup>
         )}
@@ -221,20 +246,20 @@ export default function Run() {
             )),
             ...w.events.flatMap((e) => [
               <EventRow key={`e:${e.id}`} event={e} />,
-              ...(e.ended && e.recordingUrl ? [<Cell key={`r:${e.id}`} leading={<Symbol name="play.circle" size={20} color={c.tint} />} inset={48} title="看回放" chevron onPress={() => Linking.openURL(e.recordingUrl!)} />] : []),
+              ...(e.ended && e.recordingUrl ? [<Cell key={`r:${e.id}`} leading={<Symbol name="play.circle" size={20} color={c.secondaryLabel} />} inset={48} title={t`Watch the replay`} chevron onPress={() => Linking.openURL(e.recordingUrl!)} />] : []),
             ]),
           ] as ReactElement<{ separator?: boolean }>[];
           // No hairline under the group's last cell.
           const last = rows.length - 1;
           if (last >= 0 && rows[last]!.key !== "about") rows[last] = cloneElement(rows[last]!, { separator: false });
           return (
-            <InsetGroup key={w.number} title={`第 ${w.number} 周 · ${weekDates(w)}`}>
-              {rows.length ? rows : <Cell title="这一周还没有安排" muted separator={false} />}
+            <InsetGroup key={w.number} title={weekTitle(w)}>
+              {rows.length ? rows : <Cell title={t`Nothing scheduled this week yet`} muted separator={false} />}
             </InsetGroup>
           );
         })}
         {r.outside.length > 0 && (
-          <InsetGroup title="其他活动">
+          <InsetGroup title={t`Other events`}>
             {r.outside.map((e, i) => (
               <EventRow key={e.id} event={e} separator={i < r.outside.length - 1} />
             ))}
@@ -254,25 +279,23 @@ export default function Run() {
           {r.courseName}
         </Text>
         <Heading>{r.title}</Heading>
-        <Text className="text-sm text-muted-foreground">
-          {runDates(r)} · {r.weekCount} 周 · {PHASE_LABELS[r.phase]}
-        </Text>
+        <Text className="text-sm text-muted-foreground">{schedule}</Text>
         <Text className="text-sm text-muted-foreground">
           {ADMISSION_LABELS[r.admission]} · {seatsText(r)}
         </Text>
-        {status && <Text className="text-sm font-medium text-foreground">我的状态：{RUN_STATUS_LABELS[status]}</Text>}
+        {status && <Text className="text-sm font-medium text-foreground">{myStatus}</Text>}
       </View>
-      {r.application?.reviewNote && <Notice>讲师备注：{r.application.reviewNote}</Notice>}
-      {r.enrollGate && !inRun && status !== "applied" && status !== "waitlisted" && <RestrictedAction title="暂时不能报名" reason={r.enrollGate.reason} blocked="报名" />}
+      {r.application?.reviewNote && <Notice>{instructorNote}</Notice>}
+      {r.enrollGate && !inRun && status !== "applied" && status !== "waitlisted" && <RestrictedAction title={t`You can't enroll right now`} reason={r.enrollGate.reason} blocked={t`Enroll`} />}
       {canEnroll && <Button label={enrollLabel} disabled={enroll.isPending} onPress={onEnroll} />}
       {canLeave && <Button variant="outline" label={leaveLabel} disabled={leave.isPending} onPress={onLeave} />}
-      {r.refundPolicy && <Text className="text-meta text-muted-foreground">退款说明：{r.refundPolicy}</Text>}
+      {r.refundPolicy && <Text className="text-meta text-muted-foreground">{refundLine}</Text>}
       {error && <Text className="text-sm text-destructive">{error.message}</Text>}
 
       {inRun && (
         <View className="flex-row flex-wrap gap-2">
-          {r.spaceId && <Button small variant="outline" icon="bubble.left.and.bubble.right" label="班级讨论" onPress={() => router.push({ pathname: "/spaces/[spaceId]", params: { spaceId: r.spaceId! } })} />}
-          {r.calendarFeedPath && <Button small variant="ghost" icon="calendar" label="订阅日历" onPress={() => Linking.openURL(`${baseUrl}${r.calendarFeedPath}`)} />}
+          {r.spaceId && <Button small variant="outline" icon="bubble.left.and.bubble.right" label={t`Cohort discussion`} onPress={() => router.push({ pathname: "/spaces/[spaceId]", params: { spaceId: r.spaceId! } })} />}
+          {r.calendarFeedPath && <Button small variant="ghost" icon="calendar" label={t`Subscribe to calendar`} onPress={() => Linking.openURL(`${baseUrl}${r.calendarFeedPath}`)} />}
         </View>
       )}
 
@@ -280,12 +303,10 @@ export default function Run() {
       {r.forms.some((f) => f.open) && status === "enrolled" && r.viewer.role === "student" && <Forms run={r} onSaved={onSuccess} />}
 
       <View className="gap-3">
-        <Text className="text-h2 font-semibold text-foreground">课表</Text>
+        <Text className="text-h2 font-semibold text-foreground">{t`Schedule`}</Text>
         {r.weeks.map((w) => (
-          <View key={w.number} className="gap-2 rounded-2xl border border-border p-4">
-            <Text className="text-xs font-medium text-muted-foreground">
-              第 {w.number} 周 · {weekDates(w)}
-            </Text>
+          <View key={w.number} className="gap-2 rounded-xl border border-border p-4">
+            <Text className="text-xs font-medium text-muted-foreground">{weekTitle(w)}</Text>
             {w.title && <Text className="text-body font-semibold text-foreground">{w.title}</Text>}
             {w.description && <Text className="text-sm text-muted-foreground">{w.description}</Text>}
             {w.sections.map((s) => (
@@ -297,14 +318,14 @@ export default function Run() {
             {w.events.map((e) => (
               <View key={e.id} className="gap-1">
                 <EventRow event={e} />
-                {e.ended && e.recordingUrl && <Button small variant="ghost" className="self-start" icon="play.fill" label="看回放" onPress={() => Linking.openURL(e.recordingUrl!)} />}
+                {e.ended && e.recordingUrl && <Button small variant="ghost" className="self-start" icon="play.fill" label={t`Watch the replay`} onPress={() => Linking.openURL(e.recordingUrl!)} />}
               </View>
             ))}
           </View>
         ))}
         {r.outside.length > 0 && (
           <View className="gap-2">
-            <Text className="text-xs font-medium text-muted-foreground">其他活动</Text>
+            <Text className="text-xs font-medium text-muted-foreground">{t`Other events`}</Text>
             {r.outside.map((e) => (
               <EventRow key={e.id} event={e} />
             ))}
@@ -319,7 +340,9 @@ export default function Run() {
 
 /** Open reflections and the survey: answer or revise. */
 function Forms({ run, onSaved }: { run: RunDetail; onSaved: (r: RunDetail) => void }) {
+  const { t } = useLingui();
   const c = useColors();
+  const note = (f: RunDetail["forms"][number]) => (f.response ? t`Submitted. You can still edit it.` : plural(f.questions.length, { one: "# question", other: "# questions" }));
   const [kind, setKind] = useState<RunDetail["forms"][number]["kind"] | null>(null);
   const [values, setValues] = useState<Record<string, string>>({});
   const respond = useMutation(orpc.courseRuns.respond.mutationOptions({ onSuccess: (r) => (onSaved(r), setKind(null)) }));
@@ -333,8 +356,9 @@ function Forms({ run, onSaved }: { run: RunDetail; onSaved: (r: RunDetail) => vo
     <FormSheet
       open={!!form}
       title={form ? FORM_LABELS[form.kind] : ""}
-      submit={{ label: "提交", disabled: !form || !complete(form.questions, values) || respond.isPending, onPress: () => form && respond.mutate({ runId: run.id, kind: form.kind, answers: toAnswers(values) }) }}
+      submit={{ label: t`Submit`, disabled: !form || !complete(form.questions, values) || respond.isPending, onPress: () => form && respond.mutate({ runId: run.id, kind: form.kind, answers: toAnswers(values) }) }}
       onClose={() => setKind(null)}
+      dirty={() => !!form && form.questions.some((q) => (values[q.id] ?? "") !== (form.response?.answers.find((a) => a.questionId === q.id)?.answer ?? ""))}
     >
       {form && (
         <>
@@ -346,17 +370,17 @@ function Forms({ run, onSaved }: { run: RunDetail; onSaved: (r: RunDetail) => vo
   );
   if (ios) {
     return (
-      <InsetGroup title="反思">
+      <InsetGroup title={t`Reflections`}>
         {open.map((f, i) => (
           <Cell
             key={f.kind}
             leading={<IconTile icon={f.response ? "checkmark" : "square.and.pencil"} color={f.response ? c.systemGreen : c.tint} />}
             inset={57}
             title={FORM_LABELS[f.kind]}
-            subtitle={f.response ? "已提交，可以修改" : `${f.questions.length} 个问题`}
+            subtitle={note(f)}
             trailing={
               <Text dynamicTypeRamp="body" style={{ fontSize: 17, color: c.tint }}>
-                {f.response ? "修改" : "填写"}
+                {f.response ? t`Edit` : t`Fill in`}
               </Text>
             }
             separator={i < open.length - 1}
@@ -369,17 +393,17 @@ function Forms({ run, onSaved }: { run: RunDetail; onSaved: (r: RunDetail) => vo
   }
   return (
     <View className="gap-2">
-      <Text className="text-h2 font-semibold text-foreground">反思</Text>
+      <Text className="text-h2 font-semibold text-foreground">{t`Reflections`}</Text>
       {open.map((f) => (
-          <View key={f.kind} className="flex-row items-center gap-3 rounded-2xl border border-border p-4">
+          <View key={f.kind} className="flex-row items-center gap-3 rounded-xl border border-border p-4">
             <View className="flex-1">
               <Text className="font-medium text-foreground">{FORM_LABELS[f.kind]}</Text>
-              <Text className="text-meta text-muted-foreground">{f.response ? "已提交，可以修改" : `${f.questions.length} 个问题`}</Text>
+              <Text className="text-meta text-muted-foreground">{note(f)}</Text>
             </View>
             <Button
               small
               variant={f.response ? "outline" : "primary"}
-              label={f.response ? "修改" : "填写"}
+              label={f.response ? t`Edit` : t`Fill in`}
               onPress={() => start(f)}
             />
           </View>

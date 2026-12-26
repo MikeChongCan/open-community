@@ -1,5 +1,6 @@
+import type { TextInputInstance } from "react-native";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { textToDoc, type Doc, type RichNode } from "@terminus/client";
+import { type MentionPick, type RichNode } from "@terminus/client";
 import { router } from "expo-router";
 import { useEffect, useRef, useState } from "react";
 import { Keyboard } from "react-native";
@@ -9,11 +10,27 @@ import { confirmAction, notice } from "@/lib/confirm";
 import { haptics } from "@/lib/haptics";
 import type { ChatMessage, Conversation } from "@/lib/types";
 import { pickAndUploadImage } from "@/lib/upload";
+import { useSavedToggle } from "@/components/saved-hooks";
+import { useMentions } from "@/components/mention-hooks";
+import { useToggleReaction } from "@/components/reaction-hooks";
+import { drafts, useDraft, useDraftActor } from "@/lib/draft-store";
+import { useOutbox } from "@/lib/outbox-store";
+import { t } from "@lingui/core/macro";
 
 /** Quick reactions offered on a message (member-chosen emoji, so they stay emoji). */
 export const QUICK_EMOJI = ["👍", "❤️", "😂", "🎉", "🙏", "👀"];
 
-export const CONVERSATION_FILTERS = { all: "全部", unread: "未读", agents: "Agent" } as const;
+export const CONVERSATION_FILTERS = {
+  get all() {
+    return t`All`;
+  },
+  get unread() {
+    return t`Unread`;
+  },
+  get agents() {
+    return t`Agents`;
+  },
+} as const;
 export type ConversationFilter = keyof typeof CONVERSATION_FILTERS;
 
 /** Refetch every chat query (lists, messages, threads, pins). */
@@ -27,7 +44,7 @@ export function conversationName(c: Conversation, myId?: string) {
   return c.space?.name ?? c.title ?? c.participants.filter((p) => p.id !== myId).map((p) => p.displayName).join("、");
 }
 
-/** 消息: the filtered conversation list, live over the event stream and polled when it is down. */
+/** Messages: the filtered conversation list, live over the event stream and polled when it is down. */
 export function useConversations() {
   const me = useQuery(orpc.me.get.queryOptions());
   const [filter, setFilter] = useState<ConversationFilter>("all");
@@ -44,47 +61,68 @@ export function useConversationActions() {
   const leave = useMutation(orpc.chat.leave.mutationOptions({ onSuccess: refresh, onError: (e) => notice(e.message) }));
   const mute = useMutation(orpc.chat.mute.mutationOptions({ onSuccess: refresh, onError: (e) => notice(e.message) }));
   const unmute = useMutation(orpc.chat.unmute.mutationOptions({ onSuccess: refresh, onError: (e) => notice(e.message) }));
-  const confirmLeave = (roomId: string) => confirmAction("退出这个群聊？", "退出后看不到之后的消息。", "退出", () => leave.mutate({ roomId }));
+  const confirmLeave = (roomId: string) => confirmAction(t`Leave this group?`, t`You won't see new messages after you leave.`, t`Leave`, () => leave.mutate({ roomId }));
   const toggleMute = (room: Conversation) => (room.muted ? unmute.mutate({ roomId: room.id }) : mute.mutate({ roomId: room.id }));
   return { markRead, markUnread, leave, mute, unmute, toggleMute, confirmLeave };
 }
 
-/** A message's actions: reactions, delete, mark unread, pin, report. */
+/** A message's actions: reactions, delete, mark unread, pin, save, report. */
 export function useMessageActions(m: ChatMessage) {
   const refresh = useChatRefresh();
-  const react = useMutation(orpc.reactions.toggle.mutationOptions({ onSuccess: refresh, onError: (e) => notice(e.message) }));
+  const react = useToggleReaction();
   const remove = useMutation(orpc.chat.delete.mutationOptions({ onSuccess: refresh, onError: (e) => notice(e.message) }));
-  const unread = useMutation(orpc.chat.markUnread.mutationOptions({ onSuccess: () => (refresh(), notice("已标为未读")) }));
+  const unread = useMutation(orpc.chat.markUnread.mutationOptions({ onSuccess: () => (refresh(), notice(t`Marked as unread`)) }));
   const pin = useMutation(orpc.chat.pin.mutationOptions({ onSuccess: refresh, onError: (e) => notice(e.message) }));
-  const toggle = (emoji: string) => {
-    haptics.light();
-    react.mutate({ subjectType: "message", subjectId: m.id, emoji });
-  };
-  const confirmRemove = () => confirmAction("删除这条消息？", m.replyCount ? "话题里的回复会保留。" : undefined, "删除", () => remove.mutate({ messageId: m.id }));
-  return { toggle, confirmRemove, markUnread: () => unread.mutate({ roomId: m.roomId, messageId: m.id }), togglePin: () => pin.mutate({ messageId: m.id, pinned: !m.pinnedAt }) };
+  const save = useSavedToggle("message", m.id, m.bookmarked);
+  const toggle = (emoji: string) => react({ subjectType: "message", subjectId: m.id, emoji, reacted: m.reactions.some((r) => r.emoji === emoji && r.reactedByMe) });
+  const confirmRemove = () => confirmAction(t`Delete this message?`, m.replyCount ? t`Replies in the thread will stay.` : undefined, t`Delete`, () => remove.mutate({ messageId: m.id }));
+  return { toggle, confirmRemove, markUnread: () => unread.mutate({ roomId: m.roomId, messageId: m.id }), togglePin: () => pin.mutate({ messageId: m.id, pinned: !m.pinnedAt }), saved: save.saved, toggleSaved: save.toggle };
 }
 
-/** The message input: plain text and pictures; tells the others "正在输入" at most every three seconds. */
+type ChatDraft = { text?: string; mentions?: MentionPick[]; pictures?: { url: string; name: string }[] };
+
+/** A chat with no messages yet opens ready to write: the field takes the keyboard once the screen is in place. */
+export function useReadyToWrite(empty: boolean) {
+  const ref = useRef<TextInputInstance>(null);
+  useEffect(() => {
+    if (!empty) return;
+    const timer = setTimeout(() => ref.current?.focus(), 400);
+    return () => clearTimeout(timer);
+  }, [empty]);
+  return ref;
+}
+
+const draftKey = (roomId: string, parentId?: string) => `chat:${roomId}:${parentId ?? ""}`;
+
+/** Put words in a conversation's field for the member to send; what they already typed there stays. */
+export function prefillChat(roomId: string, text: string) {
+  drafts.set<ChatDraft>(draftKey(roomId), (current) => (current?.text ? current : { ...current, text }));
+}
+
+/**
+ * The message input: text, mentions and pictures, kept per conversation until sent. Sending clears the field at once
+ * and hands the message to the outbox. Tells the others "typing" at most every three seconds.
+ */
 export function useComposer(roomId: string, parentId?: string) {
-  const refresh = useChatRefresh();
-  const [text, setText] = useState("");
-  const [pictures, setPictures] = useState<{ url: string; name: string }[]>([]);
+  const key = draftKey(roomId, parentId);
+  const [draft, setDraft] = useDraft<ChatDraft>(key);
+  const text = draft?.text ?? "";
+  const pictures = draft?.pictures ?? [];
+  const change = (patch: (current: ChatDraft) => ChatDraft) =>
+    setDraft((current = {}) => {
+      const next = { ...current, ...patch(current) };
+      return next.text || next.pictures?.length ? next : undefined;
+    });
+  const setText = (value: string) => change(() => ({ text: value }));
+  const mentions = useMentions(text, setText, [], [draft?.mentions ?? [], (next) => change((d) => ({ mentions: next(d.mentions ?? []) }))]);
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const lastTyping = useRef(0);
-  const send = useMutation(
-    orpc.chat.send.mutationOptions({
-      onSuccess: () => {
-        setText("");
-        setPictures([]);
-        void refresh();
-      },
-      onError: () => haptics.error(),
-    }),
-  );
-  const onChange = (t: string) => {
-    setText(t);
-    if (t && Date.now() - lastTyping.current > 3000) {
+  const ready = !!useDraftActor();
+  const { send } = useOutbox(roomId, parentId);
+  const onChange = (value: string) => {
+    setText(value);
+    if (value && Date.now() - lastTyping.current > 3000) {
       lastTyping.current = Date.now();
       client.chat.typing({ roomId }).catch(() => {});
     }
@@ -94,26 +132,28 @@ export function useComposer(roomId: string, parentId?: string) {
     setUploading(true);
     try {
       const upload = await pickAndUploadImage({ purpose: "chat_attachment", roomId });
-      if (upload) setPictures((p) => [...p, { url: upload.url, name: upload.filename }]);
+      if (upload) change((d) => ({ pictures: [...(d.pictures ?? []), { url: upload.url, name: upload.filename }] }));
     } catch (e) {
       setError((e as Error).message);
     } finally {
       setUploading(false);
     }
   };
-  const removePicture = (url: string) => setPictures((x) => x.filter((y) => y.url !== url));
-  const empty = !text.trim() && pictures.length === 0;
-  /** `toDoc` turns the text into paragraphs (the @mention picker passes its own, which writes mention nodes). */
-  const submit = (toDoc: (t: string) => Doc = textToDoc) => {
-    if (empty || uploading || send.isPending) return;
+  const removePicture = (url: string) => change((d) => ({ pictures: (d.pictures ?? []).filter((p) => p.url !== url) }));
+  const canSend = (!!text.trim() || pictures.length > 0) && !uploading;
+  const submit = () => {
+    if (!canSend) return;
     haptics.light();
-    const nodes: RichNode[] = [...(text.trim() ? (toDoc(text.trim()).content as RichNode[]) : []), ...pictures.map((p) => ({ type: "image", attrs: { src: p.url, alt: p.name } }))];
-    send.mutate({ roomId, parentId, body: { type: "doc", content: nodes } });
+    const body = text.trim();
+    const nodes = [...(body ? (mentions.toDoc(body).content as RichNode[]) : []), ...pictures.map((p) => ({ type: "image", attrs: { src: p.url, alt: p.name } }))];
+    // The field first: were the app killed in between, the message would be in both, and go twice.
+    setDraft(undefined);
+    send(nodes, body);
   };
-  return { text, onChange, pictures, addPicture, removePicture, uploading, error, send, submit, empty };
+  return { ready, text, onChange, mentions, pictures, addPicture, removePicture, uploading, error, submit, canSend };
 }
 
-/** 新消息: search people; pick one for a DM, or several people (no agents) for a group. */
+/** New message: search people; pick one for a DM, or several people (no agents) for a group. */
 export type ChatPerson = { id: string; displayName: string; kind: "human" | "agent" };
 export function useNewMessage() {
   const [q, setQ] = useState("");

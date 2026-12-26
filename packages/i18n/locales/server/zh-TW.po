@@ -1,0 +1,1816 @@
+msgid ""
+msgstr ""
+"POT-Creation-Date: 2026-12-01 15:35-0600\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: @lingui/cli\n"
+"Language: zh-TW\n"
+
+#. Title of the public course catalog page
+#. js-lingui-explicit-id
+#: ../../apps/api/src/seo.ts
+msgid "Courses"
+msgstr "課程"
+
+#. Page title: the public about page
+#. js-lingui-explicit-id
+#: ../../apps/api/src/seo.ts
+msgid "About"
+msgstr "關於"
+
+#. js-lingui-explicit-id
+#: ../../apps/api/src/seo.ts
+msgid "Terms of Service"
+msgstr "服務條款"
+
+#. js-lingui-explicit-id
+#: ../../apps/api/src/seo.ts
+msgid "Privacy Policy"
+msgstr "隱私權政策"
+
+#. js-lingui-explicit-id
+#: ../../apps/api/src/seo.ts
+msgid "Refund Policy"
+msgstr "退款政策"
+
+#. Waitlist confirmation page
+#. Waitlist confirmation page
+#. js-lingui-explicit-id
+#: ../../apps/api/src/waitlist-pages.ts
+msgid "This link isn't valid"
+msgstr "這個連結無效"
+
+#. js-lingui-explicit-id
+#: ../../apps/api/src/waitlist-pages.ts
+msgid "It may be from an older email or more than a week old. Join the waitlist again to get a new link."
+msgstr "它可能來自較早的郵件，或已超過一週。請重新加入候補名單以取得新連結。"
+
+#. Waitlist confirmation page
+#. js-lingui-explicit-id
+#: ../../apps/api/src/waitlist-pages.ts
+msgid "Confirm your spot"
+msgstr "確認你的名額"
+
+#. js-lingui-explicit-id
+#: ../../apps/api/src/waitlist-pages.ts
+msgid "Confirm {email} to get your place on the {community} waitlist."
+msgstr "確認 {email}，就能在 {community} 的候補名單上取得你的位置。"
+
+#. Email button
+#. Waitlist confirmation page button
+#. js-lingui-explicit-id
+#: ../../apps/api/src/waitlist-pages.ts
+#: ../core/src/waitlist.ts
+msgid "Confirm my spot"
+msgstr "確認我的名額"
+
+#. Waitlist status page once the site has opened
+#. js-lingui-explicit-id
+#: ../../apps/api/src/waitlist-pages.ts
+msgid "Sign-ups are open"
+msgstr "現已開放註冊"
+
+#. js-lingui-explicit-id
+#: ../../apps/api/src/waitlist-pages.ts
+msgid "No need to wait any longer: sign up for {community} with {email}."
+msgstr "無需再等待：用 {email} 註冊 {community} 即可。"
+
+#. Email button
+#. Sign-up button the landing page's waitlist form becomes once the site is open
+#. js-lingui-explicit-id
+#: ../../apps/api/src/waitlist-pages.ts
+#: ../core/src/waitlist.ts
+msgid "Join now"
+msgstr "立即加入"
+
+#. Waitlist status page
+#. js-lingui-explicit-id
+#: ../../apps/api/src/waitlist-pages.ts
+msgid "You're on the list!"
+msgstr "你已加入候補名單！"
+
+#. Place in the waitlist line, e.g. #12 of 340
+#. js-lingui-explicit-id
+#: ../../apps/api/src/waitlist-pages.ts
+msgid "#{position} of {waiting}"
+msgstr "第 {position} 位，共 {waiting} 人"
+
+#. js-lingui-explicit-id
+#: ../../apps/api/src/waitlist-pages.ts
+msgid "We'll email you when it's your turn to join {community}."
+msgstr "輪到你加入 {community} 時，我們會寄信通知你。"
+
+#. Waitlist status page
+#. js-lingui-explicit-id
+#: ../../apps/api/src/waitlist-pages.ts
+msgid "Move up the line"
+msgstr "往前排"
+
+#. js-lingui-explicit-id
+#: ../../apps/api/src/waitlist-pages.ts
+msgid "Share your link: every friend who joins and confirms moves you up {places} places."
+msgstr "分享你的連結：每有一位朋友加入並完成確認，你就能往前 {places} 位。"
+
+#. js-lingui-explicit-id
+#: ../../apps/api/src/waitlist-pages.ts
+msgid "Your share link"
+msgstr "你的分享連結"
+
+#. js-lingui-explicit-id
+#: ../../apps/api/src/waitlist-pages.ts
+msgid "{count, plural, =0 {No friends have joined through your link yet.} one {# friend joined through your link.} other {# friends joined through your link.}}"
+msgstr "{count, plural, =0 {還沒有朋友透過你的連結加入。} one {已有 # 位朋友透過你的連結加入。} other {已有 # 位朋友透過你的連結加入。}}"
+
+#. Waitlist status page
+#. js-lingui-explicit-id
+#: ../../apps/api/src/waitlist-pages.ts
+msgid "You're invited!"
+msgstr "你獲得邀請了！"
+
+#. js-lingui-explicit-id
+#: ../../apps/api/src/waitlist-pages.ts
+msgid "Your invitation to {community} is in your inbox. Sign up with {email} to join."
+msgstr "{community} 的邀請已寄到你的信箱。用 {email} 註冊即可加入。"
+
+#. Waitlist status page
+#. js-lingui-explicit-id
+#: ../../apps/api/src/waitlist-pages.ts
+msgid "You've joined"
+msgstr "你已加入"
+
+#. js-lingui-explicit-id
+#: ../../apps/api/src/waitlist-pages.ts
+msgid "Sign in to {community}"
+msgstr "登入 {community}"
+
+#. js-lingui-explicit-id
+#: ../../apps/api/src/waitlist-pages.ts
+msgid "This waitlist entry is no longer active."
+msgstr "這筆候補登記已失效。"
+
+#. Page that checks a person is not a bot before they join the waitlist
+#. js-lingui-explicit-id
+#: ../../apps/api/src/waitlist-pages.ts
+msgid "One moment"
+msgstr "請稍候"
+
+#. js-lingui-explicit-id
+#: ../../apps/api/src/waitlist-pages.ts
+msgid "We could not check that you are human. Go back and try again."
+msgstr "無法確認你是真人。請返回再試一次。"
+
+#. Waitlist questions finished
+#. Waitlist questions finished
+#. js-lingui-explicit-id
+#: ../../apps/api/src/waitlist-pages.ts
+msgid "Back to the home page"
+msgstr "回到首頁"
+
+#. js-lingui-explicit-id
+#: ../../apps/api/src/waitlist-pages.ts
+msgid "Checking that you are human. This takes a few seconds."
+msgstr "正在確認你是真人，只需幾秒鐘。"
+
+#. js-lingui-explicit-id
+#: ../../apps/api/src/waitlist-pages.ts
+msgid "Turn on JavaScript to join the waitlist."
+msgstr "請開啟 JavaScript 以加入候補名單。"
+
+#. Where someone heard about the community
+#. js-lingui-explicit-id
+#: ../../apps/api/src/waitlist-pages.ts
+msgid "Xiaohongshu"
+msgstr "小紅書"
+
+#. Where someone heard about the community
+#. js-lingui-explicit-id
+#: ../../apps/api/src/waitlist-pages.ts
+msgid "WeChat"
+msgstr "微信 / 公眾號"
+
+#. Where someone heard about the community
+#. js-lingui-explicit-id
+#: ../../apps/api/src/waitlist-pages.ts
+msgid "Douyin"
+msgstr "抖音"
+
+#. Where someone heard about the community
+#. js-lingui-explicit-id
+#: ../../apps/api/src/waitlist-pages.ts
+msgid "Bilibili"
+msgstr "B 站"
+
+#. Where someone heard about the community
+#. js-lingui-explicit-id
+#: ../../apps/api/src/waitlist-pages.ts
+msgid "Zhihu"
+msgstr "知乎"
+
+#. Where someone heard about the community
+#. js-lingui-explicit-id
+#: ../../apps/api/src/waitlist-pages.ts
+msgid "Weibo"
+msgstr "微博"
+
+#. Where someone heard about the community
+#. js-lingui-explicit-id
+#: ../../apps/api/src/waitlist-pages.ts
+msgid "YouTube"
+msgstr "YouTube"
+
+#. The social network, where someone heard about the community
+#. js-lingui-explicit-id
+#: ../../apps/api/src/waitlist-pages.ts
+msgid "X"
+msgstr "X"
+
+#. Where someone heard about the community
+#. js-lingui-explicit-id
+#: ../../apps/api/src/waitlist-pages.ts
+msgid "LinkedIn"
+msgstr "LinkedIn"
+
+#. Where someone heard about the community
+#. js-lingui-explicit-id
+#: ../../apps/api/src/waitlist-pages.ts
+msgid "Instagram"
+msgstr "Instagram"
+
+#. Where someone heard about the community
+#. js-lingui-explicit-id
+#: ../../apps/api/src/waitlist-pages.ts
+msgid "TikTok"
+msgstr "TikTok"
+
+#. Where someone heard about the community
+#. js-lingui-explicit-id
+#: ../../apps/api/src/waitlist-pages.ts
+msgid "Reddit"
+msgstr "Reddit"
+
+#. Where someone heard about the community
+#. js-lingui-explicit-id
+#: ../../apps/api/src/waitlist-pages.ts
+msgid "ChatGPT"
+msgstr "ChatGPT"
+
+#. Where someone heard about the community
+#. js-lingui-explicit-id
+#: ../../apps/api/src/waitlist-pages.ts
+msgid "Claude"
+msgstr "Claude"
+
+#. Where someone heard about the community
+#. js-lingui-explicit-id
+#: ../../apps/api/src/waitlist-pages.ts
+msgid "Gemini"
+msgstr "Gemini"
+
+#. Where someone heard about the community
+#. js-lingui-explicit-id
+#: ../../apps/api/src/waitlist-pages.ts
+msgid "Perplexity"
+msgstr "Perplexity"
+
+#. Where someone heard about the community
+#. js-lingui-explicit-id
+#: ../../apps/api/src/waitlist-pages.ts
+msgid "DeepSeek"
+msgstr "DeepSeek"
+
+#. Where someone heard about the community
+#. js-lingui-explicit-id
+#: ../../apps/api/src/waitlist-pages.ts
+msgid "Doubao"
+msgstr "豆包"
+
+#. Where someone heard about the community
+#. js-lingui-explicit-id
+#: ../../apps/api/src/waitlist-pages.ts
+msgid "Kimi"
+msgstr "Kimi"
+
+#. Where someone heard about the community
+#. js-lingui-explicit-id
+#: ../../apps/api/src/waitlist-pages.ts
+msgid "Google"
+msgstr "Google"
+
+#. Where someone heard about the community
+#. js-lingui-explicit-id
+#: ../../apps/api/src/waitlist-pages.ts
+msgid "Baidu"
+msgstr "百度"
+
+#. Where someone heard about the community
+#. js-lingui-explicit-id
+#: ../../apps/api/src/waitlist-pages.ts
+msgid "A friend"
+msgstr "朋友推薦"
+
+#. Waitlist question group
+#. Where someone heard about the community
+#. js-lingui-explicit-id
+#: ../../apps/api/src/waitlist-pages.ts
+msgid "Other"
+msgstr "其他"
+
+#. Waitlist question group: social networks
+#. js-lingui-explicit-id
+#: ../../apps/api/src/waitlist-pages.ts
+msgid "Social"
+msgstr "社群媒體"
+
+#. Waitlist question group
+#. js-lingui-explicit-id
+#: ../../apps/api/src/waitlist-pages.ts
+msgid "AI assistants"
+msgstr "AI 助手"
+
+#. Waitlist question group: search engines
+#. js-lingui-explicit-id
+#: ../../apps/api/src/waitlist-pages.ts
+msgid "Search"
+msgstr "搜尋"
+
+#. Waitlist question: nothing was selected
+#. js-lingui-explicit-id
+#: ../../apps/api/src/waitlist-pages.ts
+msgid "Choose one, or skip"
+msgstr "選一個，或者跳過"
+
+#. Waitlist question: Other was chosen with no note
+#. js-lingui-explicit-id
+#: ../../apps/api/src/waitlist-pages.ts
+msgid "Please tell us where you heard about us."
+msgstr "請告訴我們你是從哪裡知道的。"
+
+#. Waitlist welcome page
+#. js-lingui-explicit-id
+#: ../../apps/api/src/waitlist-pages.ts
+msgid "One more step: confirm your email"
+msgstr "還差一步，去信箱點確認"
+
+#. Waitlist welcome page. Does not say whether the address is new.
+#. js-lingui-explicit-id
+#: ../../apps/api/src/waitlist-pages.ts
+msgid "If this address needs confirming, we sent you a link. Check your inbox."
+msgstr "如果這個地址還需要確認，我們寄了確認信。去收件匣看看。"
+
+#. Waitlist question
+#. Waitlist question
+#. js-lingui-explicit-id
+#: ../../apps/api/src/waitlist-pages.ts
+msgid "How did you hear about us?"
+msgstr "你是從哪裡知道我們的？"
+
+#. Waitlist question: note when Other is chosen
+#. js-lingui-explicit-id
+#: ../../apps/api/src/waitlist-pages.ts
+msgid "Tell us where"
+msgstr "補充一下"
+
+#. Placeholder for the Other note
+#. js-lingui-explicit-id
+#: ../../apps/api/src/waitlist-pages.ts
+msgid "Where did you hear about us?"
+msgstr "你從哪裡知道的"
+
+#. Waitlist question: go on without answering
+#. Waitlist question: go on without answering
+#. js-lingui-explicit-id
+#: ../../apps/api/src/waitlist-pages.ts
+msgid "Skip"
+msgstr "跳過"
+
+#. Waitlist question: save and continue
+#. js-lingui-explicit-id
+#: ../../apps/api/src/waitlist-pages.ts
+msgid "Next"
+msgstr "下一步"
+
+#. Waitlist question progress
+#. Waitlist question progress
+#. js-lingui-explicit-id
+#: ../../apps/api/src/waitlist-pages.ts
+msgid "{step} of {total}"
+msgstr "{step} / {total}"
+
+#. Waitlist question
+#. Waitlist question
+#. js-lingui-explicit-id
+#: ../../apps/api/src/waitlist-pages.ts
+msgid "What do you want to achieve?"
+msgstr "你想達成什麼？"
+
+#. Waitlist question field
+#. js-lingui-explicit-id
+#: ../../apps/api/src/waitlist-pages.ts
+msgid "Your goal"
+msgstr "你的目標"
+
+#. Waitlist goal placeholder
+#. js-lingui-explicit-id
+#: ../../apps/api/src/waitlist-pages.ts
+msgid "For example: get my team to use AI in daily work"
+msgstr "例如：帶團隊把 AI 用進日常工作"
+
+#. Waitlist question: previous step
+#. js-lingui-explicit-id
+#: ../../apps/api/src/waitlist-pages.ts
+msgid "Back"
+msgstr "返回"
+
+#. Waitlist question: save the goal
+#. js-lingui-explicit-id
+#: ../../apps/api/src/waitlist-pages.ts
+msgid "Done"
+msgstr "完成"
+
+#. Waitlist questions finished
+#. Waitlist questions finished
+#. js-lingui-explicit-id
+#: ../../apps/api/src/waitlist-pages.ts
+msgid "Thanks"
+msgstr "謝謝"
+
+#. Waitlist questions finished
+#. js-lingui-explicit-id
+#: ../../apps/api/src/waitlist-pages.ts
+msgid "Remember to open the link in the confirmation email. That is what finishes joining."
+msgstr "記得點開確認信裡的連結，加入才算完成。"
+
+#. The community agent's reply when it finds nothing
+#. js-lingui-explicit-id
+#: ../core/src/assistant.ts
+msgid "Nothing relevant was found in the community yet. If you need to, tap \"Not helpful? Hand it to the owner\" to have a person answer."
+msgstr "社群裡還沒有找到相關內容。如有需要，可以點「沒幫助，轉給負責人」，請真人來回答。"
+
+#. The community agent's reply when it can only list sources
+#. js-lingui-explicit-id
+#: ../core/src/assistant.ts
+msgid "Here is the most relevant content in the community:"
+msgstr "以下是社群裡最相關的內容："
+
+#. Name of the first space group of a new community
+#. js-lingui-explicit-id
+#: ../core/src/bootstrap.ts
+msgid "Community"
+msgstr "社群"
+
+#. Name of the first space of a new community
+#. js-lingui-explicit-id
+#: ../core/src/bootstrap.ts
+msgid "General"
+msgstr "綜合討論"
+
+#. Default name of the built-in guide agent
+#. js-lingui-explicit-id
+#: ../core/src/bootstrap.ts
+msgid "Guide"
+msgstr "知了"
+
+#. Default headline of the built-in guide agent
+#. js-lingui-explicit-id
+#: ../core/src/bootstrap.ts
+msgid "Community guide"
+msgstr "社群引導員"
+
+#. js-lingui-explicit-id
+#: ../core/src/bootstrap.ts
+msgid "Welcomes new members and answers questions in the community"
+msgstr "歡迎新成員，回答社群裡的問題"
+
+#. Default event reminder subject; {event} is a template variable filled in when it is sent
+#. js-lingui-explicit-id
+#: ../core/src/community-events.ts
+msgid "Event reminder: {event}"
+msgstr "活動提醒：{event}"
+
+#. Default event reminder body; the braces are template variables filled in when it is sent
+#. js-lingui-explicit-id
+#: ../core/src/community-events.ts
+msgid "{name}, your event {event} starts at {start} ({timezone}).\n"
+"Location: {location}\n"
+"{link}"
+msgstr "{name}，你報名的活動「{event}」將在 {start}（{timezone}）開始。\n"
+"地點：{location}\n"
+"{link}"
+
+#. Event location
+#. js-lingui-explicit-id
+#: ../core/src/community-events.ts
+msgid "In person"
+msgstr "實體"
+
+#. Event location
+#. js-lingui-explicit-id
+#: ../core/src/community-events.ts
+msgid "Online (link available after registration)"
+msgstr "線上（報名後可看到連結）"
+
+#. Event location not decided yet
+#. js-lingui-explicit-id
+#: ../core/src/community-events.ts
+msgid "To be announced"
+msgstr "待定"
+
+#. Title of an event that has none
+#. Title of an event that has none
+#. Title of an event that has none
+#. js-lingui-explicit-id
+#: ../core/src/community-events.ts
+#: ../core/src/course-runs.ts
+#: ../core/src/notification-delivery.ts
+msgid "Event"
+msgstr "活動"
+
+#. An event's title, then when it starts
+#. An event's title, then when it starts
+#. js-lingui-explicit-id
+#: ../core/src/community-events.ts
+#: ../core/src/notification-delivery.ts
+msgid "{event} ({time})"
+msgstr "{event}（{time}）"
+
+#. js-lingui-explicit-id
+#: ../core/src/community-events.ts
+msgid "This event hasn't been published yet"
+msgstr "活動還沒有發佈"
+
+#. js-lingui-explicit-id
+#: ../core/src/community-events.ts
+msgid "This event has ended"
+msgstr "活動已經結束"
+
+#. js-lingui-explicit-id
+#: ../core/src/community-events.ts
+msgid "Join this space to register"
+msgstr "加入這個空間後才能報名"
+
+#. js-lingui-explicit-id
+#: ../core/src/community-events.ts
+msgid "Only members of {groups} or members at level {level} and above can register"
+msgstr "只有{groups}的成員或第 {level} 級以上的成員可以報名"
+
+#. js-lingui-explicit-id
+#: ../core/src/community-events.ts
+msgid "Only members at level {level} and above can register"
+msgstr "只有第 {level} 級以上的成員可以報名"
+
+#. js-lingui-explicit-id
+#: ../core/src/community-events.ts
+msgid "Only members of {groups} can register"
+msgstr "只有{groups}的成員可以報名"
+
+#. js-lingui-explicit-id
+#: ../core/src/community-events.ts
+msgid "Registration confirmed"
+msgstr "報名成功"
+
+#. js-lingui-explicit-id
+#: ../core/src/community-events.ts
+msgid "Event full, you are on the waitlist"
+msgstr "活動已額滿，你在候補名單中"
+
+#. A guest moved from the waitlist to going
+#. js-lingui-explicit-id
+#: ../core/src/community-events.ts
+msgid "You are registered for the event"
+msgstr "你已成功報名活動"
+
+#. js-lingui-explicit-id
+#: ../core/src/community-events.ts
+msgid "Event time or location changed"
+msgstr "活動時間或地點有變更"
+
+#. js-lingui-explicit-id
+#: ../core/src/community-events.ts
+msgid "Event canceled"
+msgstr "活動已取消"
+
+#. Guest email subject, e.g. 'Registration confirmed: Book club'
+#. js-lingui-explicit-id
+#: ../core/src/community-events.ts
+msgid "{status}: {event}"
+msgstr "{status}：{event}"
+
+#. Greeting at the top of an email
+#. js-lingui-explicit-id
+#: ../core/src/community-events.ts
+msgid "Hello {name},"
+msgstr "{name}，你好："
+
+#. A guest email's news as a sentence, e.g. 'Registration confirmed.'
+#. js-lingui-explicit-id
+#: ../core/src/community-events.ts
+msgid "{status}."
+msgstr "{status}。"
+
+#. js-lingui-explicit-id
+#: ../core/src/community-events.ts
+msgid "Time: {time}"
+msgstr "時間：{time}"
+
+#. js-lingui-explicit-id
+#: ../core/src/community-events.ts
+msgid "Location: {location}"
+msgstr "地點：{location}"
+
+#. Email button
+#. js-lingui-explicit-id
+#: ../core/src/community-events.ts
+msgid "Event page"
+msgstr "活動頁面"
+
+#. js-lingui-explicit-id
+#: ../core/src/community-events.ts
+msgid "Cancel registration: {link}"
+msgstr "取消報名：{link}"
+
+#. Name of a member's calendar feed
+#. js-lingui-explicit-id
+#: ../core/src/community-events.ts
+msgid "My events"
+msgstr "我的活動"
+
+#. Title of a quiz that has none
+#. js-lingui-explicit-id
+#: ../core/src/course-ops.ts
+msgid "Quiz"
+msgstr "測驗"
+
+#. Assignment status in a progress export
+#. js-lingui-explicit-id
+#: ../core/src/course-ops.ts
+msgid "Not submitted"
+msgstr "未繳交"
+
+#. Assignment status in a progress export
+#. js-lingui-explicit-id
+#: ../core/src/course-ops.ts
+msgid "Draft"
+msgstr "草稿"
+
+#. Assignment status in a progress export
+#. js-lingui-explicit-id
+#: ../core/src/course-ops.ts
+msgid "Submitted"
+msgstr "已繳交"
+
+#. Assignment status in a progress export
+#. js-lingui-explicit-id
+#: ../core/src/course-ops.ts
+msgid "Reviewed"
+msgstr "已批改"
+
+#. Progress export column
+#. Progress export column
+#. js-lingui-explicit-id
+#: ../core/src/course-ops.ts
+#: ../core/src/polls.ts
+msgid "Name"
+msgstr "名稱"
+
+#. Progress export column
+#. Progress export column
+#. js-lingui-explicit-id
+#: ../core/src/course-ops.ts
+#: ../core/src/polls.ts
+msgid "Username"
+msgstr "使用者名稱"
+
+#. Progress export column; {tz} is a time zone
+#. js-lingui-explicit-id
+#: ../core/src/course-ops.ts
+msgid "Started ({tz})"
+msgstr "開始學習（{tz}）"
+
+#. Progress export column; {tz} is a time zone
+#. js-lingui-explicit-id
+#: ../core/src/course-ops.ts
+msgid "Last activity ({tz})"
+msgstr "最近活動（{tz}）"
+
+#. Progress export column
+#. js-lingui-explicit-id
+#: ../core/src/course-ops.ts
+msgid "Progress %"
+msgstr "進度 %"
+
+#. Progress export column; {tz} is a time zone
+#. js-lingui-explicit-id
+#: ../core/src/course-ops.ts
+msgid "Completed ({tz})"
+msgstr "完成時間（{tz}）"
+
+#. Progress export column
+#. js-lingui-explicit-id
+#: ../core/src/course-ops.ts
+msgid "Certificate number"
+msgstr "證書編號"
+
+#. Progress export column
+#. js-lingui-explicit-id
+#: ../core/src/course-ops.ts
+msgid "Started (ISO, UTC)"
+msgstr "開始學習（ISO，UTC）"
+
+#. Progress export column
+#. js-lingui-explicit-id
+#: ../core/src/course-ops.ts
+msgid "Lesson: {title}"
+msgstr "單元：{title}"
+
+#. Progress export column
+#. js-lingui-explicit-id
+#: ../core/src/course-ops.ts
+msgid "Quiz: {lesson} / {quiz}"
+msgstr "測驗：{lesson} / {quiz}"
+
+#. Progress export column
+#. js-lingui-explicit-id
+#: ../core/src/course-ops.ts
+msgid "Assignment: {title}"
+msgstr "作業：{title}"
+
+#. A quiz score in a progress export
+#. js-lingui-explicit-id
+#: ../core/src/course-ops.ts
+msgid "{score} (passed)"
+msgstr "{score}（通過）"
+
+#. An assignment status in a progress export
+#. js-lingui-explicit-id
+#: ../core/src/course-ops.ts
+msgid "{status} (late)"
+msgstr "{status}（逾期）"
+
+#. File name of a progress export
+#. js-lingui-explicit-id
+#: ../core/src/course-ops.ts
+msgid "{course}-student-progress-{date}.csv"
+msgstr "{course}-學員進度-{date}.csv"
+
+#. Why a student is behind
+#. js-lingui-explicit-id
+#: ../core/src/course-ops.ts
+msgid "{days, plural, one {No learning for # day} other {No learning for # days}}"
+msgstr "{days, plural, other {已 # 天沒有學習}}"
+
+#. js-lingui-explicit-id
+#: ../core/src/course-runs.ts
+msgid "By the end of this course, what do you want to be able to do?"
+msgstr "這門課結束時，你希望自己能做到什麼？"
+
+#. js-lingui-explicit-id
+#: ../core/src/course-runs.ts
+msgid "Why do you want to learn this now?"
+msgstr "為什麼現在想學這個？"
+
+#. js-lingui-explicit-id
+#: ../core/src/course-runs.ts
+msgid "So far, how much closer are you to your goal? (1–5)"
+msgstr "到目前為止，你離目標近了多少？（1–5）"
+
+#. js-lingui-explicit-id
+#: ../core/src/course-runs.ts
+msgid "Where are you stuck? What help do you need?"
+msgstr "哪裡卡住了？需要什麼協助？"
+
+#. js-lingui-explicit-id
+#: ../core/src/course-runs.ts
+msgid "Did you reach the goal you set at the start? (1–5)"
+msgstr "你達成開課時設定的目標了嗎？（1–5）"
+
+#. js-lingui-explicit-id
+#: ../core/src/course-runs.ts
+msgid "What was your biggest takeaway?"
+msgstr "最大的收穫是什麼？"
+
+#. js-lingui-explicit-id
+#: ../core/src/course-runs.ts
+msgid "Overall satisfaction (1–5)"
+msgstr "整體滿意度（1–5）"
+
+#. js-lingui-explicit-id
+#: ../core/src/course-runs.ts
+msgid "Would you recommend this course to a friend? (1–5)"
+msgstr "你會把這門課推薦給朋友嗎？（1–5）"
+
+#. js-lingui-explicit-id
+#: ../core/src/course-runs.ts
+msgid "What could be improved?"
+msgstr "有什麼可以改進的地方？"
+
+#. js-lingui-explicit-id
+#: ../core/src/course-runs.ts
+msgid "Application submitted. Waiting for an instructor to review it"
+msgstr "申請已送出，等待講師審核"
+
+#. js-lingui-explicit-id
+#: ../core/src/course-runs.ts
+msgid "You're on the waitlist and will join automatically when a seat opens up"
+msgstr "你在候補名單中，有空位時會自動加入"
+
+#. js-lingui-explicit-id
+#: ../core/src/course-runs.ts
+msgid "This cohort has ended"
+msgstr "這個梯次已經結束"
+
+#. js-lingui-explicit-id
+#: ../core/src/course-runs.ts
+msgid "This cohort is invite-only (company or private cohort). Contact an instructor or admin"
+msgstr "這個梯次僅限受邀者加入（企業或私人梯次），請聯絡講師或管理員"
+
+#. js-lingui-explicit-id
+#: ../core/src/course-runs.ts
+msgid "Enrollment for this cohort is paused"
+msgstr "這個梯次暫停報名"
+
+#. Description of a course cohort's chat space
+#. js-lingui-explicit-id
+#: ../core/src/course-runs.ts
+msgid "Discussion for {cohort} of \"{course}\""
+msgstr "「{course}」{cohort}的討論區"
+
+#. Name of a course cohort's event space
+#. js-lingui-explicit-id
+#: ../core/src/course-runs.ts
+msgid "{course} · {cohort} events"
+msgstr "{course} · {cohort} 活動"
+
+#. Stands in for a course whose name is unknown
+#. js-lingui-explicit-id
+#: ../core/src/course-runs.ts
+msgid "Course"
+msgstr "課程"
+
+#. Stands in for a community whose name is unknown, at the start of a sentence
+#. js-lingui-explicit-id
+#: ../core/src/course-runs.ts
+msgid "The community"
+msgstr "社群"
+
+#. js-lingui-explicit-id
+#: ../core/src/course-runs.ts
+msgid "You have a seat in {course}"
+msgstr "你已取得「{course}」的名額"
+
+#. js-lingui-explicit-id
+#: ../core/src/course-runs.ts
+msgid "{community} gave you access to {course}. Your course, discussions, and event invitations are waiting."
+msgstr "{community} 為你開通了「{course}」，課程、討論區和活動邀請都在等你。"
+
+#. js-lingui-explicit-id
+#: ../core/src/course-runs.ts
+#: ../core/src/email.ts
+msgid "Start learning"
+msgstr "開始學習"
+
+#. js-lingui-explicit-id
+#: ../core/src/course-runs.ts
+#: ../core/src/invites.ts
+msgid "Get a code using this email address to sign in."
+msgstr "用這個電子郵件取得驗證碼即可登入。"
+
+#. Heading of an event recap posted in a cohort's chat
+#. js-lingui-explicit-id
+#: ../core/src/course-runs.ts
+msgid "Event recap | {event}"
+msgstr "活動紀要｜{event}"
+
+#. Body of the post opened to discuss a lesson
+#. js-lingui-explicit-id
+#: ../core/src/courses.ts
+msgid "Lesson discussion: {course} · {lesson}"
+msgstr "單元討論：{course} · {lesson}"
+
+#. Default title of the weekly digest email
+#. js-lingui-explicit-id
+#: ../core/src/digests.ts
+msgid "This week in the community"
+msgstr "本週社群精選"
+
+#. Weekly digest section heading explaining how posts are ranked
+#. js-lingui-explicit-id
+#: ../core/src/digests.ts
+msgid "Popular this week (score = {commentWeight}×comments + likes, pinned +{pinnedBoost})"
+msgstr "本週熱門（分數 = {commentWeight}×留言 + 按讚，置頂 +{pinnedBoost}）"
+
+#. A popular post in the weekly digest, when its likes are hidden
+#. js-lingui-explicit-id
+#: ../core/src/digests.ts
+msgid "{rank}. {title} — {space} · {comments, plural, one {# comment} other {# comments}} · score {score}"
+msgstr "{rank}. {title} — {space} · {comments, plural, other {# 則留言}} · 分數 {score}"
+
+#. A popular post in the weekly digest
+#. js-lingui-explicit-id
+#: ../core/src/digests.ts
+msgid "{rank}. {title} — {space} · {comments, plural, one {# comment} other {# comments}} · {likes, plural, one {# like} other {# likes}} · score {score}"
+msgstr "{rank}. {title} — {space} · {comments, plural, other {# 則留言}} · {likes, plural, other {# 個讚}} · 分數 {score}"
+
+#. Weekly digest section heading
+#. js-lingui-explicit-id
+#: ../core/src/digests.ts
+msgid "Popular comments"
+msgstr "熱門留言"
+
+#. Member directory filter option: a person, not an Agent
+#. Stands in for a member whose name is unknown
+#. js-lingui-explicit-id
+#: ../core/src/digests.ts
+#: ../core/src/directory.ts
+msgid "Member"
+msgstr "成員"
+
+#. A popular comment in the weekly digest
+#. js-lingui-explicit-id
+#: ../core/src/digests.ts
+msgid "- {name}: {excerpt} ({likes, plural, one {# like} other {# likes}})"
+msgstr "- {name}：{excerpt}（{likes, plural, other {# 個讚}}）"
+
+#. Weekly digest section heading
+#. js-lingui-explicit-id
+#: ../core/src/digests.ts
+msgid "Upcoming events"
+msgstr "即將舉行的活動"
+
+#. An upcoming event the member registered for, in the weekly digest
+#. js-lingui-explicit-id
+#: ../core/src/digests.ts
+msgid "- {when} {event} (registered)"
+msgstr "- {when} {event}（已報名）"
+
+#. Separator between names in a list
+#. Separator between names in a list
+#. Separator between names in a list
+#. js-lingui-explicit-id
+#: ../core/src/digests.ts
+#: ../core/src/onboarding.ts
+#: ../core/src/workflows.ts
+msgid ", "
+msgstr "、"
+
+#. js-lingui-explicit-id
+#: ../core/src/digests.ts
+msgid "New members: {names} and others ({count} total)"
+msgstr "新成員：{names} 等 {count} 人"
+
+#. js-lingui-explicit-id
+#: ../core/src/digests.ts
+msgid "New members: {names}"
+msgstr "新成員：{names}"
+
+#. Weekly digest statistics
+#. js-lingui-explicit-id
+#: ../core/src/digests.ts
+msgid "This week: {posts, plural, one {# new post} other {# new posts}}, {comments, plural, one {# comment} other {# comments}}, {members, plural, one {# new member} other {# new members}}"
+msgstr "本週數據：{posts, plural, other {# 篇新貼文}}、{comments, plural, other {# 則留言}}、{members, plural, other {# 位新成員}}"
+
+#. Daily summary email subject
+#. js-lingui-explicit-id
+#: ../core/src/digests.ts
+msgid "You have {total} unread: {likes, plural, one {# like} other {# likes}}, {comments, plural, one {# comment} other {# comments}}, {mentions, plural, one {# mention} other {# mentions}}"
+msgstr "你有 {total} 則未讀：{likes, plural, other {# 個讚}}、{comments, plural, other {# 則留言}}、{mentions, plural, other {# 次提及}}"
+
+#. js-lingui-explicit-id
+#: ../core/src/digests.ts
+msgid "View all: {link}"
+msgstr "查看全部：{link}"
+
+#. Member directory filter: member or Agent
+#. js-lingui-explicit-id
+#: ../core/src/directory.ts
+msgid "Type"
+msgstr "類型"
+
+#. Member directory filter
+#. js-lingui-explicit-id
+#: ../core/src/directory.ts
+msgid "Member tag"
+msgstr "成員標籤"
+
+#. Member directory filter
+#. js-lingui-explicit-id
+#: ../core/src/directory.ts
+msgid "Online status"
+msgstr "線上狀態"
+
+#. Member status
+#. js-lingui-explicit-id
+#: ../core/src/directory.ts
+msgid "Online"
+msgstr "線上"
+
+#. Member status
+#. js-lingui-explicit-id
+#: ../core/src/directory.ts
+msgid "Idle"
+msgstr "閒置"
+
+#. Member status
+#. js-lingui-explicit-id
+#: ../core/src/directory.ts
+msgid "Offline"
+msgstr "離線"
+
+#. A button line in an email: the button's label, then its link
+#. js-lingui-explicit-id
+#: ../core/src/email.ts
+msgid "{label}: {link}"
+msgstr "{label}：{link}"
+
+#. Email footer link
+#. js-lingui-explicit-id
+#: ../core/src/email.ts
+msgid "Unsubscribe"
+msgstr "取消訂閱"
+
+#. Email footer: who sent the email
+#. js-lingui-explicit-id
+#: ../core/src/email.ts
+msgid "Sent by {brand}."
+msgstr "此郵件由 {brand} 寄送。"
+
+#. js-lingui-explicit-id
+#: ../core/src/email.ts
+msgid "Test email"
+msgstr "測試郵件"
+
+#. js-lingui-explicit-id
+#: ../core/src/email.ts
+msgid "This is a test email from {brand}, sent with {provider}."
+msgstr "這是一封來自 {brand} 的測試郵件，透過 {provider} 寄送。"
+
+#. js-lingui-explicit-id
+#: ../core/src/email.ts
+msgid "If you can read this, email delivery works."
+msgstr "收到這封郵件代表郵件寄送正常。"
+
+#. js-lingui-explicit-id
+#: ../core/src/email.ts
+msgid "Sent at {time}"
+msgstr "寄送時間：{time}"
+
+#. js-lingui-explicit-id
+#: ../core/src/email.ts
+msgid "Your sign-in link"
+msgstr "你的登入連結"
+
+#. js-lingui-explicit-id
+#: ../core/src/email.ts
+msgid "Click the link below to sign in. It works for 5 minutes."
+msgstr "點擊下方連結登入，5 分鐘內有效。"
+
+#. Email button
+#. js-lingui-explicit-id
+#: ../core/src/email.ts
+msgid "Sign in"
+msgstr "登入"
+
+#. js-lingui-explicit-id
+#: ../core/src/email.ts
+msgid "If this wasn't you, you can ignore this email."
+msgstr "如果不是你本人操作，忽略這封郵件即可。"
+
+#. Sign-in code email subject
+#. js-lingui-explicit-id
+#: ../core/src/email.ts
+msgid "Code {code}"
+msgstr "驗證碼 {code}"
+
+#. js-lingui-explicit-id
+#: ../core/src/email.ts
+msgid "Your code (valid for 5 minutes):"
+msgstr "你的驗證碼（5 分鐘內有效）："
+
+#. js-lingui-explicit-id
+#: ../core/src/email.ts
+msgid "Thank you for subscribing. You now have access to \"{name}\"."
+msgstr "感謝訂閱！你已開通《{name}》。"
+
+#. js-lingui-explicit-id
+#: ../core/src/email.ts
+msgid "Thank you for your purchase. You now have access to \"{course}\"."
+msgstr "感謝購買！你已開通課程「{course}」。"
+
+#. js-lingui-explicit-id
+#: ../core/src/email.ts
+msgid "Thank you for your purchase. You now have access to \"{name}\"."
+msgstr "感謝購買！你已開通《{name}》。"
+
+#. js-lingui-explicit-id
+#: ../core/src/email.ts
+msgid "Amount paid: {price}"
+msgstr "付款金額：{price}"
+
+#. js-lingui-explicit-id
+#: ../core/src/email.ts
+msgid "We created your account with this email ({email}). Sign in any time with a one-time link or code: {link}"
+msgstr "我們已用這個電子郵件（{email}）為你建立帳號，隨時可以用一次性連結或驗證碼登入：{link}"
+
+#. js-lingui-explicit-id
+#: ../core/src/email.ts
+msgid "Sign in with this email ({email}) to open it, using a one-time link or code: {link}"
+msgstr "用這個信箱（{email}）登入即可開啟，登入時會收到一次性連結或驗證碼：{link}"
+
+#. js-lingui-explicit-id
+#: ../core/src/email.ts
+msgid "Your subscription renews automatically. Manage or cancel it any time: {link}"
+msgstr "訂閱會自動續訂，隨時可以在這裡管理或取消：{link}"
+
+#. Email button after buying access to a group
+#. js-lingui-explicit-id
+#: ../core/src/email.ts
+msgid "Get started"
+msgstr "開始使用"
+
+#. js-lingui-explicit-id
+#: ../core/src/email.ts
+msgid "Your payment receipt comes separately from Stripe. Reply to this email if anything looks wrong."
+msgstr "付款收據將由 Stripe 另行寄送。如有任何問題，直接回覆這封郵件即可。"
+
+#. js-lingui-explicit-id
+#: ../core/src/email.ts
+msgid "You're enrolled: {course}"
+msgstr "購買成功：{course}"
+
+#. Email subject after buying access to a group
+#. js-lingui-explicit-id
+#: ../core/src/email.ts
+msgid "You're in: {name}"
+msgstr "開通成功：{name}"
+
+#. js-lingui-explicit-id
+#: ../core/src/email.ts
+msgid "Refund issued: {name}"
+msgstr "已退款：{name}"
+
+#. js-lingui-explicit-id
+#: ../core/src/email.ts
+msgid "We refunded your payment for \"{name}\" ({amount}). The access that came with this purchase has ended."
+msgstr "《{name}》的付款（{amount}）已退還，這次購買開通的存取權限也已結束。"
+
+#. js-lingui-explicit-id
+#: ../core/src/email.ts
+msgid "Refunds usually take 5 to 10 business days to show on your statement."
+msgstr "退款通常需要 5 到 10 個工作天才會顯示在帳單上。"
+
+#. js-lingui-explicit-id
+#: ../core/src/email.ts
+msgid "Reply to this email if you have any questions."
+msgstr "如有疑問，直接回覆這封郵件即可。"
+
+#. js-lingui-explicit-id
+#: ../core/src/email.ts
+msgid "Confirm your subscription to {community}"
+msgstr "確認訂閱 {community}"
+
+#. js-lingui-explicit-id
+#: ../core/src/email.ts
+msgid "Someone, hopefully you, asked to get emails from {community}. Confirm to start receiving them."
+msgstr "有人（希望是你）申請接收來自 {community} 的郵件。確認後即可開始接收。"
+
+#. Email button
+#. js-lingui-explicit-id
+#: ../core/src/email.ts
+msgid "Confirm subscription"
+msgstr "確認訂閱"
+
+#. js-lingui-explicit-id
+#: ../core/src/email.ts
+#: ../core/src/waitlist.ts
+msgid "If this wasn't you, ignore this email and you won't hear from us."
+msgstr "如果不是你，請忽略這封信，我們不會再聯絡你。"
+
+#. js-lingui-explicit-id
+#: ../core/src/email.ts
+msgid "You get this email because you subscribed to {community}."
+msgstr "你收到這封郵件，是因為你訂閱了 {community}。"
+
+#. Newsletter email footer
+#. js-lingui-explicit-id
+#: ../core/src/email.ts
+msgid "Unsubscribe: {link}"
+msgstr "取消訂閱：{link}"
+
+#. A time followed by its time zone, e.g. 'Sat, Oct 17 at 8:00 PM (GMT+8)'
+#. js-lingui-explicit-id
+#: ../core/src/event-calendar.ts
+msgid "{text} ({note})"
+msgstr "{text}（{note}）"
+
+#. Default name of a gamification level
+#. js-lingui-explicit-id
+#: ../core/src/gamification.ts
+msgid "Level {level}"
+msgstr "第 {level} 級"
+
+#. Review note on a join request approved by an invite link
+#. js-lingui-explicit-id
+#: ../core/src/invites.ts
+msgid "Joined with an invite link"
+msgstr "透過邀請連結加入"
+
+#. Stands in for a community whose name is unknown, inside a sentence
+#. js-lingui-explicit-id
+#: ../core/src/invites.ts
+msgid "the community"
+msgstr "社群"
+
+#. js-lingui-explicit-id
+#: ../core/src/invites.ts
+msgid "You're invited to join {community}"
+msgstr "邀請你加入 {community}"
+
+#. js-lingui-explicit-id
+#: ../core/src/invites.ts
+msgid "You are invited to join {community} without approval."
+msgstr "你受邀加入 {community}，無需審核。"
+
+#. Email button
+#. Email button
+#. js-lingui-explicit-id
+#: ../core/src/invites.ts
+#: ../core/src/waitlist.ts
+msgid "Accept invitation"
+msgstr "接受邀請"
+
+#. Price label of a free course on the landing page's course cards
+#. js-lingui-explicit-id
+#: ../core/src/landing.ts
+msgid "Free"
+msgstr "免費"
+
+#. Lesson count on the landing page's course cards
+#. js-lingui-explicit-id
+#: ../core/src/landing.ts
+msgid "{count, plural, one {# lesson} other {# lessons}}"
+msgstr "{count, plural, one {# 個單元} other {# 個單元}}"
+
+#. Email footer
+#. js-lingui-explicit-id
+#: ../core/src/notification-delivery.ts
+msgid "Notification settings: {link}"
+msgstr "通知設定：{link}"
+
+#. Email footer
+#. js-lingui-explicit-id
+#: ../core/src/notification-delivery.ts
+msgid "Don't want these emails? Unsubscribe in one click: {link}"
+msgstr "不想再收到這類郵件？一鍵取消訂閱：{link}"
+
+#. Stands in for whoever did something, when their name is unknown
+#. js-lingui-explicit-id
+#: ../core/src/notification-delivery.ts
+msgid "Someone"
+msgstr "有人"
+
+#. Notification headline: a member's name, then what they did (e.g. 'liked your post')
+#. js-lingui-explicit-id
+#: ../core/src/notification-delivery.ts
+msgid "{name} {action}"
+msgstr "{name} {action}"
+
+#. Under an event reminder sent by an agent or a host
+#. js-lingui-explicit-id
+#: ../core/src/notification-delivery.ts
+msgid "Sent by {name}"
+msgstr "由 {name} 傳送"
+
+#. Email button that opens the notification
+#. js-lingui-explicit-id
+#: ../core/src/notification-delivery.ts
+msgid "View"
+msgstr "查看"
+
+#. Push notification body: what happened, then an excerpt
+#. js-lingui-explicit-id
+#: ../core/src/notification-delivery.ts
+msgid "{headline}: {detail}"
+msgstr "{headline}：{detail}"
+
+#. Default welcome DM; {name} and {community} are template variables filled in when it is sent
+#. js-lingui-explicit-id
+#: ../core/src/onboarding.ts
+msgid "Hi {name}, welcome to {community}! I'm the community guide. Start by completing your profile and saying hello in the introductions space. If you have any questions, just reply to me."
+msgstr "嗨 {name}，歡迎加入{community}！我是社群引導員。先去完善個人檔案，再到新人報到區打聲招呼吧；有任何問題，直接回覆我就好。"
+
+#. Get Started checklist step
+#. js-lingui-explicit-id
+#: ../core/src/onboarding.ts
+msgid "Complete your profile"
+msgstr "完善個人檔案"
+
+#. js-lingui-explicit-id
+#: ../core/src/onboarding.ts
+msgid "Add a short bio so people know who you are."
+msgstr "加一句簡介，讓大家知道你是誰。"
+
+#. Get Started checklist step
+#. js-lingui-explicit-id
+#: ../core/src/onboarding.ts
+msgid "Introduce yourself"
+msgstr "自我介紹"
+
+#. js-lingui-explicit-id
+#: ../core/src/onboarding.ts
+msgid "Say hello in the introductions space and meet everyone."
+msgstr "在新人報到區打聲招呼，認識大家。"
+
+#. Get Started checklist step
+#. js-lingui-explicit-id
+#: ../core/src/onboarding.ts
+msgid "Join a space you're interested in"
+msgstr "加入一個感興趣的空間"
+
+#. js-lingui-explicit-id
+#: ../core/src/onboarding.ts
+msgid "Find people you click with."
+msgstr "找到和你聊得來的人。"
+
+#. Why a member is suggested: profile values you share
+#. js-lingui-explicit-id
+#: ../core/src/onboarding.ts
+msgid "Like you: {values}"
+msgstr "和你一樣：{values}"
+
+#. Why a member is suggested: spaces you share
+#. js-lingui-explicit-id
+#: ../core/src/onboarding.ts
+msgid "{count, plural, one {In # space with you} other {In # spaces with you}}"
+msgstr "{count, plural, other {和你同在 # 個空間}}"
+
+#. Draft of a new member's introduction post
+#. js-lingui-explicit-id
+#: ../core/src/onboarding.ts
+msgid "Hi everyone, I'm {name}, {headline}. Lately I've been thinking about…"
+msgstr "大家好，我是{name}，{headline}。最近在想……"
+
+#. Draft of a new member's introduction post
+#. js-lingui-explicit-id
+#: ../core/src/onboarding.ts
+msgid "Hi everyone, I'm {name}. Lately I've been thinking about…"
+msgstr "大家好，我是{name}。最近在想……"
+
+#. Poll export column
+#. js-lingui-explicit-id
+#: ../core/src/polls.ts
+msgid "Option"
+msgstr "選項"
+
+#. Poll export column
+#. js-lingui-explicit-id
+#: ../core/src/polls.ts
+msgid "Voted at"
+msgstr "投票時間"
+
+#. Name of a poll export without a question
+#. js-lingui-explicit-id
+#: ../core/src/polls.ts
+msgid "Poll"
+msgstr "投票"
+
+#. File name of a poll export
+#. js-lingui-explicit-id
+#: ../core/src/polls.ts
+msgid "{name}-poll-results.csv"
+msgstr "{name}-投票結果.csv"
+
+#. Under every AI answer
+#. js-lingui-explicit-id
+#: ../core/src/search.ts
+msgid "Based only on content you can see"
+msgstr "僅根據你能看到的內容"
+
+#. Title of a comment in search results
+#. js-lingui-explicit-id
+#: ../core/src/search.ts
+msgid "Comment on \"{title}\""
+msgstr "「{title}」的留言"
+
+#. js-lingui-explicit-id
+#: ../core/src/settings.ts
+msgid "Provider"
+msgstr "服務供應商"
+
+#. js-lingui-explicit-id
+#: ../core/src/settings.ts
+msgid "log prints mail to the server log (development)"
+msgstr "log 會把郵件輸出到伺服器日誌（開發用）"
+
+#. js-lingui-explicit-id
+#: ../core/src/settings.ts
+msgid "Sender"
+msgstr "寄件者"
+
+#. js-lingui-explicit-id
+#: ../core/src/settings.ts
+msgid "e.g. \"Community <noreply@example.com>\", on a domain verified with the provider"
+msgstr "例如 \"Community <noreply@example.com>\"，須使用已在服務供應商驗證的網域"
+
+#. js-lingui-explicit-id
+#: ../core/src/settings.ts
+msgid "Resend API key"
+msgstr "Resend API 金鑰"
+
+#. js-lingui-explicit-id
+#: ../core/src/settings.ts
+msgid "Resend webhook signing secret"
+msgstr "Resend Webhook 簽章密鑰"
+
+#. js-lingui-explicit-id
+#: ../core/src/settings.ts
+msgid "whsec_…, for bounce and complaint webhooks"
+msgstr "whsec_…，用於退信和投訴 Webhook"
+
+#. js-lingui-explicit-id
+#: ../core/src/settings.ts
+msgid "SES region"
+msgstr "SES 區域"
+
+#. js-lingui-explicit-id
+#: ../core/src/settings.ts
+msgid "SES access key ID"
+msgstr "SES 存取金鑰 ID"
+
+#. js-lingui-explicit-id
+#: ../core/src/settings.ts
+msgid "SES secret access key"
+msgstr "SES 秘密存取金鑰"
+
+#. js-lingui-explicit-id
+#: ../core/src/settings.ts
+msgid "SES configuration set"
+msgstr "SES 組態集"
+
+#. js-lingui-explicit-id
+#: ../core/src/settings.ts
+msgid "Optional; needed for bounce and complaint events via SNS"
+msgstr "選填；透過 SNS 接收退信和投訴事件時需要"
+
+#. js-lingui-explicit-id
+#: ../core/src/settings.ts
+msgid "SNS topic ARN"
+msgstr "SNS 主題 ARN"
+
+#. js-lingui-explicit-id
+#: ../core/src/settings.ts
+msgid "Required for the SES bounce webhook: only notifications from this topic are accepted"
+msgstr "SES 退信 Webhook 必填：只接受來自此主題的通知"
+
+#. js-lingui-explicit-id
+#: ../core/src/settings.ts
+msgid "SMTP URL"
+msgstr "SMTP URL"
+
+#. js-lingui-explicit-id
+#: ../core/src/settings.ts
+msgid "smtps://user:pass@smtp.example.com:465"
+msgstr "smtps://user:pass@smtp.example.com:465"
+
+#. js-lingui-explicit-id
+#: ../core/src/settings.ts
+msgid "Storage"
+msgstr "儲存空間"
+
+#. js-lingui-explicit-id
+#: ../core/src/settings.ts
+msgid "Default: s3 when a bucket is set, else local disk"
+msgstr "預設：設定了儲存貯體時為 s3，否則為本機磁碟"
+
+#. js-lingui-explicit-id
+#: ../core/src/settings.ts
+msgid "S3 endpoint"
+msgstr "S3 端點"
+
+#. js-lingui-explicit-id
+#: ../core/src/settings.ts
+msgid "e.g. http://rustfs:9000, https://<account>.r2.cloudflarestorage.com"
+msgstr "例如 http://rustfs:9000、https://<account>.r2.cloudflarestorage.com"
+
+#. js-lingui-explicit-id
+#: ../core/src/settings.ts
+msgid "Region"
+msgstr "區域"
+
+#. js-lingui-explicit-id
+#: ../core/src/settings.ts
+msgid "Bucket"
+msgstr "儲存貯體"
+
+#. js-lingui-explicit-id
+#: ../core/src/settings.ts
+msgid "Access key ID"
+msgstr "存取金鑰 ID"
+
+#. js-lingui-explicit-id
+#: ../core/src/settings.ts
+msgid "Secret access key"
+msgstr "秘密存取金鑰"
+
+#. js-lingui-explicit-id
+#: ../core/src/settings.ts
+msgid "Path-style addressing"
+msgstr "路徑式定址"
+
+#. js-lingui-explicit-id
+#: ../core/src/settings.ts
+msgid "On for RustFS, SeaweedFS, MinIO; off for virtual-hosted buckets (AWS S3)"
+msgstr "RustFS、SeaweedFS、MinIO 請開啟；虛擬主機式儲存貯體（AWS S3）請關閉"
+
+#. js-lingui-explicit-id
+#: ../core/src/settings.ts
+msgid "Public base URL"
+msgstr "公開基礎網址"
+
+#. js-lingui-explicit-id
+#: ../core/src/settings.ts
+msgid "Optional CDN or reverse proxy for public files"
+msgstr "選填，用於公開檔案的 CDN 或反向代理"
+
+#. js-lingui-explicit-id
+#: ../core/src/settings.ts
+msgid "Stripe secret key"
+msgstr "Stripe 秘密金鑰"
+
+#. js-lingui-explicit-id
+#: ../core/src/settings.ts
+msgid "A restricted key (rk_…) or secret key (sk_…)"
+msgstr "受限金鑰（rk_…）或秘密金鑰（sk_…）"
+
+#. js-lingui-explicit-id
+#: ../core/src/settings.ts
+msgid "Stripe webhook signing secret"
+msgstr "Stripe Webhook 簽章密鑰"
+
+#. js-lingui-explicit-id
+#: ../core/src/settings.ts
+msgid "Stripe publishable key"
+msgstr "Stripe 可公開金鑰"
+
+#. js-lingui-explicit-id
+#: ../core/src/settings.ts
+msgid "Brand name"
+msgstr "品牌名稱"
+
+#. js-lingui-explicit-id
+#: ../core/src/settings.ts
+msgid "Support email"
+msgstr "客服 Email"
+
+#. js-lingui-explicit-id
+#: ../core/src/settings.ts
+msgid "Logo URL"
+msgstr "Logo 網址"
+
+#. js-lingui-explicit-id
+#: ../core/src/settings.ts
+msgid "LiveKit server URL"
+msgstr "LiveKit 伺服器網址"
+
+#. js-lingui-explicit-id
+#: ../core/src/settings.ts
+msgid "wss://<project>.livekit.cloud or your own server. Empty: live rooms stay peer-to-peer (up to 6 people)"
+msgstr "wss://<project>.livekit.cloud 或你自己的伺服器。留空：直播間維持點對點（最多 6 人）"
+
+#. js-lingui-explicit-id
+#: ../core/src/settings.ts
+msgid "Public URL for the apps"
+msgstr "供 App 使用的公開網址"
+
+#. js-lingui-explicit-id
+#: ../core/src/settings.ts
+msgid "Optional, when browsers and phones reach the server at another address than the API does (e.g. wss://live.example.com while the API uses http://livekit:7880)"
+msgstr "選填，當瀏覽器和手機連到伺服器的位址與 API 不同時填寫（例如 API 使用 http://livekit:7880，而外部使用 wss://live.example.com）"
+
+#. js-lingui-explicit-id
+#: ../core/src/settings.ts
+msgid "API key"
+msgstr "API 金鑰"
+
+#. js-lingui-explicit-id
+#: ../core/src/settings.ts
+msgid "API secret"
+msgstr "API 密鑰"
+
+#. js-lingui-explicit-id
+#: ../core/src/settings.ts
+msgid "Signs room tokens and verifies LiveKit's webhooks"
+msgstr "用於簽發房間權杖並驗證 LiveKit 的 Webhook"
+
+#. js-lingui-explicit-id
+#: ../core/src/settings.ts
+msgid "People per room"
+msgstr "每個房間人數"
+
+#. js-lingui-explicit-id
+#: ../core/src/settings.ts
+msgid "Guests on stage"
+msgstr "台上來賓數"
+
+#. js-lingui-explicit-id
+#: ../core/src/settings.ts
+msgid "How many people the host can invite to speak at once, besides the host"
+msgstr "除主持人外，主持人可同時邀請上台發言的人數"
+
+#. js-lingui-explicit-id
+#: ../core/src/settings.ts
+msgid "Google client ID"
+msgstr "Google 用戶端 ID"
+
+#. js-lingui-explicit-id
+#: ../core/src/settings.ts
+msgid "OAuth client (Web application) in Google Cloud, redirect URI <API>/api/auth/callback/google"
+msgstr "Google Cloud 中的 OAuth 用戶端（網頁應用程式），重新導向 URI 為 <API>/api/auth/callback/google"
+
+#. js-lingui-explicit-id
+#: ../core/src/settings.ts
+msgid "Google client secret"
+msgstr "Google 用戶端密鑰"
+
+#. js-lingui-explicit-id
+#: ../core/src/settings.ts
+msgid "Apple Services ID"
+msgstr "Apple Services ID"
+
+#. js-lingui-explicit-id
+#: ../core/src/settings.ts
+msgid "For the web: a Services ID with return URL <API>/api/auth/callback/apple"
+msgstr "用於網頁版：返回網址為 <API>/api/auth/callback/apple 的 Services ID"
+
+#. js-lingui-explicit-id
+#: ../core/src/settings.ts
+msgid "Apple team ID"
+msgstr "Apple 團隊 ID"
+
+#. js-lingui-explicit-id
+#: ../core/src/settings.ts
+msgid "Apple key ID"
+msgstr "Apple 金鑰 ID"
+
+#. js-lingui-explicit-id
+#: ../core/src/settings.ts
+msgid "A Sign in with Apple key: the client secret is signed with it and renewed automatically"
+msgstr "一把「使用 Apple 登入」金鑰：用戶端密鑰由它簽署並自動更新"
+
+#. js-lingui-explicit-id
+#: ../core/src/settings.ts
+msgid "Apple private key (.p8)"
+msgstr "Apple 私密金鑰（.p8）"
+
+#. js-lingui-explicit-id
+#: ../core/src/settings.ts
+msgid "The contents of AuthKey_<key id>.p8"
+msgstr "AuthKey_<key id>.p8 的內容"
+
+#. js-lingui-explicit-id
+#: ../core/src/settings.ts
+msgid "iOS app bundle ID"
+msgstr "iOS App Bundle ID"
+
+#. js-lingui-explicit-id
+#: ../core/src/settings.ts
+msgid "Sign in with Apple inside the iOS app (needs only this)"
+msgstr "在 iOS App 內使用 Apple 登入（只需填寫此項）"
+
+#. js-lingui-explicit-id
+#: ../core/src/settings.ts
+msgid "Launch mode"
+msgstr "上線模式"
+
+#. js-lingui-explicit-id
+#: ../core/src/settings.ts
+msgid "open: anyone may sign up; waitlist: new accounts need a waitlist invitation (existing members are never blocked)"
+msgstr "open：任何人都能註冊；waitlist：新帳號需要候補名單的邀請（現有成員不受影響）"
+
+#. Extractive post summary: what the top comments say
+#. js-lingui-explicit-id
+#: ../core/src/summaries.ts
+msgid "{count, plural, one {# comment} other {# comments}}: {excerpts}"
+msgstr "{count, plural, other {留言（# 則）}}：{excerpts}"
+
+#. js-lingui-explicit-id
+#: ../core/src/waitlist.ts
+msgid "Almost there! Check your inbox and confirm your email to get your place in line."
+msgstr "快完成了！請到信箱確認，取得你的排隊位置。"
+
+#. js-lingui-explicit-id
+#: ../core/src/waitlist.ts
+msgid "Enter a valid email address."
+msgstr "請輸入有效的信箱。"
+
+#. js-lingui-explicit-id
+#: ../core/src/waitlist.ts
+msgid "Too many attempts. Please try again in a few minutes."
+msgstr "嘗試次數過多，請幾分鐘後再試。"
+
+#. Waitlist form field
+#. js-lingui-explicit-id
+#: ../core/src/waitlist.ts
+msgid "Email"
+msgstr "信箱"
+
+#. js-lingui-explicit-id
+#: ../core/src/waitlist.ts
+msgid "you@example.com"
+msgstr "you@example.com"
+
+#. Waitlist form button
+#. js-lingui-explicit-id
+#: ../core/src/waitlist.ts
+msgid "Join the waitlist"
+msgstr "加入候補名單"
+
+#. js-lingui-explicit-id
+#: ../core/src/waitlist.ts
+msgid "Also send me the newsletter"
+msgstr "也寄電子報給我"
+
+#. js-lingui-explicit-id
+#: ../core/src/waitlist.ts
+msgid "Confirm your spot on the {community} waitlist"
+msgstr "確認你在 {community} 候補名單上的名額"
+
+#. js-lingui-explicit-id
+#: ../core/src/waitlist.ts
+msgid "Thanks for joining the {community} waitlist. Confirm your email to get your place in line and your personal share link."
+msgstr "感謝你加入 {community} 的候補名單。確認你的信箱後，就能取得排隊位置和個人分享連結。"
+
+#. js-lingui-explicit-id
+#: ../core/src/waitlist.ts
+msgid "Your invitation to {community} is here"
+msgstr "你的 {community} 邀請來了"
+
+#. js-lingui-explicit-id
+#: ../core/src/waitlist.ts
+msgid "Good news: it's your turn. You can now join {community}."
+msgstr "好消息：輪到你了！現在就可以加入 {community}。"
+
+#. js-lingui-explicit-id
+#: ../core/src/waitlist.ts
+msgid "Sign up with this email address. The invitation works once and only for you."
+msgstr "請用這個信箱註冊。這份邀請只能使用一次，而且只限你本人。"
+
+#. js-lingui-explicit-id
+#: ../core/src/waitlist.ts
+msgid "{community} is open: join now"
+msgstr "{community} 開放了：立即加入"
+
+#. js-lingui-explicit-id
+#: ../core/src/waitlist.ts
+msgid "Thanks for waiting. {community} is now open to everyone, and you can create your account right away."
+msgstr "感謝你的耐心等候。{community} 現在對所有人開放，你可以馬上建立帳號。"
+
+#. js-lingui-explicit-id
+#: ../core/src/waitlist.ts
+msgid "You're getting this because you joined the waitlist."
+msgstr "你會收到這封信，是因為你加入了候補名單。"
+
+#. Why an agent DM approval card exists: the workflow that made it
+#. js-lingui-explicit-id
+#: ../core/src/workflows.ts
+msgid "Workflow \"{name}\""
+msgstr "工作流程「{name}」"
+
+#. An agent's comment listing related posts
+#. js-lingui-explicit-id
+#: ../core/src/workflows.ts
+msgid "These might help:"
+msgstr "這些內容可能有幫助："
+
+#. A related post and its space
+#. js-lingui-explicit-id
+#: ../core/src/workflows.ts
+msgid "{rank}. {title} ({space})"
+msgstr "{rank}. {title}（{space}）"
+
+#. js-lingui-explicit-id
+#: ../core/src/workflows.ts
+msgid "AI thinks this may break the community rules"
+msgstr "AI 判斷可能違反社群規則"
+
+#. js-lingui-explicit-id
+#: ../core/src/workflows.ts
+msgid "Matched keywords: {keywords}"
+msgstr "符合關鍵字：{keywords}"
+
+#. Why a title change was suggested
+#. js-lingui-explicit-id
+#: ../core/src/workflows.ts
+msgid "AI title suggestion"
+msgstr "AI 標題建議"
+
+#. Why topics were suggested for a post
+#. js-lingui-explicit-id
+#: ../core/src/workflows.ts
+msgid "AI topic suggestion"
+msgstr "AI 主題建議"
+
+#. Default agent comment after an event ends
+#. js-lingui-explicit-id
+#: ../core/src/workflows.ts
+msgid "Thanks for joining! Share what you learned and any questions here."
+msgstr "感謝參加！歡迎在這裡分享收穫和問題。"

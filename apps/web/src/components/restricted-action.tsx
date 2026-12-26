@@ -19,7 +19,7 @@ export function RestrictedAction({
   children,
   className,
 }: {
-  /** What is restricted, e.g. "这是私密空间". */
+  /** What is restricted, e.g. "This is a private space". */
   title: string;
   /** One line on why, or what happens next. */
   reason?: ReactNode;
@@ -32,12 +32,12 @@ export function RestrictedAction({
   className?: string;
 }) {
   return (
-    <div className={cn("space-y-3.5 rounded-2xl border p-5", className)} role="group" aria-label={title}>
+    <div className={cn("space-y-3.5 rounded-xl border p-5", className)} role="group" aria-label={title}>
       <div className="flex items-start gap-3">
-        <span className="flex size-9 shrink-0 items-center justify-center rounded-[10px] bg-muted text-muted-foreground">
+        <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground">
           <Lock className="size-[18px]" aria-hidden />
         </span>
-        <div className="space-y-1">
+        <div className="min-w-0 space-y-1 wrap-anywhere">
           <p className="text-body font-semibold">{title}</p>
           {reason && <p className="text-sm text-muted-foreground">{reason}</p>}
         </div>
@@ -46,12 +46,12 @@ export function RestrictedAction({
       {(blocked || action) && (
         <div className="flex flex-wrap gap-2">
           {blocked && (
-            <Button variant="outline" disabled className="bg-muted">
+            <Button variant="outline" disabled className="bg-muted max-shell:h-11">
               {blocked}
             </Button>
           )}
           {action && (
-            <Button onClick={action.onClick} disabled={action.disabled}>
+            <Button className="max-shell:h-11" onClick={action.onClick} disabled={action.disabled}>
               {action.label}
             </Button>
           )}

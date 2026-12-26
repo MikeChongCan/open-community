@@ -1,13 +1,14 @@
-import { and, count, eq, gt, lt } from "drizzle-orm";
+import { and, count, eq, gt, lt, or, sql } from "drizzle-orm";
 import { EXTENSIONS, uploadProblem, uploadProblemReason, type UploadPurpose } from "@terminus/contract/uploads";
 import { schema, type Db } from "@terminus/db";
 import { DomainError, type Ctx, type Viewer } from "./context";
 import { assertScope, findSpace, isStaff, loadSpaceAccess } from "./permissions";
 import { loadRoom, loadWritableRoom } from "./chat";
 import { loadSubmission, submissionForUpload } from "./course-ops";
+import { loadCourse } from "./courses";
 import { audit } from "./audit";
 import { assertImporter } from "./imports";
-import { UPLOAD_URL_TTL, type FileStorage } from "./storage";
+import { resolveStorage, UPLOAD_URL_TTL, type FileStorage } from "./storage";
 
 export { IMAGE_MAX_BYTES, isImageType, UPLOAD_LIMITS, type UploadPurpose } from "@terminus/contract/uploads";
 
@@ -156,8 +157,9 @@ export async function importFile(
   } else if (rule.context === "space") throw new DomainError("BAD_REQUEST", "spaceId is required for this upload", "SPACEID_REQUIRED_UPLOAD");
   const id = Bun.randomUUIDv7();
   const key = `${rule.public ? "public" : "private"}/${ctx.viewer.communityId}/${id}${EXTENSIONS[contentType] ?? ""}`;
-  const storage = deps.storage;
-  if ("write" in storage && typeof storage.write === "function") await storage.write(key, input.data.buffer.slice(input.data.byteOffset, input.data.byteOffset + size) as ArrayBuffer);
+  // The adapter the settings currently select (local disk or S3), which stores server-side bytes directly.
+  const storage = await resolveStorage(deps.storage);
+  if (storage.put) await storage.put(key, input.data.buffer.slice(input.data.byteOffset, input.data.byteOffset + size) as ArrayBuffer, contentType);
   else {
     const put = await storage.presignPut(key, { contentType, size }, UPLOAD_URL_TTL);
     const res = await fetch(put.url, { method: "PUT", headers: put.headers, body: input.data });
@@ -212,6 +214,11 @@ export async function fileForViewer(db: Db, viewer: Viewer | null, key: string) 
     if (row.spaceId) {
       await loadSpaceAccess(ctx, row.spaceId);
       assertScope(ctx, "posts.read", row.spaceId);
+      // Files of a course (lesson attachments) are for those who may take it: paid courses buyers and grantees,
+      // private ones those granted, level and time ones those who qualify, and those who teach. A file a free preview
+      // lesson shows is for everyone who can see the course, like the preview itself.
+      const [course] = await db.select({ access: schema.courses.access }).from(schema.courses).where(eq(schema.courses.spaceId, row.spaceId));
+      if (course && !(await loadCourse(ctx, row.spaceId)).granted && !(await inOpenPreview(db, row.spaceId, row.key))) throw missing;
     } else if (row.roomId) await loadRoom(ctx, row.roomId);
     else if (row.submissionId) await loadSubmission(ctx, row.submissionId);
     else if (!isStaff(ctx)) throw missing;
@@ -220,6 +227,24 @@ export async function fileForViewer(db: Db, viewer: Viewer | null, key: string) 
     throw error;
   }
   return row;
+}
+
+/** Whether a published free preview lesson of the course shows the file (in its blocks or resources). */
+async function inOpenPreview(db: Db, courseId: string, key: string) {
+  const pattern = `%/files/${key.replace(/[\\%_]/g, (c) => `\\${c}`)}%`;
+  const [hit] = await db
+    .select({ id: schema.courseLessons.id })
+    .from(schema.courseLessons)
+    .where(
+      and(
+        eq(schema.courseLessons.courseId, courseId),
+        eq(schema.courseLessons.isPreview, true),
+        eq(schema.courseLessons.status, "published"),
+        or(sql`${schema.courseLessons.blocks}::text like ${pattern}`, sql`${schema.courseLessons.resources}::text like ${pattern}`),
+      ),
+    )
+    .limit(1);
+  return !!hit;
 }
 
 /** Uploads started but never completed are removed after a day (run by the worker). */

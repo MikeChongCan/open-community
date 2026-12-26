@@ -2,7 +2,8 @@ import { and, eq, inArray, sql } from "drizzle-orm";
 import { schema } from "@terminus/db";
 import { DomainError, type Ctx } from "./context";
 import { audit, type Tx } from "./audit";
-import { checkLocation, checkTimes, DEFAULT_REMINDER, type LocationInput } from "./community-events";
+import { checkLocation, checkTimes, defaultReminder, type LocationInput } from "./community-events";
+import { communityLanguage } from "./email-language";
 import { freeHandle } from "./members";
 import { assertTags } from "./member-tags";
 import { findSpace } from "./permissions";
@@ -327,6 +328,7 @@ export async function importEvent(
   const location = checkLocation(input.location);
   const hostIds = [...new Set(input.hostIds?.length ? input.hostIds : [input.authorId])];
   for (const id of hostIds) await loadCommunityActor(ctx, id);
+  const reminder = defaultReminder(await communityLanguage(ctx.db, ctx.viewer.communityId));
   const row = await insertImportedPost(ctx, space, input, async (tx, post) => {
     await tx.insert(events).values({
       postId: post.id,
@@ -341,7 +343,7 @@ export async function importEvent(
     });
     await tx.insert(eventHosts).values(hostIds.map((actorId) => ({ eventId: post.id, actorId })));
     if (input.startsAt > new Date()) {
-      await tx.insert(eventReminders).values({ ...DEFAULT_REMINDER, senderId: hostIds[0]!, isDefault: true, eventId: post.id, createdById: ctx.viewer.id });
+      await tx.insert(eventReminders).values({ ...reminder, senderId: hostIds[0]!, isDefault: true, eventId: post.id, createdById: ctx.viewer.id });
     }
   });
   return { id: row.id, slug: row.slug, startsAt: input.startsAt, endsAt: input.endsAt };

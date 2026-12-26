@@ -41,18 +41,24 @@ export type Doc = { type: "doc"; content: RichNode[] };
 
 const MARK_ORDER = ["link", "bold", "italic", "strike", "code"];
 const TAG: Record<string, string> = { bold: "b", italic: "i", strike: "s", code: "code" };
-const LABELS: Record<string, string> = {
-  image: "🖼 图片",
-  file: "📎 附件",
-  embed: "▶︎ 视频",
-  linkCard: "🔗 链接",
-  codeBlock: "{ } 代码块",
-  horizontalRule: "— 分隔线",
-  bulletList: "≡ 列表",
-  orderedList: "≡ 列表",
-  blockquote: "❝ 引用",
-  heading: "标题",
+const ICONS: Record<string, string> = {
+  image: "🖼",
+  file: "📎",
+  embed: "▶︎",
+  linkCard: "🔗",
+  codeBlock: "{ }",
+  horizontalRule: "—",
+  bulletList: "≡",
+  orderedList: "≡",
+  blockquote: "❝",
+  heading: "",
 };
+
+/**
+ * The words on attachment chips by kind (`list` for both list kinds, `other` for anything else), in the app's language.
+ * The editor hook passes them in (components/rich-editor.ts) so this module stays free of the translation macros.
+ */
+export type ChipLabels = Partial<Record<"image" | "file" | "embed" | "linkCard" | "codeBlock" | "horizontalRule" | "list" | "blockquote" | "heading" | "other", string>>;
 
 const clone = <T>(v: T): T => JSON.parse(JSON.stringify(v));
 const escapeText = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
@@ -61,22 +67,27 @@ const escapeAttr = (s: string) => escapeText(s).replace(/"/g, "&quot;");
 const plainLabel = (s: string) => s.replace(/["<>&\n]/g, " ").trim();
 
 /** What an attachment chip says. */
-export function blockLabel(node: RichNode): string {
+export function blockLabel(node: RichNode, labels: ChipLabels = {}): string {
   const a = node.attrs ?? {};
   const name = (v: unknown) => (typeof v === "string" && v.trim() ? ` ${v.trim().slice(0, 40)}` : "");
-  const base = LABELS[node.type ?? ""] ?? "◻︎ 内容";
+  const type = node.type ?? "";
+  const known = type in ICONS;
+  const key = (type === "bulletList" || type === "orderedList" ? "list" : known ? type : "other") as keyof ChipLabels;
+  const word = labels[key] ?? labels.other ?? type;
+  const icon = known ? ICONS[type] : "◻︎";
+  const base = icon ? `${icon} ${word}` : word;
   const more = node.type === "file" ? name(a.name) : node.type === "linkCard" ? name(a.title) || name(a.url) : node.type === "image" ? name(a.alt) : "";
   return plainLabel(`${base}${more}`);
 }
 
 // ───────────────────────────── document → HTML ─────────────────────────────
 
-type Ctx = { blocks: Record<string, RichNode>; images: Record<string, RichNode>; photos: EditorImages; next: number };
+type Ctx = { blocks: Record<string, RichNode>; images: Record<string, RichNode>; photos: EditorImages; labels: ChipLabels; next: number };
 
 function chip(node: RichNode, ctx: Ctx): string {
   const id = String(ctx.next++);
   ctx.blocks[id] = clone(node);
-  const label = blockLabel(node);
+  const label = blockLabel(node, ctx.labels);
   return `<mention text="${label}" indicator="${BLOCK_INDICATOR}" block="${id}">${escapeText(label)}</mention>`;
 }
 
@@ -146,10 +157,10 @@ function blockHtml(n: RichNode, ctx: Ctx): string[] {
 
 /**
  * A post document as editor HTML. `photos` gives the local copy of each image (by its `src`); an image without one
- * becomes an attachment chip.
+ * becomes an attachment chip, labelled with `labels`.
  */
-export function docToEditor(doc: { content?: unknown[] } | null | undefined, photos: EditorImages = {}): EditorDoc {
-  const ctx: Ctx = { blocks: {}, images: {}, photos, next: 1 };
+export function docToEditor(doc: { content?: unknown[] } | null | undefined, photos: EditorImages = {}, labels: ChipLabels = {}): EditorDoc {
+  const ctx: Ctx = { blocks: {}, images: {}, photos, labels, next: 1 };
   const memo: Memo[] = [];
   const parts: string[] = [];
   for (const n of (doc?.content ?? []) as RichNode[]) {

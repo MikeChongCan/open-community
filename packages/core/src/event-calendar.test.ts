@@ -2,7 +2,7 @@ import { expect, test } from "bun:test";
 import { expandRecurrence, formatEventTime, renderReminder, toICalendar, zonedToUtc } from "./event-calendar";
 
 const at = (tz: string, year: number, month: number, day: number, hour: number, minute = 0) => zonedToUtc({ year, month, day, hour, minute }, tz);
-const local = (d: Date, tz: string) => formatEventTime(d, tz);
+const local = (d: Date, tz: string) => formatEventTime(d, tz, { locale: "zh-CN" });
 
 test("weekly events keep their local time across a daylight-saving change", () => {
   const tz = "America/New_York";
@@ -46,6 +46,9 @@ test("iCalendar output escapes text and folds long lines", () => {
     { name: "我的活动" },
   );
   expect(ics.startsWith("BEGIN:VCALENDAR\r\n")).toBe(true);
+  // The product is the deployment brand's (neutral by default), never a hard-coded name.
+  expect(ics).toContain("PRODID:-//Community//Events//ZH\r\n");
+  expect(toICalendar([], { name: "x", product: "Acme Academy" })).toContain("PRODID:-//Acme Academy//Events//ZH\r\n");
   expect(ics).toContain("DTSTART:20261017T120000Z\r\n");
   expect(ics).toContain("DTEND:20261017T133000Z\r\n");
   expect(ics).toContain("SUMMARY:读书会\\, 第 5 章\\; 长标题");
@@ -55,9 +58,19 @@ test("iCalendar output escapes text and folds long lines", () => {
   expect(lines.some((l) => l.startsWith(" "))).toBe(true);
 });
 
-test("reminder variables are filled in the recipient's time zone", () => {
+test("reminder variables are filled in the recipient's time zone and language", () => {
   const start = new Date("2026-10-17T12:00:00Z");
-  const vars = { name: "周明", title: "读书会", startsAt: start, endsAt: start, location: "线上", link: "https://x.test" };
-  expect(renderReminder("{名字}：{活动} {开始时间}（{时区}）", { ...vars, timezone: "Asia/Shanghai" })).toBe("周明：读书会 10月17日 周六 20:00（Asia/Shanghai（GMT+8））");
-  expect(renderReminder("{开始时间} {未知}", { ...vars, timezone: "America/Los_Angeles" })).toBe("10月17日 周六 05:00 {未知}");
+  const vars = { name: "Ann", title: "Book club", startsAt: start, endsAt: start, location: "Online", link: "https://x.test" };
+  expect(renderReminder("{name}: {event} {start} ({timezone})", { ...vars, timezone: "Asia/Shanghai" })).toBe("Ann: Book club Sat, Oct 17 at 8:00 PM (Asia/Shanghai (GMT+8))");
+  expect(renderReminder("{start} {unknown}", { ...vars, timezone: "America/Los_Angeles" })).toBe("Sat, Oct 17 at 5:00 AM {unknown}");
+  // Templates saved with the legacy Chinese variable names keep working; times follow the recipient's locale.
+  const zh = { name: "周明", title: "读书会", startsAt: start, endsAt: start, location: "线上", link: "https://x.test", locale: "zh-CN" as const };
+  expect(renderReminder("{名字}：{活动} {开始时间}", { ...zh, timezone: "Asia/Shanghai" })).toBe("周明：读书会 10月17日 周六 20:00");
+  expect(renderReminder("{开始时间} {未知}", { ...zh, timezone: "America/Los_Angeles" })).toBe("10月17日 周六 05:00 {未知}");
+  expect(renderReminder("{start}", { ...vars, timezone: "Europe/Paris", locale: "fr" })).toBe("sam. 17 oct. à 14:00");
+  expect(renderReminder("{start}", { ...vars, timezone: "Asia/Taipei", locale: "zh-TW" })).toBe("10月17日週六 晚上8:00");
+  expect(renderReminder("{start}", { ...vars, timezone: "America/Mexico_City", locale: "es" })).toBe("sáb, 17 oct, 06:00");
+  // The same text on every ICU build (Linux and macOS join date and time differently): midnight, and a zh-TW small hour.
+  expect(renderReminder("{start}", { ...vars, timezone: "Europe/London", startsAt: new Date("2026-10-16T23:05:00Z") })).toBe("Sat, Oct 17 at 12:05 AM");
+  expect(renderReminder("{start}", { ...vars, timezone: "Asia/Taipei", locale: "zh-TW", startsAt: new Date("2026-10-16T17:30:00Z") })).toBe("10月17日週六 凌晨1:30");
 });

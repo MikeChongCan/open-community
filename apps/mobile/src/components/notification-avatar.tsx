@@ -4,10 +4,13 @@ import { Symbol } from "@/components/symbol";
 import { useColors } from "@/lib/colors";
 import { useM3 } from "@/lib/theme";
 import type { Notification } from "@/lib/types";
+import { RADIUS } from "@/lib/style";
+import { t } from "@lingui/core/macro";
+import { previewText } from "@terminus/client";
 
 const ios = process.env.EXPO_OS === "ios";
 
-/** A notification's actor avatar; agents carry a small sparkle badge bottom-right (humans none), system ones a grey disc. */
+/** A notification's actor avatar; agents carry a small grey sparkle badge bottom-right (humans none), system ones a grey disc. */
 export function NotificationAvatar({ actor, size, type }: { actor: Notification["actor"]; size: number; /** Android: the notification type, drawn as a small badge (@, heart, reply) on the avatar's corner. */ type?: string }) {
   const c = useColors();
   const m = useM3();
@@ -16,10 +19,12 @@ export function NotificationAvatar({ actor, size, type }: { actor: Notification[
   const badge = Math.round(size * 0.42);
   return (
     <View style={{ width: size, height: size }}>
-      <ActorAvatar actor={actor} size={size} showLevel={false} />
+      <ActorAvatar actor={actor} size={size} />
       {actor.kind === "agent" && (
         <View
-          accessibilityLabel="智能体"
+          accessible
+          accessibilityLabel={t`Agent`}
+          className="bg-muted"
           style={{
             position: "absolute",
             right: -3,
@@ -29,12 +34,11 @@ export function NotificationAvatar({ actor, size, type }: { actor: Notification[
             borderRadius: badge / 2,
             alignItems: "center",
             justifyContent: "center",
-            backgroundColor: c.tint,
             borderWidth: 2,
             borderColor: c.systemBackground,
           }}
         >
-          <Symbol name="sparkles" size={Math.round(badge * 0.55)} color="#FFFFFF" weight={ios ? "semibold" : undefined} />
+          <Symbol name="sparkles" size={Math.round(badge * 0.55)} color={c.secondaryLabel} weight={ios ? "semibold" : undefined} />
         </View>
       )}
       {typeIcon && actor.kind !== "agent" && m && (
@@ -45,7 +49,7 @@ export function NotificationAvatar({ actor, size, type }: { actor: Notification[
             bottom: -4,
             width: 20,
             height: 20,
-            borderRadius: 10,
+            borderRadius: RADIUS.field,
             alignItems: "center",
             justifyContent: "center",
             backgroundColor: m.primaryContainer,
@@ -71,5 +75,5 @@ export function typeBadgeIcon(type: string) {
 /** The post title (semibold) and excerpt under a notification, when the API sent a preview. */
 export function previewLines(n: Notification) {
   const p = n.preview;
-  return { title: p?.postTitle?.trim() || null, excerpt: p?.excerpt?.trim() || null };
+  return { title: p?.postTitle?.trim() || null, excerpt: previewText(p?.excerpt ?? "") || null };
 }

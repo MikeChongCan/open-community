@@ -1,4 +1,5 @@
 import { afterAll, beforeAll, expect, test } from "bun:test";
+import { eq } from "drizzle-orm";
 import { createAuth } from "@terminus/auth";
 import { issueApiKey } from "@terminus/core";
 import { createDb, schema } from "@terminus/db";
@@ -145,16 +146,24 @@ test("only admins change join settings, with at most three questions", async () 
   expect((await request("/api/v1/join/settings", { method: "PUT", cookie: admin, body: body(4) })).status).toBe(400);
 });
 
-test("invite-only: unknown emails cannot sign up, invited ones can", async () => {
+test("invite-only: unknown emails cannot sign up; invited ones claim their profile with a verified email (code), not a password", async () => {
   await request("/api/v1/join/settings", { method: "PUT", cookie: admin, body: JSON.stringify({ policy: "invite", questions: [] }) });
   const stranger = await signUp(`stranger-${Date.now()}@example.com`);
   expect(stranger.res.status).toBe(403);
 
   const email = `invited-${Date.now()}@example.com`;
-  await db.insert(schema.actors).values({ communityId: s.communityId, kind: "human", handle: `inv${Date.now()}`, displayName: "Invited", email });
-  const invited = await signUp(email);
-  expect(invited.res.status).toBe(200);
-  expect((await request("/api/v1/spaces", { cookie: invited.cookie })).status).toBe(200);
+  const [profile] = await db.insert(schema.actors).values({ communityId: s.communityId, kind: "human", handle: `inv${Date.now()}`, displayName: "Invited", email }).returning();
+  // A password proves nothing about the email: refused, the invited profile stays unclaimed.
+  const withPassword = await signUp(email);
+  expect(withPassword.res.status).toBe(403);
+  expect((await withPassword.res.json() as any).code).toBe("EMAIL_VERIFICATION_REQUIRED");
+  expect((await db.select().from(schema.actors).where(eq(schema.actors.id, profile!.id)))[0]!.userId).toBeNull();
+  // A code sent to the email signs them in and claims it.
+  expect((await post("/api/auth/email-otp/send-verification-otp", { email, type: "sign-in" }, {})).status).toBe(200);
+  const otp = emails.findLast((m) => m.to === email)!.subject.match(/\d{6}/)![0];
+  const res = await post("/api/auth/sign-in/email-otp", { email, otp }, {});
+  expect(res.status).toBe(200);
+  expect((await json(request("/api/v1/me", { cookie: cookieOf(res) }))).id).toBe(profile!.id);
   await request("/api/v1/join/settings", { method: "PUT", cookie: admin, body: JSON.stringify({ policy: "open", questions: [] }) });
 });
 

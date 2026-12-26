@@ -1,17 +1,19 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useRouter } from "@tanstack/react-router";
-import { Menu as MenuPrimitive } from "@base-ui/react/menu";
 import { Check, ChevronsUpDown, Plus } from "lucide-react";
 import { useState, type FormEvent } from "react";
+import { msg } from "@lingui/core/macro";
+import { Trans, useLingui } from "@lingui/react/macro";
 import { joinTarget } from "@terminus/client";
 import { CommunityMark } from "@/components/actor";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
+import { Menu, MenuItem, menuRow, MenuSeparator } from "@/components/ui/menu";
 import { inputClass } from "@/components/ui/input";
 import { client, orpc } from "@/lib/api";
 import { cn } from "@/lib/utils";
 
-const ROLE_LABELS = { admin: "管理员", moderator: "版主", member: "成员" } as const;
+const ROLE_LABELS = { admin: msg`Admin`, moderator: msg`Moderator`, member: msg`Member` } as const;
 
 /**
  * Enter the community the session now works in: every cached query belonged to the previous one, so the cache is
@@ -39,6 +41,7 @@ export function useSwitchCommunity() {
 
 /** The community name at the top left; members of several communities switch or join another from its menu. */
 export function CommunitySwitcher() {
+  const { t } = useLingui();
   const about = useQuery(orpc.community.about.queryOptions());
   const mine = useQuery(orpc.me.communities.queryOptions());
   const switching = useSwitchCommunity();
@@ -53,7 +56,7 @@ export function CommunitySwitcher() {
   const communities = mine.data?.items ?? [];
   if (communities.length < 2) {
     return (
-      <Link to="/" className="flex h-11 min-w-0 items-center gap-2.5 rounded-md px-1 font-semibold" aria-label={`${name} 首页`}>
+      <Link to="/" className="flex h-11 min-w-0 items-center gap-2.5 rounded-md px-1 font-semibold" aria-label={t`${name} home`}>
         {label}
       </Link>
     );
@@ -62,48 +65,48 @@ export function CommunitySwitcher() {
   const othersUnread = communities.some((c) => c.id !== mine.data?.activeCommunityId && c.hasUnread);
   return (
     <>
-      <MenuPrimitive.Root>
-        <MenuPrimitive.Trigger
-          aria-label={`${name}，切换社区`}
-          className="flex h-11 min-w-0 items-center gap-2.5 rounded-md px-1 font-semibold outline-none hover:bg-muted focus-visible:ring-[3px] focus-visible:ring-ring/50 data-popup-open:bg-muted"
+      <Menu
+        label={t`${name}, switch community`}
+        triggerClassName="flex h-11 min-w-0 items-center gap-2.5 rounded-md px-1 font-semibold outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background data-popup-open:bg-muted"
+        align="start"
+        className="w-72"
+        trigger={
+          <>
+            {label}
+            <ChevronsUpDown className="size-4 shrink-0 text-muted-foreground" />
+            {othersUnread && <span role="img" aria-label={t`New activity in other communities`} className="size-2 shrink-0 rounded-full bg-primary" />}
+          </>
+        }
+      >
+        <p className="px-2.5 pt-1.5 pb-1 text-meta text-muted-foreground">
+          <Trans>My communities</Trans>
+        </p>
+        {communities.map((c) => {
+          const active = c.id === mine.data?.activeCommunityId;
+          return (
+            <MenuItem
+              key={c.id}
+              onClick={() => !active && switching.mutate(c.id)}
+              className={cn(menuRow, "min-h-11 font-normal")}
+            >
+              <CommunityMark name={c.name} logoUrl={c.logoUrl} size={28} />
+              <span className="min-w-0 flex-1">
+                <span className="block truncate font-medium">{c.name}</span>
+                <span className="block truncate text-meta text-muted-foreground">{c.status === "pending" ? t`Awaiting approval` : t(ROLE_LABELS[c.role])}</span>
+              </span>
+              {c.hasUnread && !active && <span role="img" aria-label={t`New activity`} className="size-2 shrink-0 rounded-full bg-primary" />}
+              {active && <Check className="size-4 shrink-0 text-primary" aria-label={t`Current community`} />}
+            </MenuItem>
+          );
+        })}
+        <MenuSeparator />
+        <MenuItem
+          onClick={() => setJoining(true)}
+          className={menuRow}
         >
-          {label}
-          <ChevronsUpDown className="size-4 shrink-0 text-muted-foreground" />
-          {othersUnread && <span role="img" aria-label="其他社区有新内容" className="size-2 shrink-0 rounded-full bg-primary" />}
-        </MenuPrimitive.Trigger>
-        <MenuPrimitive.Portal>
-          <MenuPrimitive.Positioner className="z-50 outline-none" sideOffset={6} align="start">
-            <MenuPrimitive.Popup className="max-h-[var(--available-height)] w-72 overflow-y-auto rounded-xl border bg-popover p-1 shadow-lg outline-none">
-              <p className="px-2.5 pt-1.5 pb-1 text-xs text-muted-foreground">我的社区</p>
-              {communities.map((c) => {
-                const active = c.id === mine.data?.activeCommunityId;
-                return (
-                  <MenuPrimitive.Item
-                    key={c.id}
-                    onClick={() => !active && switching.mutate(c.id)}
-                    className="flex min-h-11 cursor-default items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-sm outline-none select-none data-highlighted:bg-accent"
-                  >
-                    <CommunityMark name={c.name} logoUrl={c.logoUrl} size={28} />
-                    <span className="min-w-0 flex-1">
-                      <span className="block truncate font-medium">{c.name}</span>
-                      <span className="block text-xs text-muted-foreground">{c.status === "pending" ? "等待审批" : ROLE_LABELS[c.role]}</span>
-                    </span>
-                    {c.hasUnread && !active && <span role="img" aria-label="有新内容" className="size-2 shrink-0 rounded-full bg-primary" />}
-                    {active && <Check className="size-4 shrink-0 text-primary" aria-label="当前社区" />}
-                  </MenuPrimitive.Item>
-                );
-              })}
-              <MenuPrimitive.Separator className="mx-1 my-1 h-px bg-border" />
-              <MenuPrimitive.Item
-                onClick={() => setJoining(true)}
-                className="flex min-h-9 cursor-default items-center gap-2.5 rounded-lg px-2.5 text-sm outline-none select-none data-highlighted:bg-accent"
-              >
-                <Plus className="size-4 text-muted-foreground" /> 加入社区
-              </MenuPrimitive.Item>
-            </MenuPrimitive.Popup>
-          </MenuPrimitive.Positioner>
-        </MenuPrimitive.Portal>
-      </MenuPrimitive.Root>
+          <Plus className="size-4 shrink-0 text-muted-foreground" /> <Trans>Join a community</Trans>
+        </MenuItem>
+      </Menu>
       <JoinCommunityDialog open={joining} onOpenChange={setJoining} />
       {switching.isPending && <SwitchingOverlay name={target?.name} />}
     </>
@@ -113,19 +116,20 @@ export function CommunitySwitcher() {
 function SwitchingOverlay({ name }: { name?: string }) {
   return (
     <div role="status" className="fixed inset-0 z-[60] flex items-center justify-center bg-background/80 backdrop-blur-sm">
-      <p className="text-sm text-muted-foreground">正在进入{name ?? "社区"}…</p>
+      <p className="text-sm text-muted-foreground">{name ? <Trans>Entering {name}…</Trans> : <Trans>Entering the community…</Trans>}</p>
     </div>
   );
 }
 
-/** "加入社区": an invite link or code, or a community's link or slug; the community's own join rules apply. */
+/** "Join a community": an invite link or code, or a community's link or slug; the community's own join rules apply. */
 export function JoinCommunityDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
+  const { t } = useLingui();
   const enter = useEnterCommunity();
   const [text, setText] = useState("");
   const join = useMutation({
     mutationFn: async () => {
       const target = joinTarget(text);
-      if (!target) throw new Error("请输入邀请码，或社区的链接");
+      if (!target) throw new Error(t`Enter an invite code or a community link`);
       await client.communities.join(target);
       onOpenChange(false);
       setText("");
@@ -137,23 +141,23 @@ export function JoinCommunityDialog({ open, onOpenChange }: { open: boolean; onO
     join.mutate();
   };
   return (
-    <Dialog open={open} onOpenChange={onOpenChange} title="加入社区" description="输入邀请码或邀请链接，也可以输入社区的链接或标识。">
+    <Dialog open={open} onOpenChange={onOpenChange} title={t`Join a community`} description={t`Enter an invite code or invite link, or a community's link or handle.`}>
       <form onSubmit={submit} className="space-y-3">
         <input
           autoFocus
           value={text}
           onChange={(e) => setText(e.target.value)}
-          placeholder="例如 https://…/invite/… 或 book-club"
-          aria-label="邀请码或社区链接"
+          placeholder={t`e.g. https://…/invite/… or book-club`}
+          aria-label={t`Invite code or community link`}
           className={cn(inputClass, "h-10")}
         />
         {join.error && <p className="text-sm text-destructive">{join.error.message}</p>}
         <div className="flex justify-end gap-2">
           <Button type="button" variant="ghost" onClick={() => onOpenChange(false)}>
-            取消
+            <Trans>Cancel</Trans>
           </Button>
           <Button type="submit" disabled={!text.trim() || join.isPending}>
-            {join.isPending ? "正在加入…" : "加入"}
+            {join.isPending ? t`Joining…` : t`Join`}
           </Button>
         </div>
       </form>
@@ -169,7 +173,9 @@ export function OtherCommunities() {
   if (others.length === 0) return null;
   return (
     <div className="space-y-2 rounded-xl border p-4 text-left">
-      <p className="text-sm text-muted-foreground">你也是这些社区的成员</p>
+      <p className="text-sm text-muted-foreground">
+        <Trans>You're also a member of these communities</Trans>
+      </p>
       {others.map((c) => (
         <button
           key={c.id}
@@ -180,7 +186,9 @@ export function OtherCommunities() {
         >
           <CommunityMark name={c.name} logoUrl={c.logoUrl} size={28} />
           <span className="flex-1 truncate text-left font-medium">{c.name}</span>
-          <span className="text-xs text-muted-foreground">进入</span>
+          <span className="shrink-0 text-meta text-muted-foreground">
+            <Trans>Enter</Trans>
+          </span>
         </button>
       ))}
     </div>

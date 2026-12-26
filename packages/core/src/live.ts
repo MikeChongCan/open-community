@@ -1,23 +1,34 @@
 import { createHmac } from "node:crypto";
 import { and, asc, eq, gt, isNull, lt, ne, or, sql } from "drizzle-orm";
-import { schema, type Conn } from "@terminus/db";
+import { schema, type Conn, type Db } from "@terminus/db";
 import { DomainError, type Ctx } from "./context";
 import { loadActorSummaries } from "./actors";
 import { canManage, loadEvent } from "./community-events";
 import { assertScope } from "./permissions";
-import { isLiveEvent, type LiveEvent } from "./realtime";
+import { assertSettingsAdmin } from "./settings";
+import { isLiveEvent, type LiveEvent, type Realtime } from "./realtime";
+import { notify } from "./audit";
 
 /**
- * Live rooms: an event's small video room on WebRTC between the participants' browsers (a mesh, no media server).
- * The host, and at most one guest the host invites on stage, send camera and microphone to everyone; viewers only
- * watch. The server keeps the roster and relays signaling (offers, answers, ICE candidates) through `live_signals`:
- * realtime events only say a signal is waiting, and the recipient fetches it, so events never carry content.
+ * Live rooms: an event's video room. The server keeps the roster (who is in, with which role) and the room's state;
+ * media flows over a transport (a `LiveProvider`):
+ *
+ * - `mesh` (built in, the default): WebRTC between the participants' browsers, no media server. The host, and at most
+ *   one guest the host invites on stage, send camera and microphone to everyone; viewers only watch. The server relays
+ *   signaling (offers, answers, ICE candidates) through `live_signals`: realtime events only say a signal is waiting,
+ *   and the recipient fetches it, so events never carry content.
+ * - a media server supplied by a module (`TerminusModule.liveProvider`, e.g. modules/live-livekit), when it is
+ *   configured: larger rooms and a configurable stage. Participants fetch a token (`live.token`) whose grants follow
+ *   their role; role changes and removals are applied on the media server too.
+ *
+ * The transport is chosen each time a room goes live and kept until it ends.
  *
  * Presence is lazy: participants heartbeat, rows not seen for STALE_MS leave the roster on the next read, and a
- * room whose host has been gone for HOST_GRACE_MS ends on the next read.
+ * room whose host has been gone for HOST_GRACE_MS ends on the next read. A media server's webhooks also report
+ * joins, leaves and the end of a room (`applyLiveTransportEvent`).
  */
 
-const { liveParticipants, liveRooms, liveSignals } = schema;
+const { actors, liveParticipants, liveRooms, liveSignals, spaceMembers } = schema;
 
 /** Everyone sends to or receives from the host and the guest over separate connections, so rooms stay small. */
 export const LIVE_MAX_PARTICIPANTS = 6;
@@ -33,7 +44,62 @@ const SIGNAL_REPLAY_MS = 5_000;
 
 type Room = typeof liveRooms.$inferSelect;
 export type LiveRole = (typeof schema.liveRole.enumValues)[number];
+export type LiveTransport = (typeof schema.liveTransport.enumValues)[number];
 export type IceServer = { urls: string[]; username?: string; credential?: string };
+export type LiveLimits = { maxParticipants: number; maxGuests: number };
+/** How a participant connects to the room's media: ICE servers for the mesh, or a media server's address and token. */
+export type LiveConnection = { transport: "mesh"; iceServers: IceServer[] } | { transport: "livekit"; url: string; token: string; expiresAt: Date };
+
+/**
+ * A live room transport (issue #20 V1.5, #27). The mesh is the built-in one; a module supplies a media server's
+ * (`TerminusModule.liveProvider`). The core calls it after its own checks and database changes, so a provider only
+ * mirrors decisions already made: it never decides who may join or speak. Its webhooks arrive through the module's
+ * `webhook` and report back with `applyLiveTransportEvent`.
+ */
+export type LiveProvider = {
+  transport: LiveTransport;
+  /** Configured and usable: when false, a room going live uses the mesh instead. */
+  available(db: Db): Promise<boolean>;
+  /** Room size and how many guests may be on stage at once, for rooms on this transport. */
+  limits(db: Db): Promise<LiveLimits>;
+  /** The room went live on this transport. */
+  createRoom(db: Db, room: { roomId: string; communityId: string; maxParticipants: number }): Promise<void>;
+  /** The room ended: disconnect everyone. Must not throw when it is already gone. */
+  closeRoom(db: Db, room: { roomId: string }): Promise<void>;
+  /**
+   * Credentials for a participant who is in the roster with this role. A participant is one join (`participantId`):
+   * joining again is a new participant, so it is the connection's identity on the media server.
+   */
+  issueToken(db: Db, input: { roomId: string; participantId: string; actorId: string; name: string; role: LiveRole }): Promise<LiveConnection>;
+  /** The participant's role changed: what they may send changes without reconnecting. Must not throw when they are not connected. */
+  setRole(db: Db, input: { roomId: string; participantId: string; role: LiveRole }): Promise<void>;
+  /** The participant is out (removed by the host, or a connection the roster no longer has): disconnect it. Must not throw when it is not connected. */
+  kick(db: Db, input: { roomId: string; participantId: string }): Promise<void>;
+  /** For the settings page: whether the configuration reaches the media server. */
+  check?(db: Db, communityId?: string): Promise<{ ok: boolean; rooms?: number; lastWebhookAt?: string | null; error: { code: string; message: string } | null }>;
+};
+
+/** The built-in transport: browsers connect to each other; the server only relays signaling. */
+export const meshProvider: LiveProvider = {
+  transport: "mesh",
+  available: async () => true,
+  limits: async () => ({ maxParticipants: LIVE_MAX_PARTICIPANTS, maxGuests: LIVE_MAX_GUESTS }),
+  createRoom: async () => {},
+  closeRoom: async () => {},
+  issueToken: async (_db, { actorId }) => ({ transport: "mesh", iceServers: iceServersFromEnv(actorId) }),
+  setRole: async () => {},
+  kick: async () => {},
+};
+
+/** The transport a room going live now uses: the module's media server while it is configured, else the mesh. */
+async function nextProvider(ctx: Pick<Ctx, "db" | "liveProvider">): Promise<LiveProvider> {
+  return ctx.liveProvider && (await ctx.liveProvider.available(ctx.db).catch(() => false)) ? ctx.liveProvider : meshProvider;
+}
+
+/** The transport a room runs on. A room started on a provider the deployment no longer loads falls back to the mesh. */
+function providerOf(ctx: Pick<Ctx, "liveProvider">, room: Pick<Room, "transport"> | null | undefined): LiveProvider {
+  return room && room.transport !== "mesh" && ctx.liveProvider?.transport === room.transport ? ctx.liveProvider : meshProvider;
+}
 export type LiveSignalPayload =
   | { description: { type: "offer" | "answer"; sdp: string } }
   | { candidate: { candidate: string; sdpMid?: string | null; sdpMLineIndex?: number | null; usernameFragment?: string | null } | null };
@@ -100,6 +166,31 @@ async function finish(conn: Conn, roomId: string) {
   return ended;
 }
 
+async function closeOnTransport(ctx: Pick<Ctx, "db" | "liveProvider">, room: Room) {
+  await providerOf(ctx, room)
+    .closeRoom(ctx.db, { roomId: room.id })
+    .catch((error) => console.error("[live] closing the room on its media server failed", error instanceof Error ? error.message : error));
+}
+
+/** Ends the room and closes it on its transport (a media server that cannot be reached closes empty rooms itself). */
+async function finishAndClose(ctx: Pick<Ctx, "db" | "liveProvider">, roomId: string) {
+  const ended = await finish(ctx.db, roomId);
+  if (ended) await closeOnTransport(ctx, ended);
+  return ended;
+}
+
+/** Ends a live room for an event inside an existing transaction (used when the event post is deleted). */
+export async function finishLiveForEvent(conn: Conn, eventId: string) {
+  const [room] = await conn.select({ id: liveRooms.id }).from(liveRooms).where(and(eq(liveRooms.eventId, eventId), eq(liveRooms.state, "live")));
+  return room ? finish(conn, room.id) : null;
+}
+
+/** Closes an already-ended room on its transport and notifies listeners (after the delete transaction commits). */
+export async function closeEndedLiveRoom(ctx: Ctx, room: Room) {
+  await closeOnTransport(ctx, room);
+  publish(ctx, { type: "live.roster", roomId: room.id });
+}
+
 async function settle(ctx: Ctx, room: Room) {
   if (room.state !== "live") return room;
   const dropped = await ctx.db
@@ -112,12 +203,25 @@ async function settle(ctx: Ctx, room: Room) {
     .select({ id: liveRooms.id })
     .from(liveRooms)
     .where(and(eq(liveRooms.id, room.id), sql`greatest(${liveRooms.startedAt}, ${hostSeen}) < ${ago(HOST_GRACE_MS)}`));
-  const ended = gone ? await finish(ctx.db, room.id) : null;
+  const ended = gone ? await finishAndClose(ctx, room.id) : null;
+  // In the background: a slow media server must not slow down reading the room.
+  if (!ended && dropped.length) void disconnect(ctx, room, dropped.map((d) => d.id));
   if (dropped.length || ended) publish(ctx, { type: "live.roster", roomId: room.id });
   return ended ?? room;
 }
 
+/** Connections the roster no longer has (dropped, replaced by a new join) leave the media server too. */
+async function disconnect(ctx: Pick<Ctx, "db" | "liveProvider">, room: Room, participantIds: string[]) {
+  const provider = providerOf(ctx, room);
+  if (provider === meshProvider) return;
+  const results = await Promise.allSettled(participantIds.map((participantId) => provider.kick(ctx.db, { roomId: room.id, participantId })));
+  for (const r of results) if (r.status === "rejected") console.error("[live] disconnecting a participant on the media server failed", r.reason instanceof Error ? r.reason.message : r.reason);
+}
+
 async function present(ctx: Ctx, eventId: string, room: Room | null, canHost: boolean) {
+  // A live room shows its own transport; before going live (or after the end) what the next go-live would use.
+  const provider = room?.state === "live" ? providerOf(ctx, room) : await nextProvider(ctx);
+  const limits = await provider.limits(ctx.db);
   const rows = room
     ? await ctx.db
         .select()
@@ -147,8 +251,10 @@ async function present(ctx: Ctx, eventId: string, room: Room | null, canHost: bo
     canHost,
     kicked: kickedIds.includes(ctx.viewer.id),
     removed: canHost ? kickedIds.flatMap((id) => people.get(id) ?? []) : [],
-    maxParticipants: LIVE_MAX_PARTICIPANTS,
-    iceServers: me ? iceServersFromEnv(ctx.viewer.id) : [],
+    transport: provider.transport,
+    maxParticipants: limits.maxParticipants,
+    maxGuests: limits.maxGuests,
+    iceServers: me && room?.state === "live" && provider.transport === "mesh" ? iceServersFromEnv(ctx.viewer.id) : [],
   };
 }
 
@@ -170,18 +276,49 @@ export async function startLive(ctx: Ctx, eventId: string) {
   const { event, post } = await loadEvent(ctx, eventId);
   assertPerson(ctx, event.spaceId);
   if (!(await mayHost(ctx, event, post))) throw new DomainError("FORBIDDEN", "Only the event's hosts, admins and moderators can run its live room", "LIVE_HOSTS_ONLY");
+  await ctx.db
+    .insert(liveRooms)
+    .values({ eventId: event.postId, communityId: ctx.viewer.communityId, hostActorId: ctx.viewer.id, state: "ended" })
+    .onConflictDoNothing({ target: liveRooms.eventId });
+  const [existing] = await ctx.db.select().from(liveRooms).where(eq(liveRooms.eventId, event.postId));
+  if (existing!.state === "live") return present(ctx, event.postId, existing!, true);
+  // The configured media server, else the mesh; decided at go-live and kept until the room ends. The media server's
+  // room is opened before the session is marked live on it, so nobody joins a room that does not exist there.
+  let provider = await nextProvider(ctx);
+  if (provider !== meshProvider) {
+    try {
+      const { maxParticipants } = await provider.limits(ctx.db);
+      await provider.createRoom(ctx.db, { roomId: existing!.id, communityId: existing!.communityId, maxParticipants });
+    } catch (error) {
+      // The media server cannot be reached: this session runs on the mesh rather than not at all.
+      console.error("[live] the media server could not open the room; using the mesh", error instanceof Error ? error.message : error);
+      provider = meshProvider;
+    }
+  }
   const room = await ctx.db.transaction(async (tx) => {
-    await tx
-      .insert(liveRooms)
-      .values({ eventId: event.postId, communityId: ctx.viewer.communityId, hostActorId: ctx.viewer.id, state: "ended" })
-      .onConflictDoNothing({ target: liveRooms.eventId });
-    const [row] = await tx.select().from(liveRooms).where(eq(liveRooms.eventId, event.postId)).for("update");
+    const [row] = await tx.select().from(liveRooms).where(eq(liveRooms.id, existing!.id)).for("update");
+    // Someone else started it meanwhile: theirs stands (starting is idempotent).
     if (row!.state === "live") return row!;
     const [started] = await tx
       .update(liveRooms)
-      .set({ state: "live", hostActorId: ctx.viewer.id, startedAt: sql`now()`, endedAt: null })
+      .set({ state: "live", hostActorId: ctx.viewer.id, startedAt: sql`now()`, endedAt: null, transport: provider.transport })
       .where(eq(liveRooms.id, row!.id))
       .returning();
+    // The event's space hears it went live (in-app and push by default; members turn it off with their activity row).
+    const audience = await tx
+      .select({ id: spaceMembers.actorId })
+      .from(spaceMembers)
+      .innerJoin(actors, eq(actors.id, spaceMembers.actorId))
+      .where(and(eq(spaceMembers.spaceId, event.spaceId), eq(actors.status, "active"), eq(actors.kind, "human")));
+    await notify(tx, {
+      recipientIds: audience.map((a) => a.id),
+      actorId: ctx.viewer.id,
+      type: "live.started",
+      subjectType: "event",
+      subjectId: event.postId,
+      spaceId: event.spaceId,
+      data: { name: post.title ?? "" },
+    });
     return started!;
   });
   publish(ctx, { type: "live.roster", roomId: room.id });
@@ -195,7 +332,7 @@ export async function endLive(ctx: Ctx, eventId: string) {
   if (!(await mayHost(ctx, event, post))) throw new DomainError("FORBIDDEN", "Only the event's hosts, admins and moderators can run its live room", "LIVE_HOSTS_ONLY");
   const [room] = await ctx.db.select().from(liveRooms).where(eq(liveRooms.eventId, event.postId));
   if (!room) return present(ctx, event.postId, null, true);
-  const ended = await finish(ctx.db, room.id);
+  const ended = await finishAndClose(ctx, room.id);
   if (ended) publish(ctx, { type: "live.roster", roomId: room.id });
   return present(ctx, event.postId, ended ?? room, true);
 }
@@ -209,19 +346,22 @@ export async function joinLive(ctx: Ctx, roomId: string) {
   assertPerson(ctx, loaded.event.spaceId);
   const room = await settle(ctx, loaded.room);
   assertLive(room);
-  await ctx.db.transaction(async (tx) => {
+  const { maxParticipants } = await providerOf(ctx, room).limits(ctx.db);
+  const replaced = await ctx.db.transaction(async (tx) => {
     await tx.select({ id: liveRooms.id }).from(liveRooms).where(eq(liveRooms.id, room.id)).for("update");
     const mine = and(eq(liveParticipants.roomId, room.id), eq(liveParticipants.actorId, ctx.viewer.id));
     const [kicked] = await tx.select({ id: liveParticipants.id }).from(liveParticipants).where(and(mine, eq(liveParticipants.kicked, true))).limit(1);
     if (kicked) throw new DomainError("FORBIDDEN", "The host removed you from this live room", "LIVE_REMOVED");
-    await tx.update(liveParticipants).set({ leftAt: sql`now()` }).where(and(mine, isNull(liveParticipants.leftAt)));
+    const replaced = await tx.update(liveParticipants).set({ leftAt: sql`now()` }).where(and(mine, isNull(liveParticipants.leftAt))).returning({ id: liveParticipants.id });
     const [inRoom] = await tx
       .select({ n: sql<number>`count(*)::int` })
       .from(liveParticipants)
       .where(and(eq(liveParticipants.roomId, room.id), isNull(liveParticipants.leftAt)));
-    if (inRoom!.n >= LIVE_MAX_PARTICIPANTS) throw new DomainError("CONFLICT", "The live room is full", "LIVE_FULL", { max: LIVE_MAX_PARTICIPANTS });
+    if (inRoom!.n >= maxParticipants) throw new DomainError("CONFLICT", "The live room is full", "LIVE_FULL", { max: maxParticipants });
     await tx.insert(liveParticipants).values({ roomId: room.id, actorId: ctx.viewer.id, role: room.hostActorId === ctx.viewer.id ? "host" : "viewer" });
+    return replaced;
   });
+  await disconnect(ctx, room, replaced.map((r) => r.id));
   publish(ctx, { type: "live.roster", roomId: room.id });
   return presentRoom(ctx, loaded, room);
 }
@@ -233,7 +373,10 @@ export async function leaveLive(ctx: Ctx, roomId: string) {
     .set({ leftAt: sql`now()`, lastSeenAt: sql`now()` })
     .where(and(eq(liveParticipants.roomId, roomId), eq(liveParticipants.actorId, ctx.viewer.id), isNull(liveParticipants.leftAt)))
     .returning({ id: liveParticipants.id });
-  if (left.length) publish(ctx, { type: "live.roster", roomId });
+  if (left.length) {
+    await disconnect(ctx, loaded.room, left.map((r) => r.id));
+    publish(ctx, { type: "live.roster", roomId });
+  }
   return presentRoom(ctx, loaded, loaded.room);
 }
 
@@ -261,7 +404,9 @@ export async function setLiveRole(ctx: Ctx, input: { roomId: string; actorId: st
   const loaded = await loadRoom(ctx, input.roomId);
   await assertHost(ctx, loaded);
   assertLive(loaded.room);
-  await ctx.db.transaction(async (tx) => {
+  const provider = providerOf(ctx, loaded.room);
+  const { maxGuests } = await provider.limits(ctx.db);
+  const target = await ctx.db.transaction(async (tx) => {
     await tx.select({ id: liveRooms.id }).from(liveRooms).where(eq(liveRooms.id, input.roomId)).for("update");
     const target = await activeParticipant(tx, input.roomId, input.actorId);
     if (!target) throw new DomainError("NOT_FOUND", "They are not in the live room", "LIVE_PEER_GONE");
@@ -271,10 +416,19 @@ export async function setLiveRole(ctx: Ctx, input: { roomId: string; actorId: st
         .select({ n: sql<number>`count(*)::int` })
         .from(liveParticipants)
         .where(and(eq(liveParticipants.roomId, input.roomId), isNull(liveParticipants.leftAt), eq(liveParticipants.role, "guest"), ne(liveParticipants.id, target.id)));
-      if (guests!.n >= LIVE_MAX_GUESTS) throw new DomainError("CONFLICT", "There is already a guest on stage", "LIVE_ONE_GUEST", { max: LIVE_MAX_GUESTS });
+      if (guests!.n >= maxGuests) throw new DomainError("CONFLICT", "The stage is full", "LIVE_ONE_GUEST", { max: maxGuests });
     }
     await tx.update(liveParticipants).set({ role: input.role }).where(eq(liveParticipants.id, target.id));
+    return target;
   });
+  // Taking the stage changes what they may send on the same connection; back in the audience their tracks stop. If the
+  // media server refuses, the roster goes back to what that connection may actually do, and the host can try again.
+  try {
+    await provider.setRole(ctx.db, { roomId: input.roomId, participantId: target.id, role: input.role });
+  } catch (error) {
+    await ctx.db.update(liveParticipants).set({ role: target.role }).where(and(eq(liveParticipants.id, target.id), eq(liveParticipants.role, input.role)));
+    throw error;
+  }
   publish(ctx, { type: "live.roster", roomId: input.roomId });
   return presentRoom(ctx, loaded, loaded.room);
 }
@@ -292,6 +446,15 @@ export async function removeFromLive(ctx: Ctx, input: { roomId: string; actorId:
     .where(and(eq(liveParticipants.roomId, input.roomId), eq(liveParticipants.actorId, input.actorId)))
     .returning({ id: liveParticipants.id });
   if (!removed.length) throw new DomainError("NOT_FOUND", "They have not been in the live room", "LIVE_PEER_GONE");
+  // On a media server every connection of theirs is disconnected now (not connected is fine), and they cannot get a
+  // new token until allowed back. A failure is reported, and removing them again retries it.
+  const provider = providerOf(ctx, loaded.room);
+  const kicks = await Promise.allSettled(removed.map(({ id }) => provider.kick(ctx.db, { roomId: input.roomId, participantId: id })));
+  const failed = kicks.find((k) => k.status === "rejected");
+  if (failed) {
+    publish(ctx, { type: "live.roster", roomId: input.roomId });
+    throw failed.reason;
+  }
   publish(ctx, { type: "live.roster", roomId: input.roomId });
   return presentRoom(ctx, loaded, loaded.room);
 }
@@ -309,6 +472,7 @@ export async function allowIntoLive(ctx: Ctx, input: { roomId: string; actorId: 
 export async function sendLiveSignal(ctx: Ctx, input: { roomId: string; to: string; payload: LiveSignalPayload }) {
   const { room } = await loadRoom(ctx, input.roomId);
   assertLive(room);
+  if (room.transport !== "mesh") throw new DomainError("BAD_REQUEST", "This live room runs on a media server; connect with live.token", "LIVE_NOT_MESH");
   const from = await activeParticipant(ctx.db, room.id, ctx.viewer.id);
   if (!from) throw new DomainError("FORBIDDEN", "You are not in this live room", "LIVE_NOT_PARTICIPANT");
   const [to] = await ctx.db
@@ -334,6 +498,87 @@ export async function listLiveSignals(ctx: Ctx, input: { roomId: string; after?:
     .orderBy(asc(liveSignals.id))
     .limit(200);
   return { participantId: me.id, items: rows.map((r) => ({ ...r, payload: r.payload as LiveSignalPayload })) };
+}
+
+/**
+ * How the viewer's place in the room connects to its media: the mesh's ICE servers, or a media server token whose
+ * grants follow their role (the host and guests may publish; viewers only subscribe). Only for participants who joined
+ * and were not removed, while the room is live.
+ */
+export async function liveToken(ctx: Ctx, roomId: string): Promise<LiveConnection> {
+  const loaded = await loadRoom(ctx, roomId);
+  assertPerson(ctx, loaded.event.spaceId);
+  const room = await settle(ctx, loaded.room);
+  assertLive(room);
+  const me = await activeParticipant(ctx.db, room.id, ctx.viewer.id);
+  if (!me || me.kicked) throw new DomainError("FORBIDDEN", "You are not in this live room", "LIVE_NOT_PARTICIPANT");
+  const provider = providerOf(ctx, room);
+  if (provider.transport !== room.transport) throw new DomainError("CONFLICT", "This live room's media server is not available", "LIVE_TRANSPORT_UNAVAILABLE");
+  const [actor] = await ctx.db.select({ displayName: schema.actors.displayName }).from(schema.actors).where(eq(schema.actors.id, ctx.viewer.id));
+  return provider.issueToken(ctx.db, { roomId: room.id, participantId: me.id, actorId: ctx.viewer.id, name: actor?.displayName ?? "", role: me.role });
+}
+
+/** Settings page: what a room going live now would use, and whether the media server answers with these settings. */
+export async function testLiveSettings(ctx: Ctx) {
+  await assertSettingsAdmin(ctx, "settings.write");
+  const provider = ctx.liveProvider;
+  if (!provider) {
+    return { ok: false, transport: "mesh" as const, rooms: null, lastWebhookAt: null, error: { code: "NO_MODULE", message: "This deployment does not load a live media server module; live rooms are peer-to-peer" } };
+  }
+  if (!(await provider.available(ctx.db).catch(() => false))) {
+    return { ok: false, transport: "mesh" as const, rooms: null, lastWebhookAt: null, error: { code: "NOT_CONFIGURED", message: "Set the server URL, API key and API secret; until then live rooms are peer-to-peer" } };
+  }
+  const result = provider.check ? await provider.check(ctx.db, ctx.viewer.communityId) : { ok: true, error: null };
+  return {
+    ok: result.ok,
+    transport: result.ok ? provider.transport : ("mesh" as const),
+    rooms: "rooms" in result && typeof result.rooms === "number" ? result.rooms : null,
+    lastWebhookAt: "lastWebhookAt" in result ? (result.lastWebhookAt ?? null) : null,
+    error: result.error,
+  };
+}
+
+/** What a media server reported about a room (its webhooks), after the module verified the signature. */
+export type LiveTransportEvent =
+  | { type: "participant_joined"; roomId: string; participantId: string }
+  | { type: "participant_left"; roomId: string; participantId: string }
+  | { type: "room_finished"; roomId: string };
+
+/**
+ * Applies a media server's report to the roster: a join counts as being seen, a leave takes that connection's
+ * participant out of the roster (a later rejoin is a new participant and is not touched), and a finished room ends
+ * if it is still live on that transport. Idempotent. Returns whether anything changed; then publish the roster with
+ * `publishLiveRoster` (after the transaction that recorded the webhook commits).
+ *
+ * For a join it also returns what the connection must be held to (`enforce`), since a token stays valid for a few
+ * minutes: `role: null` when that participant is no longer in the room (they left, joined again elsewhere, or were
+ * removed), else their current role. The module applies it with `kick` or `setRole`.
+ */
+export async function applyLiveTransportEvent(
+  conn: Conn,
+  transport: LiveTransport,
+  event: LiveTransportEvent,
+): Promise<{ changed: boolean; communityId: string | null; enforce?: { participantId: string; role: LiveRole | null } }> {
+  const [room] = await conn.select().from(liveRooms).where(eq(liveRooms.id, event.roomId));
+  if (!room || room.transport !== transport) return { changed: false, communityId: room?.communityId ?? null };
+  const participant = (participantId: string) => and(eq(liveParticipants.id, participantId), eq(liveParticipants.roomId, room.id), isNull(liveParticipants.leftAt));
+  let changed = false;
+  if (event.type === "participant_joined") {
+    const [row] = await conn.select().from(liveParticipants).where(and(eq(liveParticipants.id, event.participantId), eq(liveParticipants.roomId, room.id)));
+    const active = !!row && !row.leftAt && !row.kicked && room.state === "live";
+    if (active) changed = (await conn.update(liveParticipants).set({ lastSeenAt: sql`now()` }).where(participant(event.participantId)).returning({ id: liveParticipants.id })).length > 0;
+    return { changed, communityId: room.communityId, enforce: { participantId: event.participantId, role: active ? row.role : null } };
+  } else if (event.type === "participant_left") {
+    changed = (await conn.update(liveParticipants).set({ leftAt: sql`now()`, lastSeenAt: sql`now()` }).where(participant(event.participantId)).returning({ id: liveParticipants.id })).length > 0;
+  } else {
+    changed = !!(await finish(conn, room.id));
+  }
+  return { changed, communityId: room.communityId };
+}
+
+/** Tells the room's listeners its roster changed (after `applyLiveTransportEvent` changed something). */
+export function publishLiveRoster(realtime: Realtime | undefined, communityId: string, roomId: string) {
+  realtime?.publish(communityId, { type: "live.roster", roomId });
 }
 
 export async function* liveEvents(ctx: Ctx, roomId: string, signal?: AbortSignal): AsyncGenerator<LiveEvent> {

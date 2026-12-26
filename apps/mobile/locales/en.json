@@ -1,0 +1,7 @@
+{
+  "ios": {
+    "NSCameraUsageDescription": "Allow Terminus to use the camera so you can appear on video in event live rooms.",
+    "NSMicrophoneUsageDescription": "Allow Terminus to use the microphone so you can speak in event live rooms.",
+    "NSPhotoLibraryUsageDescription": "Allow Terminus to access your photos so you can upload an avatar and post images."
+  }
+}

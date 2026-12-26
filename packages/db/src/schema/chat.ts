@@ -80,7 +80,32 @@ export const chatMessages = pgTable(
     deletedAt: timestamp({ withTimezone: true }),
     pinnedAt: timestamp({ withTimezone: true }),
     pinnedById: uuid().references(() => actors.id, { onDelete: "set null" }),
+    /** As in `posts.clientKey`. */
+    clientKey: uuid(),
     createdAt: createdAt(),
   },
-  (t) => [index().on(t.roomId, t.id), index().on(t.parentId, t.id)],
+  (t) => [
+    index().on(t.roomId, t.id),
+    index().on(t.parentId, t.id),
+    uniqueIndex("chat_messages_author_client_key").on(t.authorId, t.clientKey).where(sql`${t.clientKey} is not null`),
+  ],
+);
+
+/**
+ * The threads someone follows, and how far they have read each. Writing in a thread, starting it (once it has a
+ * reply) or being @mentioned in it follows it; unfollowing keeps the row with `following` off, so later replies by
+ * others do not bring it back (replying again does). The cross-room thread inbox lists rows with `following` on;
+ * replies after `lastReadMessageId` written by someone else are unread. Message ids are time-ordered.
+ */
+export const chatThreadFollows = pgTable(
+  "chat_thread_follows",
+  {
+    rootId: uuid().notNull().references(() => chatMessages.id, { onDelete: "cascade" }),
+    actorId: uuid().notNull().references(() => actors.id, { onDelete: "cascade" }),
+    following: boolean().notNull().default(true),
+    lastReadMessageId: uuid(),
+    createdAt: createdAt(),
+    updatedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.rootId, t.actorId] }), index().on(t.actorId, t.following)],
 );

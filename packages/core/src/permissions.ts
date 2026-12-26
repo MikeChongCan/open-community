@@ -4,7 +4,7 @@ import { DomainError, type Ctx } from "./context";
 
 const { actors, courseEnrollments, memberPoints, spaces, spaceMembers } = schema;
 
-export const isStaff = (ctx: Ctx) => ctx.viewer.role === "admin" || ctx.viewer.role === "moderator";
+export const isStaff = (ctx: { viewer: Pick<Ctx["viewer"], "role"> }) => ctx.viewer.role === "admin" || ctx.viewer.role === "moderator";
 
 /** API-key scopes narrow what an agent may do; session-authenticated humans are unrestricted here. */
 export function assertScope(ctx: Ctx, action: string, spaceId?: string) {

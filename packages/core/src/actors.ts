@@ -1,4 +1,5 @@
 import type { Language as SupportedLanguage } from "@terminus/contract";
+import { matchLocale } from "@terminus/i18n";
 import { eq, inArray } from "drizzle-orm";
 import { schema } from "@terminus/db";
 import type { Ctx } from "./context";
@@ -53,5 +54,5 @@ export async function getMe(ctx: Ctx) {
     .from(actors)
     .innerJoin(communities, eq(communities.id, actors.communityId))
     .where(eq(actors.id, ctx.viewer.id));
-  return { ...me, role: ctx.viewer.role, status: ctx.viewer.status ?? ("active" as const), communityId: ctx.viewer.communityId, community: row!.community, timezone: row!.timezone, language: (row!.language ?? row!.defaultLanguage) as SupportedLanguage };
+  return { ...me, role: ctx.viewer.role, status: ctx.viewer.status ?? ("active" as const), communityId: ctx.viewer.communityId, community: row!.community, timezone: row!.timezone, language: (matchLocale(row!.language) ?? matchLocale(row!.defaultLanguage) ?? "en") as SupportedLanguage, memberLanguage: matchLocale(row!.language) };
 }

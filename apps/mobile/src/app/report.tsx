@@ -1,3 +1,4 @@
+import { useLingui } from "@lingui/react/macro";
 import { useMutation } from "@tanstack/react-query";
 import { router, useLocalSearchParams } from "expo-router";
 import { closeScreen } from "@/lib/close-screen";
@@ -7,23 +8,29 @@ import { REPORT_REASONS, type ReportReason } from "@terminus/client";
 import { orpc } from "@/lib/api";
 import { useColors } from "@/lib/colors";
 import { haptics } from "@/lib/haptics";
+import { RADIUS } from "@/lib/style";
 import type { ReportSubject } from "@/components/report";
 import { Symbol } from "@/components/symbol";
 import { Button, Field, Heading, SheetBar } from "@/components/ui";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 const ios = process.env.EXPO_OS === "ios";
 const reasons = Object.keys(REPORT_REASONS) as ReportReason[];
 
 /**
- * 举报 (design: 举报对话框), a native sheet sized to its content: a reason and an optional note;
+ * Report (design: the report dialog), a native sheet sized to its content: a reason and an optional note;
  * admins and moderators handle it. Opened with `openReport` from components/report. iOS: the system sheet header and
  * the reasons as one inset group with a check mark, as in Settings.
  */
 export default function Report() {
+  const insets = useSafeAreaInsets();
+  const { t } = useLingui();
   const c = useColors();
   const subject = useLocalSearchParams<ReportSubject>();
   const [reason, setReason] = useState<ReportReason>("harassment");
   const [note, setNote] = useState("");
+  const label = subject.label;
+  const title = t`Report: ${label}`;
   const report = useMutation(orpc.reports.create.mutationOptions({ onSuccess: () => haptics.success() }));
   const pick = (r: ReportReason) => {
     haptics.selection();
@@ -31,27 +38,27 @@ export default function Report() {
   };
   if (report.isSuccess) {
     return (
-      <View className={ios ? undefined : "gap-3 p-5 pt-7"} style={ios ? { gap: 12, paddingHorizontal: 20, paddingTop: 28, paddingBottom: 16, alignItems: "center" } : undefined}>
+      <View className={ios ? undefined : "gap-3 p-5 pt-7"} style={ios ? { gap: 12, paddingHorizontal: 20, paddingTop: 28, paddingBottom: 16, alignItems: "center" } : { paddingBottom: insets.bottom + 20 }}>
         {ios && <Symbol name="checkmark.circle.fill" size={44} color={c.systemGreen} />}
         <Heading className="text-title-sm" style={ios ? { fontSize: 22, textAlign: "center" } : undefined}>
-          已举报
+          {t`Reported`}
         </Heading>
         <Text className="text-sm text-muted-foreground" style={ios ? { fontSize: 15, color: c.secondaryLabel, textAlign: "center" } : undefined}>
-          管理员和版主会查看并处理。对方不会知道是谁举报的。
+          {t`Admins and moderators will review it. They won't know it was you.`}
         </Text>
-        <Button label="好的" className={ios ? "self-stretch" : undefined} onPress={() => closeScreen()} />
+        <Button label={t`OK`} className={ios ? "self-stretch" : undefined} onPress={() => closeScreen()} />
       </View>
     );
   }
-  const submit = { label: "提交", danger: true, disabled: report.isPending, onPress: () => report.mutate({ subjectType: subject.type, subjectId: subject.id, reason, note: note || null }) };
+  const submit = { label: t`Submit`, danger: true, disabled: report.isPending, onPress: () => report.mutate({ subjectType: subject.type, subjectId: subject.id, reason, note: note || null }) };
   if (ios) {
     return (
       <View style={{ gap: 12, paddingHorizontal: 16, paddingTop: 8, paddingBottom: 16 }}>
-        <SheetBar title={`举报${subject.label}`} submit={submit} onClose={() => closeScreen()} />
+        <SheetBar title={title} submit={submit} onClose={() => closeScreen()} />
         <Text dynamicTypeRamp="subheadline" style={{ fontSize: 15, color: c.secondaryLabel, paddingHorizontal: 4 }}>
-          举报会交给管理员和版主处理。
+          {t`Reports go to the admins and moderators.`}
         </Text>
-        <View accessibilityRole="radiogroup" style={{ borderRadius: 12, borderCurve: "continuous", overflow: "hidden", backgroundColor: c.secondarySystemBackground }}>
+        <View accessibilityRole="radiogroup" style={{ borderRadius: RADIUS.container, borderCurve: "continuous", overflow: "hidden", backgroundColor: c.secondarySystemBackground }}>
           {reasons.map((r, i) => (
             <Pressable
               key={r}
@@ -66,7 +73,7 @@ export default function Report() {
                 </Text>
                 {r === "guidelines" && (
                   <Text dynamicTypeRamp="footnote" style={{ fontSize: 13, color: c.tint }} onPress={() => router.replace("/rules")}>
-                    查看社区规则
+                    {t`View community rules`}
                   </Text>
                 )}
               </View>
@@ -75,14 +82,14 @@ export default function Report() {
             </Pressable>
           ))}
         </View>
-        <Field multiline maxLength={1000} placeholder="补充说明（可选）" value={note} onChangeText={setNote} error={report.error?.message} />
+        <Field multiline maxLength={1000} placeholder={t`Add details (optional)`} value={note} onChangeText={setNote} error={report.error?.message} />
       </View>
     );
   }
   return (
-    <View className="gap-3 p-5 pt-4">
-      <SheetBar title={`举报${subject.label}`} submit={submit} onClose={() => closeScreen()} />
-      <Text className="text-sm text-muted-foreground">举报会交给管理员和版主处理。</Text>
+    <View className="gap-3 p-5 pt-4" style={{ paddingBottom: insets.bottom + 20 }}>
+      <SheetBar title={title} submit={submit} onClose={() => closeScreen()} />
+      <Text className="text-sm text-muted-foreground">{t`Reports go to the admins and moderators.`}</Text>
       <View accessibilityRole="radiogroup" className="gap-2">
         {reasons.map((r) => (
           <Pressable
@@ -96,13 +103,13 @@ export default function Report() {
             <Text className="flex-1 text-body text-foreground">{REPORT_REASONS[r]}</Text>
             {r === "guidelines" && (
               <Text className="text-xs text-accent-foreground" onPress={() => router.replace("/rules")}>
-                查看社区规则
+                {t`View community rules`}
               </Text>
             )}
           </Pressable>
         ))}
       </View>
-      <Field multiline maxLength={1000} placeholder="补充说明（可选）" value={note} onChangeText={setNote} />
+      <Field multiline maxLength={1000} placeholder={t`Add details (optional)`} value={note} onChangeText={setNote} />
       {report.error && <Text className="text-sm text-destructive">{report.error.message}</Text>}
     </View>
   );

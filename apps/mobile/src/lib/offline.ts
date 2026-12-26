@@ -3,7 +3,7 @@ import { Directory, File, Paths } from "expo-file-system";
 import * as Network from "expo-network";
 import { AppState, Platform } from "react-native";
 import { authClient } from "@/lib/api";
-import { restoreCache, serializeCache, stateToOnline } from "@/lib/offline-cache";
+import { restoreCache, serializeCache, stateToOnline, throttled } from "@/lib/offline-cache";
 
 const SAVE_DELAY = 2000;
 
@@ -71,20 +71,16 @@ export async function restoreAndPersist(client: QueryClient): Promise<() => void
   if (signedIn) restoreCache(client, readFile());
   else clearSavedCache();
 
-  let timer: ReturnType<typeof setTimeout> | undefined;
-  const save = () => {
-    clearTimeout(timer);
-    timer = setTimeout(() => writeFile(serializeCache(client)), SAVE_DELAY);
-  };
-  const unsubscribe = client.getQueryCache().subscribe(save);
+  const saving = throttled(() => writeFile(serializeCache(client)), SAVE_DELAY);
+  const unsubscribe = client.getQueryCache().subscribe((event) => {
+    // Observers coming and going change nothing that is saved.
+    if (event.type === "added" || event.type === "updated" || event.type === "removed") saving.schedule();
+  });
   const sub = AppState.addEventListener("change", (s) => {
-    if (s !== "active") {
-      clearTimeout(timer);
-      writeFile(serializeCache(client));
-    }
+    if (s !== "active") saving.flush();
   });
   return () => {
-    clearTimeout(timer);
+    saving.cancel();
     unsubscribe();
     sub.remove();
   };

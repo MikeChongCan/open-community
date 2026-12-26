@@ -1,3 +1,4 @@
+import { useLingui } from "@lingui/react/macro";
 import { router, Stack, useLocalSearchParams } from "expo-router";
 import { useMemo, useState } from "react";
 import { FlatList, View } from "react-native";
@@ -10,8 +11,9 @@ import { zonePick } from "@/lib/zone-pick";
 
 const ios = process.env.EXPO_OS === "ios";
 
-/** 选择时区: every zone with its UTC offset, searchable by city or offset; the choice goes back to 编辑资料. */
+/** "Choose time zone": every zone with its UTC offset, searchable by city or offset; the choice goes back to "Edit profile". */
 export default function PickTimeZone() {
+  const { t } = useLingui();
   const c = useColors();
   const [q, setQ] = useState("");
   const { zone: current } = useLocalSearchParams<{ zone?: string }>();
@@ -26,8 +28,8 @@ export default function PickTimeZone() {
       <Stack.Screen
         options={{
           headerShown: true,
-          title: "选择时区",
-          headerSearchBarOptions: { placeholder: "搜索城市或 UTC 偏移", autoCapitalize: "none", hideWhenScrolling: false, onChangeText: (e) => setQ(e.nativeEvent.text) },
+          title: t`Choose time zone`,
+          headerSearchBarOptions: { placeholder: t`Search by city or UTC offset`, autoCapitalize: "none", hideWhenScrolling: false, onChangeText: (e) => setQ(e.nativeEvent.text) },
         }}
       />
       <FlatList
@@ -42,7 +44,7 @@ export default function PickTimeZone() {
           <ListRow
             label={zoneLabel(z)}
             note={z}
-                        onPress={() => {
+            onPress={() => {
               haptics.selection();
               zonePick.set(z);
               router.back();

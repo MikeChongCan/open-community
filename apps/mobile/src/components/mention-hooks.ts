@@ -1,11 +1,13 @@
 import { useQuery } from "@tanstack/react-query";
-import { useEffect, useState } from "react";
-import type { NativeSyntheticEvent, TextInputSelectionChangeEventData } from "react-native";
+import { useState } from "react";
+import type { TextInputSelectionChangeEvent } from "react-native";
 import { textToDoc, type MentionPick } from "@terminus/client";
 import { orpc } from "@/lib/api";
 import { insertMention, mentionTokenAt } from "@/components/mention-text";
 
 type Range = { start: number; end: number };
+/** Where the picked people are kept when the text is a saved draft. */
+export type PickStore = readonly [MentionPick[], (next: (current: MentionPick[]) => MentionPick[]) => void];
 
 /**
  * @mention suggestions for a plain-text field: the "@word" at the cursor (not only at the end) searches the directory
@@ -13,8 +15,9 @@ type Range = { start: number; end: number };
  * remembers the person, so sending turns exactly those handles into mention nodes. `initial` carries the people a
  * document already mentions when it is edited. Spread `inputProps` on the TextInput.
  */
-export function useMentions(text: string, setText: (v: string) => void, initial: MentionPick[] = []) {
-  const [picked, setPicked] = useState<MentionPick[]>([]);
+export function useMentions(text: string, setText: (v: string) => void, initial: MentionPick[] = [], store?: PickStore) {
+  const [local, setLocal] = useState<MentionPick[]>([]);
+  const [picked, setPicked] = store ?? [local, setLocal];
   const [selection, setSelection] = useState<Range | null>(null);
   // After a pick the cursor is placed by a controlled `selection` until the field reports it.
   const [forced, setForced] = useState<Range | undefined>();
@@ -23,9 +26,8 @@ export function useMentions(text: string, setText: (v: string) => void, initial:
   const token = cursor < 0 ? null : mentionTokenAt(text, cursor);
   const query = token?.query ?? null;
   const suggestions = useMentionSearch(query);
-  useEffect(() => {
-    if (!text) setPicked([]);
-  }, [text]);
+  // Clearing the text forgets the people picked for it (a stored draft is dropped whole instead).
+  if (!text && !store && local.length > 0) setLocal([]);
   return {
     active: query !== null,
     suggestions,
@@ -39,10 +41,10 @@ export function useMentions(text: string, setText: (v: string) => void, initial:
     },
     // People the document already mentioned stay mentions while their "@handle" is still in the text.
     toDoc: (body: string) => textToDoc(body, [...initial, ...picked.filter((p) => !initial.some((i) => i.id === p.id))]),
-    reset: () => setPicked([]),
+    reset: () => setPicked(() => []),
     inputProps: {
       selection: forced,
-      onSelectionChange: (e: NativeSyntheticEvent<TextInputSelectionChangeEventData>) => {
+      onSelectionChange: (e: TextInputSelectionChangeEvent) => {
         setSelection(e.nativeEvent.selection);
         setForced(undefined);
       },

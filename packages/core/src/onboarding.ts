@@ -4,6 +4,7 @@ import { schema, type Conn, type Db } from "@terminus/db";
 import { DomainError, type Ctx, type Viewer } from "./context";
 import { loadActorSummaries } from "./actors";
 import { audit } from "./audit";
+import { notBlockedByViewer } from "./blocks";
 import { dmKey } from "./chat";
 import { blockPairs, dmRestriction, loadDmCommunity, loadDmProfiles } from "./dm-safety";
 import type { EventHandlers } from "./events";
@@ -11,6 +12,9 @@ import { assertAdmin, assertScope, viewableSpaceIds } from "./permissions";
 import { isTimeZone } from "./event-calendar";
 import { communityFields, fieldValuesOf, isPublicField, missingRequired, type FieldValue } from "./profiles";
 import { toPlainText, validateRichText } from "./richtext";
+import { translate } from "@terminus/i18n/server";
+import { actorLanguages, emailLanguage, viewerLanguage, type EmailLanguage } from "./email-language";
+import { fillMemberTemplate } from "./templates";
 
 /**
  * New-member activation (#11): the automatic welcome DM, the Get Started checklist, the three key moments of
@@ -28,16 +32,29 @@ type RichText = { type: "doc"; content?: unknown[] };
 
 // --- Welcome DM ----------------------------------------------------------------------------------
 
-export const DEFAULT_WELCOME_TEMPLATE =
-  "你好 {名字}，欢迎加入{社区名}！我是社区的引导员。先去补全资料、在新人报到打个招呼吧；有任何问题，直接回复我就好。";
+/** The welcome DM until an admin writes their own, in a language; `{name}` and `{community}` are filled in when it is sent. */
+export const defaultWelcomeTemplate = (language: EmailLanguage) =>
+  translate(
+    language,
+    /* i18n */ {
+      id: "Hi {name}, welcome to {community}! I'm the community guide. Start by completing your profile and saying hello in the introductions space. If you have any questions, just reply to me.",
+      comment: "Default welcome DM; {name} and {community} are template variables filled in when it is sent",
+    },
+    { name: "{name}", community: "{community}" },
+  );
 
-export const DEFAULT_WELCOME_DM: WelcomeDmSettings = { enabled: true, senderId: null, delayMinutes: 2, template: DEFAULT_WELCOME_TEMPLATE };
+/** The welcome DM settings; the default template in `language` (the new member's when it is sent, the admin's in settings). */
+export const welcomeDmSettings = (community: Pick<Community, "welcomeDm">, language: EmailLanguage = "en"): WelcomeDmSettings => ({
+  enabled: true,
+  senderId: null,
+  delayMinutes: 2,
+  template: defaultWelcomeTemplate(language),
+  ...(community.welcomeDm ?? {}),
+});
 
-export const welcomeDmSettings = (community: Pick<Community, "welcomeDm">): WelcomeDmSettings => ({ ...DEFAULT_WELCOME_DM, ...(community.welcomeDm ?? {}) });
-
-/** `{名字}` / `{社区名}` (or `{name}` / `{community}`) filled in. */
+/** `{name}` / `{community}` (or the legacy `{名字}` / `{社区名}`) filled in. */
 export function renderWelcomeTemplate(template: string, vars: { name: string; community: string }) {
-  return template.replace(/\{(名字|name)\}/g, vars.name).replace(/\{(社区名|community)\}/g, vars.community);
+  return fillMemberTemplate(template, vars);
 }
 
 const textDoc = (text: string): RichText => ({
@@ -105,7 +122,7 @@ export async function deliverWelcomeDm(db: Db, actorId: string): Promise<Welcome
   const [member] = await db.select().from(actors).where(eq(actors.id, actorId));
   if (!member || member.kind !== "human" || member.status !== "active") return { sent: false, reason: "not_member" };
   const [community] = await db.select().from(communities).where(eq(communities.id, member.communityId));
-  const settings = welcomeDmSettings(community!);
+  const settings = welcomeDmSettings(community!, (await actorLanguages(db, [member.id])).get(member.id) ?? emailLanguage(community?.defaultLanguage));
   if (!settings.enabled) return { sent: false, reason: "disabled" };
   const sender = await welcomeSender(db, member.communityId, settings.senderId);
   if (!sender || sender.id === member.id) return { sent: false, reason: "no_sender" };
@@ -159,15 +176,19 @@ export function onboardingEventHandlers(): EventHandlers {
 
 // --- Get Started checklist -----------------------------------------------------------------------
 
-export const DEFAULT_CHECKLIST: ChecklistItem[] = [
-  { id: "profile", kind: "profile", title: "补全资料", description: "加一句简介，让大家知道你是谁。" },
-  { id: "introduce", kind: "introduce", title: "发一篇自我介绍", description: "在新人报到说一句，认识大家。" },
-  { id: "join_space", kind: "join_space", title: "加入一个兴趣空间", description: "找到和你聊得来的人。" },
-];
+/** The Get Started steps until an admin sets their own, in the reader's language. */
+export const defaultChecklist = (language: EmailLanguage): ChecklistItem[] => {
+  const t = (descriptor: Parameters<typeof translate>[1]) => translate(language, descriptor);
+  return [
+    { id: "profile", kind: "profile", title: t(/* i18n */ { id: "Complete your profile", comment: "Get Started checklist step" }), description: t(/* i18n */ { id: "Add a short bio so people know who you are." }) },
+    { id: "introduce", kind: "introduce", title: t(/* i18n */ { id: "Introduce yourself", comment: "Get Started checklist step" }), description: t(/* i18n */ { id: "Say hello in the introductions space and meet everyone." }) },
+    { id: "join_space", kind: "join_space", title: t(/* i18n */ { id: "Join a space you're interested in", comment: "Get Started checklist step" }), description: t(/* i18n */ { id: "Find people you click with." }) },
+  ];
+};
 
 export const MAX_CHECKLIST_ITEMS = 8;
 
-const checklistOf = (community: Pick<Community, "checklist">) => (community.checklist?.length ? community.checklist : DEFAULT_CHECKLIST);
+const checklistOf = (community: Pick<Community, "checklist">, language: EmailLanguage = "en") => (community.checklist?.length ? community.checklist : defaultChecklist(language));
 
 async function loadCommunity(ctx: Ctx) {
   const [community] = await ctx.db.select().from(communities).where(eq(communities.id, ctx.viewer.communityId));
@@ -250,7 +271,7 @@ export async function checklistDone(db: Conn, member: typeof actors.$inferSelect
   return done;
 }
 
-/** The space for introductions: the checklist's `introduce` step, else a space called introductions / 新人报到. */
+/** The space for introductions: the checklist's `introduce` step, else a space called introductions / welcome (in any of our languages). */
 async function introSpace(ctx: Ctx, items: ChecklistItem[]) {
   const configured = items.find((i) => i.kind === "introduce" && i.spaceId)?.spaceId;
   const candidates = await ctx.db
@@ -259,7 +280,7 @@ async function introSpace(ctx: Ctx, items: ChecklistItem[]) {
     .where(and(eq(spaces.communityId, ctx.viewer.communityId), eq(spaces.type, "posts"), isNull(spaces.deletedAt), eq(spaces.membersCanPost, true)));
   const pick =
     candidates.find((s) => s.id === configured) ??
-    candidates.find((s) => /intro|welcome|新人|报到|自我介绍/i.test(`${s.slug} ${s.name}`) && s.visibility === "open");
+    candidates.find((s) => /intro|welcome|bienvenue|présent|bienvenid|presenta|新人|报到|報到|自我介绍|自我介紹/i.test(`${s.slug} ${s.name}`) && s.visibility === "open");
   if (!pick) return null;
   const [members] = await ctx.db.select({ n: count() }).from(spaceMembers).where(eq(spaceMembers.spaceId, pick.id));
   return { id: pick.id, name: pick.name, emoji: pick.emoji, memberCount: members?.n ?? 0 };
@@ -305,7 +326,7 @@ export async function getOnboarding(ctx: Ctx) {
     progressOf(ctx.db, ctx.viewer.id),
   ]);
   const human = member!.kind === "human";
-  const items = checklistOf(community);
+  const items = checklistOf(community, await viewerLanguage(ctx));
   const done = human && community.checklistEnabled ? await checklistDone(ctx.db, member!, items, progress?.doneItemIds ?? []) : new Set<string>();
   const complete = items.every((i) => done.has(i.id));
   const dismissed = !!progress?.checklistDismissedAt;
@@ -383,6 +404,7 @@ export async function getWelcome(ctx: Ctx) {
         eq(actors.kind, "human"),
         eq(actors.showInDirectory, true),
         ne(actors.id, ctx.viewer.id),
+        notBlockedByViewer(ctx, actors.id),
       ),
     )
     .groupBy(actors.id)
@@ -410,17 +432,24 @@ export async function getWelcome(ctx: Ctx) {
     .sort((a, b) => b.common.length * 2 + b.shared - (a.common.length * 2 + a.shared))
     .slice(0, 3);
   const people = await loadActorSummaries(ctx, ranked.map((r) => r.id));
-  const items = checklistOf(community);
+  const language = await viewerLanguage(ctx);
+  const items = checklistOf(community, language);
   return {
     community: { name: community.name, logoUrl: community.logoUrl, description: community.description, introVideoUrl: community.introVideoUrl },
     memberCount: members?.n ?? 0,
     similar: ranked.map((r) => ({
       actor: people.get(r.id)!,
       /** Why they are suggested: values in common, else the spaces they share with the viewer. */
-      reason: r.common.length ? `和你一样：${r.common.slice(0, 2).join("、")}` : r.shared ? `和你在 ${r.shared} 个相同的空间` : null,
+      reason: r.common.length
+        ? translate(language, /* i18n */ { id: "Like you: {values}", comment: "Why a member is suggested: profile values you share" }, { values: r.common.slice(0, 2).join(translate(language, /* i18n */ { id: ", ", comment: "Separator between names in a list" })) })
+        : r.shared
+          ? translate(language, /* i18n */ { id: "{count, plural, one {In # space with you} other {In # spaces with you}}", comment: "Why a member is suggested: spaces you share" }, { count: r.shared })
+          : null,
     })),
     introSpace: await introSpace(ctx, items),
-    introDraft: `大家好，我是${me!.displayName}${me!.headline ? `，${me!.headline}` : ""}。最近在想 ……`,
+    introDraft: me!.headline
+      ? translate(language, /* i18n */ { id: "Hi everyone, I'm {name}, {headline}. Lately I've been thinking about…", comment: "Draft of a new member's introduction post" }, { name: me!.displayName, headline: me!.headline })
+      : translate(language, /* i18n */ { id: "Hi everyone, I'm {name}. Lately I've been thinking about…", comment: "Draft of a new member's introduction post" }, { name: me!.displayName }),
   };
 }
 
@@ -429,7 +458,8 @@ export async function getWelcome(ctx: Ctx) {
 export async function getOnboardingSettings(ctx: Ctx) {
   assertAdmin(ctx, "onboarding.settings");
   const community = await loadCommunity(ctx);
-  const welcomeDm = welcomeDmSettings(community);
+  const language = await viewerLanguage(ctx);
+  const welcomeDm = welcomeDmSettings(community, language);
   const sender = await welcomeSender(ctx.db, ctx.viewer.communityId, welcomeDm.senderId);
   const senders = await ctx.db
     .select({ id: actors.id })
@@ -448,7 +478,7 @@ export async function getOnboardingSettings(ctx: Ctx) {
     effectiveSender: sender ? (people.get(sender.id) ?? null) : null,
     senders: senders.map((s) => people.get(s.id)!),
     checklistEnabled: community.checklistEnabled,
-    checklist: checklistOf(community).map((i) => ({ ...i, description: i.description ?? null, url: i.url ?? null, spaceId: i.spaceId ?? null })),
+    checklist: checklistOf(community, language).map((i) => ({ ...i, description: i.description ?? null, url: i.url ?? null, spaceId: i.spaceId ?? null })),
     description: community.description,
     about: community.about,
     introVideoUrl: community.introVideoUrl,
@@ -471,7 +501,7 @@ export async function updateOnboardingSettings(
   const community = await loadCommunity(ctx);
   const changes: Partial<Community> = {};
   if (input.welcomeDm) {
-    const next = { ...welcomeDmSettings(community), ...input.welcomeDm };
+    const next = { ...welcomeDmSettings(community, await viewerLanguage(ctx)), ...input.welcomeDm };
     if (next.delayMinutes < 1 || next.delayMinutes > 5) throw new DomainError("BAD_REQUEST", "The welcome DM goes out 1 to 5 minutes after joining", "WELCOME_DM_GOES_OUT_1_5");
     if (!next.template.trim()) throw new DomainError("BAD_REQUEST", "Write the welcome message", "WRITE_WELCOME_MESSAGE");
     if (next.senderId) {

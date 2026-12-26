@@ -22,6 +22,7 @@ import { Stack } from "expo-router";
 import { useEffect, useRef, type ComponentProps, type ReactNode } from "react";
 import { useColorScheme, View } from "react-native";
 import { useHostColorScheme, useTokens } from "@/lib/theme";
+import { useLingui } from "@lingui/react/macro";
 
 /**
  * Settings screens on iOS: a SwiftUI form (inset grouped rows, system switches, check-mark pickers), in the app's
@@ -99,8 +100,8 @@ function IconTile({ icon, color = "blue" }: { icon: string; color?: TileColor })
 }
 
 /**
- * A row that opens a page or runs an action; pages get the chevron, actions (退出登录) do not. `icon` draws the colored
- * tile on the left, `value` the grey current value before the chevron (外观: 跟随系统).
+ * A row that opens a page or runs an action; pages get the chevron, actions (Sign out) do not. `icon` draws the colored
+ * tile on the left, `value` the grey current value before the chevron (Appearance: Use system setting).
  */
 export function SettingsLink({ label, note, danger, onPress, icon, iconColor, value, dot }: { label: string; note?: string | null; danger?: boolean; onPress?: () => void; icon?: string; iconColor?: TileColor; value?: string | null; dot?: boolean }) {
   return (
@@ -117,7 +118,7 @@ export function SettingsLink({ label, note, danger, onPress, icon, iconColor, va
   );
 }
 
-/** A row drawn by React Native (the profile row on 我的), on the normal row background with the row's insets. */
+/** A row drawn by React Native (the profile row on Me), on the normal row background with the row's insets. */
 export function SettingsRow({ children }: { children: ReactNode }) {
   return (
     <Section>
@@ -149,7 +150,7 @@ export function SettingsChoice<T extends string>({ options, value, onChange }: {
   );
 }
 
-/** A row with a label and a button on the right (取消屏蔽). */
+/** A row with a label and a button on the right (Unblock). */
 export function SettingsAction({ label, note, action, disabled, onPress }: { label: string; note?: string | null; action: string; disabled?: boolean; onPress: () => void }) {
   return (
     <LabeledContent label={<Labelled label={label} note={note} />}>
@@ -168,7 +169,7 @@ type TextFieldProps = {
   value: string;
   onChange: (v: string) => void;
   multiline?: boolean;
-  keyboardType?: "default" | "decimal-pad" | "url";
+  keyboardType?: "default" | "decimal-pad" | "url" | "email-address";
   autoCapitalize?: "none" | "sentences";
   placeholder?: string;
   maxLength?: number;
@@ -177,7 +178,7 @@ type TextFieldProps = {
 
 const note = [font({ textStyle: "footnote" }), foregroundStyle("secondary")];
 
-/** A labelled text input (名字, 关于我, a profile field): the label above, the hint below, as one form row. */
+/** A labelled text input (Name, About me, a profile field): the label above, the hint below, as one form row. */
 export function SettingsTextField({ label, value, onChange, multiline, keyboardType = "default", autoCapitalize = "sentences", placeholder, maxLength, hint }: TextFieldProps) {
   const text = useNativeState(value);
   const typed = useRef(value);
@@ -217,11 +218,12 @@ export function SettingsValue({ label, value, note: footnote }: { label: string;
 }
 
 /** One option or none (a dropdown profile field): the system pop-up menu. */
-export function SettingsMenu({ label, options, value, onChange, hint, emptyLabel = "未选择" }: { label: string; options: string[]; value: string | null; onChange: (v: string | null) => void; hint?: string | null; /** The no-choice entry's name, 未选择 by default. */ emptyLabel?: string }) {
+export function SettingsMenu({ label, options, value, onChange, hint, emptyLabel }: { label: string; options: string[]; value: string | null; onChange: (v: string | null) => void; hint?: string | null; /** The no-choice entry's name, "Not selected" by default. */ emptyLabel?: string }) {
+  const { t } = useLingui();
   return (
     <VStack alignment="leading" spacing={2}>
       <Picker label={label} selection={value ?? ""} onSelectionChange={(v: string) => onChange(v || null)} modifiers={[pickerStyle("menu")]}>
-        <Text modifiers={[tag("")]}>{emptyLabel}</Text>
+        <Text modifiers={[tag("")]}>{emptyLabel ?? t`Not selected`}</Text>
         {options.map((o) => (
           <Text key={o} modifiers={[tag(o)]}>
             {o}

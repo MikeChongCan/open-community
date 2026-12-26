@@ -238,6 +238,26 @@ export async function removeAccessGroupMember(ctx: Ctx, input: { accessGroupId: 
   return { removedSpaceIds };
 }
 
+/**
+ * Records a change a member made to their own access groups without an admin (joining or leaving a free group, a
+ * purchase or subscription starting or ending, written by a payment module), so their Access history shows it. The
+ * member is the actor of the audit row.
+ */
+export async function recordOwnAccessGroupChange(
+  tx: Tx,
+  input: { actorId: string; communityId: string; accessGroupId: string; joined: boolean; gained: string[]; lost: string[]; source: string },
+) {
+  const [group] = await tx.select({ name: accessGroups.name }).from(accessGroups).where(eq(accessGroups.id, input.accessGroupId));
+  const ctx: Ctx = { db: tx as unknown as Ctx["db"], viewer: { id: input.actorId, communityId: input.communityId, kind: "human", role: "member", status: "active" } };
+  const change: AccessChange = { actorId: input.actorId, gained: input.gained, lost: input.lost };
+  await audit(ctx, tx, input.joined ? "accessGroups.addMember" : "accessGroups.removeMember", "access_group", input.accessGroupId, {
+    name: group?.name ?? "",
+    actorId: input.actorId,
+    source: input.source,
+    access: [change],
+  });
+}
+
 const HISTORY_LIMIT = 50;
 
 /**
@@ -311,7 +331,7 @@ export async function getMemberAccess(ctx: Ctx, actorId = ctx.viewer.id) {
         id: h.id,
         action: h.action,
         at: h.createdAt,
-        by: by.get(h.actorId) ?? null,
+        by: h.actorId ? (by.get(h.actorId) ?? null) : null,
         viaAgent: h.viaAgentId ? (by.get(h.viaAgentId) ?? null) : null,
         accessGroup: h.subjectType === "access_group" ? { id: h.subjectId, name: String(h.payload.name ?? "") } : null,
         gained: change.gained.flatMap(ref),

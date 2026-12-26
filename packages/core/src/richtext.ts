@@ -1,5 +1,6 @@
 import {
   embedSrc,
+  IMAGE_MARKER,
   isMentionId,
   RICH_TEXT_MARKS,
   RICH_TEXT_MAX_CHARS,
@@ -26,9 +27,10 @@ export function toPlainText(doc: RichText): string {
     if (node.type === "text" && node.text) out.push(node.text);
     if (node.type === "mention" && node.attrs?.label) out.push(`@${node.attrs.label}`);
     // Uploaded images and files (see uploads.ts) show as a marker, so a post or submission of only files is not empty.
-    if (node.type === "image") out.push("[图片]\n");
-    if (node.type === "file") out.push(`[附件] ${typeof node.attrs?.name === "string" ? node.attrs.name : ""}\n`);
-    if (node.type === "embed") out.push(`[视频] ${typeof node.attrs?.url === "string" ? node.attrs.url : ""}\n`);
+    // The text is stored once for every reader, so the markers are fixed English tokens, not translated.
+    if (node.type === "image") out.push(`${IMAGE_MARKER}\n`);
+    if (node.type === "file") out.push(`[File] ${typeof node.attrs?.name === "string" ? node.attrs.name : ""}\n`);
+    if (node.type === "embed") out.push(`[Video] ${typeof node.attrs?.url === "string" ? node.attrs.url : ""}\n`);
     if (node.type === "linkCard") {
       const previewText = [node.attrs?.title, node.attrs?.description].filter((value): value is string => typeof value === "string" && !!value.trim()).join("\n");
       out.push(`${previewText || (typeof node.attrs?.url === "string" ? node.attrs.url : "")}\n`);

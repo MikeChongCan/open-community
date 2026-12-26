@@ -150,5 +150,26 @@ test("credentialed CORS only for trusted origins", async () => {
   expect(evil.headers.get("access-control-allow-origin")).toBeNull();
 });
 
+test("the expo authorization proxy only redirects to Google or Apple (issue #52)", async () => {
+  // A foreign host is refused before any state cookie is written, so the endpoint is no open redirect.
+  for (const url of [
+    "https://evil.example/login?state=abc",
+    "https://accounts.google.com.evil.example/login?state=abc",
+    "http://accounts.google.com/login?state=abc",
+    "not a url",
+  ]) {
+    const res = await request(`/api/auth/expo-authorization-proxy?authorizationURL=${encodeURIComponent(url)}`, { redirect: "manual" });
+    expect(res.status).toBe(400);
+    expect(res.headers.get("set-cookie")).toBeNull();
+  }
+  // A missing URL is refused too.
+  expect((await request("/api/auth/expo-authorization-proxy", { redirect: "manual" })).status).toBe(400);
+  // Google's own authorization endpoint still goes through.
+  const google = "https://accounts.google.com/o/oauth2/v2/auth?state=abc&client_id=x";
+  const res = await request(`/api/auth/expo-authorization-proxy?authorizationURL=${encodeURIComponent(google)}`, { redirect: "manual" });
+  expect(res.status).toBe(302);
+  expect(res.headers.get("location")).toBe(google);
+});
+
 // Test files share one Postgres; give the connections back for the files after this one.
 afterAll(() => db.$client.end());

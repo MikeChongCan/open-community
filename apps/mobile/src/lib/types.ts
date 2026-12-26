@@ -9,6 +9,7 @@ export type Topic = Awaited<ReturnType<Client["topics"]["list"]>>["items"][numbe
 export type Comment = Awaited<ReturnType<Client["comments"]["create"]>>;
 export type Conversation = Awaited<ReturnType<Client["chat"]["get"]>>;
 export type ChatMessage = Awaited<ReturnType<Client["chat"]["send"]>>;
+export type ChatThread = Awaited<ReturnType<Client["chat"]["threads"]>>["items"][number];
 export type MemberProfile = Awaited<ReturnType<Client["members"]["profile"]>>;
 export type ProfileField = Awaited<ReturnType<Client["profileFields"]["list"]>>["items"][number];
 export type FieldValue = MemberProfile["fields"][number]["value"];

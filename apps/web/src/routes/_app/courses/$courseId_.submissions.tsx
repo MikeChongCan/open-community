@@ -1,13 +1,22 @@
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, ClipboardList } from "lucide-react";
 import { SubmissionCard } from "@/components/course-activities";
 import { orpc } from "@/lib/api";
 import { cn } from "@/lib/utils";
-import { ErrorState, Skeleton } from "@/components/ui/states";
+import { Skeleton, QueryState, EmptyState } from "@/components/ui/states";
+import type { MessageDescriptor } from "@lingui/core";
+import { msg } from "@lingui/core/macro";
+import { Trans, useLingui } from "@lingui/react/macro";
+import { Button } from "@/components/ui/button";
 
 type Filter = "submitted" | "drafts" | "reviewed" | "all";
-const FILTERS: Record<Filter, string> = { submitted: "待批阅", drafts: "Agent 草稿", reviewed: "已批阅", all: "全部" };
+const FILTERS: Record<Filter, MessageDescriptor> = {
+  submitted: msg`To review`,
+  drafts: msg`Agent drafts`,
+  reviewed: msg({ message: "Reviewed", context: "submission filter" }),
+  all: msg({ message: "All", context: "submission filter" }),
+};
 
 export const Route = createFileRoute("/_app/courses/$courseId_/submissions")({
   validateSearch: (search: Record<string, unknown>): { status?: Filter } => ({ status: typeof search.status === "string" && search.status in FILTERS ? (search.status as Filter) : undefined }),
@@ -19,6 +28,7 @@ export const Route = createFileRoute("/_app/courses/$courseId_/submissions")({
  * approval cards on each submission; the instructor edits, sends or discards them (no grades, as in Maven).
  */
 function SubmissionsPage() {
+  const { t } = useLingui();
   const { courseId } = Route.useParams();
   const { status = "submitted" } = Route.useSearch();
   const course = useQuery(orpc.courses.get.queryOptions({ input: { courseId } }));
@@ -26,37 +36,44 @@ function SubmissionsPage() {
   return (
     <div className="mx-auto max-w-[680px] space-y-6">
       <Link to="/courses/$courseId" params={{ courseId }} className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:underline">
-        <ArrowLeft className="size-4" /> {course.data?.name ?? "课程"}
+        <ArrowLeft className="size-4" /> {course.data?.name ?? t`Course`}
       </Link>
       <header className="flex flex-wrap items-center justify-between gap-2">
-        <h1 className="font-heading text-title">作业批阅</h1>
+        <h1 className="font-sans font-semibold text-title">
+          <Trans>Review assignments</Trans>
+        </h1>
         <Link to="/courses/$courseId/progress" params={{ courseId }} className="text-sm text-accent-foreground hover:underline">
-          学员进度
+          <Trans>Student progress</Trans>
         </Link>
       </header>
-      <nav className="flex gap-1 border-b" aria-label="筛选">
+      <nav className="flex gap-1 overflow-x-auto border-b" aria-label={t`Filter`}>
         {(Object.keys(FILTERS) as Filter[]).map((f) => (
           <Link
             key={f}
             to="."
             search={{ status: f === "submitted" ? undefined : f }}
-            className={cn("-mb-px border-b-2 px-3 py-2 text-sm", f === status ? "border-foreground font-medium" : "border-transparent text-muted-foreground hover:text-foreground")}
+            className={cn("-mb-px shrink-0 whitespace-nowrap border-b-2 px-3 py-2 text-sm", f === status ? "border-foreground font-medium" : "border-transparent text-muted-foreground hover:text-foreground")}
           >
-            {FILTERS[f]}
+            {t(FILTERS[f])}
           </Link>
         ))}
       </nav>
-      {list.isError && <ErrorState error={list.error} onRetry={() => list.refetch()} />}
-      {list.isPending && <Skeleton className="h-40 rounded-2xl" />}
+      {!list.data && <QueryState query={list} skeleton={<Skeleton className="h-40 rounded-xl" />} />}
       {list.isSuccess && list.data.items.length === 0 && (
-        <div className="rounded-2xl border p-8 text-center text-sm text-muted-foreground">
-          {status === "drafts" ? "没有等待确认的 Agent 反馈草稿。" : status === "submitted" ? "所有提交都批阅完了。" : "还没有学员提交作业。"}
-        </div>
+        <EmptyState
+          icon={ClipboardList}
+          title={status === "drafts" ? t`No Agent feedback drafts waiting for approval` : status === "submitted" ? t`All submissions have been reviewed` : t`No students have submitted assignments yet`}
+          action={
+            <Button size="sm" variant="outline" nativeButton={false} render={<Link to="/courses/$courseId" params={{ courseId }} />}>
+              <Trans>Back to the course</Trans>
+            </Button>
+          }
+        />
       )}
       <div className="space-y-4">
         {list.data?.items.map((sub) => (
           <div key={sub.id} className="space-y-1">
-            <p className="text-xs text-muted-foreground">
+            <p className="text-meta text-muted-foreground">
               <Link to="/lessons/$lessonId" params={{ lessonId: sub.lessonId }} className="hover:underline">
                 {sub.lessonTitle}
               </Link>{" "}

@@ -1,7 +1,9 @@
+import { Link } from "@tanstack/react-router";
 import { acceptFor, safeSrc, uploadFile, type UploadTarget } from "@terminus/client";
-import { ImagePlus, Loader2 } from "lucide-react";
+import { plural, t } from "@lingui/core/macro";
+import { Trans, useLingui } from "@lingui/react/macro";
+import { ImagePlus, Images, Paperclip } from "lucide-react";
 import { useRef, useState, type ReactNode } from "react";
-import { FileChip, UGC_REL } from "@/components/rich-text";
 import { Button } from "@/components/ui/button";
 import { client } from "@/lib/api";
 import { cn } from "@/lib/utils";
@@ -28,6 +30,12 @@ export function attachmentsOf(doc: { content?: unknown[] } | null | undefined) {
   return out;
 }
 
+/**
+ * Told that a file is on its way, by someone who counts it as theirs. The function returned is called once when it
+ * ends, saying whether it arrived; it answers false when the result is no longer wanted.
+ */
+export type TrackUpload = () => (arrived: boolean) => boolean;
+
 /** Uploads files for a purpose and context; `pending` counts files on their way. */
 export function useUpload(target: UploadTarget) {
   const [pending, setPending] = useState(0);
@@ -38,7 +46,7 @@ export function useUpload(target: UploadTarget) {
     try {
       return await uploadFile(client, { body: file, contentType: file.type, size: file.size, name: file.name }, target);
     } catch (e) {
-      setError(e instanceof Error ? e.message : "上传失败，请重试");
+      setError(e instanceof Error ? e.message : t`Upload failed. Please try again.`);
       return null;
     } finally {
       setPending((n) => n - 1);
@@ -56,14 +64,16 @@ export function UploadButton({
   label,
   className,
   variant = "ghost",
+  track,
 }: {
   target: UploadTarget;
-  onUploaded: (u: Uploaded) => void;
+  onUploaded: (u: Uploaded, file: File) => void;
   multiple?: boolean;
   children: ReactNode;
   label?: string;
   className?: string;
   variant?: "ghost" | "outline";
+  track?: TrackUpload;
 }) {
   const input = useRef<HTMLInputElement>(null);
   const { upload, pending, error } = useUpload(target);
@@ -79,17 +89,18 @@ export function UploadButton({
         onChange={async (e) => {
           const files = [...(e.target.files ?? [])];
           e.target.value = "";
-          for (const f of files) {
+          // All counted before the first is sent, so none of them can join a later draft.
+          const ends = files.map(() => track?.());
+          for (const [i, f] of files.entries()) {
             const done = await upload(f);
-            if (done) onUploaded(done);
+            if ((ends[i]?.(!!done) ?? true) && done) onUploaded(done, f);
           }
         }}
       />
-      <Button type="button" size="sm" variant={variant} aria-label={label} disabled={pending > 0} onClick={() => input.current?.click()}>
-        {pending > 0 ? <Loader2 className="animate-spin" /> : null}
+      <Button type="button" size="sm" variant={variant} aria-label={label} pending={pending > 0} onClick={() => input.current?.click()}>
         {children}
       </Button>
-      {error && <span className="mt-1 text-xs text-destructive">{error}</span>}
+      {error && <span className="mt-1 text-meta text-destructive">{error}</span>}
     </span>
   );
 }
@@ -109,7 +120,7 @@ export function ImageUploadField({
   hint?: string;
 }) {
   return (
-    <div className="flex items-center gap-3">
+    <div className="flex flex-wrap items-center gap-3">
       <div
         className={cn(
           "flex shrink-0 items-center justify-center overflow-hidden border bg-muted text-muted-foreground",
@@ -120,62 +131,83 @@ export function ImageUploadField({
       >
         {value ? <img src={value} alt="" className="size-full object-cover" /> : <ImagePlus className="size-5" />}
       </div>
-      <div className="space-y-1">
+      {/* Never narrower than its button: it moves under the preview instead. */}
+      <div className="min-w-min flex-1 basis-0 space-y-1">
         <div className="flex flex-wrap gap-1">
           <UploadButton target={target} variant="outline" onUploaded={(u) => onChange(u.url)}>
-            {value ? "更换图片" : "上传图片"}
+            {value ? <Trans>Change image</Trans> : <Trans>Upload image</Trans>}
           </UploadButton>
           {value && (
             <Button type="button" size="sm" variant="ghost" onClick={() => onChange("")}>
-              移除
+              <Trans>Remove</Trans>
             </Button>
           )}
         </div>
-        {hint && <p className="text-xs text-muted-foreground">{hint}</p>}
+        {hint && <p className="text-meta text-muted-foreground">{hint}</p>}
       </div>
     </div>
   );
 }
 
-/** Images (a grid, each opens full size) and file chips of a document: what feed cards show below the text. */
-export function Attachments({ doc, className, preview }: { doc: { content?: unknown[] } | null | undefined; className?: string; /** Feed cards: the first image only, with a "+N" for the rest. */ preview?: boolean }) {
-  const items = attachmentsOf(doc);
-  if (items.length === 0) return null;
+/** A drawn picture rather than a photograph: screenshots and exported charts arrive as PNG, GIF or SVG. */
+const isGraphic = (src: string) => /\.(png|gif|svg)(?:[?#]|$)/i.test(src);
+
+/**
+ * A post's picture, in the feed and on its page: its own shape, held between 2:1 and 4:3 of the box it is in (an
+ * `@container`), never taller than 300px (200 on a phone). A photo fills that; a chart or a screenshot is shown whole,
+ * its edges carry the data.
+ */
+export function PostPicture({ src, className, lazy }: { src: string; className?: string; lazy?: boolean }) {
+  return (
+    <img
+      src={src}
+      alt=""
+      loading={lazy ? "lazy" : undefined}
+      className={cn(
+        "block max-h-[min(75cqw,300px)] min-h-[min(50cqw,300px)] w-full max-shell:max-h-[min(75cqw,200px)] max-shell:min-h-[min(50cqw,200px)]",
+        isGraphic(src) ? "object-contain" : "object-cover",
+        className,
+      )}
+    />
+  );
+}
+
+/**
+ * What a feed card shows of a post's pictures and files, so one post never costs the next one its place: one picture
+ * (the cover, else the first in the text) with "+N" for the others, and one line for the files. Both open the post.
+ */
+export function FeedMedia({ post, linked }: { post: { id: string; title: string | null; coverUrl: string | null; body: { content?: unknown[] } }; /** The card already links to the post by its title or text: this block adds no second stop for the keyboard. */ linked: boolean }) {
+  const items = attachmentsOf(post.body);
   const images = items.filter((n): n is ImageNode => n.type === "image");
   const files = items.filter((n): n is FileNode => n.type === "file");
-  if (preview && images.length > 1) {
-    return (
-      <div className={cn("space-y-2", className)}>
-        <a href={images[0]!.attrs.src} target="_blank" rel={UGC_REL} className="relative inline-block max-w-full overflow-hidden rounded-xl border bg-muted">
-          <img src={images[0]!.attrs.src} alt={images[0]!.attrs.alt ?? ""} loading="lazy" className="max-h-60 max-w-full" />
-          <span className="absolute right-2 bottom-2 rounded-full bg-black/60 px-2 py-0.5 text-xs font-medium text-white">+{images.length - 1}</span>
-        </a>
-        {files.map((f, i) => (
-          <FileChip key={i} url={f.attrs.url} name={f.attrs.name} size={f.attrs.size} />
-        ))}
-      </div>
-    );
-  }
+  const src = post.coverUrl ?? images[0]?.attrs.src;
+  const more = images.filter((image) => image.attrs.src !== src).length;
+  const { t } = useLingui();
+  if (!src && !files.length) return null;
+  const link = { to: "/posts/$postId" as const, params: { postId: post.id }, "aria-label": post.title ?? t`Open post`, ...(linked ? { tabIndex: -1, "aria-hidden": true } : {}) };
+  const focus = "outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background";
+  const moreFiles = files.length - 1;
   return (
-    <div className={cn("space-y-2", className)}>
-      {images.length > 0 && (
-        images.length === 1 ? (
-          <a href={images[0]!.attrs.src} target="_blank" rel={UGC_REL} className="inline-block max-w-full overflow-hidden rounded-xl border bg-muted">
-            <img src={images[0]!.attrs.src} alt={images[0]!.attrs.alt ?? ""} loading="lazy" className="max-h-[28rem] max-w-full" />
-          </a>
-        ) : (
-          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-            {images.map((img, i) => (
-              <a key={i} href={img.attrs.src} target="_blank" rel={UGC_REL} className="block overflow-hidden rounded-xl border bg-muted">
-                <img src={img.attrs.src} alt={img.attrs.alt ?? ""} loading="lazy" className="aspect-square w-full object-cover" />
-              </a>
-            ))}
-          </div>
-        )
+    <div className="mt-3 space-y-2">
+      {src && (
+        <Link {...link} className={cn("@container relative block overflow-hidden rounded-xl bg-muted dark:border", focus)}>
+          <PostPicture src={src} lazy />
+          {more > 0 && (
+            <span className="absolute right-2 bottom-2 flex items-center gap-1 rounded-sm bg-black/60 px-1.5 py-0.5 text-xs font-medium text-white tabular-nums">
+              <Images className="size-3.5" aria-hidden />
+              <span aria-hidden>{more}</span>
+              <span className="sr-only">{plural(more, { one: "# more picture", other: "# more pictures" })}</span>
+            </span>
+          )}
+        </Link>
       )}
-      {files.map((f, i) => (
-        <FileChip key={i} url={f.attrs.url} name={f.attrs.name} size={f.attrs.size} />
-      ))}
+      {files[0] && (
+        <Link {...link} className={cn("flex min-h-6 max-w-full items-center gap-2 rounded-md text-sm text-muted-foreground hover:underline", focus)}>
+          <Paperclip className="size-4 shrink-0" />
+          <span className="min-w-0 truncate">{files[0].attrs.name}</span>
+          {moreFiles > 0 && <span className="shrink-0">+{moreFiles}</span>}
+        </Link>
+      )}
     </div>
   );
 }

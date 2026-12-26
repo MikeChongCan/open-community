@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 
 /**
  * What the sheet route (app/sheet.tsx) draws. A FormSheet with text fields puts its content here and opens the
- * route, so on iOS the form sits in a native screens sheet: there a tap on 保存 with the keyboard up is one tap
+ * route, so on iOS the form sits in a native screens sheet: there a tap on Save with the keyboard up is one tap
  * (in a Modal or a SwiftUI sheet the first tap only ends editing).
  */
 export type PortalSheet = {

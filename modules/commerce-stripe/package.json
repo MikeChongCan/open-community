@@ -1,0 +1,34 @@
+{
+  "name": "@terminus/commerce-stripe",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Sell courses as one-time purchases with Stripe Checkout (each deployment's own Stripe account).",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./contract": "./src/contract.ts"
+  },
+  "scripts": {
+    "generate": "drizzle-kit generate",
+    "typecheck": "tsc",
+    "test": "bun test"
+  },
+  "dependencies": {
+    "@orpc/contract": "^1.15.6",
+    "@terminus/core": "workspace:*",
+    "@terminus/db": "workspace:*",
+    "@terminus/i18n": "workspace:*",
+    "@terminus/paywall-stripe": "workspace:*",
+    "@terminus/sdk": "workspace:*",
+    "drizzle-orm": "^0.45.4",
+    "stripe": "^23.0.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@terminus/api": "workspace:*",
+    "@terminus/auth": "workspace:*",
+    "@types/bun": "^1.4.3",
+    "drizzle-kit": "^0.31.11",
+    "typescript": "^7.0.2"
+  }
+}

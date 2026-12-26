@@ -1,32 +1,46 @@
-import { useContext, useEffect, useRef, useState } from "react";
-import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import { msg } from "@lingui/core/macro";
+import { Plural, Trans, useLingui } from "@lingui/react/macro";
+import { useContext, useRef, useState, type Ref } from "react";
+import { Pressable, Text, View, type TextInputInstance, type ViewInstance } from "react-native";
 import { COMMENT_SORTS, formatRelative } from "@terminus/client";
 import type { Comment } from "@/lib/types";
 import { useColors } from "@/lib/colors";
 import { haptics } from "@/lib/haptics";
+import { PRESSED_OPACITY, RADIUS } from "@/lib/style";
 import { AuthorLine } from "@/components/actor";
 import { LoadMoreRow } from "@/components/list-footer";
-import { useCommentActions, useCommentPictures, useComments, useCreateComment, useFirstReply, type AnswerState, type CommentSort, RevealHighlight } from "@/components/comment-hooks";
+import { useCommentActions, useCommentComposer, useComments, useFindComment, useFirstReply, type AnswerState, type CommentSort, RevealHighlight } from "@/components/comment-hooks";
+import { CommentOutbox } from "@/components/comment-outbox";
 import { CommentPictureStrip, PhotoButton } from "@/components/comment-pictures";
 import { collapseReplies } from "@/components/mention-text";
-import { useMentions } from "@/components/mention-hooks";
 import { MentionList } from "@/components/mention-list";
 import { InputBar } from "@/components/keyboard-bar";
 import { MoreMenu } from "@/components/more-menu";
 import { ReactionBar } from "@/components/reactions";
 import { RichText } from "@/components/rich-text";
-import { Segmented } from "@/components/screen-controls";
+import { Hairline } from "@/components/community-hub";
 import { Symbol } from "@/components/symbol";
-import { ActionSheet, Button, ErrorState, Field, FormSheet, SkeletonRows, type SheetAction } from "@/components/ui";
+import { ActionSheet, Button, Chip, ErrorState, Field, FormSheet, SkeletonRows, type SheetAction } from "@/components/ui";
+import { pageError } from "@/lib/screen-state";
 
 export type { AnswerState } from "@/components/comment-hooks";
 
-/** 最早 / 最新 as the system segmented control. */
+/** Labels for the sort control (the keys come from COMMENT_SORTS). */
+const SORT_LABELS = { oldest: msg`Oldest`, latest: msg`Latest` } as const;
+
+/** Oldest / Latest as filter pills. */
 function SortPicker({ value, onChange }: { value: CommentSort; onChange: (v: CommentSort) => void }) {
-  return <Segmented label="排序" style={{ width: 150 }} options={Object.entries(COMMENT_SORTS) as [CommentSort, string][]} value={value} onChange={onChange} />;
+  const { t } = useLingui();
+  return (
+    <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+      {(Object.keys(COMMENT_SORTS) as CommentSort[]).map((k) => (
+        <Chip key={k} label={t(SORT_LABELS[k])} selected={value === k} onPress={() => onChange(k)} />
+      ))}
+    </View>
+  );
 }
 
-/** A small tappable symbol + label under a comment (回复, 采纳为答案). */
+/** A small tappable symbol + label under a comment (Reply, Accept as answer). */
 function RowAction({ icon, label, color, onPress, disabled }: { icon: string; label: string; color: ReturnType<typeof useColors>["label"]; onPress: () => void; disabled?: boolean }) {
   return (
     <Pressable
@@ -35,7 +49,7 @@ function RowAction({ icon, label, color, onPress, disabled }: { icon: string; la
       disabled={disabled}
       onPress={onPress}
       hitSlop={4}
-      style={({ pressed }) => ({ minHeight: 44, flexDirection: "row", alignItems: "center", gap: 5, paddingHorizontal: 6, opacity: pressed ? 0.5 : 1 })}
+      style={({ pressed }) => ({ minHeight: 44, flexDirection: "row", alignItems: "center", gap: 5, paddingHorizontal: 6, opacity: pressed ? PRESSED_OPACITY : 1 })}
     >
       <Symbol name={icon} size={15} color={color} />
       <Text dynamicTypeRamp="footnote" style={{ fontSize: 13, fontWeight: "500", color }}>
@@ -45,33 +59,45 @@ function RowAction({ icon, label, color, onPress, disabled }: { icon: string; la
   );
 }
 
+const REPLY_INDENT = 40;
+
 /** One comment or reply: no box, long-press for its actions, edits in a native sheet. */
-function CommentRow({ comment, postId, meId, answer, onReply, highlight }: { comment: Comment; postId: string; meId?: string; answer?: AnswerState; onReply?: () => void; highlight?: boolean }) {
+function CommentRow({ comment, postId, meId, answer, onReply, highlight, indent = 0 }: { comment: Comment; postId: string; meId?: string; answer?: AnswerState; onReply?: (row: ViewInstance | null) => void; highlight?: boolean; /** A reply sits in from its comment; its highlight still spans the screen. */ indent?: number }) {
   const c = useColors();
+  const { t } = useLingui();
   const reveal = useContext(RevealHighlight);
+  const row = useRef<ViewInstance | null>(null);
+  const startReply = () => onReply?.(row.current);
   const [menu, setMenu] = useState(false);
+  const [breakdown, setBreakdown] = useState(false);
   const { actions, copyAction, accepted, canAcceptThis, editing, setEditing, mentions, save, photos: editPhotos, acceptAnswer, clearAnswer } = useCommentActions({ comment, postId, meId, answer });
   if (comment.deleted || !comment.author) {
     return (
-      <View style={{ paddingHorizontal: 16, paddingVertical: 12 }}>
-        <Text dynamicTypeRamp="subheadline" style={{ fontSize: 15, fontStyle: "italic", color: c.tertiaryLabel }}>
-          该评论已删除
+      <View style={{ paddingLeft: 20 + indent, paddingRight: 20, paddingVertical: 12 }}>
+        <Text dynamicTypeRamp="subheadline" style={{ fontSize: 15, fontStyle: "italic", color: c.secondaryLabel }}>
+          <Trans>Comment deleted</Trans>
         </Text>
       </View>
     );
   }
-  const meta = [formatRelative(comment.createdAt), comment.editedAt && "已编辑", comment.viaAgent && `经由 ${comment.viaAgent.displayName} 代发`].filter(Boolean).join(" · ");
-  const longPress: SheetAction[] = [
-    copyAction,
-    ...(onReply ? [{ label: "回复", onPress: onReply }] : []),
-    ...(canAcceptThis ? [{ label: "采纳为答案", onPress: acceptAnswer }] : []),
-    ...(accepted && answer?.canAccept ? [{ label: "取消采纳", onPress: clearAnswer }] : []),
-    ...(meId ? actions.slice(1) : []),
+  const viaAgent = comment.viaAgent?.displayName;
+  const meta = [formatRelative(comment.createdAt), comment.editedAt && t({ message: "Edited", context: "message" }), viaAgent && t`via ${viaAgent}`].filter(Boolean).join(" · ");
+  const reacted = comment.status === "published" && comment.reactions.some((r) => r.count > 0);
+  // What the menu and the long press add to the comment's own actions.
+  const extra: SheetAction[] = [
+    ...(canAcceptThis ? [{ label: t`Accept as answer`, icon: "checkmark.circle", onPress: acceptAnswer }] : []),
+    ...(accepted && answer?.canAccept ? [{ label: t`Unaccept answer`, icon: "xmark.circle", onPress: clearAnswer }] : []),
+    ...(reacted ? [{ label: t`See reactions`, icon: "person.2", onPress: () => setBreakdown(true) }] : []),
   ];
+  const menuActions = meId ? [copyAction, ...extra, ...actions.slice(1)] : [copyAction];
+  const longPress: SheetAction[] = [copyAction, ...(onReply ? [{ label: t({ message: "Reply", context: "verb" }), onPress: startReply }] : []), ...extra, ...(meId ? actions.slice(1) : [])];
   return (
     <Pressable
-      ref={highlight ? reveal : undefined}
-      // Not one accessibility element: 展开, the reactions and 回复 inside must be reachable on their own (the long-press menu is the 更多 button for VoiceOver).
+      ref={(view) => {
+        row.current = view;
+        if (highlight) reveal?.(view);
+      }}
+      // Not one accessibility element: Show more, the reactions and Reply inside must be reachable on their own (the long-press menu is the More button for VoiceOver).
       accessible={false}
       delayLongPress={350}
       onLongPress={
@@ -82,36 +108,36 @@ function CommentRow({ comment, postId, meId, answer, onReply, highlight }: { com
             }
           : undefined
       }
-      style={{ paddingHorizontal: 16, paddingTop: 12, paddingBottom: 4, gap: 6, backgroundColor: highlight ? c.tertiarySystemFill : undefined }}
+      style={{ paddingLeft: 20 + indent, paddingRight: 20, paddingTop: 12, paddingBottom: 4, gap: 6, backgroundColor: highlight ? c.hereBg : undefined }}
     >
       <View style={{ flexDirection: "row", alignItems: "flex-start", gap: 8 }}>
-        <AuthorLine author={comment.author} meta={meta} size={32} />
-        {(!!meId || !copyAction.hidden) && <MoreMenu actions={meId ? actions : [copyAction]} />}
+        <AuthorLine author={comment.author} meta={meta} size={32} viaAgent={comment.viaAgent} />
+        {(!!meId || !copyAction.hidden) && <MoreMenu actions={menuActions} />}
       </View>
       {comment.status !== "published" && (
         <View style={{ flexDirection: "row", alignItems: "center", gap: 5, paddingLeft: 42 }}>
           <Symbol name={comment.status === "pending" ? "clock" : "exclamationmark.circle"} size={13} color={comment.status === "pending" ? c.secondaryLabel : c.systemRed} />
           <Text dynamicTypeRamp="footnote" style={{ fontSize: 13, color: comment.status === "pending" ? c.secondaryLabel : c.systemRed }}>
-            {comment.status === "pending" ? "等待审核，暂时只有你能看到" : "未通过审核"}
+            {comment.status === "pending" ? t`Awaiting review. Only you can see it for now.` : t`Not approved`}
           </Text>
         </View>
       )}
       <View style={{ paddingLeft: 42 }}>
         <RichText doc={comment.body} collapseLines={6} />
         <View style={{ flexDirection: "row", flexWrap: "wrap", alignItems: "center", marginLeft: -6 }}>
-          {comment.status === "published" && <ReactionBar subjectType="comment" subjectId={comment.id} reactions={comment.reactions} />}
-          {onReply && <RowAction icon="arrowshape.turn.up.left" label="回复" color={c.secondaryLabel} onPress={onReply} />}
+          {comment.status === "published" && <ReactionBar subjectType="comment" subjectId={comment.id} reactions={comment.reactions} breakdownOpen={breakdown} onBreakdown={setBreakdown} />}
+          {onReply && <RowAction icon="arrowshape.turn.up.left" label={t({ message: "Reply", context: "verb" })} color={c.secondaryLabel} onPress={startReply} />}
           {accepted ? (
-            <RowAction icon="checkmark.circle.fill" label={answer?.canAccept ? "已采纳为答案 · 取消" : "已采纳为答案"} color={c.systemGreen} disabled={!answer?.canAccept} onPress={clearAnswer} />
+            <RowAction icon="checkmark.circle.fill" label={answer?.canAccept ? t`Accepted answer · Undo` : t`Accepted answer`} color={c.systemGreen} disabled={!answer?.canAccept} onPress={clearAnswer} />
           ) : (
-            canAcceptThis && <RowAction icon="checkmark.circle" label="采纳为答案" color={c.secondaryLabel} onPress={acceptAnswer} />
+            canAcceptThis && answer?.asked && <RowAction icon="checkmark.circle" label={t`Accept as answer`} color={c.secondaryLabel} onPress={acceptAnswer} />
           )}
         </View>
       </View>
       {menu && <ActionSheet open actions={longPress} onClose={() => setMenu(false)} />}
       {editing !== null && (
-        <FormSheet open title="编辑评论" submit={{ label: "保存", disabled: !save.canSubmit || save.pending || editPhotos.uploading, onPress: save.mutate }} onClose={() => setEditing(null)}>
-          <Field accessibilityLabel="编辑评论" multiline autoFocus value={editing} onChangeText={setEditing} error={save.error?.message ?? editPhotos.error ?? undefined} {...mentions.inputProps} />
+        <FormSheet open title={t`Edit comment`} submit={{ label: t`Save`, disabled: !save.canSubmit || save.pending || editPhotos.uploading, onPress: save.mutate }} onClose={() => setEditing(null)}>
+          <Field accessibilityLabel={t`Edit comment`} multiline autoFocus value={editing} onChangeText={setEditing} error={save.error?.message ?? editPhotos.error ?? undefined} {...mentions.inputProps} />
           <MentionList mentions={mentions} />
           <CommentPictureStrip wrap pictures={editPhotos.pictures} onRemove={editPhotos.remove} />
           <View style={{ flexDirection: "row", minHeight: 44, alignItems: "center" }}>
@@ -123,90 +149,60 @@ function CommentRow({ comment, postId, meId, answer, onReply, highlight }: { com
   );
 }
 
-/** The fallback composer where the screen has no comment bar (lesson discussions, events): a native sheet. */
-function CommentSheet({ postId, open, onClose }: { postId: string; open: boolean; onClose: () => void }) {
-  const [text, setText] = useState("");
-  const mentions = useMentions(text, setText);
-  const photos = useCommentPictures(postId);
-  const create = useCreateComment(postId);
-  return (
-    <FormSheet
-      open={open}
-      title="写评论"
-      submit={{
-        label: "发送",
-        disabled: (!text.trim() && photos.pictures.length === 0) || photos.uploading || create.pending,
-        onPress: () => {
-          haptics.light();
-          create.send(text, null, {
-            mentions,
-            pictures: photos.pictures,
-            onSent: () => {
-              setText("");
-              photos.clear();
-              onClose();
-            },
-          });
-        },
-      }}
-      onClose={onClose}
-    >
-      <Field accessibilityLabel="写评论" multiline autoFocus placeholder="写评论……" value={text} onChangeText={setText} {...mentions.inputProps} error={photos.error ?? (create.error ? `没有发出去：${create.error.message}（文字还在，可以重发）` : null)} />
-      <MentionList mentions={mentions} />
-      <CommentPictureStrip pictures={photos.pictures} onRemove={photos.remove} />
-      <Button small variant="secondary" icon="photo" label={photos.uploading ? "上传中…" : "添加图片"} disabled={photos.uploading || !photos.canAdd} onPress={photos.add} />
-    </FormSheet>
-  );
-}
-
 /**
- * Comments on iOS: the count and a segmented 最早 / 最新, then one inset group with a hairline between threads and
- * replies indented under their comment. `onReply` hands replying to the screen's comment bar (CommentBar); without
- * it a 写评论 row opens a sheet.
+ * Comments on iOS: the count and Oldest / Latest (from three comments on), then the threads, a hairline between
+ * them and replies indented under their comment. `onReply` hands replying to the screen's comment bar
+ * (CommentBar); `onWrite` adds a "Write a comment" row where the bar is not showing.
  */
-export function Comments({ postId, disabled, highlightId, answer, onReply }: { postId: string; disabled: boolean; highlightId?: string; answer?: AnswerState; onReply?: (comment: Comment) => void }) {
+export function Comments({ postId, disabled, highlightId, answer, onReply, onWrite }: { postId: string; disabled: boolean; highlightId?: string; answer?: AnswerState; onReply: (comment: Comment, row: ViewInstance | null) => void; onWrite?: () => void }) {
   const c = useColors();
-  const [composing, setComposing] = useState(false);
+  const { t } = useLingui();
   const [opened, setOpened] = useState<string[]>([]);
-  const { list, meId, topLevel, repliesTo, count, sort, setSort } = useComments(postId);
-  const reply = (comment: Comment) => {
+  const { list, meId, items, topLevel, repliesTo, count, sort, setSort } = useComments(postId);
+  useFindComment(list, items, highlightId);
+  const reply = (comment: Comment, row: ViewInstance | null) => {
     haptics.selection();
-    if (onReply) onReply(comment);
+    onReply(comment, row);
   };
   return (
     <View style={{ gap: 12 }}>
-      <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12, paddingHorizontal: 4 }}>
+      <View style={{ flexDirection: "row", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: 12, paddingHorizontal: 20 }}>
         <Text accessibilityRole="header" dynamicTypeRamp="title3" style={{ fontSize: 20, fontWeight: "600", color: c.label }}>
-          评论{count > 0 && <Text style={{ color: c.secondaryLabel, fontWeight: "400", fontVariant: ["tabular-nums"] }}> {count}</Text>}
+          <Trans>Comments</Trans>{count > 0 && <Text style={{ color: c.secondaryLabel, fontWeight: "400", fontVariant: ["tabular-nums"] }}> {count}</Text>}
         </Text>
-        <SortPicker value={sort} onChange={setSort} />
+        {count >= 3 && <SortPicker value={sort} onChange={setSort} />}
       </View>
-      {list.isPending && <SkeletonRows count={2} />}
-      {list.error && <ErrorState error={list.error} onRetry={() => list.refetch()} />}
+      {list.isPending && (
+        <View style={{ paddingHorizontal: 20 }}>
+          <SkeletonRows of={list} count={2} />
+        </View>
+      )}
+      {pageError(list) && <ErrorState error={list.error} onRetry={() => list.refetch()} />}
       {list.isSuccess && topLevel.length === 0 && !disabled && (
-        <Text dynamicTypeRamp="subheadline" style={{ fontSize: 15, color: c.secondaryLabel, paddingHorizontal: 4 }}>
-          还没有评论，来说第一句吧。
+        <Text dynamicTypeRamp="subheadline" style={{ fontSize: 15, color: c.secondaryLabel, paddingHorizontal: 20 }}>
+          <Trans>No comments yet. Be the first to say something.</Trans>
         </Text>
       )}
-      {(topLevel.length > 0 || (!disabled && !onReply)) && (
-        <View style={{ borderRadius: 12, borderCurve: "continuous", overflow: "hidden", backgroundColor: c.secondarySystemGroupedBackground }}>
+      {/* No fill of its own: the comments sit on the page, plain or grouped. */}
+      {(topLevel.length > 0 || (!disabled && !!onWrite)) && (
+        <View>
           {topLevel.map((comment, i) => {
             const { shown, hidden } = collapseReplies(repliesTo(comment.id), opened.includes(comment.id), highlightId);
             return (
               <View key={comment.id}>
-                {i > 0 && <View style={{ marginLeft: 16, height: StyleSheet.hairlineWidth, backgroundColor: c.separator }} />}
+                {i > 0 && <Hairline />}
                 <CommentRow
                   comment={comment}
                   postId={postId}
                   meId={meId}
                   answer={answer}
                   highlight={highlightId === comment.id}
-                  onReply={comment.deleted || disabled || !onReply ? undefined : () => reply(comment)}
+                  onReply={comment.deleted || disabled ? undefined : (row) => reply(comment, row)}
                 />
                 {shown.length > 0 && (
-                  <View style={{ paddingLeft: 42, paddingBottom: 4 }}>
+                  <View style={{ paddingBottom: 4 }}>
                     {shown.map((r) => (
-                      <CommentRow key={r.id} comment={r} postId={postId} meId={meId} highlight={highlightId === r.id} />
+                      <CommentRow key={r.id} comment={r} postId={postId} meId={meId} highlight={highlightId === r.id} indent={REPLY_INDENT} />
                     ))}
                     {hidden > 0 && (
                       <Pressable
@@ -215,11 +211,11 @@ export function Comments({ postId, disabled, highlightId, answer, onReply }: { p
                           haptics.selection();
                           setOpened((o) => [...o, comment.id]);
                         }}
-                        style={({ pressed }) => ({ minHeight: 44, flexDirection: "row", alignItems: "center", gap: 6, paddingHorizontal: 16, opacity: pressed ? 0.5 : 1 })}
+                        style={({ pressed }) => ({ minHeight: 44, flexDirection: "row", alignItems: "center", gap: 6, paddingLeft: 20 + REPLY_INDENT, paddingRight: 20, opacity: pressed ? PRESSED_OPACITY : 1 })}
                       >
-                        <Symbol name="arrow.turn.down.right" size={14} color={c.tint} />
-                        <Text dynamicTypeRamp="subheadline" style={{ fontSize: 15, fontWeight: "500", color: c.tint }}>
-                          查看另外 {hidden} 条回复
+                        <Symbol name="arrow.turn.down.right" size={14} color={c.secondaryLabel} />
+                        <Text dynamicTypeRamp="subheadline" style={{ fontSize: 15, fontWeight: "600", color: c.label }}>
+                          <Plural value={hidden} one="View # more reply" other="View # more replies" />
                         </Text>
                       </Pressable>
                     )}
@@ -228,77 +224,55 @@ export function Comments({ postId, disabled, highlightId, answer, onReply }: { p
               </View>
             );
           })}
-          <LoadMoreRow query={list} label="加载更多评论" />
-          {!disabled && !onReply && (
+          <LoadMoreRow query={list} label={t`Load more comments`} />
+          {!disabled && onWrite && (
             <>
-              {topLevel.length > 0 && <View style={{ marginLeft: 16, height: StyleSheet.hairlineWidth, backgroundColor: c.separator }} />}
+              {topLevel.length > 0 && <Hairline />}
               <Pressable
                 accessibilityRole="button"
-                onPress={() => setComposing(true)}
-                style={({ pressed }) => ({ minHeight: 44, flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 16, backgroundColor: pressed ? c.systemFill : undefined })}
+                onPress={onWrite}
+                style={({ pressed }) => ({ minHeight: 44, flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 20, backgroundColor: pressed ? c.surfaceSecondary : undefined })}
               >
                 <Symbol name="square.and.pencil" size={18} color={c.tint} />
                 <Text dynamicTypeRamp="body" style={{ fontSize: 17, color: c.tint }}>
-                  写评论
+                  <Trans>Write a comment</Trans>
                 </Text>
               </Pressable>
             </>
           )}
         </View>
       )}
-      {!onReply && <CommentSheet postId={postId} open={composing} onClose={() => setComposing(false)} />}
     </View>
   );
 }
 
 /**
- * The iMessage-style comment bar pinned to the bottom of the post, riding on the keyboard: a capsule field that
+ * The iMessage-style comment bar pinned to the bottom of the screen, riding on the keyboard: a capsule field that
  * grows to about five lines and a round send arrow. Replying shows who above the field; × goes back to a comment.
- * A failed send keeps the text.
+ * What was written stays with the post until it is sent.
  */
-export function CommentBar({ postId, replyTo, onCancelReply, onHeight }: { postId: string; replyTo: Comment | null; onCancelReply: () => void; onHeight: (height: number) => void }) {
+export function CommentBar({ postId, inputRef, autoFocus, onHeight, onSent }: { postId: string; inputRef?: Ref<TextInputInstance>; autoFocus?: boolean; onHeight: (height: number) => void; onSent?: (commentId: string) => void }) {
   const c = useColors();
-  const [text, setText] = useState("");
-  const input = useRef<TextInput>(null);
-  const mentions = useMentions(text, setText);
-  const photos = useCommentPictures(postId);
-  const create = useCreateComment(postId);
-  useEffect(() => {
-    if (replyTo) input.current?.focus();
-  }, [replyTo]);
-  const canSend = (!!text.trim() || photos.pictures.length > 0) && !photos.uploading && !create.pending;
-  const send = () => {
-    if (!canSend) return;
-    haptics.light();
-    create.send(text, replyTo, {
-      mentions,
-      pictures: photos.pictures,
-      onSent: () => {
-        setText("");
-        mentions.reset();
-        photos.clear();
-        onCancelReply();
-        haptics.success();
-      },
-    });
-  };
-  const name = replyTo?.author?.displayName ?? "评论";
+  const { t } = useLingui();
+  const { text, setText, mentionSuggestions: mentions, photos, ready, canSend, sending, outbox, error: sendError, send, replyTo, setReplyTo } = useCommentComposer(postId, onSent);
+  const name = replyTo?.name ?? "";
   return (
     <InputBar
       mode="pinned"
       onHeight={onHeight}
-      inputRef={input}
+      inputRef={inputRef}
       value={text}
       onChangeText={setText}
       onSend={send}
-      inputProps={mentions.inputProps}
+      inputProps={{ ...mentions.inputProps, autoFocus, editable: ready }}
       leading={<PhotoButton busy={photos.uploading} disabled={!photos.canAdd} onPress={photos.add} />}
       canSend={canSend}
-      sending={create.pending}
-      accessibilityLabel={replyTo ? `回复 ${name}` : "写评论"}
-      placeholder={replyTo ? `回复 ${name}` : "写评论…"}
+      sending={sending}
+      accessibilityLabel={replyTo ? t`Reply to ${name}` : t`Write a comment`}
+      placeholder={replyTo ? t`Write a reply…` : t`Write a comment…`}
       above={
         <>
+          <CommentOutbox outbox={outbox} />
           <MentionList mentions={mentions} />
           <CommentPictureStrip pictures={photos.pictures} onRemove={photos.remove} inset={44} />
           {photos.error && (
@@ -310,16 +284,16 @@ export function CommentBar({ postId, replyTo, onCancelReply, onHeight }: { postI
             <View style={{ flexDirection: "row", alignItems: "center", gap: 6, paddingHorizontal: 6 }}>
               <Symbol name="arrowshape.turn.up.left" size={13} color={c.secondaryLabel} />
               <Text numberOfLines={1} dynamicTypeRamp="footnote" style={{ flex: 1, fontSize: 13, color: c.secondaryLabel }}>
-                回复 {name}
+                <Trans>Reply to {name}</Trans>
               </Text>
-              <Pressable accessibilityRole="button" accessibilityLabel="取消回复" hitSlop={10} onPress={onCancelReply}>
-                <Symbol name="xmark.circle.fill" size={18} color={c.tertiaryLabel} />
+              <Pressable accessibilityRole="button" accessibilityLabel={t`Cancel reply`} hitSlop={12} onPress={() => setReplyTo(null)} style={{ width: 44, height: 44, alignItems: "center", justifyContent: "center" }}>
+                <Symbol name="xmark.circle.fill" size={18} color={c.secondaryLabel} />
               </Pressable>
             </View>
           )}
-          {create.error && (
+          {sendError && (
             <Text dynamicTypeRamp="footnote" style={{ fontSize: 13, color: c.systemRed, paddingHorizontal: 6 }}>
-              没有发出去：{create.error.message}（文字还在，可以重发）
+              {t`Didn't send: ${sendError}. Your text is still here, so you can try again.`}
             </Text>
           )}
         </>
@@ -332,16 +306,20 @@ export function CommentBar({ postId, replyTo, onCancelReply, onHeight }: { postI
  * Key moment 3 (design v0.4): the first reply on a member's first post. Who replied, and quick responses: a heart,
  * a short thanks, following them.
  */
-export function FirstReplyBanner({ postId, commentId }: { postId: string; commentId: string }) {
+export function FirstReplyBanner({ postId, commentId, canReply }: { postId: string; commentId: string; canReply: boolean }) {
   const c = useColors();
-  const { reply, visible, done, act } = useFirstReply(postId, commentId);
+  const { t } = useLingui();
+  const { reply, visible, hearted, followed, thanked, thanking, heart, thank, follow } = useFirstReply(postId, commentId);
   if (!visible || !reply?.author) return null;
+  const name = reply.author.displayName;
   return (
-    <View accessibilityRole="summary" style={{ gap: 12, padding: 16, borderRadius: 12, borderCurve: "continuous", backgroundColor: c.secondarySystemGroupedBackground }}>
+    <View accessibilityRole="summary" style={{ gap: 12, padding: 16, borderRadius: RADIUS.container, borderCurve: "continuous", backgroundColor: c.surfaceSecondary }}>
       <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
         <Symbol name="bubble.left.fill" size={17} color={c.tint} />
         <Text dynamicTypeRamp="body" style={{ flex: 1, fontSize: 17, color: c.label }}>
-          <Text style={{ fontWeight: "600" }}>{reply.author.displayName}</Text> 回复了你的第一篇帖子
+          <Trans>
+            <Text style={{ fontWeight: "600" }}>{name}</Text> replied to your first post
+          </Trans>
         </Text>
       </View>
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
@@ -349,23 +327,15 @@ export function FirstReplyBanner({ postId, commentId }: { postId: string; commen
           small
           variant="secondary"
           icon="heart.fill"
-          label="谢谢"
-          disabled={act.isPending || done.includes("heart")}
-          onPress={() => {
-            haptics.light();
-            act.mutate("heart");
-          }}
+          label={t`Thanks`}
+          disabled={hearted}
+          onPress={heart}
         />
-        <Button small variant="secondary" label={done.includes("thanks") ? "已回复" : "回复「谢谢欢迎！」"} disabled={act.isPending || done.includes("thanks")} onPress={() => act.mutate("thanks")} />
+        {canReply && <Button small variant="secondary" label={thanked ? t`Replied` : t`Reply "Thanks for the welcome!"`} disabled={thanking || thanked} onPress={thank} />}
         {reply.author.kind === "human" && (
-          <Button small variant="ghost" label={done.includes("follow") ? "已关注" : `关注${reply.author.displayName}`} disabled={act.isPending || done.includes("follow")} onPress={() => act.mutate("follow")} />
+          <Button small variant="ghost" label={followed ? t`Following` : t`Follow ${name}`} disabled={followed} onPress={follow} />
         )}
       </View>
-      {act.error && (
-        <Text dynamicTypeRamp="footnote" style={{ fontSize: 13, color: c.systemRed }}>
-          {act.error.message}
-        </Text>
-      )}
     </View>
   );
 }

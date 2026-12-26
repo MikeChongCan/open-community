@@ -1,23 +1,27 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Link, useNavigate } from "@tanstack/react-router";
-import { CalendarDays, CalendarPlus, ChevronLeft, ChevronRight, LayoutGrid, List, Plus, Rss, Trash2 } from "lucide-react";
-import { useMemo, useState } from "react";
-import { AgentBadge } from "@/components/actor";
+import { Link, Navigate, useNavigate, useRouterState } from "@tanstack/react-router";
+import { CalendarDays, CalendarPlus, Check, ChevronDown, ChevronLeft, ChevronRight, Clock, List, Lock, MoreHorizontal, Plus, Rss, Trash2 } from "lucide-react";
+import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
+import { msg, plural, t } from "@lingui/core/macro";
+import type { MessageDescriptor } from "@lingui/core";
+import { Trans, useLingui } from "@lingui/react/macro";
+import { addDays, addMonths, calendarDays, calendarRange, dayNumber, dayOf, dayStart, deviceTimeZone, eventsByDay, formatDay, formatDayRange, intlTag, mondayIndex, monthStart, monthTitle, sameMonth, today, viewerTimeZone, zonedInstant, type CalendarDay } from "@terminus/client";
+import { ActorAvatar, AgentBadge } from "@/components/actor";
 import { TopicChips } from "@/components/topic-picker";
 import { ImageUploadField } from "@/components/uploads";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { toast, undoToast } from "@/components/ui/toast";
 import { Dialog } from "@/components/ui/dialog";
+import { Menu, MenuItem, menuRow } from "@/components/ui/menu";
 import { FieldError } from "@/components/ui/field-error";
-import { EmptyState, ErrorState, SkeletonList } from "@/components/ui/states";
-import { orpc } from "@/lib/api";
+import { EmptyState, ErrorState, PageSkeleton, SkeletonList, QueryState } from "@/components/ui/states";
+import { client, orpc } from "@/lib/api";
 import {
   AUDIENCE_LABELS,
-  browserTimeZone,
-  calendarRange,
   COMMON_TIME_ZONES,
   dateBlock,
-  dayKey,
-  eventWhen,
+  eventParts,
+  byMyPlace,
   fromWallInput,
   hm,
   locationLabel,
@@ -26,7 +30,6 @@ import {
   RSVP_LABELS,
   toWallInput,
   WEEKDAYS,
-  weekdayOf,
   type EventDetail,
   type EventReminder,
   type EventSummary,
@@ -36,162 +39,407 @@ import { RichTextEditor } from "@/components/editor";
 import { EMPTY_DOC, type Doc } from "@/lib/richtext";
 import { cn } from "@/lib/utils";
 import { inputClass } from "@/components/ui/input";
+import { chipClass } from "@/components/ui/chip";
+import { PageHead } from "@/components/ui/page-head";
+import { selectedClass } from "@/components/ui/selected";
+import { Badge } from "@/components/ui/badge";
 
 export { inputClass } from "@/components/ui/input";
 
-/** Month, day and weekday on a card (design v0.4: the month in the event colour). */
+/** Whether the viewer can make an event anywhere: it needs an event space they may post in (checked again on save). */
+export function useCanCreateEvent() {
+  const sidebar = useQuery(orpc.spaces.list.queryOptions());
+  const role = useQuery(orpc.me.get.queryOptions()).data?.role;
+  return !!sidebar.data?.spaces.some((s) => s.type === "events" && (s.isMember || role === "admin") && (s.postSettings.membersCanPost || role !== "member"));
+}
+
+/** Month, day and weekday on a card. Neutral tile: going does not fill it. It grows with large text rather than cutting "Every Sun". */
 export function EventDateBlock({ event, className }: { event: Pick<EventSummary, "startsAt" | "series">; className?: string }) {
   const b = dateBlock(event);
   return (
-    <div className={cn("flex w-14 shrink-0 flex-col items-center rounded-xl border bg-background py-1.5", className)}>
-      <span className="text-xs font-semibold text-event">{b.month}</span>
-      <span className="font-heading text-title-sm">{b.day}</span>
-      <span className="text-xs text-muted-foreground">{b.week}</span>
+    <div className={cn("flex shrink-0 flex-col items-center justify-start rounded-lg border bg-muted px-px pt-1 text-center", className, "min-h-14 min-w-14")}>
+      <span className="text-xs font-semibold text-muted-foreground uppercase">{b.month}</span>
+      <span className="text-h2 leading-5 font-bold">{b.day}</span>
+      <span className="text-xs font-semibold text-muted-foreground uppercase">{b.week}</span>
     </div>
   );
 }
 
 function goingText(e: EventSummary) {
-  const seats = e.capacity !== null ? (e.full ? " · 已满" : `，剩 ${e.capacity - e.goingCount} 个名额`) : "";
-  return `${e.goingCount} 人报名${seats}${e.waitlistCount ? ` · ${e.waitlistCount} 人候补` : ""}`;
+  const going = e.goingCount;
+  const left = e.capacity !== null ? e.capacity - e.goingCount : 0;
+  const waitlist = e.waitlistCount;
+  const parts = [plural(going, { one: "# going", other: "# going" })];
+  if (e.capacity !== null) parts.push(e.full ? t({ message: "Full", context: "event capacity" }) : plural(left, { one: "# spot left", other: "# spots left" }));
+  if (waitlist) parts.push(plural(waitlist, { one: "# on the waitlist", other: "# on the waitlist" }));
+  return parts.join(" · ");
 }
 
-/** An event in the list view: date block, title, time and place, how many are going, and my RSVP. */
-export function EventListItem({ event: e }: { event: EventSummary }) {
-  return (
-    <Link
-      to="/events/$eventId"
-      params={{ eventId: e.id }}
-      className={cn("flex items-center gap-4 rounded-2xl border p-4 hover:bg-muted", e.viewer.rsvp === "going" && "border-accent-foreground/30 bg-accent/50")}
-    >
-      <EventDateBlock event={e} />
-      {e.coverUrl && <img src={e.coverUrl} alt="" loading="lazy" className="aspect-video w-16 shrink-0 rounded-lg border object-cover sm:w-28" />}
-      <div className="min-w-0 flex-1 space-y-0.5">
-        <p className="truncate font-heading text-h2">{e.title}</p>
-        <p className="truncate text-meta text-muted-foreground">
-          {hm(e.startsAt)} · {locationLabel(e)}
-          {e.hosts[0] && ` · 主持 ${e.hosts.map((h) => h.displayName).join("、")}`}
-          {e.series && " · 重复活动"}
-        </p>
-        <p className="text-meta text-muted-foreground">{goingText(e)}</p>
-      </div>
-      {e.viewer.rsvp && e.viewer.rsvp !== "not_going" && (
-        <span className={cn("shrink-0 rounded-md px-2 py-1 text-xs font-medium", e.viewer.rsvp === "going" ? "bg-success/10 text-success" : "bg-muted text-muted-foreground")}>{RSVP_LABELS[e.viewer.rsvp]}</span>
-      )}
-      {e.status !== "published" && <span className="shrink-0 rounded-md bg-muted px-2 py-1 text-xs text-muted-foreground">{e.status === "draft" ? "草稿" : e.status === "scheduled" ? "定时发布" : "待审核"}</span>}
-    </Link>
+/** "Alex, Sam and Jo": names in the active language's list style. */
+const listNames = (names: string[]) => new Intl.ListFormat(intlTag(), { style: "short", type: "conjunction" }).format(names);
+
+/** The one line that heads a day of events: "Tomorrow · Friday, December 25". */
+function DayHeading({ day, as: Heading = "h2" }: { day: CalendarDay; as?: "h2" | "h3" }) {
+  const { t } = useLingui();
+  const now = today();
+  const date = formatDay(day, { weekday: "long", month: "long", day: "numeric", ...(day.slice(0, 4) === now.slice(0, 4) ? {} : { year: "numeric" }) });
+  const near = day === now ? t`Today` : day === addDays(now, 1) ? t`Tomorrow` : null;
+  return <Heading className="text-sm font-semibold">{near ? `${near} · ${date}` : date}</Heading>;
+}
+
+/**
+ * The member's answer to one event, from a row or from its page. The server decides at the press, so what it says back
+ * is what gets told, with Undo (design §5 rule 6): a place, the waitlist, or the waitlist because the last spot went.
+ */
+export function useRsvp(event: Pick<EventSummary, "id" | "full">) {
+  const { t } = useLingui();
+  const queryClient = useQueryClient();
+  const refresh = () => queryClient.invalidateQueries();
+  return useMutation(
+    orpc.events.rsvp.mutationOptions({
+      // What the button offered, before the refetch changes it.
+      onMutate: () => ({ offeredWaitlist: event.full }),
+      onSuccess: async ({ status }, { eventId }, before) => {
+        // Pending until the new state is in, so the control changes once, in place.
+        await refresh();
+        if (status === "not_going") return;
+        const message = status === "going" ? t`You're going` : before?.offeredWaitlist ? t`Joined the waitlist` : t`The last spot was just taken. You're on the waitlist.`;
+        undoToast(message, () => client.events.rsvp({ eventId, status: "not_going" }).then(refresh));
+      },
+    }),
   );
 }
 
-/** An event in the thumbnail view: cover (16:9), date and title. */
-function EventThumb({ event: e }: { event: EventSummary }) {
+/**
+ * The one next step on a list row, and where it stands afterwards. It shows what the RSVP call would allow
+ * (`viewer.rsvpGate`): a button, my place with the way out in a menu, or why there is no button.
+ */
+function RowRsvp({ event: e, titleId }: { event: EventSummary; titleId: string }) {
+  const { t } = useLingui();
+  const rsvp = useRsvp(e);
+  const slot = useRef<HTMLDivElement>(null);
+  const keepFocus = useRef(false);
+  const mine = e.viewer.rsvp;
+  const gate = e.viewer.rsvpGate;
+  const answer = (status: "going" | "not_going") => {
+    keepFocus.current = !!slot.current?.contains(document.activeElement) || status === "not_going";
+    rsvp.mutate({ eventId: e.id, status }, { onError: (error) => toast({ message: error.message, tone: "error" }) });
+  };
+  // The control that was pressed is replaced by the next one; a keyboard stays on it.
+  useEffect(() => {
+    if (rsvp.isPending || !keepFocus.current) return;
+    keepFocus.current = false;
+    slot.current?.querySelector("button")?.focus();
+  }, [rsvp.isPending, mine]);
+
+  const signedUp = mine === "going" || mine === "waitlist";
+  // An ended event keeps only the record that I went. Without a place, only an open event gets a button.
+  if (signedUp ? e.ended && mine !== "going" : e.ended || gate !== null || e.viewer.authorBlocked) return null;
+  // 44px on phones; a long translation wraps inside it rather than leaving a narrow screen.
+  const size = "h-auto min-h-11 max-w-full shrink py-1 whitespace-normal md:min-h-9";
+  const Icon = mine === "going" ? Check : Clock;
+  // What I did is blue (design §1); a waitlist place is not yet mine.
+  const look = mine === "going" ? "border-transparent bg-accent text-accent-foreground" : "border-transparent bg-muted text-foreground";
+  const state = signedUp && (
+    <>
+      <Icon className="size-4" aria-hidden /> {RSVP_LABELS[mine]}
+    </>
+  );
   return (
-    <Link to="/events/$eventId" params={{ eventId: e.id }} className="overflow-hidden rounded-2xl border hover:bg-muted">
-      <div className="flex aspect-video items-center justify-center bg-muted text-muted-foreground">
-        {e.coverUrl ? <img src={e.coverUrl} alt="" className="size-full object-cover" /> : <CalendarDays className="size-8" />}
+    <div ref={slot} className="relative z-10 ml-auto flex max-w-full items-center">
+      {!signedUp ? (
+        <Button variant="outline" className={cn(size, "min-w-24")} aria-describedby={titleId} pending={rsvp.isPending} onClick={() => answer("going")}>
+          {e.full ? <Trans>Join waitlist</Trans> : <Trans>RSVP</Trans>}
+        </Button>
+      ) : !e.ended && gate === null ? (
+        <Menu label={`${RSVP_LABELS[mine]}: ${e.title}`} triggerClassName={cn(buttonVariants({ variant: "outline" }), size, look, "hover:bg-muted data-popup-open:bg-muted", mine === "going" && "hover:bg-accent/80 data-popup-open:bg-accent/80", rsvp.isPending && "opacity-50")} trigger={<>{state}<ChevronDown className="size-4" aria-hidden /></>}>
+          <MenuItem onClick={() => answer("not_going")}>{mine === "going" ? <Trans>Cancel RSVP</Trans> : <Trans>Leave waitlist</Trans>}</MenuItem>
+        </Menu>
+      ) : (
+        <span className={cn("inline-flex items-center gap-2 rounded-md px-3 text-sm font-medium", size, look)}>{state}</span>
+      )}
+    </div>
+  );
+}
+
+/**
+ * An event in a list. Below `md` it is a compact row for comparing: date block (left out where a heading already says the
+ * day), title, time and place, people and a small picture. From `md` it is a card under its day's heading, with its hosts
+ * and a wide cover. The whole row opens the event through the title's link; the RSVP control sits above it, not inside.
+ */
+export function EventListItem({ event: e, dated = true }: { event: EventSummary; dated?: boolean }) {
+  const { t } = useLingui();
+  const titleId = useId();
+  const [broken, setBroken] = useState<string | null>(null);
+  const cover = e.coverUrl && e.coverUrl !== broken ? e.coverUrl : null;
+  const hosts = listNames(e.hosts.map((h) => h.displayName));
+  // Why there is no button, quietly; "ended" and "not published" the row already shows.
+  const gate = e.viewer.rsvpGate;
+  const reason = !e.viewer.rsvp || e.viewer.rsvp === "not_going" ? (gate && gate.code !== "ended" && gate.code !== "not_published" ? gate.reason : null) : null;
+  // The date block has no year, so a row from another one says it.
+  const year = dayOf(e.startsAt).slice(0, 4);
+  return (
+    <div className="relative flex gap-3 rounded-xl border bg-card p-3 hover:border-input has-[a:focus-visible]:ring-2 has-[a:focus-visible]:ring-ring has-[a:focus-visible]:ring-offset-2 has-[a:focus-visible]:ring-offset-background md:gap-4 md:p-4">
+      {dated && <EventDateBlock event={e} className="self-start md:hidden" />}
+      <div className={cn("grid min-w-0 flex-1 grid-cols-[minmax(0,1fr)_auto] grid-rows-[auto_1fr] gap-y-1", cover && "gap-x-3 md:gap-x-4")}>
+        <div className="flex min-w-0 flex-col gap-1">
+          <p className="line-clamp-2 text-body font-semibold wrap-anywhere md:text-h2">
+            {e.viewer.authorBlocked ? (
+              <span id={titleId}>{e.title}</span>
+            ) : (
+              <Link id={titleId} to="/events/$eventId" params={{ eventId: e.id }} className="outline-none after:absolute after:inset-0 after:rounded-xl">
+                {e.title}
+              </Link>
+            )}
+          </p>
+          <p className="text-meta text-muted-foreground wrap-anywhere md:-order-1">
+            {year !== today().slice(0, 4) && <span className="md:hidden">{year} · </span>}
+            <span className="font-medium text-foreground">{eventParts(e).range}</span> · {locationLabel(e)}
+            {e.series && <span className="max-md:hidden"> · {t`Recurring`}</span>}
+          </p>
+          {e.hosts.length > 0 && (
+            <p className="flex min-w-0 items-center gap-2 pt-1 text-meta text-muted-foreground max-md:hidden">
+              <span className="flex shrink-0 -space-x-1.5">
+                {e.hosts.slice(0, 3).map((h) => (
+                  <ActorAvatar key={h.id} actor={h} size={24} className="rounded-full ring-2 ring-card" />
+                ))}
+              </span>
+              <span className="min-w-0 truncate">{t`Hosted by ${hosts}`}</span>
+            </p>
+          )}
+        </div>
+        {cover && <img src={cover} onError={() => setBroken(cover)} alt="" loading="lazy" className="col-start-2 row-start-1 size-16 self-start rounded-lg object-cover md:row-span-2 md:aspect-video md:h-auto md:w-56" />}
+        {/* One line with the control: its states differ in width, not in height, so the row stays where it is. */}
+        <div className={cn("col-span-2 row-start-2 flex min-h-11 flex-wrap items-center gap-2 self-end md:min-h-9", cover && "md:col-span-1")}>
+          <div className="flex flex-1 basis-20 flex-wrap items-center gap-x-2 gap-y-1">
+            <p className="text-meta text-muted-foreground">{goingText(e)}</p>
+            {e.status !== "published" && <Badge>{e.status === "draft" ? t`Draft` : e.status === "scheduled" ? t`Scheduled` : t`Pending review`}</Badge>}
+            {e.viewer.authorBlocked && (
+              <p className="basis-full text-meta text-muted-foreground">
+                <Trans>From someone you blocked</Trans>
+              </p>
+            )}
+            {reason && (
+              <p className="flex basis-full items-start gap-1.5 text-meta text-muted-foreground">
+                <Lock className="mt-0.5 size-3.5 shrink-0" aria-hidden />
+                <span className="min-w-0 wrap-anywhere">{reason}</span>
+              </p>
+            )}
+          </div>
+          <RowRsvp event={e} titleId={titleId} />
+        </div>
       </div>
-      <div className="space-y-1 p-3">
-        <p className="text-xs font-medium text-event">{eventWhen(e, { zone: false })}</p>
-        <p className="line-clamp-2 font-heading">{e.title}</p>
-        <p className="text-xs text-muted-foreground">{goingText(e)}</p>
+    </div>
+  );
+}
+
+/**
+ * The page of an event closed by a block, reached from a notice or the home row: the place I hold in it, to give up.
+ * Anything else that is not found says so.
+ */
+export function MissingEvent({ eventId }: { eventId: string }) {
+  // Asked anew: a list kept from before may not have the place yet.
+  const held = useQuery({ ...orpc.events.list.queryOptions({ input: { filter: "going", limit: 100 } }), refetchOnMount: "always" });
+  const event = held.data?.items.find((e) => e.id === eventId && e.viewer.authorBlocked);
+  const [shown, setShown] = useState(false);
+  if (event && !shown) setShown(true);
+  if (held.isLoading || (!event && !shown && held.isFetching)) return <PageSkeleton />;
+  if (event) return <EventListItem event={event} />;
+  // Given up: there is nothing left here, and saying it does not exist would be about something else.
+  if (shown) return <Navigate to="/events" replace />;
+  return (
+    <p className="text-sm text-muted-foreground">
+      <Trans>This event doesn't exist or was cancelled.</Trans>
+    </p>
+  );
+}
+
+/** Events in the order given, under one heading for each day they start on (in the viewer's zone). Where the column is wide
+ *  enough the day stands beside its events. On a phone each row's date block says the day, so the heading is only spoken. */
+function EventDays({ events, headingAs }: { events: EventSummary[]; headingAs?: "h2" | "h3" }) {
+  const days = new Map<CalendarDay, EventSummary[]>();
+  for (const e of events) {
+    const day = dayOf(e.startsAt);
+    const list = days.get(day);
+    if (list) list.push(e);
+    else days.set(day, [e]);
+  }
+  return (
+    <div className="@container">
+      <div className="space-y-2 md:space-y-6">
+        {[...days].map(([day, list]) => (
+          <section key={day} className="space-y-2 @4xl:grid @4xl:grid-cols-[12rem_minmax(0,1fr)] @4xl:items-start @4xl:gap-x-6 @4xl:space-y-0">
+            <div className="max-md:sr-only @4xl:pt-4">
+              <DayHeading day={day} as={headingAs} />
+            </div>
+            <div className="space-y-2">
+              {list.map((e) => (
+                <EventListItem key={e.id} event={e} />
+              ))}
+            </div>
+          </section>
+        ))}
       </div>
-    </Link>
+    </div>
+  );
+}
+
+/** "My events": the places I hold and the ones I am waiting for, apart, each day by day. */
+function MyEvents({ events }: { events: EventSummary[] }) {
+  const { going, waitlist } = byMyPlace(events);
+  return (
+    <div className="space-y-6">
+      {(
+        [
+          [RSVP_LABELS.going, going],
+          [t({ message: "Waitlist", context: "my events" }), waitlist],
+        ] as const
+      ).map(
+        ([heading, list]) =>
+          list.length > 0 && (
+            <section key={heading} className="space-y-2">
+              <h2 className="text-body font-semibold">{heading}</h2>
+              <EventDays events={list} headingAs="h3" />
+            </section>
+          ),
+      )}
+    </div>
   );
 }
 
 type Tab = "upcoming" | "going" | "past";
-type View = "list" | "thumbnail" | "calendar";
-const TABS: Record<Tab, string> = { upcoming: "即将开始", going: "我报名的", past: "往期" };
+type View = "list" | "calendar";
+type CalendarMode = "month" | "week";
+const TABS: Record<Tab, MessageDescriptor> = { upcoming: msg`Upcoming`, going: msg`My events`, past: msg`Past` };
+
+/** Where the calendar is: month or week, the period shown, and the day tapped on a phone (cleared by paging). */
+function useCalendarState() {
+  const [mode, setMode] = useState<CalendarMode>("month");
+  const [anchor, setAnchor] = useState<CalendarDay>(() => today());
+  const [picked, setPicked] = useState<CalendarDay | null>(null);
+  const show = (next: CalendarDay) => (setAnchor(next), setPicked(null));
+  return {
+    mode,
+    anchor,
+    picked,
+    setPicked,
+    setMode: (next: CalendarMode) => (setMode(next), setPicked(null)),
+    move: (dir: number) => show(mode === "month" ? addMonths(monthStart(anchor), dir) : addDays(anchor, dir * 7)),
+    toToday: () => show(today()),
+  };
+}
+type CalendarState = ReturnType<typeof useCalendarState>;
 
 /**
- * The events directory (design v0.4 "活动" and "活动日历"): upcoming / mine / past, as a list, thumbnails or a
- * month or week calendar, filtered by topic in a space. Times are in the viewer's time zone.
+ * The events directory (design v0.4 "Events" and "Event calendar"): what is next, day by day, as upcoming / mine / past,
+ * or a month or week calendar (`?view=calendar`), filtered by topic in a space. Times are in the viewer's time zone.
+ * With a title (the events page) the title shares its row with the tabs; a space embeds this without one.
  */
-export function EventsView({ spaceId, canCreate }: { spaceId?: string; canCreate: boolean }) {
+export function EventsView({ spaceId, canCreate, title }: { spaceId?: string; canCreate: boolean; title?: ReactNode }) {
+  const { t } = useLingui();
+  const zone = viewerTimeZone();
+  // From the location, not a route: a space's page embeds this view too.
+  const view: View = useRouterState({ select: (s) => (s.location.search as { view?: string }).view }) === "calendar" ? "calendar" : "list";
+  const navigate = useNavigate();
+  const setView = (next: View) => void navigate({ to: ".", search: (prev: object) => ({ ...prev, view: next === "calendar" ? next : undefined }), replace: true } as never);
   const [tab, setTab] = useState<Tab>("upcoming");
-  const [view, setView] = useState<View>("list");
   const [topicId, setTopicId] = useState<string | undefined>();
   const [creating, setCreating] = useState(false);
   const [feedsOpen, setFeedsOpen] = useState(false);
+  const calendar = useCalendarState();
   const topics = useQuery({ ...orpc.topics.list.queryOptions({ input: { spaceId: spaceId! } }), enabled: !!spaceId });
-  const list = useQuery({ ...orpc.events.list.queryOptions({ input: { spaceId, filter: tab, topicId, limit: 100 } }), enabled: view !== "calendar" });
+  const list = useQuery({ ...orpc.events.list.queryOptions({ input: { spaceId, filter: tab, topicId, limit: 100 } }), enabled: view === "list" });
   const items = list.data?.items ?? [];
-  const tabClass = (on: boolean) => cn("inline-flex min-h-9 items-center whitespace-nowrap rounded-md px-2.5 py-1 text-sm sm:min-h-0", on ? "bg-accent font-medium text-accent-foreground" : "text-muted-foreground hover:bg-muted");
+  const emptyUpcoming = view === "list" && tab === "upcoming" && !!list.data && items.length === 0;
+  const views = [
+    ["list", List, t`List`],
+    ["calendar", CalendarDays, t`Calendar`],
+  ] as const;
+  const seeUpcoming = (
+    <Button size="sm" variant="outline" onClick={() => setTab("upcoming")}>
+      <Trans>See upcoming events</Trans>
+    </Button>
+  );
+  const empty = {
+    upcoming: {
+      title: t`No upcoming events right now`,
+      description: canCreate ? t`Host a talk or an in-person meetup, and everyone gets an invitation.` : t`You'll be notified when there's a new event.`,
+      action: canCreate ? (
+        <Button size="sm" onClick={() => setCreating(true)}>
+          <Plus /> <Trans>Create the first event</Trans>
+        </Button>
+      ) : (
+        <Button size="sm" variant="outline" onClick={() => setTab("past")}>
+          <Trans>See past events</Trans>
+        </Button>
+      ),
+    },
+    going: { title: t`You haven't registered for any upcoming events`, description: t`Pick something that interests you in "Upcoming" and register.`, action: seeUpcoming },
+    past: { title: t`No past events yet`, description: t`Events move here once they are over.`, action: seeUpcoming },
+  }[tab];
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        {view === "calendar" ? (
-          <span className="text-sm text-muted-foreground">按你的时区（{browserTimeZone()}）显示</span>
-        ) : (
-          <div className="flex gap-1" role="tablist">
-            {(Object.keys(TABS) as Tab[]).map((t) => (
-              <button key={t} type="button" role="tab" aria-selected={tab === t} className={tabClass(tab === t)} onClick={() => setTab(t)}>
-                {TABS[t]}
-              </button>
-            ))}
-          </div>
-        )}
-        <div className="flex flex-wrap items-center gap-1">
-          {(
-            [
-              ["list", List, "列表"],
-              ["thumbnail", LayoutGrid, "卡片"],
-              ["calendar", CalendarDays, "日历"],
-            ] as const
-          ).map(([v, Icon, label]) => (
-            <button key={v} type="button" aria-pressed={view === v} className={cn(tabClass(view === v), "gap-1")} onClick={() => setView(v)}>
-              <Icon className="size-4" /> {label}
-            </button>
-          ))}
-          <Button size="sm" variant="ghost" onClick={() => setFeedsOpen(true)}>
-            <Rss /> 订阅
-          </Button>
-          {canCreate && (
-            <Button size="sm" onClick={() => setCreating(true)}>
-              <Plus /> 创建活动
+      <PageHead
+        title={title}
+        // The calendar is past and future at once, so the tabs belong to the list.
+        tabs={
+          view === "list" &&
+          (Object.keys(TABS) as Tab[]).map((key) => (
+            <Button key={key} size="sm" role="tab" aria-selected={tab === key} variant={tab === key ? "selected" : "ghost"} onClick={() => setTab(key)}>
+              {t(TABS[key])}
             </Button>
-          )}
-        </div>
-      </div>
+          ))
+        }
+        actions={
+          <>
+            <ViewToggle view={view} views={views} label={t`View`} onChange={setView} />
+            <Menu label={t`More`} trigger={<MoreHorizontal className="size-4" />}>
+              {view === "calendar" && (
+                <>
+                  <MenuItem className="sm:hidden" onClick={calendar.toToday}>
+                    <Trans>Today</Trans>
+                  </MenuItem>
+                  <MenuItem className="sm:hidden" onClick={() => calendar.setMode("month")}>
+                    <Trans>Month</Trans>
+                  </MenuItem>
+                  <MenuItem className="sm:hidden" onClick={() => calendar.setMode("week")}>
+                    <Trans>Week</Trans>
+                  </MenuItem>
+                </>
+              )}
+              <MenuItem className={menuRow} onClick={() => setFeedsOpen(true)}>
+                <Rss className="size-4 shrink-0" /> <Trans>Subscribe</Trans>
+              </MenuItem>
+            </Menu>
+            {/* An empty "Upcoming" offers it in the middle of the page: one way to create per screen. */}
+            {canCreate && !emptyUpcoming && (
+              <Button size="sm" variant="outline" onClick={() => setCreating(true)}>
+                <Plus />
+                <span className="sm:hidden">
+                  <Trans>Create</Trans>
+                </span>
+                <span className="max-sm:hidden">
+                  <Trans>Create event</Trans>
+                </span>
+              </Button>
+            )}
+          </>
+        }
+      />
       {!!topics.data?.items.length && <TopicChips topics={topics.data.items} selected={topicId ? [topicId] : []} onChange={(ids) => setTopicId(ids[0])} />}
       {view === "calendar" ? (
-        <EventCalendar spaceId={spaceId} topicId={topicId} />
-      ) : list.isPending ? (
-        <SkeletonList variant={view === "list" ? "rows" : "tiles"} />
-      ) : list.error ? (
-        <ErrorState error={list.error} onRetry={() => list.refetch()} />
+        <div>
+          <EventCalendar spaceId={spaceId} topicId={topicId} calendar={calendar} />
+          <p className="mt-3 hidden text-meta text-muted-foreground md:block"><Trans>Shown in your time zone ({zone})</Trans></p>
+        </div>
+      ) : !list.data ? (
+        <QueryState query={list} skeleton={<SkeletonList variant="rows" />} />
       ) : items.length === 0 ? (
-        <EmptyState
-          icon={CalendarDays}
-          title={tab === "going" ? "你还没有报名即将开始的活动" : tab === "past" ? "还没有往期活动" : "暂时没有即将开始的活动"}
-          description={tab === "going" ? "在「即将开始」里挑一个感兴趣的报名吧。" : canCreate ? "办一场分享或线下聚会，大家会收到邀请。" : "有新活动时会通知你。"}
-          action={
-            tab === "going" ? (
-              <Button size="sm" variant="outline" onClick={() => setTab("upcoming")}>
-                看看即将开始的活动
-              </Button>
-            ) : (
-              canCreate &&
-              tab === "upcoming" && (
-                <Button size="sm" onClick={() => setCreating(true)}>
-                  <Plus /> 创建第一个活动
-                </Button>
-              )
-            )
-          }
-        />
-      ) : view === "list" ? (
-        <div className="space-y-3">
-          {items.map((e) => (
-            <EventListItem key={e.id} event={e} />
-          ))}
-        </div>
+        <EmptyState compact icon={CalendarDays} {...empty} />
+      ) : tab === "going" ? (
+        <MyEvents events={items} />
       ) : (
-        <div className="grid gap-4 sm:grid-cols-2">
-          {items.map((e) => (
-            <EventThumb key={e.id} event={e} />
-          ))}
-        </div>
+        <EventDays events={items} />
       )}
       {creating && <EventFormDialog open onOpenChange={setCreating} spaceId={spaceId} />}
       {feedsOpen && <CalendarFeedsDialog open onOpenChange={setFeedsOpen} />}
@@ -199,83 +447,136 @@ export function EventsView({ spaceId, canCreate }: { spaceId?: string; canCreate
   );
 }
 
-const CHIP_COLORS = ["bg-accent text-accent-foreground", "bg-success-surface text-success", "bg-event-surface text-event-foreground", "bg-muted text-foreground"];
-
-/** Month or week calendar: single-day events as chips, multi-day ones as bars across their days. */
-function EventCalendar({ spaceId, topicId }: { spaceId?: string; topicId?: string }) {
-  const [mode, setMode] = useState<"month" | "week">("month");
-  const [anchor, setAnchor] = useState(() => new Date());
-  const { start, end, days } = calendarRange(anchor, mode);
-  const list = useQuery(orpc.events.list.queryOptions({ input: { spaceId, topicId, from: start.toISOString(), to: end.toISOString(), filter: "all", limit: 500 } }));
-  const colorOf = useMemo(() => {
-    const ids = [...new Set((list.data?.items ?? []).map((e) => e.spaceId))];
-    return (spaceId: string) => CHIP_COLORS[ids.indexOf(spaceId) % CHIP_COLORS.length]!;
-  }, [list.data]);
-  const byDay = new Map<string, EventSummary[]>();
-  for (const e of list.data?.items ?? []) {
-    const d = new Date(e.startsAt.getFullYear(), e.startsAt.getMonth(), e.startsAt.getDate());
-    while (d < e.endsAt && d < end) {
-      if (d >= start) byDay.set(dayKey(d), [...(byDay.get(dayKey(d)) ?? []), e]);
-      d.setDate(d.getDate() + 1);
-    }
-    if (e.endsAt.getTime() === e.startsAt.getTime()) byDay.set(dayKey(e.startsAt), [...(byDay.get(dayKey(e.startsAt)) ?? []), e]);
-  }
-  const move = (dir: number) => {
-    const next = new Date(anchor);
-    if (mode === "month") next.setMonth(anchor.getMonth() + dir, 1);
-    else next.setDate(anchor.getDate() + dir * 7);
-    setAnchor(next);
-  };
-  const today = new Date();
-  const cells = Array.from({ length: days }, (_, i) => new Date(start.getFullYear(), start.getMonth(), start.getDate() + i));
-  const title = mode === "month" ? `${anchor.getFullYear()} 年 ${anchor.getMonth() + 1} 月` : `${start.getMonth() + 1}月${start.getDate()}日 – ${cells[6]!.getMonth() + 1}月${cells[6]!.getDate()}日`;
+/** List or calendar: one control in the tabs' shape. Each half is a 44px target without a taller row. */
+function ViewToggle({
+  view,
+  views,
+  label,
+  onChange,
+}: {
+  view: View;
+  views: readonly (readonly ["list" | "calendar", typeof List, string])[];
+  label: string;
+  onChange: (view: View) => void;
+}) {
   return (
-    <div className="space-y-3">
-      <div className="flex flex-wrap items-center gap-2">
-        <Button size="icon" variant="ghost" aria-label="上一页" onClick={() => move(-1)}>
-          <ChevronLeft />
-        </Button>
-        <h2 className="min-w-36 text-center font-heading text-h2">{title}</h2>
-        <Button size="icon" variant="ghost" aria-label="下一页" onClick={() => move(1)}>
-          <ChevronRight />
-        </Button>
-        <Button size="sm" variant="outline" onClick={() => setAnchor(new Date())}>
-          今天
-        </Button>
-        <div className="ml-auto flex gap-1 text-sm">
-          {(["month", "week"] as const).map((m) => (
-            <button key={m} type="button" aria-pressed={mode === m} className={cn("rounded-md px-2.5 py-1", mode === m ? "bg-accent font-medium text-accent-foreground" : "text-muted-foreground hover:bg-muted")} onClick={() => setMode(m)}>
-              {m === "month" ? "月" : "周"}
-            </button>
-          ))}
+    <div className="mr-1 flex h-8 items-center rounded-md border border-input bg-card" role="group" aria-label={label}>
+      {views.map(([v, Icon, name]) => (
+        <button
+          key={v}
+          type="button"
+          aria-pressed={view === v}
+          aria-label={name}
+          title={name}
+          className="group relative inline-flex h-full w-11 shrink-0 items-center justify-center rounded-md p-0.5 outline-none after:absolute after:-inset-y-2 after:inset-x-0 after:content-[''] focus-visible:z-10 focus-visible:ring-2 focus-visible:ring-ring"
+          onClick={() => onChange(v)}
+        >
+          <span className={cn("flex size-full items-center justify-center rounded-sm", view === v ? selectedClass : "text-muted-foreground group-hover:bg-muted")}>
+            <Icon className="size-4" />
+          </span>
+        </button>
+      ))}
+    </div>
+  );
+}
+
+/**
+ * Month or week calendar. From sm up each day lists its events. Phones get a compact grid with a dot per event and the
+ * events of one day under it: the day tapped, else today or the next day that has something on it.
+ */
+function EventCalendar({ spaceId, topicId, calendar }: { spaceId?: string; topicId?: string; calendar: CalendarState }) {
+  const { t } = useLingui();
+  const { mode, anchor, picked, setPicked, setMode, move, toToday } = calendar;
+  const { start, end, days } = calendarRange(anchor, mode);
+  const list = useQuery(orpc.events.list.queryOptions({ input: { spaceId, topicId, from: dayStart(start).toISOString(), to: dayStart(end).toISOString(), filter: "all", limit: 500 } }));
+  const byDay = eventsByDay(list.data?.items ?? [], start, end);
+  const todayDay = today();
+  const cells = calendarDays(start, days);
+  const title = mode === "month" ? monthTitle(anchor) : formatDayRange(start, cells[6]!, intlTag());
+  // The days of the period itself, without the neighbouring months' days that fill the grid.
+  const period = cells.filter((d) => mode === "week" || sameMonth(d, anchor));
+  const planned = (d: CalendarDay) => !!byDay.get(d)?.length;
+  const open = picked ?? period.find((d) => d >= todayDay && planned(d)) ?? (period.includes(todayDay) ? todayDay : (period.find(planned) ?? period[0]!));
+  const agenda = byDay.get(open) ?? [];
+  const stepButton = "relative size-7 rounded-md border border-border after:absolute after:-inset-2 after:content-[''] focus-visible:z-10 sm:size-8 sm:after:hidden";
+  return (
+    <div className="space-y-4">
+      {list.data && !period.some(planned) && (
+        <p className="text-sm text-muted-foreground">{mode === "month" ? <Trans>Nothing planned this month</Trans> : <Trans>Nothing planned this week</Trans>}</p>
+      )}
+      {!list.data && !!list.error && <ErrorState compact error={list.error} onRetry={() => list.refetch()} />}
+      <div className="overflow-hidden rounded-xl border border-border bg-card">
+        <div className="flex h-11 items-center gap-2 border-b border-border px-3 sm:h-14 sm:px-5">
+          <h2 className="flex-1 whitespace-nowrap text-left text-body font-semibold leading-[normal]">{title}</h2>
+          <div className="flex shrink-0 items-center gap-1">
+            <Button size="icon" variant="ghost" className={stepButton} aria-label={t`Previous`} onClick={() => move(-1)}>
+              <ChevronLeft />
+            </Button>
+            <Button size="icon" variant="ghost" className={stepButton} aria-label={t`Next`} onClick={() => move(1)}>
+              <ChevronRight />
+            </Button>
+            <div className="ml-2 hidden items-center gap-2 sm:flex">
+              <Button size="sm" variant="outline" onClick={toToday}>
+                <Trans>Today</Trans>
+              </Button>
+              <div className="flex shrink-0 gap-1">
+                {(["month", "week"] as const).map((m) => (
+                  <Button key={m} size="sm" variant={mode === m ? "selected" : "ghost"} aria-pressed={mode === m} onClick={() => setMode(m)}>
+                    {m === "month" ? t`Month` : t`Week`}
+                  </Button>
+                ))}
+              </div>
+            </div>
+          </div>
         </div>
-      </div>
-      <div className="overflow-x-auto">
-        <div className="grid min-w-[42rem] grid-cols-7 overflow-hidden rounded-2xl border">
-          {WEEKDAYS.map((w) => (
-            <div key={w} className="border-b bg-sidebar px-2 py-1.5 text-xs font-medium text-muted-foreground">
-              {w}
+        <div className="grid grid-cols-7 text-xs">
+          {cells.slice(0, 7).map((d, i) => (
+            <div key={i} className="flex h-8 min-w-0 items-center justify-center border-b bg-card px-0.5 text-center text-xs font-medium text-muted-foreground sm:px-1">
+              <span className="sm:hidden">{formatDay(d, { weekday: "narrow" })}</span>
+              <span className="hidden truncate sm:inline">{formatDay(d, { weekday: "short" })}</span>
             </div>
           ))}
           {cells.map((d, i) => {
-            const inMonth = mode === "week" || d.getMonth() === anchor.getMonth();
-            const isToday = dayKey(d) === dayKey(today);
+            const inMonth = mode === "week" || sameMonth(d, anchor);
+            const isToday = d === todayDay;
+            const isPast = d < todayDay;
+            const events = byDay.get(d) ?? [];
+            const number = cn("inline-flex text-xs", isToday ? "size-[2em] items-center justify-center rounded-full bg-foreground font-semibold text-background" : "font-medium", !inMonth && !isToday && "text-muted-foreground");
+            const dayName = formatDay(d, { month: "long", day: "numeric" });
             return (
-              <div key={i} className={cn("space-y-1 border-b border-l p-1.5 [&:nth-child(7n+8)]:border-l-0", mode === "month" ? "min-h-24" : "min-h-56", !inMonth && "bg-muted/40")}>
-                <span className={cn("flex size-[26px] items-center justify-center rounded-full text-meta font-medium", isToday && "bg-primary font-semibold text-primary-foreground", !inMonth && "text-muted-foreground")}>
-                  {d.getDate()}
-                </span>
-                {(byDay.get(dayKey(d)) ?? []).map((e) => {
-                  const multi = dayKey(e.startsAt) !== dayKey(new Date(e.endsAt.getTime() - 1));
+              <div key={i} className={cn("min-w-0 border-b border-l sm:min-h-[76px] sm:space-y-1 sm:p-1.5 xl:min-h-[120px] xl:p-2 [&:nth-child(7n+8)]:border-l-0 [&:nth-last-child(-n+7)]:border-b-0", isPast && "bg-background")}>
+                <button
+                  type="button"
+                  aria-pressed={open === d}
+                  aria-label={plural(events.length, { 0: dayName, one: `${dayName}, # event`, other: `${dayName}, # events` })}
+                  className="flex h-11 w-full flex-col items-center justify-center gap-0.5 outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset sm:hidden"
+                  onClick={() => setPicked(d)}
+                >
+                  <span className={cn(number, "size-[2em] items-center justify-center rounded-full", open === d && !isToday && "bg-control-selected font-semibold text-foreground")}>{dayNumber(d)}</span>
+                  <span className="flex h-1 gap-0.5" aria-hidden>
+                    {events.slice(0, 3).map((e) => (
+                      <span key={e.id} className={cn("size-1 rounded-full", e.viewer.rsvp === "going" ? "bg-primary" : "bg-muted-foreground")} />
+                    ))}
+                  </span>
+                </button>
+                <span className={cn(number, "max-sm:hidden")}>{dayNumber(d)}</span>
+                {events.map((e) => {
+                  // The month shows your plans: only events you are going to take the brand fill.
+                  const going = e.viewer.rsvp === "going";
                   return (
                     <Link
                       key={e.id}
                       to="/events/$eventId"
                       params={{ eventId: e.id }}
-                      title={`${eventWhen(e, { zone: false })} ${e.title}`}
-                      className={cn("block truncate px-1.5 py-0.5 text-xs font-medium", multi ? "-mx-1.5 rounded-sm bg-event text-background" : `rounded-md ${colorOf(e.spaceId)}`)}
+                      title={`${hm(e.startsAt)} ${e.title}`}
+                      aria-label={going ? `${e.title} (${RSVP_LABELS.going})` : e.title}
+                      className={cn(
+                        "flex min-h-6 min-w-0 items-start gap-1 rounded-sm px-1 py-1 text-xs font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background max-sm:hidden xl:px-1.5",
+                        going ? "bg-accent text-accent-foreground" : "bg-muted text-foreground",
+                      )}
                     >
-                      {multi ? e.title : `${hm(e.startsAt)} ${e.title}`}
+                      {going && <Check className="mt-0.5 size-3 shrink-0 max-lg:hidden" aria-hidden />}
+                      <span className="line-clamp-3 min-w-0 wrap-break-word hyphens-auto xl:line-clamp-2">{e.title}</span>
                     </Link>
                   );
                 })}
@@ -284,12 +585,22 @@ function EventCalendar({ spaceId, topicId }: { spaceId?: string; topicId?: strin
           })}
         </div>
       </div>
+      {list.data && (
+        <section className="space-y-2 sm:hidden" aria-live="polite">
+          <DayHeading day={open} />
+          {agenda.map((e) => (
+            <EventListItem key={e.id} event={e} dated={false} />
+          ))}
+          {agenda.length === 0 && <p className="text-meta text-muted-foreground">{t`No events on this day`}</p>}
+        </section>
+      )}
     </div>
   );
 }
 
 /** iCalendar subscriptions: my events, or each event space; resetting the secret link ends old subscriptions. */
 export function CalendarFeedsDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
+  const { t } = useLingui();
   const queryClient = useQueryClient();
   const feeds = useQuery(orpc.events.calendarFeeds.queryOptions());
   const reset = useMutation(orpc.events.resetCalendarFeeds.mutationOptions({ onSuccess: (data) => queryClient.setQueryData(orpc.events.calendarFeeds.queryKey(), data) }));
@@ -300,32 +611,33 @@ export function CalendarFeedsDialog({ open, onOpenChange }: { open: boolean; onO
     setCopied(path);
   };
   const row = (label: string, path: string) => (
-    <div key={path} className="flex items-center justify-between gap-2 rounded-xl border p-3 text-sm">
+    <div key={path} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border p-3 text-sm">
       <span className="min-w-0 truncate">{label}</span>
-      <div className="flex shrink-0 gap-1">
+      <div className="flex shrink-0 flex-wrap gap-1">
         <a className="rounded-md px-2 py-1 text-accent-foreground hover:bg-muted" href={url(path).replace(/^https?:/, "webcal:")}>
-          用日历打开
+          <Trans>Open in calendar</Trans>
         </a>
         <Button size="sm" variant="outline" onClick={() => copy(path)}>
-          {copied === path ? "已复制" : "复制链接"}
+          {copied === path ? t`Copied` : t`Copy link`}
         </Button>
       </div>
     </div>
   );
   return (
-    <Dialog open={open} onOpenChange={onOpenChange} title="订阅日历" description="把链接添加到 Google 日历、Apple 日历或 Outlook，活动会自动同步。链接只属于你，请不要分享。" className="w-[34rem]">
+    <Dialog open={open} onOpenChange={onOpenChange} title={t`Subscribe to calendar`}
+      description={t`Add a link to Google Calendar, Apple Calendar or Outlook and events sync automatically. The links are yours alone; please don't share them.`} className="w-[34rem]">
       {feeds.data && (
         <div className="space-y-2">
-          {row("我的活动（报名、受邀和主持的）", feeds.data.personal)}
-          {feeds.data.spaces.map((s) => row(`${s.emoji ?? "📅"} ${s.name}的全部活动`, s.path))}
+          {row(t`My events (registered, invited and hosting)`, feeds.data.personal)}
+          {feeds.data.spaces.map((s) => row(`${s.emoji ?? "📅"} ${t`All events in ${s.name}`}`, s.path))}
         </div>
       )}
-      <div className="flex items-center justify-between gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <Button size="sm" variant="ghost" disabled={reset.isPending} onClick={() => reset.mutate({})}>
-          重置链接
+          <Trans>Reset links</Trans>
         </Button>
         <Button variant="ghost" onClick={() => onOpenChange(false)}>
-          完成
+          <Trans>Done</Trans>
         </Button>
       </div>
     </Dialog>
@@ -335,52 +647,70 @@ export function CalendarFeedsDialog({ open, onOpenChange }: { open: boolean; onO
 // --- Create and edit -----------------------------------------------------------------------------
 
 type ReminderDraft = { key: string; subject: string; body: string; anchor: "start" | "end"; offsetMinutes: number; audience: "going" | "not_going" | "invited" };
-const UNITS = { 1: "分钟", 60: "小时", 1440: "天" } as const;
+const UNITS = [1, 60, 1440] as const;
 const unitOf = (m: number) => (m % 1440 === 0 && m !== 0 ? 1440 : m % 60 === 0 && m !== 0 ? 60 : 1);
 
 /** One reminder's when / who / what, used by the form (drafts) and the reminder list (saved ones). */
 function ReminderFields({ value, onChange }: { value: Omit<ReminderDraft, "key">; onChange: (v: Omit<ReminderDraft, "key">) => void }) {
+  const { t } = useLingui();
   const unit = unitOf(Math.abs(value.offsetMinutes));
   const amount = Math.abs(value.offsetMinutes) / unit;
   const after = value.offsetMinutes < 0;
   const set = (patch: Partial<Omit<ReminderDraft, "key">>) => onChange({ ...value, ...patch });
   const offset = (a: number, u: number, isAfter: boolean) => (isAfter ? -1 : 1) * a * u;
+  const unitName = (u: number) =>
+    u === 1 ? plural(amount, { one: "minute", other: "minutes" }) : u === 60 ? plural(amount, { one: "hour", other: "hours" }) : plural(amount, { one: "day", other: "days" });
+  const select = "rounded-lg border border-input bg-transparent px-1.5 py-1";
+  // Separate controls in one sentence, so each language can put them in its own order.
+  const anchorField = (
+    <select className={select} aria-label={t`Start or end`} value={value.anchor} onChange={(e) => set({ anchor: e.target.value as "start" | "end" })}>
+      <option value="start">{t({ message: "start", context: "reminder anchor" })}</option>
+      <option value="end">{t({ message: "end", context: "reminder anchor" })}</option>
+    </select>
+  );
+  const directionField = (
+    <select className={select} aria-label={t`Before or after`} value={after ? "after" : "before"} onChange={(e) => set({ offsetMinutes: offset(amount, unit, e.target.value === "after") })}>
+      <option value="before">{t`before`}</option>
+      <option value="after">{t`after`}</option>
+    </select>
+  );
+  const amountField = (
+    <input
+      type="number"
+      min={0}
+      aria-label={t`Amount`}
+      className="w-16 rounded-lg border border-input bg-transparent px-1.5 py-1"
+      value={amount}
+      onChange={(e) => set({ offsetMinutes: offset(Math.max(0, Number(e.target.value) || 0), unit, after) })}
+    />
+  );
+  const unitField = (
+    <select className={select} aria-label={t`Unit`} value={unit} onChange={(e) => set({ offsetMinutes: offset(amount, Number(e.target.value), after) })}>
+      {UNITS.map((u) => (
+        <option key={u} value={u}>
+          {unitName(u)}
+        </option>
+      ))}
+    </select>
+  );
+  const audienceField = (
+    <select className={select} aria-label={t`Recipients`} value={value.audience} onChange={(e) => set({ audience: e.target.value as ReminderDraft["audience"] })}>
+      {Object.entries(AUDIENCE_LABELS).map(([v, l]) => (
+        <option key={v} value={v}>
+          {l}
+        </option>
+      ))}
+    </select>
+  );
   return (
     <div className="space-y-2">
       <div className="flex flex-wrap items-center gap-1.5 text-sm">
-        <select className="rounded-md border border-input bg-transparent px-1.5 py-1" value={value.anchor} onChange={(e) => set({ anchor: e.target.value as "start" | "end" })}>
-          <option value="start">开始</option>
-          <option value="end">结束</option>
-        </select>
-        <select className="rounded-md border border-input bg-transparent px-1.5 py-1" value={after ? "after" : "before"} onChange={(e) => set({ offsetMinutes: offset(amount, unit, e.target.value === "after") })}>
-          <option value="before">前</option>
-          <option value="after">后</option>
-        </select>
-        <input
-          type="number"
-          min={0}
-          className="w-16 rounded-md border border-input bg-transparent px-1.5 py-1"
-          value={amount}
-          onChange={(e) => set({ offsetMinutes: offset(Math.max(0, Number(e.target.value) || 0), unit, after) })}
-        />
-        <select className="rounded-md border border-input bg-transparent px-1.5 py-1" value={unit} onChange={(e) => set({ offsetMinutes: offset(amount, Number(e.target.value), after) })}>
-          {Object.entries(UNITS).map(([v, l]) => (
-            <option key={v} value={v}>
-              {l}
-            </option>
-          ))}
-        </select>
-        <span className="text-muted-foreground">发给</span>
-        <select className="rounded-md border border-input bg-transparent px-1.5 py-1" value={value.audience} onChange={(e) => set({ audience: e.target.value as ReminderDraft["audience"] })}>
-          {Object.entries(AUDIENCE_LABELS).map(([v, l]) => (
-            <option key={v} value={v}>
-              {l}
-            </option>
-          ))}
-        </select>
+        <Trans>
+          {amountField} {unitField} {directionField} {anchorField}, send to {audienceField}
+        </Trans>
       </div>
-      <input className={inputClass} placeholder="主题" value={value.subject} onChange={(e) => set({ subject: e.target.value })} />
-      <textarea className={cn(inputClass, "min-h-20")} placeholder="正文" value={value.body} onChange={(e) => set({ body: e.target.value })} />
+      <input aria-label={t`Subject`} className={inputClass} placeholder={t`Subject`} value={value.subject} onChange={(e) => set({ subject: e.target.value })} />
+      <textarea aria-label={t`Message`} className={cn(inputClass, "min-h-20")} placeholder={t`Body`} value={value.body} onChange={(e) => set({ body: e.target.value })} />
     </div>
   );
 }
@@ -395,14 +725,28 @@ const sameRule = (a: Recurrence | null, b: Recurrence | null) =>
     (a.count ?? null) === (b.count ?? null) &&
     (a.until ?? null) === (b.until ?? null));
 
-const NEW_REMINDER = { subject: "{活动} 快开始了", body: "{名字}，「{活动}」将在 {开始时间} 开始（{时区}）。\n{链接}", anchor: "start" as const, offsetMinutes: 60, audience: "going" as const };
-const VARIABLES_HINT = "可用变量：{名字} {活动} {开始时间} {结束时间} {时区} {地点} {链接}；时间按每位成员自己的时区填写。";
+/** Template variables the server fills in for each recipient (see REMINDER_VARIABLES in core). */
+const V = { name: "{name}", event: "{event}", start: "{start}", timezone: "{timezone}", link: "{link}" };
+const VARIABLES = "{name} {event} {start} {end} {timezone} {location} {link}";
 
-/** Saved reminders of an event (hosts): edit, delete, add. Agent-sent ones are labelled "由 X 发送". */
+/** A new reminder's starting text, in the active language; the braces stay as they are for the server to fill in. */
+function newReminder() {
+  const { name, event, start, timezone, link } = V;
+  return {
+    subject: t({ message: `${event} is starting soon`, comment: "Default reminder subject; {event} is a template variable, keep it as is" }),
+    body: t({ message: `${name}, "${event}" starts at ${start} (${timezone}).\n${link}`, comment: "Default reminder body; the braces are template variables, keep them as they are" }),
+    anchor: "start" as const,
+    offsetMinutes: 60,
+    audience: "going" as const,
+  };
+}
+
+/** Saved reminders of an event (hosts): edit, delete, add. Agent-sent ones are labelled "Sent by X". */
 function SavedReminders({ eventId, reminders }: { eventId: string; reminders: EventReminder[] }) {
+  const { t } = useLingui();
   const queryClient = useQueryClient();
   const [editing, setEditing] = useState<string | null>(null);
-  const [draft, setDraft] = useState<Omit<ReminderDraft, "key">>(NEW_REMINDER);
+  const [draft, setDraft] = useState<Omit<ReminderDraft, "key">>(newReminder);
   const [error, setError] = useState<string | null>(null);
   const opts = { onSuccess: () => (setEditing(null), setError(null), queryClient.invalidateQueries({ queryKey: orpc.events.get.key({ input: { eventId } }) })), onError: (e: Error) => setError(e.message) };
   const create = useMutation(orpc.events.createReminder.mutationOptions(opts));
@@ -414,12 +758,12 @@ function SavedReminders({ eventId, reminders }: { eventId: string; reminders: Ev
         editing === r.id ? (
           <div key={r.id} className="space-y-2 rounded-xl border p-3">
             <ReminderFields value={draft} onChange={setDraft} />
-            <div className="flex justify-end gap-2">
+            <div className="flex flex-wrap justify-end gap-2">
               <Button size="sm" variant="ghost" onClick={() => setEditing(null)}>
-                取消
+                <Trans>Cancel</Trans>
               </Button>
               <Button size="sm" disabled={update.isPending} onClick={() => update.mutate({ reminderId: r.id, ...draft })}>
-                保存
+                <Trans>Save</Trans>
               </Button>
             </div>
           </div>
@@ -427,21 +771,25 @@ function SavedReminders({ eventId, reminders }: { eventId: string; reminders: Ev
           <div key={r.id} className="flex items-start justify-between gap-2 rounded-xl border p-3 text-sm">
             <div className="min-w-0 space-y-0.5">
               <p className="font-medium">
-                {offsetLabel(r)} · 发给{AUDIENCE_LABELS[r.audience]}
-                {r.isDefault && <span className="ml-1.5 text-xs text-muted-foreground">默认</span>}
+                {t`${offsetLabel(r)} · To: ${AUDIENCE_LABELS[r.audience]}`}
+                {r.isDefault && (
+                  <span className="ml-1.5 text-meta text-muted-foreground">
+                    <Trans>Default</Trans>
+                  </span>
+                )}
               </p>
               <p className="truncate text-muted-foreground">{r.subject}</p>
-              <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                由 {r.sender.displayName} 发送 {r.sender.kind === "agent" && <AgentBadge />}
-                {r.updatedBy && r.updatedBy.id !== r.sender.id && ` · ${r.updatedBy.displayName} 修改过`}
-                {r.sentCount > 0 && ` · 已发送 ${r.sentCount} 人`}
+              <p className="flex flex-wrap items-center gap-1.5 text-meta text-muted-foreground">
+                {r.sender && <>{t`Sent by ${r.sender.displayName}`} {r.sender.kind === "agent" && <AgentBadge />}</>}
+                {r.updatedBy && r.updatedBy.id !== r.sender?.id && <> · {t`Edited by ${r.updatedBy.displayName}`}</>}
+                {r.sentCount > 0 && <> · {plural(r.sentCount, { one: "Sent to # person", other: "Sent to # people" })}</>}
               </p>
             </div>
             <div className="flex shrink-0 gap-1">
               <Button size="sm" variant="ghost" onClick={() => (setEditing(r.id), setDraft({ subject: r.subject, body: r.body, anchor: r.anchor, offsetMinutes: r.offsetMinutes, audience: r.audience }))}>
-                编辑
+                <Trans>Edit</Trans>
               </Button>
-              <Button size="icon" variant="ghost" aria-label="删除提醒" onClick={() => remove.mutate({ reminderId: r.id })}>
+              <Button size="icon" variant="ghost" aria-label={t`Delete reminder`} onClick={() => remove.mutate({ reminderId: r.id })}>
                 <Trash2 />
               </Button>
             </div>
@@ -451,18 +799,18 @@ function SavedReminders({ eventId, reminders }: { eventId: string; reminders: Ev
       {editing === "new" ? (
         <div className="space-y-2 rounded-xl border p-3">
           <ReminderFields value={draft} onChange={setDraft} />
-          <div className="flex justify-end gap-2">
+          <div className="flex flex-wrap justify-end gap-2">
             <Button size="sm" variant="ghost" onClick={() => setEditing(null)}>
-              取消
+              <Trans>Cancel</Trans>
             </Button>
             <Button size="sm" disabled={create.isPending} onClick={() => create.mutate({ eventId, ...draft })}>
-              添加
+              <Trans>Add</Trans>
             </Button>
           </div>
         </div>
       ) : (
-        <Button size="sm" variant="outline" onClick={() => (setEditing("new"), setDraft(NEW_REMINDER))}>
-          <Plus /> 添加提醒或会后纪要
+        <Button size="sm" variant="outline" onClick={() => (setEditing("new"), setDraft(newReminder()))}>
+          <Plus /> <Trans>Add a reminder or follow-up note</Trans>
         </Button>
       )}
       {error && <p className="text-sm text-destructive">{error}</p>}
@@ -476,6 +824,7 @@ function SavedReminders({ eventId, reminders }: { eventId: string; reminders: Ev
  * RSVP, public RSVP, and reminders. Editing a repeating event asks whether it applies to this one or the following.
  */
 export function EventFormDialog({ open, onOpenChange, spaceId, event }: { open: boolean; onOpenChange: (open: boolean) => void; spaceId?: string; event?: EventDetail }) {
+  const { t } = useLingui();
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   const sidebar = useQuery({ ...orpc.spaces.list.queryOptions(), enabled: !spaceId && !event });
@@ -483,13 +832,9 @@ export function EventFormDialog({ open, onOpenChange, spaceId, event }: { open: 
   const eventSpaces = (sidebar.data?.spaces ?? []).filter((s) => s.type === "events");
   const [space, setSpace] = useState(spaceId ?? event?.spaceId ?? "");
   const chosenSpace = space || eventSpaces[0]?.id || "";
-  const defaultStart = useMemo(() => {
-    // Tomorrow evening, a common time for community events.
-    const d = new Date(Date.now() + 86_400_000);
-    d.setHours(19, 0, 0, 0);
-    return d;
-  }, []);
-  const [timezone, setTimezone] = useState(event?.timezone ?? browserTimeZone());
+  const [timezone, setTimezone] = useState(() => event?.timezone ?? viewerTimeZone());
+  // Tomorrow evening, a common time for community events.
+  const defaultStart = useMemo(() => zonedInstant(addDays(today(), 1), 19, 0), []);
   const [title, setTitle] = useState(event?.title ?? "");
   const [body, setBody] = useState<Doc>(event?.post.body ?? EMPTY_DOC);
   const [uploading, setUploading] = useState(false);
@@ -558,15 +903,36 @@ export function EventFormDialog({ open, onOpenChange, spaceId, event }: { open: 
   const pending = create.isPending || update.isPending || uploading;
   // The API's validation problems, shown under their fields.
   const failed = create.error ?? update.error;
-  const zones = [...new Set([browserTimeZone(), timezone, ...COMMON_TIME_ZONES])];
-  const label = "space-y-1 text-sm";
+  const zones = [...new Set([viewerTimeZone(), deviceTimeZone() ?? timezone, timezone, ...COMMON_TIME_ZONES])];
+  const label = "min-w-0 space-y-1 text-sm";
   const hint = "text-muted-foreground";
+  // The weekday of the date typed, which is the day in the event's own zone.
+  const startDay = starts ? WEEKDAYS[mondayIndex(starts.slice(0, 10))] : undefined;
+  const intervalUnit =
+    repeat === "daily"
+      ? plural(interval, { one: "day", other: "days" })
+      : repeat === "weekly"
+        ? plural(interval, { one: "week", other: "weeks" })
+        : repeat === "monthly"
+          ? plural(interval, { one: "month", other: "months" })
+          : plural(interval, { one: "year", other: "years" });
+  const intervalField = (
+    <input aria-label={t`Repeat every`} type="number" min={1} max={52} className="w-16 rounded-lg border border-input bg-transparent px-1.5 py-1" value={interval} onChange={(e) => setInterval(Math.max(1, Number(e.target.value) || 1))} />
+  );
+  const countField = (
+    <input aria-label={t`Number of times`} type="number" min={1} max={100} className="w-16 rounded-lg border border-input bg-transparent px-1.5 py-1" value={count} onChange={(e) => setCount(Math.min(100, Math.max(1, Number(e.target.value) || 1)))} />
+  );
+  const untilField = (
+    <input aria-label={t`End date`} type="date" className="rounded-lg border border-input bg-transparent px-1.5 py-1" value={until} onChange={(e) => (setUntil(e.target.value), setEndKind("until"))} />
+  );
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange} title={event ? "编辑活动" : "创建活动"} className="w-[40rem]">
+    <Dialog open={open} onOpenChange={onOpenChange} title={event ? t`Edit event` : t`Create event`} className="w-[40rem]">
       {!spaceId && !event && (
         <label className={label}>
-          <span className={hint}>活动空间</span>
+          <span className={hint}>
+            <Trans>Events space</Trans>
+          </span>
           <select className={inputClass} value={chosenSpace} onChange={(e) => setSpace(e.target.value)}>
             {eventSpaces.map((s) => (
               <option key={s.id} value={s.id}>
@@ -576,37 +942,45 @@ export function EventFormDialog({ open, onOpenChange, spaceId, event }: { open: 
           </select>
         </label>
       )}
-      <input className={cn(inputClass, "font-heading text-h2")} placeholder="活动名称" value={title} onChange={(e) => setTitle(e.target.value)} />
+      <input aria-label={t`Event name`} className={cn(inputClass, "text-h2 font-semibold")} placeholder={t`Event name`} value={title} onChange={(e) => setTitle(e.target.value)} />
       <FieldError error={failed} name="title" />
       <RichTextEditor
         value={event?.post.body}
         onChange={setBody}
         onUploadingChange={setUploading}
-        placeholder="介绍一下这个活动"
-        label="活动介绍"
+        placeholder={t`Tell people about this event`}
+        label={t`Event description`}
         uploads={chosenSpace ? { image: { purpose: "post_image", spaceId: chosenSpace }, file: { purpose: "post_attachment", spaceId: chosenSpace } } : undefined}
         contentClassName="min-h-24"
       />
       {chosenSpace && (
         <div className={label}>
-          <span className={hint}>封面（可选）</span>
-          <ImageUploadField value={coverUrl} onChange={setCoverUrl} target={{ purpose: "cover", spaceId: chosenSpace }} shape="wide" hint="建议 2:1，最大 10 MB" />
+          <span className={hint}>
+            <Trans>Cover (optional)</Trans>
+          </span>
+          <ImageUploadField value={coverUrl} onChange={setCoverUrl} target={{ purpose: "cover", spaceId: chosenSpace }} shape="wide" hint={t`2:1 recommended, up to 10 MB`} />
         </div>
       )}
 
       <section className="grid gap-3 sm:grid-cols-2">
         <label className={label}>
-          <span className={hint}>开始</span>
+          <span className={hint}>
+            <Trans>Starts</Trans>
+          </span>
           <input type="datetime-local" className={inputClass} value={starts} onChange={(e) => setStarts(e.target.value)} />
           <FieldError error={failed} name="startsAt" />
         </label>
         <label className={label}>
-          <span className={hint}>结束</span>
+          <span className={hint}>
+            <Trans>Ends</Trans>
+          </span>
           <input type="datetime-local" className={inputClass} value={ends} onChange={(e) => setEnds(e.target.value)} />
           <FieldError error={failed} name="endsAt" />
         </label>
         <label className={cn(label, "sm:col-span-2")}>
-          <span className={hint}>时区（成员看到的是各自时区的时间）</span>
+          <span className={hint}>
+            <Trans>Time zone (members see times in their own time zone)</Trans>
+          </span>
           <select className={inputClass} value={timezone} onChange={(e) => setTimezone(e.target.value)}>
             {zones.map((z) => (
               <option key={z} value={z}>
@@ -621,9 +995,9 @@ export function EventFormDialog({ open, onOpenChange, spaceId, event }: { open: 
         <div className="flex flex-wrap gap-3 text-sm">
           {(
             [
-              ["online", "线上（外部链接）"],
-              ["in_person", "线下"],
-              ["tbd", "待定"],
+              ["online", t`Online (external link)`],
+              ["in_person", t`In person`],
+              ["tbd", t`To be decided`],
             ] as const
           ).map(([v, l]) => (
             <label key={v} className="flex items-center gap-1.5">
@@ -631,29 +1005,31 @@ export function EventFormDialog({ open, onOpenChange, spaceId, event }: { open: 
             </label>
           ))}
         </div>
-        {locationType === "online" && <input className={inputClass} placeholder="会议链接，如 Zoom、腾讯会议（报名后可见）" value={url} onChange={(e) => setUrl(e.target.value)} />}
+        {locationType === "online" && <input aria-label={t`Meeting link`} className={inputClass} placeholder={t`Meeting link, e.g. Zoom or Google Meet (visible after registering)`} value={url} onChange={(e) => setUrl(e.target.value)} />}
         <FieldError error={failed} name={["location.url", "location.address"]} />
-        {locationType === "in_person" && <input className={inputClass} placeholder="地址" value={address} onChange={(e) => setAddress(e.target.value)} />}
+        {locationType === "in_person" && <input aria-label={t`Address`} className={inputClass} placeholder={t`Address`} value={address} onChange={(e) => setAddress(e.target.value)} />}
       </section>
 
       {(!event || event.series || scope === "following") && (
         <section className="space-y-2 text-sm">
           <label className={label}>
-            <span className={hint}>重复</span>
+            <span className={hint}>
+              <Trans>Repeat</Trans>
+            </span>
             <select className={inputClass} value={repeat} onChange={(e) => setRepeat(e.target.value as typeof repeat)} disabled={!!event && scope === "this" && !!event.series}>
-              <option value="none">不重复</option>
-              <option value="daily">每天</option>
-              <option value="weekly">每周</option>
-              <option value="monthly">每月</option>
-              <option value="yearly">每年</option>
+              <option value="none">{t`Does not repeat`}</option>
+              <option value="daily">{t`Daily`}</option>
+              <option value="weekly">{t`Weekly`}</option>
+              <option value="monthly">{t`Monthly`}</option>
+              <option value="yearly">{t`Yearly`}</option>
             </select>
           </label>
           {repeat !== "none" && (
             <div className="space-y-2 rounded-xl border p-3">
-              <label className="flex items-center gap-2">
-                每
-                <input type="number" min={1} max={52} className="w-16 rounded-md border border-input bg-transparent px-1.5 py-1" value={interval} onChange={(e) => setInterval(Math.max(1, Number(e.target.value) || 1))} />
-                {{ daily: "天", weekly: "周", monthly: "个月", yearly: "年" }[repeat]}
+              <label className="flex flex-wrap items-center gap-2">
+                <Trans>
+                  Every {intervalField} {intervalUnit}
+                </Trans>
               </label>
               {repeat === "weekly" && (
                 <div className="flex flex-wrap gap-1">
@@ -662,27 +1038,26 @@ export function EventFormDialog({ open, onOpenChange, spaceId, event }: { open: 
                       key={w}
                       type="button"
                       aria-pressed={weekdays.includes(i)}
-                      className={cn("rounded-full px-2.5 py-1 text-meta", weekdays.includes(i) ? "bg-foreground text-background" : "border border-input text-muted-foreground")}
+                      className={cn(chipClass(weekdays.includes(i)), "px-2.5 py-1 text-meta")}
                       onClick={() => setWeekdays(weekdays.includes(i) ? weekdays.filter((d) => d !== i) : [...weekdays, i].sort())}
                     >
                       {w}
                     </button>
                   ))}
-                  {weekdays.length === 0 && <span className="self-center text-xs text-muted-foreground">不选则按开始那天（{WEEKDAYS[weekdayOf(fromWallInput(starts, timezone))]}）</span>}
+                  {weekdays.length === 0 && <span className="self-center text-meta text-muted-foreground">{t`If none are selected, the start day (${startDay}) is used`}</span>}
                 </div>
               )}
               <div className="flex flex-wrap items-center gap-3">
                 <label className="flex items-center gap-1.5">
-                  <input type="radio" checked={endKind === "count"} onChange={() => setEndKind("count")} /> 共
-                  <input type="number" min={1} max={100} className="w-16 rounded-md border border-input bg-transparent px-1.5 py-1" value={count} onChange={(e) => setCount(Math.min(100, Math.max(1, Number(e.target.value) || 1)))} />次
+                  <input type="radio" checked={endKind === "count"} onChange={() => setEndKind("count")} />
+                  <Trans>After {countField} occurrences</Trans>
                 </label>
                 <label className="flex items-center gap-1.5">
-                  <input type="radio" checked={endKind === "until"} onChange={() => setEndKind("until")} /> 到
-                  <input type="date" className="rounded-md border border-input bg-transparent px-1.5 py-1" value={until} onChange={(e) => (setUntil(e.target.value), setEndKind("until"))} />
-                  为止
+                  <input type="radio" checked={endKind === "until"} onChange={() => setEndKind("until")} />
+                  <Trans>Until {untilField}</Trans>
                 </label>
               </div>
-              {recurrence && <p className="text-xs text-muted-foreground">{ruleLabel(recurrence)}。每一场都是单独的活动，有各自的报名和评论。</p>}
+              {recurrence && <p className="text-meta text-muted-foreground">{t`${ruleLabel(recurrence)}. Each occurrence is its own event, with its own registrations and comments.`}</p>}
             </div>
           )}
         </section>
@@ -690,7 +1065,9 @@ export function EventFormDialog({ open, onOpenChange, spaceId, event }: { open: 
 
       {event && (
         <label className={label}>
-          <span className={hint}>回放链接（活动结束后，活动卡片上的"加入"会变成"看回放"）</span>
+          <span className={hint}>
+            <Trans>Replay link (after the event ends, "Join" on the event card becomes "Watch replay")</Trans>
+          </span>
           <input className={inputClass} placeholder="https://…" value={recordingUrl} onChange={(e) => setRecordingUrl(e.target.value)} />
           <FieldError error={failed} name="recordingUrl" />
         </label>
@@ -698,31 +1075,37 @@ export function EventFormDialog({ open, onOpenChange, spaceId, event }: { open: 
 
       <section className="grid gap-3 sm:grid-cols-2">
         <label className={label}>
-          <span className={hint}>名额（留空为不限）</span>
-          <input type="number" min={1} className={inputClass} value={capacity} onChange={(e) => setCapacity(e.target.value)} placeholder="不限" />
+          <span className={hint}>
+            <Trans>Spots (leave empty for no limit)</Trans>
+          </span>
+          <input type="number" min={1} className={inputClass} value={capacity} onChange={(e) => setCapacity(e.target.value)} placeholder={t`No limit`} />
           <FieldError error={failed} name="capacity" />
         </label>
         <label className={label}>
-          <span className={hint}>报名等级（主持人和受邀者不受限）</span>
+          <span className={hint}>
+            <Trans>Level required to register (hosts and invitees are exempt)</Trans>
+          </span>
           <select className={inputClass} value={minLevel} onChange={(e) => setMinLevel(Number(e.target.value))}>
-            <option value={1}>所有成员</option>
+            <option value={1}>{t`All members`}</option>
             {[2, 3, 4, 5, 6, 7, 8, 9].map((l) => (
               <option key={l} value={l}>
-                第 {l} 级及以上
+                {t`Level ${l} and above`}
               </option>
             ))}
           </select>
         </label>
         {!!groups.data?.items.length && (
           <div className="space-y-1 text-sm sm:col-span-2">
-            <span className={hint}>只允许这些访问组的成员报名（不选则不限；与等级满足其一即可）</span>
+            <span className={hint}>
+              <Trans>Only members of these access groups can register (none selected means anyone; meeting either this or the level is enough)</Trans>
+            </span>
             <div className="flex flex-wrap gap-1">
               {groups.data.items.map((g) => (
                 <button
                   key={g.id}
                   type="button"
                   aria-pressed={restrictGroups.includes(g.id)}
-                  className={cn("rounded-full px-2.5 py-1 text-meta", restrictGroups.includes(g.id) ? "bg-foreground text-background" : "border border-input text-muted-foreground")}
+                  className={cn(chipClass(restrictGroups.includes(g.id)), "px-2.5 py-1 text-meta")}
                   onClick={() => setRestrictGroups(restrictGroups.includes(g.id) ? restrictGroups.filter((x) => x !== g.id) : [...restrictGroups, g.id])}
                 >
                   {g.name}
@@ -734,34 +1117,40 @@ export function EventFormDialog({ open, onOpenChange, spaceId, event }: { open: 
         <label className="flex items-start gap-2 text-sm sm:col-span-2">
           <input type="checkbox" className="mt-1" checked={publicRsvp} onChange={(e) => setPublicRsvp(e.target.checked)} disabled={event ? !event.publicRsvpAvailable : false} />
           <span>
-            允许非成员报名（公开报名）
-            <span className="block text-xs text-muted-foreground">仅限免费活动。访客在公开页面填写姓名和邮箱报名；秘密空间不可用。</span>
+            <Trans>Let non-members register (public registration)</Trans>
+            <span className="block text-meta text-muted-foreground">
+              <Trans>Free events only. Visitors register on the public page with their name and email. Not available in secret spaces.</Trans>
+            </span>
           </span>
         </label>
       </section>
 
       <section className="space-y-2">
-        <h3 className="text-sm font-semibold">提醒</h3>
-        <p className="text-xs text-muted-foreground">{VARIABLES_HINT}</p>
+        <h3 className="text-sm font-semibold">
+          <Trans>Reminders</Trans>
+        </h3>
+        <p className="text-meta text-muted-foreground">
+          <Trans>Variables: {VARIABLES}. Times are filled in using each member's own time zone.</Trans>
+        </p>
         {event ? (
           event.reminders && <SavedReminders eventId={event.id} reminders={event.reminders} />
         ) : (
           <>
             <label className="flex items-center gap-2 text-sm">
-              <input type="checkbox" checked={defaultReminder} onChange={(e) => setDefaultReminder(e.target.checked)} /> 开始前 24 小时提醒已报名的人
+              <input type="checkbox" checked={defaultReminder} onChange={(e) => setDefaultReminder(e.target.checked)} /> <Trans>Remind people who registered 24 hours before it starts</Trans>
             </label>
             {reminders.map((r) => (
               <div key={r.key} className="space-y-2 rounded-xl border p-3">
                 <ReminderFields value={r} onChange={(v) => setReminders(reminders.map((x) => (x.key === r.key ? { ...v, key: r.key } : x)))} />
                 <div className="flex justify-end">
                   <Button size="sm" variant="ghost" onClick={() => setReminders(reminders.filter((x) => x.key !== r.key))}>
-                    <Trash2 /> 删除
+                    <Trash2 /> <Trans>Delete</Trans>
                   </Button>
                 </div>
               </div>
             ))}
-            <Button size="sm" variant="outline" onClick={() => setReminders([...reminders, { ...NEW_REMINDER, key: crypto.randomUUID() }])}>
-              <Plus /> 添加自定义提醒
+            <Button size="wrap" variant="outline" onClick={() => setReminders([...reminders, { ...newReminder(), key: crypto.randomUUID() }])}>
+              <Plus /> <Trans>Add a custom reminder</Trans>
             </Button>
           </>
         )}
@@ -769,13 +1158,15 @@ export function EventFormDialog({ open, onOpenChange, spaceId, event }: { open: 
 
       {event?.series && (
         <section className="space-y-1 text-sm">
-          <span className={hint}>这是重复活动，修改应用到</span>
-          <div className="flex gap-3">
+          <span className={hint}>
+            <Trans>This is a recurring event. Apply changes to</Trans>
+          </span>
+          <div className="flex flex-wrap gap-3">
             <label className="flex items-center gap-1.5">
-              <input type="radio" checked={scope === "this"} onChange={() => setScope("this")} /> 仅这一场
+              <input type="radio" checked={scope === "this"} onChange={() => setScope("this")} /> <Trans>This event only</Trans>
             </label>
             <label className="flex items-center gap-1.5">
-              <input type="radio" checked={scope === "following"} onChange={() => setScope("following")} /> 这一场及之后的
+              <input type="radio" checked={scope === "following"} onChange={() => setScope("following")} /> <Trans>This and following events</Trans>
             </label>
           </div>
         </section>
@@ -785,14 +1176,14 @@ export function EventFormDialog({ open, onOpenChange, spaceId, event }: { open: 
       <div className="flex flex-wrap items-center justify-end gap-2">
         {!event && (
           <label className="mr-auto flex items-center gap-1.5 text-sm text-muted-foreground">
-            <input type="checkbox" checked={draft} onChange={(e) => setDraft(e.target.checked)} /> 先存为草稿（发布时才发邀请）
+            <input type="checkbox" checked={draft} onChange={(e) => setDraft(e.target.checked)} /> <Trans>Save as a draft first (invitations go out when it's published)</Trans>
           </label>
         )}
         <Button variant="ghost" onClick={() => onOpenChange(false)}>
-          取消
+          <Trans>Cancel</Trans>
         </Button>
         <Button disabled={!title.trim() || !starts || !ends || (!event && !chosenSpace) || pending} onClick={submit}>
-          <CalendarPlus /> {event ? "保存" : draft ? "存草稿" : "发布活动"}
+          <CalendarPlus /> {event ? t`Save` : draft ? t`Save draft` : t`Publish event`}
         </Button>
       </div>
     </Dialog>

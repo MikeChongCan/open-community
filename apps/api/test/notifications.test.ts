@@ -1,7 +1,8 @@
 import { afterAll, beforeAll, expect, test } from "bun:test";
 import { and, asc, eq, sql } from "drizzle-orm";
+import { translate } from "@terminus/i18n/server";
 import {
-  drainOutbox,
+  drainOutboxUntilEmpty,
   issueApiKey,
   notificationEventHandlers,
   readUnsubscribeToken,
@@ -20,6 +21,8 @@ import { seed } from "../src/seed";
 
 const db = createDb(process.env.DATABASE_URL ?? "postgres://terminus:terminus@localhost:5432/terminus");
 const secret = "test-unsubscribe-secret-test-unsubscribe";
+/** Server text as members of the test community read it (its default language, zh-CN), whatever the catalogs hold. */
+const zh = (id: string, values?: Record<string, unknown>) => translate("zh-CN", { id }, values);
 let app: ReturnType<typeof createApp>;
 let s: Awaited<ReturnType<typeof seed>>;
 let admin: string;
@@ -40,7 +43,7 @@ const deps: DeliveryDeps = {
   secret,
 };
 const deliver = async () => {
-  while ((await drainOutbox(db, notificationEventHandlers(deps))) > 0);
+  await drainOutboxUntilEmpty(db, notificationEventHandlers(deps));
 };
 
 async function call(key: string | null, method: string, path: string, body?: unknown) {
@@ -103,7 +106,7 @@ beforeAll(async () => {
   app = createApp(db, [], { secret });
   admin = s.keys.admin;
   // Events left by other test files are not ours to deliver.
-  while ((await drainOutbox(db, {}, 1000)) > 0);
+  await drainOutboxUntilEmpty(db, {});
 }, 120_000);
 
 test("the registry: categories, and system types members cannot turn off", async () => {
@@ -139,7 +142,7 @@ test("the registry: categories, and system types members cannot turn off", async
   expect((await inbox(bob.key, "inbox")).map((x) => x.type)).toContain("moderation.warned");
   await deliver();
   const [mail] = mailTo(bob.email);
-  expect(mail!.subject).toContain("向你发出了提醒");
+  expect(mail!.subject).toContain(zh("sent you a warning"));
   expect(mail!.text).toContain("请注意措辞");
   // System email has no unsubscribe link (it cannot be turned off).
   expect(mail!.text).not.toContain("/unsubscribe/");
@@ -165,9 +168,9 @@ test("the matrix: category rows pick channels; in-app off still records email; a
   expect(rows.find((r) => !r.inApp)).toMatchObject({ email: true });
   expect((await inbox(ann.key)).filter((x) => x.type === "post.commented")).toHaveLength(1);
   await deliver();
-  expect(mailTo(ann.email).some((m) => m.subject.includes("评论了你的帖子"))).toBe(true);
+  expect(mailTo(ann.email).some((m) => m.subject.includes(zh("commented on your post")))).toBe(true);
   // Optional email carries a one-click unsubscribe link for this member.
-  const optional = mailTo(ann.email).find((m) => m.subject.includes("评论了你的帖子"))!;
+  const optional = mailTo(ann.email).find((m) => m.subject.includes(zh("commented on your post")))!;
   const link = optional.text.match(/\/unsubscribe\/(\S+)/)![1]!;
   expect(readUnsubscribeToken(secret, link)).toEqual({ actorId: ann.id, list: "email" });
   // ... and the same token as the List-Unsubscribe target (one-click POST to the API), with the member's community for the template.
@@ -280,7 +283,7 @@ test("push: devices register Expo tokens; the worker sends from the outbox; dead
   await deliver();
   const sent = pushes.filter((p) => p.to === token);
   expect(sent).toHaveLength(1);
-  expect(sent[0]!.body).toContain("回应了你的帖子");
+  expect(sent[0]!.body).toContain(zh("reacted to your post"));
   expect(sent[0]!.data.path).toBe(`/posts/${post.id}`);
   expect(sent[0]!.data.communityId).toBe(s.communityId);
   const tokens = await db.select().from(schema.pushTokens).where(eq(schema.pushTokens.actorId, pia.id));
@@ -306,7 +309,7 @@ test("one-click unsubscribe works without signing in, cannot be forged, and leav
   const post = await createPost(una.key, s.spaces.general.id, "Unsubscribe me");
   await comment(vic.key, post.id, "hi", { id: una.id, label: "una" });
   await deliver();
-  const mail = mailTo(una.email).find((m) => m.subject.includes("提到了你"))!;
+  const mail = mailTo(una.email).find((m) => m.subject.includes(zh("mentioned you in a comment")))!;
   const token = mail.text.match(/\/unsubscribe\/(\S+)/)![1]!;
 
   // A forged token (someone else's id with this signature) is refused.
@@ -418,6 +421,40 @@ test("filter chips: 提及 / 评论 / 回复 / 点赞 with unread counts, actor 
   expect((await call(ivy.key, "GET", "/notifications?filter=bogus")).status).toBe(400);
 });
 
+test("reading a post clears what is about it and its comments, and nothing else", async () => {
+  const kim = await member("kim");
+  const lee = await member("lee");
+  const post = await createPost(kim.key, s.spaces.general.id, "Read me");
+  const other = await createPost(kim.key, s.spaces.general.id, "Not this one");
+  await comment(lee.key, post.id, "a comment");
+  await comment(lee.key, post.id, "hey kim", { id: kim.id, label: "kim" });
+  await like(lee.key, "post", post.id);
+  await comment(lee.key, other.id, "elsewhere");
+  // Somebody else's notifications about the same post stay theirs.
+  await comment(kim.key, post.id, "and you", { id: lee.id, label: "lee" });
+  expect((await call(kim.key, "POST", `/posts/${post.id}/notifications/read`)).status).toBe(200);
+  const unread = (await inbox(kim.key)).filter((x) => !x.readAt);
+  expect(unread.map((x) => x.preview.postId)).toEqual([other.id]);
+  expect((await inbox(lee.key)).some((x) => !x.readAt && x.type === "comment.mentioned")).toBe(true);
+});
+
+test("opening a post leaves every notification about another post unread, and an empty list of ids marks nothing", async () => {
+  const uma = await member("uma");
+  const vic = await member("vic");
+  const opened = await createPost(uma.key, s.spaces.general.id, "Opened");
+  const other = await createPost(uma.key, s.spaces.general.id, "Left alone");
+  await comment(vic.key, other.id, "a comment");
+  await comment(vic.key, other.id, "hey uma", { id: uma.id, label: "uma" });
+  await like(vic.key, "post", other.id);
+  const unread = async () => (await inbox(uma.key)).filter((x) => !x.readAt).map((x) => x.id);
+  const before = await unread();
+  expect(before.length).toBeGreaterThanOrEqual(3);
+
+  expect((await call(uma.key, "POST", `/posts/${opened.id}/notifications/read`)).status).toBe(200);
+  expect((await call(uma.key, "POST", "/notifications/read", { ids: [] })).status).toBe(200);
+  expect(await unread()).toEqual(before);
+});
+
 test("weekly digest: explainable scores, thresholds, excluded content, onboarding members, idempotent", async () => {
   const club = await postSpace("Digest club");
   const hidden = await postSpace("Digest hidden", { excludeFromFeed: true });
@@ -478,7 +515,7 @@ test("weekly digest: explainable scores, thresholds, excluded content, onboardin
   expect(result.sent).toBeGreaterThan(0);
   const mail = mailTo(reader.email).find((m) => m.subject === "俱乐部周报")!;
   expect(mail.text).toContain("本周最热的是《Popular》。");
-  expect(mail.text).toContain("评分 5");
+  expect(mail.text).toContain(zh("{rank}. {title} — {space} · {comments, plural, one {# comment} other {# comments}} · {likes, plural, one {# like} other {# likes}} · score {score}", { rank: 1, title: "Pinned", space: "Digest club", comments: 0, likes: 0, score: 5 }));
   expect(mail.text).not.toContain("Excluded post");
   expect(mail.text).toMatch(/\/unsubscribe\/\S+/);
   const outcome = async (actorId: string) =>
@@ -512,8 +549,12 @@ test("daily summary: unread likes, comments and mentions; nothing when all is re
   const day = new Date();
   const result = await sendDailySummaries(db, deps, { now: day, communityId: s.communityId });
   expect(result.sent).toBeGreaterThan(0);
-  const mail = mailTo(dee.email).find((m) => m.subject.startsWith("你有"))!;
-  expect(mail.subject).toBe("你有 4 条未读：1 个赞、2 条评论、1 次提及");
+  const daily = zh(
+    "You have {total} unread: {likes, plural, one {# like} other {# likes}}, {comments, plural, one {# comment} other {# comments}}, {mentions, plural, one {# mention} other {# mentions}}",
+    { total: 4, likes: 1, comments: 2, mentions: 1 },
+  );
+  const mail = mailTo(dee.email).find((m) => m.subject === daily)!;
+  expect(mail.subject).toBe(daily);
   expect(mail.text).toMatch(/\/unsubscribe\/\S+/);
   const [quietRow] = await db
     .select()
@@ -521,7 +562,7 @@ test("daily summary: unread likes, comments and mentions; nothing when all is re
     .where(and(eq(schema.digestDeliveries.actorId, quiet.id), eq(schema.digestDeliveries.kind, "daily")));
   expect(quietRow).toMatchObject({ status: "skipped", reason: "nothing_unread" });
   await sendDailySummaries(db, deps, { now: day, communityId: s.communityId });
-  expect(mailTo(dee.email).filter((m) => m.subject.startsWith("你有"))).toHaveLength(1);
+  expect(mailTo(dee.email).filter((m) => m.subject === daily)).toHaveLength(1);
 
   // The daily unsubscribe link turns off the summary only.
   const token = mail.text.match(/\/unsubscribe\/(\S+)/)![1]!;
@@ -542,7 +583,7 @@ test("a failed notification email is released for the outbox to retry, then sent
   const [released] = await db.select().from(schema.notifications).where(eq(schema.notifications.id, row!.id));
   expect(released!.emailedAt).toBeNull();
   // Through the outbox: the event is kept with a backoff instead of being marked processed ...
-  while ((await drainOutbox(db, notificationEventHandlers(down))) > 0);
+  await drainOutboxUntilEmpty(db, notificationEventHandlers(down));
   const eventOf = async () =>
     (await db.select().from(schema.outboxEvents).where(and(eq(schema.outboxEvents.type, "notification.created"), sql`${schema.outboxEvents.payload}->'notificationIds' ? ${row!.id}`)))[0]!;
   expect(await eventOf()).toMatchObject({ attempts: 1, processedAt: null });
@@ -731,7 +772,7 @@ test("muted group DMs suppress ordinary messages and thread replies but deliver 
   await deliver();
   expect(pushes.filter((p) => p.to === token)).toEqual([expect.objectContaining({ data: expect.objectContaining({ type: "message.mentioned" }) })]);
   expect(mailTo(bob.email)).toHaveLength(1);
-  expect(mailTo(bob.email)[0]!.subject).toContain("提到了你");
+  expect(mailTo(bob.email)[0]!.subject).toContain(zh("mentioned you in a chat"));
 
   const everyone = await call(ann.key, "POST", `/conversations/${roomId}/messages`, { body: doc("@all important update") });
   expect(everyone.status).toBe(200);
@@ -766,7 +807,7 @@ test("muting before the worker drains suppresses queued ordinary delivery while 
   await deliver();
   expect(pushes.filter((p) => p.to === token)).toEqual([expect.objectContaining({ data: expect.objectContaining({ type: "message.mentioned" }) })]);
   expect(mailTo(bob.email)).toHaveLength(1);
-  expect(mailTo(bob.email)[0]!.subject).toContain("提到了你");
+  expect(mailTo(bob.email)[0]!.subject).toContain(zh("mentioned you in a chat"));
   const [event] = await notificationEventsFor(ordinary.json.id);
   expect(event!.processedAt).not.toBeNull();
   expect(event).toMatchObject({ attempts: 0, lastError: null, failedAt: null });

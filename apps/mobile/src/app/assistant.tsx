@@ -1,24 +1,26 @@
+import { Trans, useLingui } from "@lingui/react/macro";
 import { Stack } from "expo-router";
 import { useHeaderHeight } from "expo-router/react-navigation";
 import { useRef } from "react";
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, TextInput, View } from "react-native";
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, TextInput, View, type ScrollViewInstance } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { ASSISTANT_STATUS as STATUS, useAssistant, useRateAnswer, type AssistantMessage as Message } from "@/lib/assistant";
 import { useColors } from "@/lib/colors";
-import { useM3 } from "@/lib/theme";
 import { useKeyboardShown } from "@/lib/chat-screens";
+import { RADIUS } from "@/lib/style";
 import { ActorAvatar } from "@/components/actor";
 import { HeaderButton } from "@/components/header-button";
 import { Citations, ONLY_VISIBLE } from "@/components/search";
 import { Symbol } from "@/components/symbol";
-import { AgentBadge, Button } from "@/components/ui";
+import { Badge, AgentBadge, Button } from "@/components/ui";
 
 function MessageItem({ message }: { message: Message }) {
+  const { t } = useLingui();
   const c = useColors();
   const rate = useRateAnswer();
   if (message.role === "member") {
     return (
-      <View className="ml-10 self-end rounded-2xl rounded-br-md bg-accent px-3.5 py-2">
+      <View className="ml-10 self-end rounded-xl rounded-br-md bg-accent px-3.5 py-2">
         <Text className="text-body text-foreground">{message.text}</Text>
       </View>
     );
@@ -27,9 +29,15 @@ function MessageItem({ message }: { message: Message }) {
     <View className="flex-row gap-2.5">
       <ActorAvatar actor={message.author} size={28} />
       <View className="min-w-0 flex-1 gap-2">
-        <View className="flex-row items-center gap-1.5">
-          <Text className="text-meta font-medium text-foreground">{message.author.displayName}</Text>
-          {message.author.kind === "agent" ? <AgentBadge /> : message.role === "human" ? <Text className="text-meta text-muted-foreground">（人工回复）</Text> : null}
+        <View className="flex-row flex-wrap items-center gap-1.5">
+          <Text className="shrink text-meta font-medium text-foreground">{message.author.displayName}</Text>
+          {message.author.kind === "agent" ? (
+            <AgentBadge />
+          ) : message.role === "human" ? (
+            <Text className="text-meta text-muted-foreground">
+              <Trans>(Human reply)</Trans>
+            </Text>
+          ) : null}
         </View>
         <Text className="text-body text-foreground">{message.text}</Text>
         <Citations citations={message.citations} />
@@ -39,7 +47,7 @@ function MessageItem({ message }: { message: Message }) {
               <Pressable
                 key={String(helpful)}
                 accessibilityRole="button"
-                accessibilityLabel={helpful ? "有帮助" : "没帮助"}
+                accessibilityLabel={helpful ? t`Helpful` : t`Not helpful`}
                 accessibilityState={{ selected: message.helpful === helpful }}
                 disabled={rate.pending}
                 onPress={() => rate.set(message, helpful)}
@@ -61,34 +69,34 @@ function MessageItem({ message }: { message: Message }) {
 }
 
 /**
- * 问知了 (design v0.4): the members' single entry to the community's agent. Its bio and suggested questions, answers
- * that cite only what the member can see, 有帮助/没帮助, history, and "没帮助，转给负责人" when an answer does not help.
+ * Ask AI (design v0.4): the members' single entry to the community's agent. Its bio and suggested questions, answers
+ * that cite only what the member can see, helpful / not helpful, history, and "Not helpful? Hand off" when an answer
+ * does not help.
  */
 export default function Assistant() {
+  const { t } = useLingui();
   const headerHeight = useHeaderHeight();
   const colors = useColors();
   const insets = useSafeAreaInsets();
-  const m3 = useM3();
   const keyboard = useKeyboardShown();
   const android = Platform.OS === "android";
   const { info, history, conversation: c, showHistory, setShowHistory, text, setText, pending, ask, lastAgent, error, handOff, newConversation, openConversation } = useAssistant();
-  const scroller = useRef<ScrollView>(null);
+  const scroller = useRef<ScrollViewInstance>(null);
   const agent = info.data?.agent;
+  const takenOver = c?.takenOverBy?.displayName;
+  const owner = info.data?.owner?.displayName;
+  const placeholder = c && c.status !== "ai" ? t`Leave a message for the person in charge…` : t`For example: where can I download the template from lesson 3?`;
   return (
     // Android draws edge to edge (the window no longer resizes for the keyboard): pad on both platforms.
     <KeyboardAvoidingView className="flex-1 bg-background" behavior="padding" keyboardVerticalOffset={headerHeight}>
       <Stack.Screen
         options={{
           headerShown: true,
-          title: "问知了",
+          title: t`Ask AI`,
           headerRight: () => (
             <View className="flex-row">
-              <HeaderButton systemImage="clock.arrow.circlepath" label="历史" selected={showHistory} onPress={() => setShowHistory((v) => !v)} />
-              <HeaderButton
-                systemImage="square.and.pencil"
-                label="新对话"
-                onPress={newConversation}
-              />
+              <HeaderButton systemImage="clock.arrow.circlepath" label={t`History`} selected={showHistory} onPress={() => setShowHistory((v) => !v)} />
+              <HeaderButton systemImage="square.and.pencil" label={t`New chat`} onPress={newConversation} />
             </View>
           ),
         }}
@@ -98,27 +106,44 @@ export default function Assistant() {
           {agent ? (
             <ActorAvatar actor={agent} size={40} />
           ) : (
-            <View className="size-10 items-center justify-center rounded-[11px] border border-input bg-muted">
-              <Text className="font-semibold text-foreground">知</Text>
+            <View className="size-10 items-center justify-center rounded-lg border border-input bg-muted">
+              <Symbol name="sparkles" size={18} color={colors.label} />
             </View>
           )}
-          <Text className="flex-1 text-meta text-muted-foreground">{info.data?.bio ?? info.data?.description ?? "社区里的任何问题"}</Text>
+          <Text className="flex-1 text-meta text-muted-foreground">{info.data?.bio ?? info.data?.description ?? t`Any question about the community`}</Text>
         </View>
         {c && c.status !== "ai" && (
           <View className="rounded-xl bg-muted px-3 py-2">
             <Text className="text-meta text-foreground">
               <Text className="font-medium">{STATUS[c.status]}</Text>
               <Text className="text-muted-foreground">
-                {c.status === "human" ? ` · ${c.takenOverBy?.displayName ?? "负责人"} 正在回复你` : ` · ${info.data?.owner?.displayName ?? "负责人"} 会在这里回复你，知了暂时不回答`}
+                {" · "}
+                {c.status === "human"
+                  ? takenOver
+                    ? t`${takenOver} is replying to you`
+                    : t`The person in charge is replying to you`
+                  : owner
+                    ? t`${owner} will reply to you here. The AI assistant is paused for now.`
+                    : t`The person in charge will reply to you here. The AI assistant is paused for now.`}
               </Text>
             </Text>
           </View>
         )}
-        {info.isError && <Text className="text-sm text-muted-foreground">社区还没有设置知了。</Text>}
+        {info.isError && (
+          <Text className="text-sm text-muted-foreground">
+            {t`This community hasn't set up its AI assistant yet.`}
+          </Text>
+        )}
         {showHistory ? (
           <View className="gap-1">
-            <Text className="text-xs font-medium text-muted-foreground">历史对话</Text>
-            {history.data?.items.length === 0 && <Text className="py-6 text-center text-sm text-muted-foreground">还没有对话。</Text>}
+            <Text className="text-xs font-medium text-muted-foreground">
+              <Trans>Past chats</Trans>
+            </Text>
+            {history.data?.items.length === 0 && (
+              <Text className="py-6 text-center text-sm text-muted-foreground">
+                <Trans>No chats yet.</Trans>
+              </Text>
+            )}
             {history.data?.items.map((h) => (
               <Pressable
                 key={h.id}
@@ -129,7 +154,7 @@ export default function Assistant() {
                 <Text numberOfLines={1} className="flex-1 text-sm text-foreground">
                   {h.title}
                 </Text>
-                {STATUS[h.status] && <Text className="rounded-sm bg-muted px-1.5 text-xs text-muted-foreground">{STATUS[h.status]}</Text>}
+                {STATUS[h.status] && <Badge>{STATUS[h.status]}</Badge>}
               </Pressable>
             ))}
           </View>
@@ -140,7 +165,7 @@ export default function Assistant() {
             ))}
             {c.status === "ai" && lastAgent && lastAgent.helpful !== true && (
               <Pressable accessibilityRole="button" disabled={handOff.isPending} onPress={() => handOff.mutate({ conversationId: c.id })} className="self-start py-2">
-                <Text className="text-meta text-accent-foreground">没帮助？转给负责人{info.data?.owner ? `（${info.data.owner.displayName}）` : ""}</Text>
+                <Text className="text-meta font-medium text-foreground">{owner ? t`Not helpful? Hand off to ${owner}` : t`Not helpful? Hand off to the person in charge`}</Text>
               </Pressable>
             )}
           </>
@@ -148,7 +173,11 @@ export default function Assistant() {
           !pending &&
           info.data && (
             <View className="gap-2">
-              {info.data.suggestedQuestions.length > 0 && <Text className="text-xs font-medium text-muted-foreground">可以这样问</Text>}
+              {info.data.suggestedQuestions.length > 0 && (
+                <Text className="text-xs font-medium text-muted-foreground">
+                  <Trans>Try asking</Trans>
+                </Text>
+              )}
               <View className="flex-row flex-wrap gap-2">
                 {info.data.suggestedQuestions.map((sq) => (
                   <Pressable key={sq} accessibilityRole="button" onPress={() => ask(sq)} className="rounded-full border border-border px-3 py-2">
@@ -159,7 +188,7 @@ export default function Assistant() {
             </View>
           )
         )}
-        {pending && <View accessibilityLabel="知了正在查找" className="h-16 rounded-xl bg-muted" />}
+        {pending && <View accessibilityLabel={t`The AI assistant is looking…`} className="h-16 rounded-xl bg-muted" />}
         {error && <Text className="text-sm text-destructive">{error.message}</Text>}
       </ScrollView>
       {/* Android: the input clears the gesture bar; the field is a filled pill with a send icon button (Material 3). */}
@@ -167,42 +196,42 @@ export default function Assistant() {
         {android ? (
           <View className="flex-row items-end gap-1">
             <TextInput
-              accessibilityLabel="问题"
-              placeholder={c && c.status !== "ai" ? "留言给负责人……" : "例如：第 3 课的模板在哪里下载？"}
+              accessibilityLabel={t`Question`}
+              placeholder={placeholder}
               placeholderTextColor={colors.secondaryLabel}
               cursorColor={colors.tint as string}
               returnKeyType="send"
               value={text}
               onChangeText={setText}
               onSubmitEditing={() => text.trim() && !pending && ask(text.trim())}
-              style={{ flex: 1, height: 48, borderRadius: 24, paddingHorizontal: 20, fontSize: 16, color: colors.label, backgroundColor: colors.secondarySystemFill }}
+              style={{ flex: 1, height: 48, borderRadius: RADIUS.full, paddingHorizontal: 20, fontSize: 16, color: colors.label, backgroundColor: colors.secondarySystemFill }}
             />
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel="发送"
+              accessibilityLabel={t`Send`}
               accessibilityState={{ disabled: !text.trim() || pending || info.isError }}
               disabled={!text.trim() || pending || info.isError}
               onPress={() => ask(text.trim())}
               className="size-12 items-center justify-center"
             >
               <View className={`size-10 items-center justify-center rounded-full ${!text.trim() || pending || info.isError ? "bg-muted" : "bg-primary"}`}>
-                <Symbol name="paperplane.fill" size={20} color={!text.trim() || pending || info.isError ? colors.tertiaryLabel : (m3?.onPrimary ?? "#FFFFFF")} />
+                <Symbol name="paperplane.fill" size={20} color={!text.trim() || pending || info.isError ? colors.tertiaryLabel : colors.onPrimary} />
               </View>
             </Pressable>
           </View>
         ) : (
           <View className="flex-row gap-2">
             <TextInput
-              accessibilityLabel="问题"
+              accessibilityLabel={t`Question`}
               className="h-11 flex-1 rounded-lg border border-input bg-background px-3 text-body text-foreground"
-              placeholder={c && c.status !== "ai" ? "留言给负责人……" : "例如：第 3 课的模板在哪里下载？"}
+              placeholder={placeholder}
               placeholderTextColor="#8f8a80"
               returnKeyType="send"
               value={text}
               onChangeText={setText}
               onSubmitEditing={() => text.trim() && !pending && ask(text.trim())}
             />
-            <Button label="发送" disabled={!text.trim() || pending || info.isError} onPress={() => ask(text.trim())} />
+            <Button label={t`Send`} disabled={!text.trim() || pending || info.isError} onPress={() => ask(text.trim())} />
           </View>
         )}
         <View className={android ? "flex-row items-center gap-1 px-3" : "flex-row items-center gap-1"}>

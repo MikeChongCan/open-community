@@ -2,52 +2,77 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { Inbox, Plus, Workflow } from "lucide-react";
 import { useState, type FormEvent } from "react";
+import { Trans, useLingui } from "@lingui/react/macro";
+import { Field } from "@/components/ui/field";
 import { AgentApprovalCards, AgentStatsCards, ConnectionInfo } from "@/components/agents";
 import { ActorAvatar } from "@/components/actor";
 import { AgentBadge, inputClass } from "@/components/members";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { orpc } from "@/lib/api";
-import { EmptyState } from "@/components/ui/states";
+import { cn } from "@/lib/utils";
+import { EmptyState, QueryState } from "@/components/ui/states";
+import { Badge } from "@/components/ui/badge";
 
 export const Route = createFileRoute("/_app/admin/agents/")({ component: AgentsAdmin });
 
-/** Admin: the community's agents (design v0.4 "管理端：Agent 管理"), their numbers, approval cards and how to connect one. */
+/** Admin: the community's agents (design v0.4 "Admin: Agent management"), their numbers, approval cards and how to connect one. */
 function AgentsAdmin() {
+  const { t } = useLingui();
   const list = useQuery(orpc.agents.list.queryOptions());
   const stats = useQuery(orpc.agents.analytics.queryOptions({ input: { days: 30 } }));
   const [creating, setCreating] = useState(false);
-  if (list.isError) return <p className="text-sm text-muted-foreground">只有管理员可以管理 Agent。</p>;
+  if (list.isError)
+    return (
+      <p className="text-sm text-muted-foreground">
+        <Trans>Only admins can manage Agents.</Trans>
+      </p>
+    );
+  const pending = list.data?.pendingApprovals;
   return (
     <div className="space-y-8">
       <div className="flex flex-wrap items-start gap-3">
         <div className="min-w-0 flex-1">
-          <h1 className="font-heading text-title">Agent</h1>
-          <p className="mt-1 text-sm text-muted-foreground">Agent 是社区成员，和人走同一套权限。这里配置它们能做什么、看什么、找谁审批。</p>
+          <h1 className="font-sans font-semibold text-title">Agent</h1>
+          <p className="mt-1 text-sm text-muted-foreground">
+            <Trans>Agents are community members and follow the same permissions as people. Set what they can do, what they can see and who approves their actions.</Trans>
+          </p>
         </div>
         <Button onClick={() => setCreating(true)}>
-          <Plus /> 创建 Agent
+          <Plus /> <Trans>Create Agent</Trans>
         </Button>
       </div>
       <div className="flex flex-wrap gap-2 text-sm">
-        <Link to="/admin/ai-inbox" search={{ status: undefined }} className="inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 hover:bg-muted">
-          <Inbox className="size-4" /> AI 收件箱：查看对话并接管
+        <Link to="/admin/ai-inbox" search={{ status: undefined }} className={cn(buttonVariants({ variant: "outline", size: "wrap" }))}>
+          <Inbox className="size-4 shrink-0" /> <Trans>AI inbox: view conversations and take over</Trans>
         </Link>
-        <Link to="/admin/workflows" className="inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 hover:bg-muted">
-          <Workflow className="size-4" /> 工作流
+        <Link to="/admin/workflows" className={buttonVariants({ variant: "outline", size: "sm" })}>
+          <Workflow className="size-4 shrink-0" /> <Trans>Workflows</Trans>
         </Link>
       </div>
 
-      <div className="overflow-x-auto rounded-2xl border">
-        <table className="w-full text-sm">
-          <thead className="bg-sidebar text-left text-xs text-muted-foreground">
+      <div className="overflow-x-auto rounded-xl border">
+        <table className="w-full min-w-[40rem] text-sm">
+          <thead className="bg-sidebar text-left text-meta text-muted-foreground">
             <tr>
-              <th className="px-4 py-2.5 font-medium">Agent</th>
-              <th className="px-4 py-2.5 font-medium">类型</th>
-              <th className="px-4 py-2.5 font-medium">负责人</th>
-              <th className="px-4 py-2.5 font-medium">范围</th>
-              <th className="px-4 py-2.5 text-right font-medium">本周操作</th>
-              <th className="px-4 py-2.5 font-medium">状态</th>
+              <th className="px-4 py-2.5 font-medium">
+                <Trans>Agent</Trans>
+              </th>
+              <th className="px-4 py-2.5 font-medium whitespace-nowrap">
+                <Trans>Type</Trans>
+              </th>
+              <th className="px-4 py-2.5 font-medium whitespace-nowrap">
+                <Trans>Owner</Trans>
+              </th>
+              <th className="px-4 py-2.5 font-medium whitespace-nowrap">
+                <Trans>Scopes</Trans>
+              </th>
+              <th className="px-4 py-2.5 text-right font-medium">
+                <Trans>Actions this week</Trans>
+              </th>
+              <th className="px-4 py-2.5 font-medium whitespace-nowrap">
+                <Trans>Status</Trans>
+              </th>
             </tr>
           </thead>
           <tbody className="divide-y">
@@ -59,38 +84,45 @@ function AgentsAdmin() {
                     <span className="min-w-0">
                       <span className="flex items-center gap-1.5 font-medium">
                         {a.displayName} <AgentBadge />
-                        {a.isAssistant && <span className="rounded-sm bg-muted px-1.5 text-xs font-normal text-muted-foreground">问知了</span>}
+                        {a.isAssistant && (
+                          <Badge>
+                            <Trans comment="Badge on the agent that answers the members' Ask AI entry">Ask AI</Trans>
+                          </Badge>
+                        )}
                       </span>
-                      <span className="block truncate text-xs text-muted-foreground">{a.description ?? a.headline ?? `@${a.handle}`}</span>
+                      <span className="block truncate text-meta text-muted-foreground">{a.description ?? a.headline ?? `@${a.handle}`}</span>
                     </span>
                   </Link>
                 </td>
-                <td className="px-4 py-3 text-muted-foreground">{a.isBuiltin ? "内置" : a.keyCount > 0 ? "外部 · MCP" : "自建"}</td>
+                <td className="px-4 py-3 text-muted-foreground">{a.isBuiltin ? t`Built-in` : a.keyCount > 0 ? t`External · MCP` : t`Custom`}</td>
                 <td className="px-4 py-3">{a.owner?.displayName ?? "—"}</td>
-                <td className="max-w-56 truncate px-4 py-3 font-mono text-xs text-muted-foreground" title={a.scopes.join(" · ")}>
-                  {a.scopes.length ? a.scopes.join(" · ") : "没有 API Key"}
+                <td className="max-w-56 truncate px-4 py-3 font-mono text-meta text-muted-foreground" title={a.scopes.join(" · ")}>
+                  {a.scopes.length ? a.scopes.join(" · ") : t`No API key`}
                 </td>
                 <td className="px-4 py-3 text-right tabular-nums">{a.actionsThisWeek}</td>
                 <td className="px-4 py-3">
-                  <span className={a.status === "active" ? "rounded-md bg-success/10 px-2 py-0.5 text-xs font-semibold text-success" : "rounded-md bg-muted px-2 py-0.5 text-xs font-semibold text-muted-foreground"}>
-                    {a.status === "active" ? "运行中" : "已暂停"}
-                  </span>
+                  <Badge tone={a.status === "active" ? "success" : "neutral"}>
+                    {a.status === "active" ? t`Running` : t`Paused`}
+                  </Badge>
                 </td>
               </tr>
             ))}
           </tbody>
         </table>
-        {list.data?.items.length === 0 && <EmptyState compact title="还没有 Agent" />}
+        {!list.data && <QueryState compact query={list} />}
+        {list.data?.items.length === 0 && <EmptyState compact title={t`No Agents yet`} noAction="The create button is on this page" />}
       </div>
 
       <section className="space-y-3">
-        <h2 className="text-body font-semibold">近 30 天</h2>
+        <h2 className="text-body font-semibold">
+          <Trans>Last 30 days</Trans>
+        </h2>
         {stats.data && <AgentStatsCards stats={stats.data.totals} minutesPerAnswer={stats.data.minutesPerAnswer} />}
       </section>
 
       <section className="space-y-3">
         <h2 className="text-body font-semibold">
-          待审批的私信 {list.data?.pendingApprovals ? <span className="text-muted-foreground">{list.data.pendingApprovals}</span> : null}
+          <Trans>Direct messages awaiting approval</Trans> {pending ? <span className="text-muted-foreground">{pending}</span> : null}
         </h2>
         <AgentApprovalCards />
       </section>
@@ -102,6 +134,7 @@ function AgentsAdmin() {
 }
 
 function CreateAgentDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
+  const { t } = useLingui();
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   const [form, setForm] = useState({ displayName: "", handle: "", description: "", bio: "" });
@@ -120,19 +153,28 @@ function CreateAgentDialog({ open, onOpenChange }: { open: boolean; onOpenChange
   };
   const set = (k: keyof typeof form) => (e: { target: { value: string } }) => setForm((f) => ({ ...f, [k]: e.target.value }));
   return (
-    <Dialog open={open} onOpenChange={onOpenChange} title="创建 Agent" description="创建后可以设置权限、审批规则、配额，并签发 API Key。默认：已有人回答的帖子不再评论。">
+    <Dialog open={open} onOpenChange={onOpenChange} title={t`Create Agent`}
+      description={t`After creating it you can set permissions, approval rules and quotas, and issue API keys. By default it doesn't comment on posts someone has already answered.`}>
       <form className="space-y-3" onSubmit={submit}>
-        <input className={inputClass} placeholder="名字，例如：知了" required maxLength={100} value={form.displayName} onChange={set("displayName")} />
-        <input className={inputClass} placeholder="用户名（小写字母、数字、- 或 _）" required pattern="[a-z0-9_\-]{2,40}" value={form.handle} onChange={set("handle")} />
-        <input className={inputClass} placeholder="用途，例如：社区问答" maxLength={2000} value={form.description} onChange={set("description")} />
-        <textarea className={inputClass} placeholder="简介（成员在问知了和资料页看到）" rows={3} value={form.bio} onChange={set("bio")} />
+        <Field label={t`Name`}>
+          <input className={inputClass} placeholder={t`Name, for example: Ava`} required maxLength={100} value={form.displayName} onChange={set("displayName")} />
+        </Field>
+        <Field label={t`Username (lowercase letters, numbers, - or _)`}>
+          <input className={inputClass} required pattern="[a-z0-9_\-]{2,40}" value={form.handle} onChange={set("handle")} />
+        </Field>
+        <Field label={t`Purpose`}>
+          <input className={inputClass} placeholder={t`Purpose, for example: community Q&A`} maxLength={2000} value={form.description} onChange={set("description")} />
+        </Field>
+        <Field label={t`Bio (members see it in Ask AI and on the profile page)`}>
+          <textarea className={inputClass} rows={3} value={form.bio} onChange={set("bio")} />
+        </Field>
         {create.error && <p className="text-sm text-destructive">{create.error.message}</p>}
         <div className="flex justify-end gap-2">
           <Button type="button" variant="ghost" onClick={() => onOpenChange(false)}>
-            取消
+            <Trans>Cancel</Trans>
           </Button>
           <Button type="submit" disabled={create.isPending}>
-            创建
+            <Trans>Create</Trans>
           </Button>
         </div>
       </form>

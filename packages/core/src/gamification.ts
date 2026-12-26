@@ -1,6 +1,9 @@
 import { and, asc, count, desc, eq, gt, gte, inArray, isNull, ne, or, sql } from "drizzle-orm";
 import { schema, type Conn } from "@terminus/db";
 import { DomainError, type Ctx } from "./context";
+import { LOCALES } from "@terminus/i18n";
+import { translate } from "@terminus/i18n/server";
+import { actorLanguages, viewerLanguage, type EmailLanguage } from "./email-language";
 import { loadActorSummaries } from "./actors";
 import { audit, notify, type Tx } from "./audit";
 import { rankedInDirectory } from "./directory";
@@ -24,18 +27,19 @@ export const LEVEL_COUNT = 9;
 export const DEFAULT_LEVEL_POINTS = [0, 5, 20, 65, 155, 515, 2_015, 8_015, 33_015] as const;
 
 export type StoredLevel = { name: string | null; minPoints: number };
-export type LevelDef = { level: number; name: string; minPoints: number };
+export type LevelDef = { level: number; name: string; renamed: boolean; minPoints: number };
 
-export const defaultLevelName = (level: number) => `第 ${level} 级`;
+export const defaultLevelName = (level: number, language: EmailLanguage = "en") => translate(language, /* i18n */ { id: "Level {level}", comment: "Default name of a gamification level" }, { level });
 
-/** The community's nine levels; anything not set (an empty list) is the default. */
-export function levelDefs(stored: StoredLevel[]): LevelDef[] {
+/** The community's nine levels, unnamed ones named in `language`; anything not set (an empty list) is the default. */
+export function levelDefs(stored: StoredLevel[], language: EmailLanguage = "en"): LevelDef[] {
   const custom = stored.length === LEVEL_COUNT;
-  return DEFAULT_LEVEL_POINTS.map((points, i) => ({
-    level: i + 1,
-    name: (custom && stored[i]!.name?.trim()) || defaultLevelName(i + 1),
-    minPoints: custom ? stored[i]!.minPoints : points,
-  }));
+  return DEFAULT_LEVEL_POINTS.map((points, i) => {
+    const own = custom ? stored[i]!.name?.trim() : undefined;
+    // A stored default, in whichever language it was saved from, is not a name of its own.
+    const renamed = !!own && !LOCALES.some((l) => own === defaultLevelName(i + 1, l));
+    return { level: i + 1, name: renamed ? own : defaultLevelName(i + 1, language), renamed, minPoints: custom ? stored[i]!.minPoints : points };
+  });
 }
 
 export function levelFor(points: number, defs: LevelDef[]) {
@@ -44,12 +48,12 @@ export function levelFor(points: number, defs: LevelDef[]) {
   return level;
 }
 
-/** "第 3 级" or "第 3 级 · 活跃成员" when renamed. */
-export const levelLabel = (d: LevelDef) => (d.name === defaultLevelName(d.level) ? d.name : `${defaultLevelName(d.level)} · ${d.name}`);
+/** "Level 3", or "Level 3 · Regular" when renamed (`d` built with the same `language`). */
+export const levelLabel = (d: LevelDef, language: EmailLanguage = "en") => (d.renamed ? `${defaultLevelName(d.level, language)} · ${d.name}` : d.name);
 
-async function communityLevels(db: Conn | Tx, communityId: string) {
+async function communityLevels(db: Conn | Tx, communityId: string, language: EmailLanguage = "en") {
   const [c] = await db.select({ levels: communities.levels, dmMinLevel: communities.dmMinLevel }).from(communities).where(eq(communities.id, communityId));
-  return { defs: levelDefs(c?.levels ?? []), dmMinLevel: c?.dmMinLevel ?? 1 };
+  return { defs: levelDefs(c?.levels ?? [], language), dmMinLevel: c?.dmMinLevel ?? 1 };
 }
 
 // --- Earning points -------------------------------------------------------------------------------
@@ -113,14 +117,16 @@ export async function recordLike(ctx: Ctx, tx: Tx, like: { subjectType: string; 
   if (level === row!.level) return;
   await tx.update(memberPoints).set({ level }).where(eq(memberPoints.actorId, like.ownerId));
   if (level < row!.level) return;
-  const def = defs[level - 1]!;
+  // The notification keeps the level's name in the owner's language.
+  const language = (await actorLanguages(tx, [like.ownerId])).get(like.ownerId) ?? "en";
+  const def = levelDefs((await tx.select({ levels: communities.levels }).from(communities).where(eq(communities.id, owner.communityId)))[0]?.levels ?? [], language)[level - 1]!;
   await notify(tx, {
     recipientIds: [like.ownerId],
     actorId: ctx.viewer.id,
     type: "level.up",
     subjectType: "member",
     subjectId: like.ownerId,
-    data: { level, name: levelLabel(def) },
+    data: { level, name: levelLabel(def, language) },
   });
   await tx.insert(outboxEvents).values({
     type: "gamification.level_up",
@@ -144,8 +150,9 @@ export async function getGamification(ctx: Ctx) {
   assertScope(ctx, "gamification.read");
   const cid = ctx.viewer.communityId;
   const level = sql<number>`coalesce(${memberPoints.level}, 1)`;
+  const language = await viewerLanguage(ctx);
   const [{ defs, dmMinLevel }, perLevel, gated, mine] = await Promise.all([
-    communityLevels(ctx.db, cid),
+    communityLevels(ctx.db, cid, language),
     ctx.db
       .select({ level, n: count() })
       .from(actors)

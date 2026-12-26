@@ -36,8 +36,11 @@ export const auditLog = pgTable(
   {
     id: id(),
     communityId: uuid().notNull().references(() => communities.id, { onDelete: "cascade" }),
-    actorId: uuid().notNull().references(() => actors.id),
+    /** Who acted; null for the deployment's operator, who acts from the server (the admin CLI) as nobody in the community. */
+    actorId: uuid().references(() => actors.id),
     viaAgentId: uuid().references(() => actors.id),
+    /** How the write came in: "mcp" (a tool call), "cli" (the operator's admin CLI on the server); null for the apps and REST/RPC. */
+    via: text(),
     action: text().notNull(),
     subjectType: text().notNull(),
     subjectId: uuid().notNull(),
@@ -61,6 +64,8 @@ export const outboxEvents = pgTable(
     lastError: text(),
     availableAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
     failedAt: timestamp({ withTimezone: true }),
+    /** How many of the event's handlers already succeeded: a retry starts after them (an email is not sent twice). */
+    handlersDone: integer().notNull().default(0),
   },
   // Pending events in id order (the drain's order), so claiming the next one reads only pending rows however many are processed.
   (t) => [index("outbox_events_pending_idx").on(t.id, t.availableAt).where(sql`${t.processedAt} is null and ${t.failedAt} is null`)],

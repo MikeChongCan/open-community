@@ -2,8 +2,19 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { router } from "expo-router";
 import { joinTarget } from "@terminus/client";
 import { client } from "@/lib/api";
+import { t } from "@lingui/core/macro";
 
-export const COMMUNITY_ROLE_LABELS = { admin: "管理员", moderator: "版主", member: "成员" } as const;
+export const COMMUNITY_ROLE_LABELS = {
+  get admin() {
+    return t`Admin`;
+  },
+  get moderator() {
+    return t`Moderator`;
+  },
+  get member() {
+    return t`Member`;
+  },
+} as const;
 
 /**
  * Enter the community the session now works in: every cached query belonged to the previous one, so the cache is reset
@@ -28,13 +39,13 @@ export function useSwitchCommunity() {
   });
 }
 
-/** "加入社区": an invite link or code, or a community's link or slug; the community's own join rules apply. */
+/** "Join a community": an invite link or code, or a community's link or slug; the community's own join rules apply. */
 export function useJoinCommunity() {
   const enter = useEnterCommunity();
   return useMutation({
     mutationFn: async (text: string) => {
       const target = joinTarget(text);
-      if (!target) throw new Error("请输入邀请码，或社区的链接");
+      if (!target) throw new Error(t`Enter an invite code or a community link`);
       await client.communities.join(target);
       await enter();
     },

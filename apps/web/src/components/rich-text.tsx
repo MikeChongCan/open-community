@@ -1,9 +1,11 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import { embedSrc, formatBytes, safeHref, safeSrc } from "@terminus/client";
+import { t } from "@lingui/core/macro";
 import { Paperclip } from "lucide-react";
 import { Fragment, useLayoutEffect, useRef, useState, type MouseEvent, type ReactNode } from "react";
 import type { RichNode } from "@/lib/richtext";
 import { cn } from "@/lib/utils";
+import { useViewerId } from "@/lib/viewer";
 
 /** What every link in user content carries: no window.opener, no ranking credit, marked as user-generated. */
 export const UGC_REL = "noopener nofollow ugc";
@@ -64,23 +66,25 @@ function Marked({ node }: { node: RichNode }) {
 }
 
 function Mention({ attrs }: { attrs?: Record<string, unknown> }) {
+  const viewerId = useViewerId();
   const id = typeof attrs?.id === "string" ? attrs.id : "";
   const label = `@${String(attrs?.label ?? id)}`;
+  const className = cn("mention", !!viewerId && id === viewerId && "mention-me");
   return UUID.test(id) ? (
-    <Link to="/members/$actorId" params={{ actorId: id }} className="mention">
+    <Link to="/members/$actorId" params={{ actorId: id }} className={className}>
       {label}
     </Link>
   ) : (
-    <span className="mention">{label}</span>
+    <span className={className}>{label}</span>
   );
 }
 
 export function FileChip({ url, name, size }: { url: string; name: string; size?: number }) {
   return (
-    <a href={url} target="_blank" rel={UGC_REL} className="rt-file flex max-w-sm items-center gap-2 rounded-xl border px-3 py-2 text-sm no-underline hover:bg-muted">
+    <a href={url} target="_blank" rel={UGC_REL} className="rt-file flex max-w-sm items-center gap-2 rounded-xl border bg-card px-3 py-2 text-sm no-underline hover:bg-muted">
       <Paperclip className="size-4 shrink-0 text-muted-foreground" />
       <span className="min-w-0 flex-1 truncate text-foreground">{name}</span>
-      {typeof size === "number" && <span className="shrink-0 text-xs text-muted-foreground">{formatBytes(size)}</span>}
+      {typeof size === "number" && <span className="shrink-0 text-meta text-muted-foreground">{formatBytes(size)}</span>}
     </a>
   );
 }
@@ -113,7 +117,7 @@ function Embed({ url }: { url: unknown }) {
     <div className="rt-embed">
       <iframe
         src={src}
-        title="视频"
+        title={t`Video`}
         loading="lazy"
         className="aspect-video w-full rounded-xl border bg-muted"
         sandbox="allow-scripts allow-same-origin allow-presentation allow-popups"
@@ -143,11 +147,11 @@ function LinkCard({ attrs }: { attrs?: Record<string, unknown> }) {
   return (
     <UgcLink
       href={href}
-      className="rt-link-card flex max-w-xl overflow-hidden rounded-xl border bg-card text-card-foreground no-underline transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+      className="rt-link-card flex max-w-xl overflow-hidden rounded-xl border bg-card text-card-foreground no-underline transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
     >
       {image && <img src={image} alt="" loading="lazy" className="h-24 w-28 shrink-0 self-center object-cover sm:h-28 sm:w-36" />}
       <span className="flex min-w-0 flex-1 flex-col justify-center gap-1 px-3 py-2.5">
-        {site && <span className="truncate text-xs text-muted-foreground">{site}</span>}
+        {site && <span className="truncate text-meta text-muted-foreground">{site}</span>}
         <span className="line-clamp-1 font-medium">{title}</span>
         {description && <span className="rt-link-card-description text-sm text-muted-foreground">{description}</span>}
       </span>
@@ -216,7 +220,7 @@ function renderNode(node: RichNode, media: boolean): ReactNode {
       return media ? <Img attrs={node.attrs} /> : null;
     case "file": {
       const url = safeSrc(node.attrs?.url);
-      return media && url ? <FileChip url={url} name={String(node.attrs?.name ?? "附件")} size={typeof node.attrs?.size === "number" ? node.attrs.size : undefined} /> : null;
+      return media && url ? <FileChip url={url} name={String(node.attrs?.name ?? t`Attachment`)} size={typeof node.attrs?.size === "number" ? node.attrs.size : undefined} /> : null;
     }
     case "embed":
       return media ? <Embed url={node.attrs?.url} /> : null;

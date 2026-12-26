@@ -1,6 +1,8 @@
 import { and, asc, desc, eq, inArray, lt, or } from "drizzle-orm";
 import { schema } from "@terminus/db";
+import { translate } from "@terminus/i18n/server";
 import { loadActorSummaries } from "./actors";
+import { viewerLanguage } from "./email-language";
 import { audit, notify } from "./audit";
 import { DomainError, type Ctx } from "./context";
 import { isStaff, viewableSpaceIds } from "./permissions";
@@ -11,17 +13,17 @@ type Conversation = typeof assistantConversations.$inferSelect;
 type Message = typeof assistantMessages.$inferSelect;
 
 /**
- * "问知了" conversations (issue #17): the members' single entry to the community agent. Answers come from
+ * Ask conversations (issue #17): the members' single entry to the community agent. Answers come from
  * `ask` with the member's own permissions, so they cite only what the member can open. When an answer does not
- * help, the member hands the conversation to the agent's owner ("没帮助 → 转负责人"): the agent stops answering
- * and members see "已转人工". In the AI inbox, admins, moderators and the owner read conversations, take one over
- * (members see "AI 已暂停" and the person answers) and hand it back to the agent.
+ * help, the member hands the conversation to the agent's owner ("Not helpful? Hand it to the owner"): the agent
+ * stops answering and members see "Handed to a person". In the AI inbox, admins, moderators and the owner read
+ * conversations, take one over (members see "AI paused" and the person answers) and hand it back to the agent.
  */
 
-const NO_SOURCES = "社区里还没有找到相关内容。如果需要，可以点「没帮助，转给负责人」，请人来回答。";
-const SOURCES_ONLY = "下面是社区里最相关的内容：";
+const NO_SOURCES = /* i18n */ { id: "Nothing relevant was found in the community yet. If you need to, tap \"Not helpful? Hand it to the owner\" to have a person answer.", comment: "The community agent's reply when it finds nothing" };
+const SOURCES_ONLY = /* i18n */ { id: "Here is the most relevant content in the community:", comment: "The community agent's reply when it can only list sources" };
 
-/** The agent behind "问知了": the one admins marked, else the built-in guide agent. */
+/** The agent behind Ask: the one admins marked, else the built-in guide agent. */
 export async function assistantAgent(ctx: Ctx) {
   const rows = await ctx.db
     .select({ actor: actors, agent: agents })
@@ -138,7 +140,7 @@ export async function getAssistantConversation(ctx: Ctx, conversationId: string)
 /** The agent's answer to the member's question, from what the member may see; stored as the agent's message. */
 async function answer(ctx: Ctx, conversation: Conversation, question: string) {
   const result = await ask(ctx, { q: question.length >= 2 ? question : `${question}？` });
-  const text = result.answer ?? (result.citations.length ? SOURCES_ONLY : NO_SOURCES);
+  const text = result.answer ?? translate(await viewerLanguage(ctx), result.citations.length ? SOURCES_ONLY : NO_SOURCES);
   // The answer is the agent's: audited as it, so it shows in the agent's operation log.
   const agentCtx: Ctx = { ...ctx, viewer: { id: conversation.agentId, communityId: conversation.communityId, kind: "agent", role: "member" } };
   await ctx.db.transaction(async (tx) => {
@@ -151,7 +153,7 @@ async function answer(ctx: Ctx, conversation: Conversation, question: string) {
   });
 }
 
-/** "新对话": a new conversation with the community agent, starting with a question it answers right away. */
+/** "New conversation": a new conversation with the community agent, starting with a question it answers right away. */
 export async function startAssistantConversation(ctx: Ctx, input: { question: string }) {
   assertMember(ctx);
   const found = await assistantAgent(ctx);
@@ -210,7 +212,7 @@ export async function rateAssistantAnswer(ctx: Ctx, input: { messageId: string; 
   return { messageId: m.id, helpful: input.helpful };
 }
 
-/** "没帮助 → 转负责人": the agent stops answering; its owner (or, without one, the human admins) hears about it. */
+/** "Not helpful? Hand it to the owner": the agent stops answering; its owner (or, without one, the human admins) hears about it. */
 export async function handOffAssistantConversation(ctx: Ctx, input: { conversationId: string; note?: string | null }) {
   const { conversation, ownerId, role } = await loadConversation(ctx, input.conversationId);
   if (role !== "member") throw new DomainError("FORBIDDEN", "Only the member hands the conversation to a person", "MEMBER_HANDS_CONVERSATION_PERSON");
@@ -254,7 +256,7 @@ async function setHandling(ctx: Ctx, conversationId: string, takeOver: boolean) 
   return presentOne(ctx, conversation.id);
 }
 
-/** A person takes the conversation over: the agent pauses ("AI 已暂停") and they answer. */
+/** A person takes the conversation over: the agent pauses ("AI paused") and they answer. */
 export const takeOverAssistantConversation = (ctx: Ctx, conversationId: string) => setHandling(ctx, conversationId, true);
 /** Back to the agent. */
 export const handBackAssistantConversation = (ctx: Ctx, conversationId: string) => setHandling(ctx, conversationId, false);

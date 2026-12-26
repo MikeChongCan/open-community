@@ -7,5 +7,5 @@ import { fieldErrors } from "@terminus/client";
 export function FieldError({ error, name }: { error: unknown; name: string | string[] }) {
   const errors = fieldErrors(error);
   const text = (Array.isArray(name) ? name : [name]).map((n) => errors[n]).find(Boolean);
-  return text ? <p className="text-xs text-destructive">{text}</p> : null;
+  return text ? <p className="text-meta text-destructive">{text}</p> : null;
 }

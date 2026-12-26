@@ -2,7 +2,7 @@
   "name": "@terminus/newsletter",
   "version": "0.0.0",
   "private": true,
-  "description": "Example optional module: newsletter subscriptions and weekly digest queue. Not part of the open-source core.",
+  "description": "Optional module: a mailing list with double opt-in sign-up, member and buyer auto-add, and admin broadcasts. Not part of the open-source core.",
   "type": "module",
   "exports": {
     ".": "./src/index.ts",

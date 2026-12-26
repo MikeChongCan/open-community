@@ -8,6 +8,48 @@
       "when": 1791893852405,
       "tag": "0000_init",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796272582416,
+      "tag": "0001_subscribers_broadcasts",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796272585161,
+      "tag": "0002_copy_member_subscriptions",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796272591299,
+      "tag": "0003_drop_legacy_tables",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796276273393,
+      "tag": "0004_consent_nonce_retry_postal",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796278105514,
+      "tag": "0005_erased_addresses",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796596936553,
+      "tag": "0006_waitlist_source",
+      "breakpoints": true
     }
   ]
 }

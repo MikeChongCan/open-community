@@ -4,6 +4,10 @@ import { issueApiKey, syncEventMembership } from "@terminus/core";
 import { createDb, schema } from "@terminus/db";
 import { createApp } from "../src/app";
 import { seed } from "../src/seed";
+import { translate } from "@terminus/i18n/server";
+
+/** Server text as members of the test community read it (its default language, zh-CN), whatever the catalogs hold. */
+const zh = (id: string, values?: Record<string, unknown>) => translate("zh-CN", { id }, values);
 
 /**
  * Cohorts (#14): runs of a course with weeks, events and their own spaces. Enrolling grants the course, adds the
@@ -370,7 +374,7 @@ test("replays and recaps: an ended event shows its recording; a summarizer agent
   expect(recap.json.spaceId).toBe(r.spaceId);
   const [message] = await db.select().from(schema.chatMessages).where(eq(schema.chatMessages.id, recap.json.messageId));
   expect(message!.authorId).toBe(summarizer.id);
-  expect(message!.bodyText).toContain("活动纪要｜第一次直播");
+  expect(message!.bodyText).toContain(zh("Event recap | {event}", { event: "第一次直播" }));
   expect(await notificationsOf(student.id, "course_run.recap")).toHaveLength(1);
   expect((await call(summarizer.key, "POST", `/course-runs/${r.id}/events/${past.id}/recap`, { body: "again" })).status).toBe(409);
   const after = (await call(student.key, "GET", `/course-runs/${r.id}`)).json;

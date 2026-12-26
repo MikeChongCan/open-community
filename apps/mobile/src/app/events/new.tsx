@@ -1,38 +1,44 @@
+import { msg, plural } from "@lingui/core/macro";
+import { useLingui } from "@lingui/react/macro";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { router, Stack, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
-import { ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
-import { textToDoc } from "@terminus/client";
+import { KeyboardAvoidingView, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import { formatClockRange, formatDate, textToDoc, viewerTimeZone } from "@terminus/client";
 import { orpc } from "@/lib/api";
 import { useColors, useGroupedHeader } from "@/lib/colors";
 import { useConfirmDiscard } from "@/lib/discard";
 import { haptics } from "@/lib/haptics";
 import { defaultEventStart, EventStart } from "@/components/event-start";
-import { eventSpaces, pad, WEEKDAYS } from "@/components/events";
+import { eventSpaces } from "@/lib/posting";
 import { Cell, InsetGroup } from "@/components/inset-grouped";
 import { MenuPicker, ScreenToolbar, Segmented } from "@/components/screen-controls";
 import { Symbol } from "@/components/symbol";
 import { Button, Chip, ChipRow, Field, HeaderCancel, Notice } from "@/components/ui";
+import { useHeaderHeight } from "expo-router/react-navigation";
 
 const ios = process.env.EXPO_OS === "ios";
 const DURATIONS = [30, 60, 90, 120, 180] as const;
-const durationLabel = (d: number) => (d < 60 ? `${d} 分钟` : `${d / 60} 小时`);
-const PLACES = { online: "线上", in_person: "线下", tbd: "待定" } as const;
+/** Called during render, so it follows the active language. */
+const durationLabel = (d: number) => {
+  if (d < 60) return plural(d, { one: "# minute", other: "# minutes" });
+  const hours = d / 60;
+  return plural(hours, { one: "# hour", other: "# hours" });
+};
+const PLACES = {
+  online: msg({ message: "Online", context: "event place" }),
+  in_person: msg({ message: "In person", context: "event place" }),
+  tbd: msg({ message: "TBD", context: "event place" }),
+} as const;
 type Place = keyof typeof PLACES;
 
-const deviceTimezone = () => {
-  try {
-    return Intl.DateTimeFormat().resolvedOptions().timeZone || "Asia/Shanghai";
-  } catch {
-    return "Asia/Shanghai";
-  }
-};
-
 /**
- * 新建活动 on the phone, kept simple: space, title, plain description, start (iOS: the system date picker),
- * length, and place, in the device's time zone. Recurrence, capacity, invitations and reminders are set on the web.
+ * New event on the phone, kept simple: space, title, plain description, start (iOS: the system date picker),
+ * length, and place, in the member's time zone. Recurrence, capacity, invitations and reminders are set on the web.
  */
 export default function NewEvent() {
+  const headerHeight = useHeaderHeight();
+  const { t } = useLingui();
   const c = useColors();
   const groupedHeader = useGroupedHeader();
   const params = useLocalSearchParams<{ spaceId?: string }>();
@@ -48,11 +54,12 @@ export default function NewEvent() {
   const [place, setPlace] = useState<Place>("online");
   const [address, setAddress] = useState("");
   const [url, setUrl] = useState("");
-  const leave = useConfirmDiscard(!!title.trim() || !!body.trim(), "放弃这个活动？");
+  const leave = useConfirmDiscard(!!title.trim() || !!body.trim(), t`Discard this event?`);
   // The first space the member can post events in is chosen until they pick another (the chips show which).
   const chosen = spaceId ?? spaces[0]?.id;
   const urlOk = !url.trim() || /^https?:\/\/\S+$/.test(url.trim());
-  const timeError = !startsAt ? "请选择开始时间" : startsAt.getTime() < Date.now() ? "开始时间已经过去了" : null;
+  // eslint-disable-next-line react-hooks/purity -- the "already past" check must use the clock at each render (the form re-renders as the member edits); a frozen time would accept a start that has since passed.
+  const timeError = !startsAt ? t`Choose a start time` : startsAt.getTime() < Date.now() ? t`The start time has already passed` : null;
   const create = useMutation(
     orpc.events.create.mutationOptions({
       onSuccess: async (e) => {
@@ -69,7 +76,7 @@ export default function NewEvent() {
       body: textToDoc(body.trim()),
       startsAt: startsAt.toISOString(),
       endsAt: new Date(startsAt.getTime() + minutes * 60_000).toISOString(),
-      timezone: deviceTimezone(),
+      timezone: viewerTimeZone(),
       location: { type: place, address: place === "in_person" ? address.trim() || null : null, url: place === "online" ? url.trim() || null : null },
       draft,
       defaultReminder: true,
@@ -77,19 +84,22 @@ export default function NewEvent() {
   };
   const ready = !!chosen && !!title.trim() && !timeError && urlOk && !create.isPending;
   const end = startsAt ? new Date(startsAt.getTime() + minutes * 60_000) : null;
-  const summary = startsAt && end ? `${startsAt.getMonth() + 1}月${startsAt.getDate()}日 ${WEEKDAYS[startsAt.getDay()]} ${pad(startsAt.getHours())}:${pad(startsAt.getMinutes())}–${pad(end.getHours())}:${pad(end.getMinutes())}（${deviceTimezone()}）` : null;
-  const note = "名额、重复、邀请和提醒可以之后在网页版设置。报名的人会在开始前 24 小时收到提醒。";
+  // "Thu, Mar 5 19:00–20:00 (Asia/Shanghai)": date, weekday and clock from Intl in the app's language.
+  const summary = startsAt && end ? `${formatDate(startsAt, { weekday: "short", month: "short", day: "numeric" })} ${formatClockRange(startsAt, end)} (${viewerTimeZone()})` : null;
+  const note = t`You can set capacity, repeats, invitations and reminders on the web later. People who sign up get a reminder 24 hours before it starts.`;
+  const urlError = t`Links must start with http:// or https://`;
+  const meetingLink = t`Meeting link (visible after RSVP)`;
 
   if (ios) {
     const field = { fontSize: 17, color: c.label, paddingHorizontal: 16 } as const;
     const hairline = <View style={{ marginLeft: 16, height: StyleSheet.hairlineWidth, backgroundColor: c.separator }} />;
     return (
       <View style={{ flex: 1, backgroundColor: c.systemGroupedBackground }}>
-        <Stack.Screen options={{ ...groupedHeader, headerShown: true, title: "新建活动", headerLeft: () => <HeaderCancel /> }} />
+        <Stack.Screen options={{ ...groupedHeader, headerShown: true, title: t`New event`, headerLeft: () => <HeaderCancel /> }} />
         <ScreenToolbar
           items={[
-            { label: "存为草稿", disabled: !ready, onPress: () => submit(true) },
-            { label: "发布活动", prominent: true, disabled: !ready, onPress: () => submit(false) },
+            { label: t`Save as draft`, disabled: !ready, onPress: () => submit(true) },
+            { label: t`Publish event`, prominent: true, disabled: !ready, onPress: () => submit(false) },
           ]}
         />
         <ScrollView
@@ -101,7 +111,7 @@ export default function NewEvent() {
         >
           {spacesQuery.isSuccess && spaces.length === 0 && (
             <View style={{ paddingHorizontal: 16 }}>
-              <Notice tone="danger">你还不能在任何活动空间创建活动。</Notice>
+              <Notice tone="danger">{t`You can't create events in any events space yet.`}</Notice>
             </View>
           )}
           {create.error && (
@@ -110,7 +120,7 @@ export default function NewEvent() {
             </View>
           )}
           {spaces.length > 1 && (
-            <InsetGroup title="空间">
+            <InsetGroup title={t`Space`}>
               {spaces.map((s, i) => (
                 <Cell
                   key={s.id}
@@ -126,31 +136,31 @@ export default function NewEvent() {
             </InsetGroup>
           )}
           <InsetGroup>
-            <TextInput accessibilityLabel="活动名称" value={title} onChangeText={setTitle} maxLength={255} placeholder="活动名称，例如：周四线上读书会" placeholderTextColor={c.placeholderText} style={[field, { minHeight: 48 }]} />
+            <TextInput accessibilityLabel={t`Event name`} value={title} onChangeText={setTitle} maxLength={255} placeholder={t`Event name, e.g. Thursday online book club`} placeholderTextColor={c.placeholderText} style={[field, { minHeight: 48 }]} />
             {hairline}
             <TextInput
-              accessibilityLabel="介绍"
+              accessibilityLabel={t`Details`}
               value={body}
               onChangeText={setBody}
               multiline
-              placeholder="介绍：这次聊什么、适合谁、需要准备什么"
+              placeholder={t`Details: what you'll talk about, who it's for, what to prepare`}
               placeholderTextColor={c.placeholderText}
               style={[field, { minHeight: 120, paddingTop: 12, paddingBottom: 12, textAlignVertical: "top" }]}
             />
           </InsetGroup>
-          <InsetGroup title="时间" footer={summary}>
+          <InsetGroup title={t`Time`} footer={summary}>
             <EventStart value={startsAt} onChange={setStartsAt} error={startsAt ? timeError : null} />
-            <Cell title="时长" separator={false} trailing={<MenuPicker options={DURATIONS.map((d) => [String(d), durationLabel(d)] as const)} value={String(minutes)} onChange={(v) => setMinutes(Number(v))} />} />
+            <Cell title={t`Duration`} separator={false} trailing={<MenuPicker options={DURATIONS.map((d) => [String(d), durationLabel(d)] as const)} value={String(minutes)} onChange={(v) => setMinutes(Number(v))} />} />
           </InsetGroup>
-          <InsetGroup title="地点" footer={urlOk ? note : "链接要以 http:// 或 https:// 开头"}>
+          <InsetGroup title={t`Place`} footer={urlOk ? note : urlError}>
             <View style={{ padding: 12 }}>
-              <Segmented options={Object.entries(PLACES) as [Place, string][]} value={place} onChange={setPlace} />
+              <Segmented options={(Object.keys(PLACES) as Place[]).map((p) => [p, t(PLACES[p])] as const)} value={place} onChange={setPlace} />
             </View>
             {place !== "tbd" && hairline}
             {place === "online" && (
-              <TextInput accessibilityLabel="会议链接" value={url} onChangeText={setUrl} autoCapitalize="none" keyboardType="url" placeholder="会议链接（报名后可见）" placeholderTextColor={c.placeholderText} style={[field, { minHeight: 48, color: urlOk ? c.label : c.systemRed }]} />
+              <TextInput accessibilityLabel={t`Meeting link`} value={url} onChangeText={setUrl} autoCapitalize="none" keyboardType="url" placeholder={meetingLink} placeholderTextColor={c.placeholderText} style={[field, { minHeight: 48, color: urlOk ? c.label : c.systemRed }]} />
             )}
-            {place === "in_person" && <TextInput accessibilityLabel="地址" value={address} onChangeText={setAddress} placeholder="地址" placeholderTextColor={c.placeholderText} style={[field, { minHeight: 48 }]} />}
+            {place === "in_person" && <TextInput accessibilityLabel={t`Address`} value={address} onChangeText={setAddress} placeholder={t`Address`} placeholderTextColor={c.placeholderText} style={[field, { minHeight: 48 }]} />}
           </InsetGroup>
         </ScrollView>
       </View>
@@ -158,48 +168,51 @@ export default function NewEvent() {
   }
   return (
     <View className="flex-1 bg-background">
-      <Stack.Screen options={{ ...groupedHeader, headerShown: true, title: "新建活动", headerLeft: () => <HeaderCancel /> }} />
-      <ScrollView automaticallyAdjustKeyboardInsets keyboardDismissMode="interactive" contentContainerClassName="gap-5 p-4 pb-16" keyboardShouldPersistTaps="handled">
-        {spacesQuery.isSuccess && spaces.length === 0 && <Notice tone="danger">你还不能在任何活动空间创建活动。</Notice>}
-        {spaces.length > 1 && (
+      <Stack.Screen options={{ ...groupedHeader, headerShown: true, title: t`New event`, headerLeft: () => <HeaderCancel /> }} />
+      {/* Edge to edge the window does not resize for the keyboard (and the scroll view's own inset is iOS only). */}
+      <KeyboardAvoidingView className="flex-1" behavior="padding" keyboardVerticalOffset={headerHeight}>
+        <ScrollView automaticallyAdjustKeyboardInsets keyboardDismissMode="interactive" contentContainerClassName="gap-5 p-4 pb-16" keyboardShouldPersistTaps="handled">
+          {spacesQuery.isSuccess && spaces.length === 0 && <Notice tone="danger">{t`You can't create events in any events space yet.`}</Notice>}
+          {spaces.length > 1 && (
+            <View className="gap-2">
+              <Text className="text-sm font-medium text-foreground">{t`Space`}</Text>
+              <ChipRow>
+                {spaces.map((s) => (
+                  <Chip key={s.id} label={`${s.emoji ? `${s.emoji} ` : ""}${s.name}`} selected={chosen === s.id} onPress={() => setSpaceId(s.id)} />
+                ))}
+              </ChipRow>
+            </View>
+          )}
+          <Field label={t`Event name`} value={title} onChangeText={setTitle} maxLength={255} placeholder={t`For example: Thursday online book club`} />
+          <Field label={t`Details`} value={body} onChangeText={setBody} multiline className="min-h-28" placeholder={t`What you'll talk about, who it's for, what to prepare`} />
+          <EventStart value={startsAt} onChange={setStartsAt} error={startsAt ? timeError : null} />
           <View className="gap-2">
-            <Text className="text-sm font-medium text-foreground">空间</Text>
+            <Text className="text-sm font-medium text-foreground">{t`Duration`}</Text>
             <ChipRow>
-              {spaces.map((s) => (
-                <Chip key={s.id} label={`${s.emoji ? `${s.emoji} ` : ""}${s.name}`} selected={chosen === s.id} onPress={() => setSpaceId(s.id)} />
+              {DURATIONS.map((d) => (
+                <Chip key={d} label={durationLabel(d)} selected={minutes === d} onPress={() => setMinutes(d)} />
               ))}
             </ChipRow>
           </View>
-        )}
-        <Field label="活动名称" value={title} onChangeText={setTitle} maxLength={255} placeholder="例如：周四线上读书会" />
-        <Field label="介绍" value={body} onChangeText={setBody} multiline className="min-h-28" placeholder="这次聊什么、适合谁、需要准备什么" />
-        <EventStart value={startsAt} onChange={setStartsAt} error={startsAt ? timeError : null} />
-        <View className="gap-2">
-          <Text className="text-sm font-medium text-foreground">时长</Text>
-          <ChipRow>
-            {DURATIONS.map((d) => (
-              <Chip key={d} label={durationLabel(d)} selected={minutes === d} onPress={() => setMinutes(d)} />
-            ))}
-          </ChipRow>
-        </View>
-        {summary && <Text className="text-meta text-muted-foreground">{summary}</Text>}
-        <View className="gap-2">
-          <Text className="text-sm font-medium text-foreground">地点</Text>
-          <ChipRow>
-            {(Object.keys(PLACES) as Place[]).map((p) => (
-              <Chip key={p} label={PLACES[p]} selected={place === p} onPress={() => setPlace(p)} />
-            ))}
-          </ChipRow>
-          {place === "online" && <Field value={url} onChangeText={setUrl} autoCapitalize="none" keyboardType="url" placeholder="会议链接（报名后可见）" error={urlOk ? null : "链接要以 http:// 或 https:// 开头"} />}
-          {place === "in_person" && <Field value={address} onChangeText={setAddress} placeholder="地址" />}
-        </View>
-        <Text className="text-meta text-muted-foreground">{note}</Text>
-        {create.error && <Notice tone="danger">{create.error.message}</Notice>}
-        <View className="flex-row justify-end gap-2">
-          <Button variant="outline" label="存为草稿" disabled={!ready} onPress={() => submit(true)} />
-          <Button label="发布活动" disabled={!ready} onPress={() => submit(false)} />
-        </View>
-      </ScrollView>
+          {summary && <Text className="text-meta text-muted-foreground">{summary}</Text>}
+          <View className="gap-2">
+            <Text className="text-sm font-medium text-foreground">{t`Place`}</Text>
+            <ChipRow>
+              {(Object.keys(PLACES) as Place[]).map((p) => (
+                <Chip key={p} label={t(PLACES[p])} selected={place === p} onPress={() => setPlace(p)} />
+              ))}
+            </ChipRow>
+            {place === "online" && <Field value={url} onChangeText={setUrl} autoCapitalize="none" keyboardType="url" placeholder={meetingLink} error={urlOk ? null : urlError} />}
+            {place === "in_person" && <Field value={address} onChangeText={setAddress} placeholder={t`Address`} />}
+          </View>
+          <Text className="text-meta text-muted-foreground">{note}</Text>
+          {create.error && <Notice tone="danger">{create.error.message}</Notice>}
+          <View className="flex-row flex-wrap justify-end gap-2">
+            <Button variant="outline" label={t`Save as draft`} disabled={!ready} onPress={() => submit(true)} />
+            <Button label={t`Publish event`} disabled={!ready} onPress={() => submit(false)} />
+          </View>
+        </ScrollView>
+      </KeyboardAvoidingView>
     </View>
   );
 }

@@ -1,5 +1,3 @@
-import type { ColorValue } from "react-native";
-
 /**
  * The Material 3 palette (Android only, material.android.ts). The palette's roles are the ones Compose uses, so React
  * Native surfaces and @expo/ui Compose controls share one color scheme.
@@ -31,11 +29,11 @@ export type M3 = {
   scrim: string;
 };
 
-/** The brand color the Android palette is generated from (design v0.4 primary). */
-export const SEED: ColorValue = "#3354E8";
+/** The default brand colour: the Android palette is generated from it unless the community has its own. */
+export const SEED = "#3354E8";
 
 /** Elsewhere there is no Material palette. */
-export const m3Palettes: { light: M3; dark: M3 } | null = null;
+export const m3PalettesFor = (_brand: string | null): { light: M3; dark: M3 } | null => null;
 
 /** Android: the design tokens as Material 3 roles (material.android.ts). Nothing elsewhere. */
-export function applyMaterialTheme() {}
+export function applyMaterialTheme(_brand: string | null) {}

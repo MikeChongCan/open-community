@@ -7,17 +7,19 @@ import { loadRoom } from "./chat";
 import { DomainError, type Ctx } from "./context";
 import { MAX_DELIVERY_ATTEMPTS, type DomainEvent, type EventHandlers } from "./events";
 import { loadSpaceAccess } from "./permissions";
+import { namingHiddenAuthor } from "./post-privacy";
 import { mentionedActorIds } from "./richtext";
 
 const { actors, agentEvents, agents, agentWebhookDeliveries, agentWebhooks, chatMessages, chatParticipants, comments, outboxEvents, posts } = schema;
 
 /**
  * Waking external agents (issue #17). The worker turns domain events into wake-ups for the agents they concern
- * (`agent_events`): mentions, DMs, replies to the agent, "问知了" messages, and, for agents subscribed to them,
+ * (`agent_events`): mentions, DMs, replies to the agent, Ask messages, and, for agents subscribed to them,
  * new posts and new members. Each wake-up is offered on the agent's server-sent event stream
  * (`/api/v1/agents/me/events`) and POSTed to its webhooks, signed with HMAC-SHA256 and retried with backoff by
  * the outbox worker; the delivery log keeps every attempt. Payloads carry ids, never content: the agent reads
- * what it needs with its own key, so what it may see is checked as on any request.
+ * what it needs with its own key, so what it may see is checked as on any request. `actorId` is null when it would tell
+ * who wrote a post whose author is hidden: checked when the wake-up is handed over, since an admin may hide it later.
  */
 
 export type WakeupType = (typeof WAKEUP_TYPES)[number];
@@ -110,6 +112,17 @@ async function subscribers(db: Db, communityId: string, type: (typeof BROADCAST_
   return rows.filter((r) => r.events.includes(type) && (!spaceId || r.spaceIds.length === 0 || r.spaceIds.includes(spaceId))).map((r) => r.id);
 }
 
+/** Stored wake-ups as the agent may get them now. */
+async function handedOver(db: Db, agentId: string, rows: { id: string; payload: unknown }[]): Promise<Wakeup[]> {
+  const wakeups = rows.map((r) => r.payload as Wakeup);
+  const secret = await namingHiddenAuthor(
+    // Agents never moderate, whatever role they carry.
+    { db, viewer: { id: agentId, kind: "agent", role: "member" } },
+    wakeups.map((w) => ({ id: w.id, actorId: w.actorId, subjectType: w.subject.type, subjectId: w.subject.id })),
+  );
+  return wakeups.map((w) => (secret.has(w.id) ? { ...w, actorId: null } : w));
+}
+
 async function onPostPublished(db: Db, event: DomainEvent) {
   if (event.payload.status && event.payload.status !== "published") return;
   const [post] = await db.select().from(posts).where(eq(posts.id, event.subjectId));
@@ -167,7 +180,7 @@ async function onMemberJoined(db: Db, event: DomainEvent) {
   }
 }
 
-/** A member wrote to the agent in "问知了" while it answers (an external agent can reply through the API). */
+/** A member wrote to the agent in Ask while it answers (an external agent can reply through the API). */
 async function onAssistantMessage(db: Db, event: DomainEvent) {
   const agentId = String(event.payload.agentId ?? "");
   if (!agentId || event.payload.status !== "ai") return;
@@ -216,7 +229,8 @@ export async function deliverWebhook(db: Db, deliveryId: string, fetchImpl: Fetc
     await db.update(agentWebhookDeliveries).set({ status: "failed", lastError: "Webhook turned off" }).where(eq(agentWebhookDeliveries.id, deliveryId));
     return;
   }
-  const body = JSON.stringify(row.event.payload);
+  const [wakeup] = await handedOver(db, row.event.agentId, [row.event]);
+  const body = JSON.stringify(wakeup);
   const attempts = row.delivery.attempts + 1;
   let status: number | null = null;
   let error: string | null = null;
@@ -398,11 +412,11 @@ export async function listWakeups(ctx: Ctx, input: { after?: string; limit: numb
     .where(and(eq(agentEvents.agentId, ctx.viewer.id), input.after ? gt(agentEvents.id, input.after) : undefined))
     .orderBy(input.after ? asc(agentEvents.id) : desc(agentEvents.id))
     .limit(input.limit);
-  const items = (input.after ? rows : rows.reverse()).map((r) => r.payload as Wakeup);
+  const items = await handedOver(ctx.db, ctx.viewer.id, input.after ? rows : rows.reverse());
   return { items, cursor: items.at(-1)?.id ?? input.after ?? null };
 }
 
-export type Wakeup = { id: string; type: string; agentId: string; communityId: string; actorId: string; subject: { type: string; id: string }; occurredAt: string } & Record<string, unknown>;
+export type Wakeup = { id: string; type: string; agentId: string; communityId: string; actorId: string | null; subject: { type: string; id: string }; occurredAt: string } & Record<string, unknown>;
 
 /**
  * The agent's wake-ups as server-sent events: everything after `after` (or from now), then new ones as they come.
@@ -422,9 +436,9 @@ export async function* agentEventStream(ctx: Ctx, input: { after?: string }, sig
       .where(and(eq(agentEvents.agentId, ctx.viewer.id), cursor ? gt(agentEvents.id, cursor) : undefined))
       .orderBy(asc(agentEvents.id))
       .limit(100);
-    for (const r of rows) {
-      cursor = r.id;
-      yield r.payload as Wakeup;
+    for (const wakeup of await handedOver(ctx.db, ctx.viewer.id, rows)) {
+      cursor = wakeup.id;
+      yield wakeup;
     }
     if (rows.length < 100) {
       await new Promise<void>((resolve) => {

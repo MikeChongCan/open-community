@@ -22,17 +22,39 @@ export function notificationHref(n: Pick<Notification, "type" | "subjectType" | 
   const chat = notificationConversation(n);
   if (chat) return { pathname: "/messages/[roomId]", params: chat.thread ? { roomId: chat.roomId, thread: chat.thread } : { roomId: chat.roomId } };
   const postId = notificationPostId(n);
-  if (postId) return { pathname: "/posts/[postId]", params: data.firstReply ? { postId, reply: n.subjectId } : { postId } };
-  return null;
+  if (!postId) return null;
+  // About a comment: the post opens at that comment (`reply` also shows the first-reply banner).
+  if (n.subjectType !== "comment") return { pathname: "/posts/[postId]", params: { postId } };
+  return { pathname: "/posts/[postId]", params: data.firstReply ? { postId, reply: n.subjectId } : { postId, comment: n.subjectId } };
 }
 
-/** The screen a push notification's `path` (from the worker) opens: the same paths as the web app. */
+/**
+ * Where a tapped push opens: the same screen as the notification in the list (the worker sends what it is about),
+ * else the screen its web `path` names (pushes from an older server).
+ */
+export function pushHref(push: Record<string, unknown>): Href {
+  const { type, subjectType, subjectId, route } = push;
+  if (typeof type === "string" && typeof subjectType === "string" && typeof subjectId === "string") {
+    const href = notificationHref({ type, subjectType, subjectId, data: route && typeof route === "object" ? (route as Record<string, unknown>) : {} });
+    if (href) return href;
+  }
+  return pushPathHref(push.path);
+}
+
+/** The screen a web path opens in the app. */
 export function pushPathHref(path: unknown): Href {
   if (typeof path !== "string") return "/notifications";
-  const [, kind, id] = path.split("/");
-  if (id && kind === "posts") return { pathname: "/posts/[postId]", params: { postId: id } };
+  const [, kind, id] = path.split(/[?#]/)[0]!.split("/");
+  if (id && kind === "posts") {
+    const comment = /#comment-([^#?]+)$/.exec(path)?.[1];
+    return { pathname: "/posts/[postId]", params: comment ? { postId: id, comment } : { postId: id } };
+  }
   if (id && kind === "events") return { pathname: "/events/[eventId]", params: { eventId: id } };
   if (id && kind === "messages") return { pathname: "/messages/[roomId]", params: { roomId: id } };
+  if (id && kind === "courses") return { pathname: "/courses/[courseId]", params: { courseId: id } };
+  if (id && kind === "lessons") return { pathname: "/lessons/[lessonId]", params: { lessonId: id } };
+  if (id && kind === "spaces") return { pathname: "/spaces/[spaceId]", params: { spaceId: id } };
+  if (id && kind === "members") return { pathname: "/members/[actorId]", params: { actorId: id } };
   if (kind === "leaderboard") return "/leaderboard";
   return "/notifications";
 }

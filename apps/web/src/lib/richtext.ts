@@ -1,4 +1,4 @@
-import { safeHref } from "@terminus/client";
+import { safeHref, safeSrc } from "@terminus/client";
 
 export { docToText, EMPTY_DOC, isEmptyDoc, textToDoc, type Doc, type RichNode } from "@terminus/client";
 import type { Doc, RichNode } from "@terminus/client";
@@ -17,4 +17,13 @@ export function cleanDoc(doc: Doc): Doc {
   while (nodes.length && blank(nodes[0]!)) nodes.shift();
   while (nodes.length && blank(nodes.at(-1)!)) nodes.pop();
   return { type: "doc", content: JSON.parse(JSON.stringify(nodes)) };
+}
+
+/** The first uploaded image of a document: what a preview shows in place of the words it is not. */
+export function firstImageSrc(doc: { content?: unknown[] }): string | null {
+  for (const node of (doc.content ?? []) as RichNode[]) {
+    const src = node.type === "image" ? safeSrc(node.attrs?.src) : firstImageSrc(node);
+    if (src) return src;
+  }
+  return null;
 }

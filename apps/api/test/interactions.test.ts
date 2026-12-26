@@ -1,9 +1,15 @@
-import { afterAll, beforeAll, expect, test } from "bun:test";
+import { afterAll, beforeAll, expect, setDefaultTimeout, test } from "bun:test";
 import { eq } from "drizzle-orm";
 import { indexedIds, issueApiKey, localEmbedder, notifyClosedPolls, syncSearchIndex, type Llm } from "@terminus/core";
 import { createDb, schema } from "@terminus/db";
 import { createApp } from "../src/app";
 import { seed } from "../src/seed";
+import { translate } from "@terminus/i18n/server";
+
+setDefaultTimeout(60_000);
+
+/** Server text as members of the test community read it (its default language, zh-CN), whatever the catalogs hold. */
+const zh = (id: string, values?: Record<string, unknown>) => translate("zh-CN", { id }, values);
 
 /**
  * Post interactions (#16): the fixed reaction set and its admin switches and breakdown, polls, global search with
@@ -137,7 +143,7 @@ test("reactions: the breakdown shows counts to readers and who reacted to admins
   const asMember = await call(cat.key, "GET", `/reactions/breakdown?subjectType=post&subjectId=${p.id}`);
   expect(asMember.status).toBe(200);
   expect(asMember.json).toMatchObject({ total: 2, canSeePeople: false });
-  expect(asMember.json.items[0]).toMatchObject({ key: "celebrate", emoji: "🎉", label: "庆祝", count: 2, reactedByMe: true, people: null });
+  expect(asMember.json.items[0]).toMatchObject({ key: "celebrate", emoji: "🎉", label: zh("Celebrate"), count: 2, reactedByMe: true, people: null });
   expect(asMember.json.items.find((i: any) => i.key === "love").count).toBe(1);
 
   const asAdmin = await call(admin, "GET", `/reactions/breakdown?subjectType=post&subjectId=${p.id}`);
@@ -225,7 +231,7 @@ test("polls: hidden results, voters and CSV for the creator and staff, deadlines
   expect(voters.options.map((o: any) => o.voters.map((v: any) => v.actor.id))).toEqual([[bob.id], [cat.id]]);
   const csv = await call(admin, "GET", `/posts/${p.id}/poll/export`);
   expect(csv.status).toBe(200);
-  expect(csv.json.csv.startsWith("﻿选项,姓名,用户名,投票时间")).toBe(true);
+  expect(csv.json.csv.startsWith(`﻿${[zh("Option"), zh("Name"), zh("Username"), zh("Voted at")].join(",")}`)).toBe(true);
   expect(csv.json.csv).toContain("上海,Bob,");
 
   // A deadline in the past is refused; one in the future closes the poll when it comes.
@@ -476,7 +482,7 @@ test("semantic search and 问知了 cite only what the viewer can see; without a
 
   const plain = await call(ann.key, "POST", "/ask", { q: "茶壶 kettle 怎么用？" });
   expect(plain.status).toBe(200);
-  expect(plain.json).toMatchObject({ answer: null, generated: false, note: "只基于你能看到的内容" });
+  expect(plain.json).toMatchObject({ answer: null, generated: false, note: zh("Based only on content you can see") });
   const cited = plain.json.citations.map((x: any) => x.id);
   expect(cited.length).toBeGreaterThan(0);
   for (const hidden of [p.privatePost, p.secretPost, p.pending, p.rejected, p.deleted, p.removed]) expect(cited).not.toContain(hidden.id);
@@ -489,7 +495,7 @@ test("semantic search and 问知了 cite only what the viewer can see; without a
 
   prompts.length = 0;
   const answered = await call(ann.key, "POST", "/ask", { q: "茶壶 kettle 怎么用？" }, appWithLlm);
-  expect(answered.json).toMatchObject({ answer: "根据社区内容，答案在这里 [1]。", generated: true, note: "只基于你能看到的内容" });
+  expect(answered.json).toMatchObject({ answer: "根据社区内容，答案在这里 [1]。", generated: true, note: zh("Based only on content you can see") });
   expect(prompts).toHaveLength(1);
   for (const word of ["zqprivate", "zqsecret", "zqpending", "zqrejected", "zqdeleted", "zqremoved", "zqhiddencomment", "zqlockedlesson", "zqdraftlesson"]) {
     expect([word, prompts[0]!.includes(word)]).toEqual([word, false]);

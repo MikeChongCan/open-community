@@ -1,4 +1,6 @@
-import { formatChatTime } from "@terminus/client";
+import { plural } from "@lingui/core/macro";
+import { useLingui } from "@lingui/react/macro";
+import { formatChatTime, previewText } from "@terminus/client";
 import { Link, router } from "expo-router";
 import { FlatList, Pressable, Text, View } from "react-native";
 import { CONVERSATION_FILTERS, conversationName, useConversationActions, useConversations, type ConversationFilter } from "@/lib/chat-screens";
@@ -7,52 +9,72 @@ import { Symbol } from "@/components/symbol";
 import { AgentBadge, Button, Chip, ChipRow, EmptyState, ListState } from "@/components/ui";
 import { Fab } from "@/components/fab";
 import { MoreMenu } from "@/components/more-menu";
+import { ThreadsEntry, useUnreadThreads } from "@/components/chat-threads";
+import { RoomAvatar } from "@/components/room-avatar";
+import { usePullRefresh } from "@/lib/pull-refresh";
+import { useScrollBottomInset } from "@/components/community-hub";
+import { RIPPLE } from "@/lib/style";
 
 const android = process.env.EXPO_OS === "android";
 
 /** Conversations: chat spaces, DMs and group DMs, with unread counts. Live over the event stream, polled when it is down. */
 export default function Messages() {
+  const { t } = useLingui();
   const c = useColors();
+  const bottomInset = useScrollBottomInset({ tabBar: true, fab: android });
   const { me, filter, setFilter, list } = useConversations();
   const actions = useConversationActions();
+  const { refreshing, onRefresh } = usePullRefresh(list.refetch);
+  const unreadThreads = useUnreadThreads();
+  const compose = () => router.push("/messages/new");
   return (
     <View className="flex-1">
       <FlatList
         contentInsetAdjustmentBehavior="automatic"
         className="flex-1 bg-background"
-        contentContainerClassName={android ? "pb-24" : undefined}
+        contentContainerStyle={{ paddingBottom: bottomInset }}
         data={list.data?.items ?? []}
         keyExtractor={(c) => c.id}
-        refreshing={list.isFetching && !list.isRefetching}
-        onRefresh={() => list.refetch()}
+        refreshing={refreshing}
+        onRefresh={onRefresh}
         ListHeaderComponent={
-          <View className="flex-row items-center gap-2 px-4 py-2">
-            <View className="flex-1">
-              <ChipRow>
-                {(Object.keys(CONVERSATION_FILTERS) as ConversationFilter[]).map((f) => (
-                  <Chip key={f} label={CONVERSATION_FILTERS[f]} selected={filter === f} onPress={() => setFilter(f)} />
-                ))}
-              </ChipRow>
+          <View>
+            <View className="flex-row items-center gap-2 px-4 py-2">
+              <View className="flex-1">
+                <ChipRow>
+                  {(Object.keys(CONVERSATION_FILTERS) as ConversationFilter[]).map((f) => (
+                    <Chip key={f} label={CONVERSATION_FILTERS[f]} selected={filter === f} onPress={() => setFilter(f)} />
+                  ))}
+                </ChipRow>
+              </View>
+              {!android && <Button small variant="outline" icon="square.and.pencil" label={t`New message`} onPress={compose} />}
+              <MoreMenu label={t`More`} actions={[{ label: t`Threads`, icon: "bubble.left.and.bubble.right", onPress: () => router.push("/messages/threads") }]} />
             </View>
-            {!android && <Button small variant="outline" icon="square.and.pencil" label="新消息" onPress={() => router.push("/messages/new")} />}
+            {unreadThreads > 0 && <ThreadsEntry />}
           </View>
         }
-        ListEmptyComponent={<ListState query={list} empty={<EmptyState title={filter === "unread" ? "没有未读消息" : "还没有对话"} description="在成员页给大家发私信，或加入聊天空间。" />} />}
+        ListEmptyComponent={
+          <ListState
+            query={list}
+            empty={<EmptyState title={filter === "unread" ? t`No unread messages` : t`No conversations yet`} description={t`Send someone a direct message from their member page, or join a chat space.`} action={{ label: t`New message`, onPress: compose }} />}
+          />
+        }
         renderItem={({ item: room }) => {
           const others = room.participants.filter((p) => p.id !== me.data?.id);
           const name = conversationName(room, me.data?.id);
           const agent = room.kind === "dm" && others[0]?.kind === "agent";
+          const label = [
+            name,
+            room.kind !== "space" && room.muted ? t`Muted` : null,
+            room.unreadCount ? plural(room.unreadCount, { one: "# unread", other: "# unread" }) : null,
+          ]
+            .filter(Boolean)
+            .join(", ");
           return (
             <View className={`flex-row items-center px-2 ${android ? "" : "border-b border-border"}`}>
               <Link href={{ pathname: "/messages/[roomId]", params: { roomId: room.id } }} asChild>
-                <Pressable accessibilityLabel={`${name}${room.kind !== "space" && room.muted ? "，已静音" : ""}${room.unreadCount ? `，${room.unreadCount} 条未读` : ""}`} className="min-h-16 flex-1 flex-row items-center gap-3 px-2 py-3">
-                  <View className={`size-10 items-center justify-center bg-muted ${agent || room.space ? "rounded-xl" : "rounded-full"}`}>
-                    {room.space && !room.space.emoji ? (
-                      <Symbol name="number" size={18} color={c.secondaryLabel} />
-                    ) : (
-                      <Text className="font-semibold text-muted-foreground">{room.space ? room.space.emoji : name.slice(0, 1) || "?"}</Text>
-                    )}
-                  </View>
+                <Pressable android_ripple={RIPPLE} accessibilityLabel={label} className="min-h-16 flex-1 flex-row items-center gap-3 px-2 py-3">
+                  <RoomAvatar room={room} myId={me.data?.id} size={48} />
                   <View className="flex-1">
                     <View className="flex-row items-center gap-1.5">
                       <Text className="shrink font-medium text-foreground" numberOfLines={1}>
@@ -60,10 +82,10 @@ export default function Messages() {
                       </Text>
                       {agent && <AgentBadge />}
                       {room.kind !== "space" && room.muted && <Symbol name="bell.slash.fill" size={14} color={c.secondaryLabel} />}
-                      {room.lastMessage && <Text className="ml-auto text-xs text-muted-foreground">{formatChatTime(room.lastMessage.createdAt)}</Text>}
+                      {room.lastMessage && <Text className="ml-auto shrink-0 text-xs text-muted-foreground">{formatChatTime(room.lastMessage.createdAt)}</Text>}
                     </View>
                     <Text className="text-sm text-muted-foreground" numberOfLines={1}>
-                      {room.lastMessage?.excerpt ?? "还没有消息"}
+                      {room.lastMessage ? previewText(room.lastMessage.excerpt) || t`Attachment` : t`No messages yet`}
                     </Text>
                   </View>
                   {room.unreadCount > 0 && (
@@ -73,12 +95,12 @@ export default function Messages() {
               </Link>
               {room.kind !== "space" && android && (
                 // Android: the row's secondary action lives in its overflow menu.
-                <MoreMenu label={`${name}的更多操作`} actions={[{ label: room.muted ? "取消静音" : "静音", onPress: () => actions.toggleMute(room) }]} />
+                <MoreMenu label={t`More actions for ${name}`} actions={[{ label: room.muted ? t`Unmute` : t`Mute`, onPress: () => actions.toggleMute(room) }]} />
               )}
               {room.kind !== "space" && !android && (
                 <Pressable
                   accessibilityRole="button"
-                  accessibilityLabel={room.muted ? "取消静音" : "静音"}
+                  accessibilityLabel={room.muted ? t`Unmute` : t`Mute`}
                   accessibilityHint={name}
                   onPress={() => actions.toggleMute(room)}
                   className="size-11 items-center justify-center rounded-full active:bg-muted"
@@ -86,12 +108,12 @@ export default function Messages() {
                   <Symbol name={room.muted ? "bell.fill" : "bell.slash"} size={18} color={room.muted ? c.tint : c.secondaryLabel} />
                 </Pressable>
               )}
-              {android && <View className="absolute bottom-0 right-0 h-px bg-border" style={{ left: 68 }} />}
+              {android && <View className="absolute bottom-0 right-0 h-px bg-border" style={{ left: 76 }} />}
             </View>
           );
         }}
       />
-      <Fab icon="square.and.pencil" label="新消息" onPress={() => router.push("/messages/new")} />
+      <Fab inTabs icon="square.and.pencil" label={t`New message`} onPress={compose} />
     </View>
   );
 }

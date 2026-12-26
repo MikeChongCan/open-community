@@ -7,19 +7,26 @@ import { notice } from "@/lib/confirm";
 import { usePagedList } from "@/lib/paging";
 import { notificationHref } from "@/lib/links";
 import type { Notification } from "@/lib/types";
+import { plural, t } from "@lingui/core/macro";
 
-export type NotificationTab = keyof typeof NOTIFICATION_TAB_LABELS;
-export type NotificationFilter = (typeof NOTIFICATION_FILTER_CHIPS)[number]["key"];
+/** The one choice on the Notifications tab: everything, one kind of thing, or (staff) what waits for a moderator. */
+export type NotificationView = "all" | "mentions" | "comments" | "replies" | "reactions" | "events" | "moderation";
+
+const VIEWS: NotificationView[] = ["all", "mentions", "comments", "replies", "reactions", "events", "moderation"];
+
+/** A view's label, from the shared notification labels. */
+const viewLabel = (view: NotificationView) =>
+  view === "moderation" ? NOTIFICATION_TAB_LABELS.moderation : (NOTIFICATION_FILTER_CHIPS.find((chip) => chip.key === view)?.label ?? view);
+
 type NotificationList = InfiniteData<Awaited<ReturnType<Client["notifications"]["list"]>>>;
 
-/** The notification center's tab, list, unread counts, read actions, and deletion actions. */
+/** The notification list for the chosen view, what is unread in it, and the read and delete actions. */
 export function useNotificationCenter() {
   const queryClient = useQueryClient();
-  const [tab, setTabState] = useState<NotificationTab>("inbox");
-  const [filter, setFilterState] = useState<NotificationFilter>("all");
-  // A chip (提及 / 评论 …) looks across every tab, and a tab clears the chip: the two never combine into an empty list.
-  const setTab = (t: NotificationTab) => (setTabState(t), setFilterState("all"));
-  const setFilter = (f: NotificationFilter) => (setFilterState(f), f !== "all" && setTabState("all"));
+  const [view, setView] = useState<NotificationView>("all");
+  // What the server is asked: the moderation tab, or everything narrowed to one kind.
+  const tab = view === "moderation" ? "moderation" : "all";
+  const filter = view === "moderation" ? "all" : view;
   const me = useQuery(orpc.me.get.queryOptions());
   const counts = useQuery(orpc.notifications.counts.queryOptions());
   const listOptions = orpc.notifications.list.infiniteOptions({ input: (cursor) => ({ limit: 50, tab, filter, cursor }), ...pageOptions, select: flatPages });
@@ -55,18 +62,19 @@ export function useNotificationCenter() {
       notice(error.message);
     },
     onSuccess: ({ count }) => {
-      notice(count ? `已删除 ${count} 条已读通知` : "没有已读通知");
+      notice(count ? plural(count, { one: "Deleted # read notification", other: "Deleted # read notifications" }) : t`No read notifications`);
     },
     onSettled: refresh,
   }));
   const isStaff = me.data?.role === "admin" || me.data?.role === "moderator";
-  const tabs = (Object.keys(NOTIFICATION_TAB_LABELS) as NotificationTab[]).filter((t) => t !== "moderation" || isStaff);
+  const views = VIEWS.filter((v) => v !== "moderation" || isStaff).map((v) => [v, viewLabel(v)] as const);
   /** A row opens what it is about and marks it read. */
   const open = (n: Notification) => {
     if (!n.readAt) markRead.mutate({ ids: [n.id] });
     const href = notificationHref(n);
     if (href) router.push(href);
   };
-  const unread = filter === "all" ? !!counts.data?.[tab] : !!counts.data?.filters[filter];
-  return { tab, setTab, filter, setFilter, tabs, counts, list, paging, markRead, remove, deleteRead, open, unread };
+  const unread = view === "moderation" ? !!counts.data?.moderation : !!counts.data?.filters[view];
+  const markAllRead = () => markRead.mutate({ tab, filter });
+  return { view, setView, views, counts, list, paging, markRead, markAllRead, remove, deleteRead, open, unread };
 }

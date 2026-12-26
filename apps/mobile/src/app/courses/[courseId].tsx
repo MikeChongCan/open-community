@@ -1,15 +1,22 @@
+import { plural } from "@lingui/core/macro";
+import { Plural, Trans, useLingui } from "@lingui/react/macro";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { router, Stack, useLocalSearchParams } from "expo-router";
+import { router, useLocalSearchParams } from "expo-router";
 import { Pressable, ScrollView, Text, View } from "react-native";
 import { ADMISSION_LABELS, courseLockText, PHASE_LABELS, RUN_STATUS_LABELS, runDates, seatsText } from "@terminus/client";
 import { orpc } from "@/lib/api";
-import { useColors, useGroupedHeader } from "@/lib/colors";
+import { useColors } from "@/lib/colors";
+import { lessonPlace } from "@/lib/courses";
+import { useScrollTitle } from "@/lib/scroll-title";
 import { haptics } from "@/lib/haptics";
+import { BottomEdgeScrim } from "@/components/bottom-fade";
 import { Cell, InsetGroup, ProgressBar } from "@/components/inset-grouped";
-import { Capsule } from "@/components/screen-controls";
+import { PushedNavHeader, useScrollBottomInset } from "@/components/community-hub";
+import { FloatingBar, useFloatingBarInset } from "@/components/floating-bar";
 import { CourseCover, formatDuration, LessonThumb } from "@/components/course-media";
 import { Symbol } from "@/components/symbol";
-import { Button, EmptyState, Heading, RestrictedAction, SkeletonRows } from "@/components/ui";
+import { Badge, Button, EmptyState, ErrorState, Heading, RestrictedAction, SkeletonRows } from "@/components/ui";
+import { isGone, pageError } from "@/lib/screen-state";
 
 const ios = process.env.EXPO_OS === "ios";
 
@@ -25,14 +32,17 @@ function LessonMark({ lesson: l, size = 20 }: { lesson: Lesson; size?: number })
 
 /** The course's runs (cohorts), soonest first, with seats and my place in each. */
 function Runs({ courseId }: { courseId: string }) {
+  const { t } = useLingui();
   const c = useColors();
   const runs = useQuery(orpc.courseRuns.list.queryOptions({ input: { courseId } }));
   const items = (runs.data?.items ?? []).filter((r) => r.phase !== "ended" || r.viewer.status);
   if (!items.length) return null;
   const open = (id: string) => router.push({ pathname: "/runs/[runId]", params: { runId: id } });
+  const summary = (r: (typeof items)[number]) =>
+    [runDates(r), plural(r.weekCount, { one: "# week", other: "# weeks" }), ADMISSION_LABELS[r.admission]].join(" · ");
   if (ios) {
     return (
-      <InsetGroup title="班期">
+      <InsetGroup title={t`Cohorts`}>
         {items.map((r, i) => (
           <Cell
             key={r.id}
@@ -41,7 +51,7 @@ function Runs({ courseId }: { courseId: string }) {
                 {r.title}
               </Text>
             }
-            subtitle={`${runDates(r)} · ${r.weekCount} 周 · ${ADMISSION_LABELS[r.admission]}`}
+            subtitle={summary(r)}
             detail={
               <Text dynamicTypeRamp="footnote" style={{ fontSize: 13, color: c.secondaryLabel, fontVariant: ["tabular-nums"] }}>
                 {seatsText(r)}
@@ -62,20 +72,20 @@ function Runs({ courseId }: { courseId: string }) {
   }
   return (
     <View className="gap-2">
-      <Text className="text-h2 font-semibold text-foreground">班期</Text>
+      <Text className="text-h2 font-semibold text-foreground">
+        <Trans>Cohorts</Trans>
+      </Text>
       {items.map((r) => (
-        <Pressable key={r.id} accessibilityRole="link" onPress={() => open(r.id)} className="gap-1 rounded-2xl border border-border p-4 active:bg-muted">
+        <Pressable key={r.id} accessibilityRole="link" onPress={() => open(r.id)} className="gap-1 rounded-xl border border-border p-4 active:bg-muted">
           <View className="flex-row items-center gap-2">
             <Text className="flex-1 font-medium text-foreground">{r.title}</Text>
             {r.viewer.status ? (
-              <Text className="rounded-full bg-accent px-2 py-0.5 text-xs text-accent-foreground">{RUN_STATUS_LABELS[r.viewer.status]}</Text>
+              <Badge tone="mine">{RUN_STATUS_LABELS[r.viewer.status]}</Badge>
             ) : (
-              <Text className="text-xs text-muted-foreground">{PHASE_LABELS[r.phase]}</Text>
+              <Text className="shrink-0 text-xs text-muted-foreground">{PHASE_LABELS[r.phase]}</Text>
             )}
           </View>
-          <Text className="text-meta text-muted-foreground">
-            {runDates(r)} · {r.weekCount} 周 · {ADMISSION_LABELS[r.admission]}
-          </Text>
+          <Text className="text-meta text-muted-foreground">{summary(r)}</Text>
           <Text className="text-meta text-muted-foreground">{seatsText(r)}</Text>
         </Pressable>
       ))}
@@ -83,10 +93,11 @@ function Runs({ courseId }: { courseId: string }) {
   );
 }
 
-/** A course: progress, "继续学习" / "开始学习", its runs, and the outline with each lesson's state. */
+/** A course: progress, "Continue learning" / "Start learning", its runs, and the outline with each lesson's state. */
 export default function Course() {
+  const { t } = useLingui();
   const colors = useColors();
-  const groupedHeader = useGroupedHeader();
+  const bottomInset = useScrollBottomInset();
   const { courseId } = useLocalSearchParams<{ courseId: string }>();
   const queryClient = useQueryClient();
   const course = useQuery({ ...orpc.courses.get.queryOptions({ input: { courseId } }), retry: false });
@@ -99,71 +110,86 @@ export default function Course() {
     }),
   );
   const c = course.data;
+  const { title: barTitle, scrolled, onTitleLayout, scroll } = useScrollTitle(c?.name ?? "");
+  const barInset = useFloatingBarInset();
   const grouped = ios ? { backgroundColor: colors.systemGroupedBackground } : undefined;
-  if (course.isError) {
+  const failed = pageError(course);
+  if (failed) {
     return (
       <View className="flex-1 bg-background" style={grouped}>
-        <Stack.Screen options={{ ...groupedHeader, headerShown: true, title: "课程" }} />
-        <EmptyState icon="book" title="找不到这门课程" action={{ label: "看看所有课程", onPress: () => router.replace("/courses") }} />
+        <PushedNavHeader title={t`Course`} />
+        {isGone(failed) ? (
+          <EmptyState icon="book" title={t`Couldn't find this course`} action={{ label: t`See all courses`, onPress: () => router.navigate("/courses") }} />
+        ) : (
+          <ErrorState error={failed} onRetry={() => void course.refetch()} />
+        )}
       </View>
     );
   }
   if (!c) {
     return (
       <View className="flex-1 bg-background" style={grouped}>
-        <Stack.Screen options={{ ...groupedHeader, headerShown: true, title: "课程" }} />
-        <SkeletonRows />
+        <PushedNavHeader title={t`Course`} />
+        <SkeletonRows of={course} />
       </View>
     );
   }
   const lock = c.lock ? courseLockText(c.lock) : null;
+  // Paid, not owned: a neutral note only (App Store 3.1.1/3.1.3: no price, buy button or link).
+  const paidReason = c.purchase && !c.purchase.owned ? t`Can be activated on the web` : null;
   const lesson = (id: string) => router.push({ pathname: "/lessons/[lessonId]", params: { lessonId: id } });
+  const next = lessonPlace(c.sections, c.nextLessonId)?.lesson.title ?? "";
+  // The one thing to do here stays in reach at the bottom while the outline scrolls.
+  const action = lock ? null : c.enrollment && c.nextLessonId ? (
+    <Button className="flex-1" icon="play.fill" label={t`Continue: ${next}`} onPress={() => lesson(c.nextLessonId!)} />
+  ) : !c.enrollment && !c.teaches ? (
+    <Button className="flex-1" label={t`Start learning`} disabled={enroll.isPending} onPress={() => enroll.mutate({ courseId })} />
+  ) : null;
+  const done = c.progress.completed;
+  const progressLine = <Plural value={c.progress.total} one={`${done} of # lesson completed`} other={`${done} of # lessons completed`} />;
 
   if (ios) {
     return (
-      <ScrollView contentInsetAdjustmentBehavior="automatic" style={{ flex: 1, backgroundColor: colors.systemGroupedBackground }} contentContainerStyle={{ gap: 28, paddingTop: 8, paddingBottom: 40 }}>
-        <Stack.Screen options={{ ...groupedHeader, headerShown: true, title: c.name }} />
+      <View style={{ flex: 1, backgroundColor: colors.systemBackground }}>
+      <ScrollView {...scroll} contentInsetAdjustmentBehavior="automatic" style={{ flex: 1 }} contentContainerStyle={{ gap: 28, paddingTop: 8, paddingBottom: bottomInset + (action ? barInset : 0) }}>
+        <PushedNavHeader title={barTitle} scrolled={scrolled} />
         {c.coverUrl && (
           <View style={{ paddingHorizontal: 16 }}>
             <CourseCover url={c.coverUrl} radius={14} />
           </View>
         )}
+        <View onLayout={onTitleLayout} style={{ paddingHorizontal: 20 }}>
+          <Text selectable accessibilityRole="header" dynamicTypeRamp="title1" style={{ fontSize: 28, lineHeight: 34, fontWeight: "700", color: colors.label }}>
+            {c.emoji ? `${c.emoji} ` : ""}
+            {c.name}
+          </Text>
+        </View>
         <View style={{ gap: 12, paddingHorizontal: 20 }}>
           {c.description && (
-            <Text selectable dynamicTypeRamp="body" style={{ fontSize: 17, lineHeight: 23, color: colors.label }}>
+            <Text selectable dynamicTypeRamp="body" style={{ fontSize: 16, lineHeight: 22, color: colors.excerpt }}>
               {c.description}
             </Text>
           )}
           <Text dynamicTypeRamp="footnote" style={{ fontSize: 13, color: colors.secondaryLabel, fontVariant: ["tabular-nums"] }}>
-            {c.studentCount} 位学员
+            <Plural value={c.studentCount} one="# student" other="# students" />
           </Text>
           {c.enrollment?.role === "student" && (
             <View style={{ gap: 6 }}>
-              <ProgressBar percent={c.progress.percent} label="课程进度" />
+              <ProgressBar percent={c.progress.percent} label={t`Course progress`} />
               <Text dynamicTypeRamp="subheadline" style={{ fontSize: 15, color: colors.secondaryLabel, fontVariant: ["tabular-nums"] }}>
-                已完成 {c.progress.completed} / {c.progress.total} 课时
+                {progressLine}
               </Text>
             </View>
           )}
           {c.certificate && (
             <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
               <Symbol name="rosette" size={18} color={colors.systemGreen} />
-              <Text dynamicTypeRamp="subheadline" style={{ fontSize: 15, fontWeight: "600", color: colors.systemGreen }}>
-                已获得课程证书
+              <Text dynamicTypeRamp="subheadline" style={{ flexShrink: 1, fontSize: 15, fontWeight: "600", color: colors.systemGreen }}>
+                <Trans>Course certificate earned</Trans>
               </Text>
             </View>
           )}
-          {lock ? (
-            <RestrictedAction title={lock.title} reason={lock.reason} />
-          ) : c.enrollment && c.nextLessonId ? (
-            <View style={{ flexDirection: "row" }}>
-              <Capsule prominent label="继续学习" icon="play.fill" onPress={() => lesson(c.nextLessonId!)} />
-            </View>
-          ) : !c.enrollment && !c.teaches ? (
-            <View style={{ flexDirection: "row" }}>
-              <Capsule prominent label="开始学习" disabled={enroll.isPending} onPress={() => enroll.mutate({ courseId })} />
-            </View>
-          ) : null}
+          {lock && <RestrictedAction title={lock.title} reason={paidReason ? `${lock.reason} ${paidReason}` : lock.reason} />}
           {enroll.error && (
             <Text dynamicTypeRamp="footnote" style={{ fontSize: 13, color: colors.systemRed }}>
               {enroll.error.message}
@@ -184,12 +210,13 @@ export default function Course() {
                 inset={52}
                 title={l.title}
                 muted={!!l.lock}
+                here={!!c.enrollment && l.id === c.nextLessonId}
                 subtitle={!l.thumbnailUrl && l.durationSeconds ? <Text dynamicTypeRamp="footnote" style={{ fontSize: 13, color: colors.secondaryLabel, fontVariant: ["tabular-nums"] }}>{formatDuration(l.durationSeconds)}</Text> : undefined}
                 trailing={
                   <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
                     {l.isPreview && (
                       <Text dynamicTypeRamp="subheadline" style={{ fontSize: 15, color: colors.secondaryLabel }}>
-                        试看
+                        <Trans>Preview</Trans>
                       </Text>
                     )}
                     {l.thumbnailUrl && <LessonThumb url={l.thumbnailUrl} seconds={l.durationSeconds} width={80} />}
@@ -203,42 +230,41 @@ export default function Course() {
           </InsetGroup>
         ))}
       </ScrollView>
+      {action && <FloatingBar>{action}</FloatingBar>}
+      </View>
     );
   }
 
   return (
-    <ScrollView className="flex-1 bg-background" contentContainerClassName="gap-4 p-4 pb-12">
-      <Stack.Screen options={{ ...groupedHeader, headerShown: true, title: c.name }} />
-      {c.coverUrl && <CourseCover url={c.coverUrl} radius={16} />}
-      <Heading>
-        {c.emoji ? `${c.emoji} ` : ""}
-        {c.name}
-      </Heading>
-      {c.description && <Text className="text-body text-muted-foreground">{c.description}</Text>}
-      <Text className="text-meta text-muted-foreground">{c.studentCount} 位学员</Text>
+    <View style={{ flex: 1 }}>
+      <PushedNavHeader title={barTitle} scrolled={scrolled} />
+      <ScrollView {...scroll} className="flex-1 bg-background" contentContainerStyle={{ gap: 16, padding: 20, paddingBottom: bottomInset }}>
+      {c.coverUrl && <CourseCover url={c.coverUrl} radius={14} />}
+      <View onLayout={onTitleLayout}>
+        <Heading>
+          {c.emoji ? `${c.emoji} ` : ""}
+          {c.name}
+        </Heading>
+      </View>
+      {c.description && <Text style={{ fontSize: 16, lineHeight: 22, color: colors.excerpt }}>{c.description}</Text>}
+      <Text className="text-meta text-muted-foreground">
+        <Plural value={c.studentCount} one="# student" other="# students" />
+      </Text>
       {c.enrollment?.role === "student" && (
-        <View className="gap-1">
-          <View accessibilityRole="progressbar" className="h-2 rounded-full bg-muted">
-            <View className="h-2 rounded-full bg-success" style={{ width: `${c.progress.percent}%` }} />
-          </View>
-          <Text className="text-sm text-muted-foreground">
-            已完成 {c.progress.completed} / {c.progress.total} 课时
-          </Text>
+        <View style={{ gap: 4 }}>
+          <ProgressBar percent={c.progress.percent} label={t`Course progress`} />
+          <Text style={{ fontSize: 13, color: colors.secondaryLabel }}>{progressLine}</Text>
         </View>
       )}
       {c.certificate && (
         <View className="flex-row items-center gap-1.5">
           <Symbol name="rosette" size={16} color={colors.systemGreen} />
-          <Text className="text-sm font-medium text-success">已获得课程证书</Text>
+          <Text className="shrink text-sm font-medium text-success">
+            <Trans>Course certificate earned</Trans>
+          </Text>
         </View>
       )}
-      {lock ? (
-        <RestrictedAction title={lock.title} reason={lock.reason} />
-      ) : c.enrollment && c.nextLessonId ? (
-        <Button className="self-start" label="继续学习" onPress={() => lesson(c.nextLessonId!)} />
-      ) : !c.enrollment && !c.teaches ? (
-        <Button className="self-start" label="开始学习" disabled={enroll.isPending} onPress={() => enroll.mutate({ courseId })} />
-      ) : null}
+      {lock && <RestrictedAction title={lock.title} reason={paidReason ? `${lock.reason} ${paidReason}` : lock.reason} />}
       {enroll.error && <Text className="text-sm text-destructive">{enroll.error.message}</Text>}
       <Runs courseId={courseId} />
       {c.sections.map((s) => (
@@ -251,12 +277,18 @@ export default function Course() {
                 <Text className={l.lock ? "text-muted-foreground" : "text-foreground"}>{l.title}</Text>
                 {!l.thumbnailUrl && !!l.durationSeconds && <Text className="text-xs text-muted-foreground">{formatDuration(l.durationSeconds)}</Text>}
               </View>
-              {l.isPreview && <Text className="text-xs text-muted-foreground">试看</Text>}
+              {l.isPreview && (
+                <Text className="shrink-0 text-xs text-muted-foreground">
+                  <Trans>Preview</Trans>
+                </Text>
+              )}
               {l.thumbnailUrl && <LessonThumb url={l.thumbnailUrl} seconds={l.durationSeconds} width={80} />}
             </Pressable>
           ))}
         </View>
       ))}
-    </ScrollView>
+      </ScrollView>
+      {action ? <FloatingBar>{action}</FloatingBar> : <BottomEdgeScrim mode="nav" />}
+    </View>
   );
 }

@@ -6,7 +6,7 @@ import { UnreadDot } from "@/components/unread";
 import { useColors } from "@/lib/colors";
 
 /**
- * Settings screens (我的, 通知, 私信与屏蔽, 外观) built from a few rows. iOS draws them as a SwiftUI form
+ * Settings screens (Me, Notifications, Messages and blocking, Appearance) built from a few rows. iOS draws them as a SwiftUI form
  * (settings-form.ios.tsx); Android and the web use these: rounded groups of rows with the v0.4 tokens.
  */
 export function SettingsForm({ children }: { children: ReactNode }) {
@@ -26,7 +26,7 @@ export function SettingsSection({ title, footer, children }: { title?: string; f
   return (
     <View className="gap-2">
       {title && <Text className="px-1 text-xs font-medium text-muted-foreground">{title}</Text>}
-      <View className="overflow-hidden rounded-2xl border border-border">{children}</View>
+      <View className="overflow-hidden rounded-xl border border-border">{children}</View>
       {footer && <Text className="px-1 text-meta text-muted-foreground">{footer}</Text>}
     </View>
   );
@@ -40,7 +40,7 @@ export function SettingsLink({ label, note, danger, onPress, value, dot }: { lab
   return <ListRow label={label} note={note ?? value} danger={danger} onPress={onPress} right={dot ? <UnreadDot /> : undefined} />;
 }
 
-/** A row drawn by React Native (the profile row on 我的). */
+/** A row drawn by React Native (the profile row on Me). */
 export function SettingsRow({ children }: { children: ReactNode }) {
   return <View className="px-4 py-3">{children}</View>;
 }
@@ -69,7 +69,7 @@ export function SettingsChoice<T extends string>({ options, value, onChange }: {
   );
 }
 
-/** A row with a label and a button on the right (取消屏蔽). */
+/** A row with a label and a button on the right (Unblock). */
 export function SettingsAction({ label, note, action, disabled, onPress }: { label: string; note?: string | null; action: string; disabled?: boolean; onPress: () => void }) {
   return (
     <ListRow
@@ -94,14 +94,14 @@ type TextFieldProps = {
   value: string;
   onChange: (v: string) => void;
   multiline?: boolean;
-  keyboardType?: "default" | "decimal-pad" | "url";
+  keyboardType?: "default" | "decimal-pad" | "url" | "email-address";
   autoCapitalize?: "none" | "sentences";
   placeholder?: string;
   maxLength?: number;
   hint?: string | null;
 };
 
-/** A labelled text input (名字, 关于我, a profile field). */
+/** A labelled text input (Name, About me, a profile field). */
 export function SettingsTextField({ label, value, onChange, hint, ...props }: TextFieldProps) {
   return (
     <View className="border-b border-border px-4 py-3">
@@ -116,7 +116,7 @@ export function SettingsValue({ label, value, note }: { label: string; value: st
 }
 
 /** One option or none (a dropdown profile field). */
-export function SettingsMenu({ label, options, value, onChange, hint }: { label: string; options: string[]; value: string | null; onChange: (v: string | null) => void; hint?: string | null; /** The no-choice entry's name (iOS menu), 未选择 by default. */ emptyLabel?: string }) {
+export function SettingsMenu({ label, options, value, onChange, hint }: { label: string; options: string[]; value: string | null; onChange: (v: string | null) => void; hint?: string | null; /** The no-choice entry's name (iOS menu), "Not selected" by default. */ emptyLabel?: string }) {
   return (
     <View className="gap-1.5 border-b border-border px-4 py-3">
       <Text className="text-sm font-medium text-foreground">{label}</Text>

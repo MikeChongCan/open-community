@@ -1,3 +1,4 @@
+import { useLingui } from "@lingui/react/macro";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { errorMessage } from "@terminus/client";
 import { useKeepAwake } from "expo-keep-awake";
@@ -12,7 +13,8 @@ import { ErrorState } from "@/components/ui";
 import { client, orpc } from "@/lib/api";
 import { confirmAction } from "@/lib/confirm";
 import { useLiveRoomGuard } from "@/lib/live-guard";
-import { LiveSession, liveStatus, type LiveRoom } from "@/lib/live-session";
+import { liveStatus, openLiveSession, type LiveRoom, type LiveRoomSession } from "@/lib/live-session";
+import { RADIUS } from "@/lib/style";
 
 const noop = () => () => {};
 
@@ -21,13 +23,14 @@ function Awake() {
   return null;
 }
 
-function canRejoin(session: LiveSession) {
+function canRejoin(session: LiveRoomSession) {
   return session.room.state === "live" && !session.me && !session.room.kicked && !session.error;
 }
 
 /** Owns room membership for the lifetime of the immersive screen. */
 export function LiveRoomScreen({ eventId }: { eventId: string }) {
   useLiveRoomGuard();
+  const { t } = useLingui();
   const insets = useSafeAreaInsets();
   const queryClient = useQueryClient();
   const live = useQuery({
@@ -35,20 +38,20 @@ export function LiveRoomScreen({ eventId }: { eventId: string }) {
     refetchInterval: (q) => (q.state.data?.state === "live" ? false : 15_000),
   });
   const event = useQuery(orpc.events.get.queryOptions({ input: { eventId } }));
-  const [session, setSession] = useState<LiveSession | null>(null);
+  const [session, setSession] = useState<LiveRoomSession | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [roster, setRoster] = useState(false);
   const [attempt, setAttempt] = useState(0);
   const joining = useRef(false);
   const mounted = useRef(true);
-  const sessionRef = useRef<LiveSession | null>(null);
+  const sessionRef = useRef<LiveRoomSession | null>(null);
   useSyncExternalStore(session?.subscribe ?? noop, () => session?.version ?? 0);
 
   const refresh = useCallback(
     (room: LiveRoom) => queryClient.setQueryData(orpc.live.get.queryKey({ input: { eventId } }), room),
     [eventId, queryClient],
   );
-  const rejoin = useCallback((old: LiveSession) => {
+  const rejoin = useCallback((old: LiveRoomSession) => {
     if (sessionRef.current !== old || !canRejoin(old)) return;
     sessionRef.current = null;
     setSession(null);
@@ -97,7 +100,12 @@ export function LiveRoomScreen({ eventId }: { eventId: string }) {
           return;
         }
         refresh(room);
-        const next = new LiveSession(room);
+        const next = await openLiveSession(room);
+        if (!mounted.current) {
+          next.close();
+          await client.live.leave({ roomId }).catch(() => {});
+          return;
+        }
         sessionRef.current = next;
         setSession(next);
         await next.start();
@@ -112,17 +120,16 @@ export function LiveRoomScreen({ eventId }: { eventId: string }) {
   const start = useMutation(
     orpc.live.start.mutationOptions({ onSuccess: refresh, onError: (e) => setError(errorMessage(e)) }),
   );
-  const end = useMutation(
-    orpc.live.end.mutationOptions({
-      onSuccess: (room) => {
-        sessionRef.current?.close();
-        sessionRef.current = null;
-        setSession(null);
-        refresh(room);
-      },
-      onError: (e) => setError(errorMessage(e)),
-    }),
-  );
+  const end = useMutation({
+    ...orpc.live.end.mutationOptions(),
+    onSuccess: (room) => {
+      sessionRef.current?.close();
+      sessionRef.current = null;
+      setSession(null);
+      refresh(room);
+    },
+    onError: (e) => setError(errorMessage(e)),
+  });
   const room = session?.room ?? live.data;
   const joined = !!session && !!room?.me && room.state === "live";
   const dropped = !!session && canRejoin(session);
@@ -133,22 +140,28 @@ export function LiveRoomScreen({ eventId }: { eventId: string }) {
   };
   const mediaMessage =
     session?.mediaError === "denied"
-      ? "没有相机或麦克风权限，无法开播。请在系统设置中允许 Terminus 使用相机和麦克风。"
+      ? t`No camera or microphone access, so you can't go live. Allow Terminus to use the camera and microphone in Settings.`
       : session?.mediaError === "unavailable"
-        ? "无法打开摄像头或麦克风"
+        ? t`Couldn't turn on the camera or microphone`
         : null;
-  const banner = mediaMessage ?? (joined ? (session?.error ?? error) : null);
+  const reconnecting =
+    session?.transport === "livekit" && joined && !session.error && session.connection !== "connected"
+      ? session.connection === "connecting"
+        ? t`Connecting to the live server…`
+        : t`Unstable connection. Reconnecting…`
+      : null;
+  const banner = mediaMessage ?? (joined ? (session?.error ?? error ?? reconnecting) : null);
 
-  let stateMessage = "连接中…";
-  if (room?.kicked) stateMessage = "你已被主持人移出直播间，主持人允许后才能再进入。";
-  else if (room?.state === "ended") stateMessage = "直播已经结束，本次直播没有录像。";
+  let stateMessage = t`Connecting…`;
+  if (room?.kicked) stateMessage = t`The host removed you from the live room. You can come back once the host allows it.`;
+  else if (room?.state === "ended") stateMessage = t`The live session has ended. It wasn't recorded.`;
   else if (error) stateMessage = error;
   else if (session?.error) stateMessage = session.error;
-  else if (dropped) stateMessage = "你已离开直播间";
+  else if (dropped) stateMessage = t`You left the live room`;
   else if (room?.state === "scheduled") {
     stateMessage = room.canHost
-      ? "开始后，能看到这个活动的成员可以进入观看。"
-      : "主持人还没有开始直播，开始后这里会自动更新。";
+      ? t`Once you start, members who can see this event can join and watch.`
+      : t`The host hasn't started yet. This page updates automatically when they do.`;
   }
 
   return (
@@ -168,27 +181,27 @@ export function LiveRoomScreen({ eventId }: { eventId: string }) {
           ) : (
             <>
               <Text style={styles.stateMessage}>{stateMessage}</Text>
-              {error && <TextButton label="重试" onPress={retry} />}
-              {!error && dropped && session && <TextButton label="重新进入" onPress={() => rejoin(session)} />}
+              {error && <TextButton label={t`Try again`} onPress={retry} />}
+              {!error && dropped && session && <TextButton label={t`Rejoin`} onPress={() => rejoin(session)} />}
               {!error && room.state === "scheduled" && room.canHost && (
-                <TextButton label="开始直播" onPress={() => start.mutate({ eventId })} />
+                <TextButton label={t`Go live`} onPress={() => start.mutate({ eventId })} />
               )}
             </>
           )}
         </View>
       )}
       <View style={[styles.topBar, { top: insets.top + 8 }]}>
-        <Pressable accessibilityRole="button" accessibilityLabel="离开直播" onPress={close} style={styles.close}>
+        <Pressable accessibilityRole="button" accessibilityLabel={t`Leave live`} onPress={close} style={styles.close}>
           <Symbol name="xmark" size={20} color="white" />
         </Pressable>
         <View style={styles.topTitle}>
           <Text numberOfLines={1} style={styles.title}>
-            {event.data?.title ?? "活动"}
+            {event.data?.title ?? t({ message: "Event", context: "fallback title" })}
           </Text>
           {room?.state === "live" && (
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel="查看在线成员"
+              accessibilityLabel={t`See who's here`}
               onPress={() => setRoster(true)}
               style={styles.livePill}
             >
@@ -199,12 +212,12 @@ export function LiveRoomScreen({ eventId }: { eventId: string }) {
         {room?.canHost && room.state === "live" ? (
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel="结束直播"
+            accessibilityLabel={t`End live`}
             onPress={() =>
-              confirmAction("结束这场直播？", "所有人都会被请出直播间。", "结束直播", () => end.mutate({ eventId }))
+              confirmAction(t`End this live session?`, t`Everyone will be removed from the live room.`, t`End live`, () => end.mutate({ eventId }))
             }
           >
-            <Text style={styles.end}>结束</Text>
+            <Text numberOfLines={1} style={styles.end}>{t({ message: "End", context: "live" })}</Text>
           </Pressable>
         ) : (
           <View style={styles.topSpacer} />
@@ -213,11 +226,11 @@ export function LiveRoomScreen({ eventId }: { eventId: string }) {
       {(banner || session?.audioOnly) && (
         <View style={[styles.banner, { top: insets.top + 78 }]}>
           {banner && <Text style={styles.white}>{banner}</Text>}
-          {session?.audioOnly && <Text style={styles.white}>仅音频：没有可用的摄像头</Text>}
+          {session?.audioOnly && <Text style={styles.white}>{t`Audio only: no camera available`}</Text>}
           {session?.mediaError === "denied" && (
-            <TextButton label="打开设置" onPress={() => void Linking.openSettings()} />
+            <TextButton label={t`Open Settings`} onPress={() => void Linking.openSettings()} />
           )}
-          {joined && error && <TextButton label="重试" onPress={retry} />}
+          {joined && error && <TextButton label={t`Try again`} onPress={retry} />}
         </View>
       )}
       {session && joined && (
@@ -250,7 +263,7 @@ const styles = StyleSheet.create({
   },
   topTitle: { flex: 1, alignItems: "center" },
   title: { color: "white", fontWeight: "600" },
-  livePill: { backgroundColor: "#bd2635", borderRadius: 20, paddingHorizontal: 10, paddingVertical: 3, marginTop: 4 },
+  livePill: { backgroundColor: "#bd2635", borderRadius: RADIUS.full, paddingHorizontal: 10, paddingVertical: 3, marginTop: 4 },
   liveText: { color: "white", fontSize: 12 },
   end: { color: "#ff6975", fontWeight: "600", padding: 8 },
   topSpacer: { width: 44 },
@@ -259,7 +272,7 @@ const styles = StyleSheet.create({
     left: 20,
     right: 20,
     padding: 12,
-    borderRadius: 12,
+    borderRadius: RADIUS.container,
     backgroundColor: "rgba(50,25,25,0.9)",
   },
   white: { color: "white" },

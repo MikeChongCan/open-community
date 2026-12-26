@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 import { QueryClient } from "@tanstack/react-query";
-import { CACHE_VERSION, MAX_AGE, parseCache, restoreCache, serializeCache, shouldPersist, stateToOnline, trimPages } from "./offline-cache";
+import { CACHE_VERSION, MAX_AGE, parseCache, restoreCache, serializeCache, shouldPersist, stateToOnline, throttled, trimPages } from "./offline-cache";
 
 const ok = (root: string, data: unknown, key: unknown[] = [[root, "list"], { type: "query" }]) => {
   const client = new QueryClient();
@@ -58,6 +58,8 @@ test("damaged, old, future or other-version files are ignored", () => {
   expect(parseCache(text, 1_000_000 + MAX_AGE + 1)).toBeNull();
   expect(parseCache(text, 1_000_000 - 120_000)).toBeNull();
   expect(parseCache(text.replace(`"version":${CACHE_VERSION}`, '"version":999'), 1_000_001)).toBeNull();
+  // What the previous app version saved can name an author the server hides today.
+  expect(parseCache(text.replace(`"version":${CACHE_VERSION}`, '"version":1'), 1_000_001)).toBeNull();
   expect(parseCache("{oops")).toBeNull();
   expect(parseCache(null)).toBeNull();
   expect(parseCache('{"version":1,"savedAt":1,"state":{}}', 2)).toBeNull();
@@ -67,4 +69,45 @@ test("only a missing connection counts as offline", () => {
   expect(stateToOnline({ isConnected: false })).toBe(false);
   expect(stateToOnline({ isConnected: true })).toBe(true);
   expect(stateToOnline({})).toBe(true);
+});
+
+test("a page whose last refetch failed is still saved, one that is gone is not", async () => {
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  const key = [["feed", "list"], { type: "query" }];
+  const failWith = (error: Error) => client.fetchQuery({ queryKey: key, queryFn: () => Promise.reject(error), staleTime: 0 }).catch(() => {});
+  client.setQueryData(key, ["saved"]);
+  await failWith(new TypeError("Network request failed"));
+  expect(client.getQueryState(key)!.status).toBe("error");
+  const next = new QueryClient();
+  restoreCache(next, serializeCache(client));
+  expect(next.getQueryState(key)).toMatchObject({ status: "success", data: ["saved"], error: null });
+
+  await failWith(Object.assign(new Error("Forbidden"), { code: "FORBIDDEN" }));
+  expect(serializeCache(client)).toBeNull();
+});
+
+test("changes that never pause are still saved", async () => {
+  let saves = 0;
+  const saving = throttled(() => (saves += 1), 20);
+  for (let i = 0; i < 12; i++) {
+    saving.schedule();
+    await new Promise((r) => setTimeout(r, 5));
+  }
+  expect(saves).toBeGreaterThanOrEqual(2);
+  saving.flush();
+  const after = saves;
+  await new Promise((r) => setTimeout(r, 30));
+  expect(saves).toBe(after);
+});
+
+test("posts saved before lists carried a discussion still open, and a saved reply keeps its date", () => {
+  const data = (items: unknown[]) => ({ pages: [{ items }], pageParams: [undefined] });
+  const at = new Date("2026-12-01T10:00:00.000Z");
+  const restored = (items: unknown[]) => {
+    const next = new QueryClient();
+    expect(restoreCache(next, serializeCache(ok("feed", data(items))))).toBe(true);
+    return next.getQueryData<{ pages: { items: { discussion?: { lastReply: { createdAt: Date } } }[] }[] }>([["feed", "list"], { type: "query" }])!.pages[0]!.items;
+  };
+  expect(restored([{ id: "old" }])[0]!.discussion).toBeUndefined();
+  expect(restored([{ id: "new", discussion: { people: [], lastReply: { createdAt: at } } }])[0]!.discussion!.lastReply.createdAt).toEqual(at);
 });

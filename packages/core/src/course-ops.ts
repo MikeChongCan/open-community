@@ -1,6 +1,9 @@
 import { and, asc, desc, eq, gt, inArray, isNull, ne, or, sql } from "drizzle-orm";
 import { schema, type Conn, type Db } from "@terminus/db";
 import { DomainError, type Ctx } from "./context";
+import { translate } from "@terminus/i18n/server";
+import type { MessageDescriptor } from "@lingui/core";
+import { emailLanguage, viewerLanguage } from "./email-language";
 import { loadActorSummaries } from "./actors";
 import { audit, notify, type Tx } from "./audit";
 import { assertScope } from "./permissions";
@@ -570,6 +573,7 @@ export async function courseProgressReport(ctx: Ctx, courseId: string) {
   assertTeaches(ctx, access, "courses.read");
   const o = await outline(ctx, access);
   const lessons = o.sections.flatMap((s) => s.items.filter((i) => i.lesson.status === "published").map((i) => ({ lesson: i.lesson, sectionTitle: s.section.title })));
+  const language = await viewerLanguage(ctx);
   const lessonIds = lessons.map((l) => l.lesson.id);
   const enrollments = await ctx.db
     .select({ e: courseEnrollments })
@@ -651,7 +655,7 @@ export async function courseProgressReport(ctx: Ctx, courseId: string) {
       id: lesson.id,
       title: lesson.title,
       sectionTitle,
-      quizzes: quizBlocks(lesson.blocks).map((q) => ({ blockId: q.id, title: q.title || "测验" })),
+      quizzes: quizBlocks(lesson.blocks).map((q) => ({ blockId: q.id, title: q.title || translate(language, /* i18n */ { id: "Quiz", comment: "Title of a quiz that has none" }) })),
       assignments: assignmentBlocks(lesson.blocks).map((b) => ({ blockId: b.id, title: b.title, dueAt: b.dueAt ? new Date(b.dueAt) : null })),
     })),
     students,
@@ -682,10 +686,15 @@ const csvCell = (tz: string) => (v: unknown) => {
   return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 };
 
-const STATUS_CSV = { missing: "未提交", draft: "草稿", submitted: "已提交", reviewed: "已批阅" } as const;
+const STATUS_CSV: Record<"missing" | "draft" | "submitted" | "reviewed", MessageDescriptor> = {
+  missing: /* i18n */ { id: "Not submitted", comment: "Assignment status in a progress export" },
+  draft: /* i18n */ { id: "Draft", comment: "Assignment status in a progress export" },
+  submitted: /* i18n */ { id: "Submitted", comment: "Assignment status in a progress export" },
+  reviewed: /* i18n */ { id: "Reviewed", comment: "Assignment status in a progress export" },
+};
 
 /**
- * The progress view as CSV (one row per student; UTF-8 with a BOM so spreadsheets read the Chinese headers). Times
+ * The progress view as CSV in the exporting person's language (one row per student; UTF-8 with a BOM so spreadsheets read non-ASCII headers). Times
  * are written as `yyyy-MM-dd HH:mm` in the exporting person's time zone (else Asia/Shanghai), named in the
  * header; the start time is repeated as ISO 8601 (UTC) for scripts.
  */
@@ -693,11 +702,22 @@ export async function exportCourseProgress(ctx: Ctx, courseId: string) {
   const report = await courseProgressReport(ctx, courseId);
   const [me] = await ctx.db.select({ timezone: actors.timezone }).from(actors).where(eq(actors.id, ctx.viewer.id));
   const tz = me?.timezone && isTimeZone(me.timezone) ? me.timezone : DEFAULT_EXPORT_TIMEZONE;
-  const header = ["姓名", "用户名", `开始学习（${tz}）`, `最近活动（${tz}）`, "进度 %", `完成时间（${tz}）`, "证书编号", "开始学习（ISO，UTC）"];
+  const language = await viewerLanguage(ctx);
+  const t = (descriptor: MessageDescriptor, values?: Record<string, unknown>) => translate(language, descriptor, values);
+  const header = [
+    t(/* i18n */ { id: "Name", comment: "Progress export column" }),
+    t(/* i18n */ { id: "Username", comment: "Progress export column" }),
+    t(/* i18n */ { id: "Started ({tz})", comment: "Progress export column; {tz} is a time zone" }, { tz }),
+    t(/* i18n */ { id: "Last activity ({tz})", comment: "Progress export column; {tz} is a time zone" }, { tz }),
+    t(/* i18n */ { id: "Progress %", comment: "Progress export column" }),
+    t(/* i18n */ { id: "Completed ({tz})", comment: "Progress export column; {tz} is a time zone" }, { tz }),
+    t(/* i18n */ { id: "Certificate number", comment: "Progress export column" }),
+    t(/* i18n */ { id: "Started (ISO, UTC)", comment: "Progress export column" }),
+  ];
   for (const l of report.lessons) {
-    header.push(`课时：${l.title}`);
-    for (const q of l.quizzes) header.push(`测验：${l.title} / ${q.title}`);
-    for (const a of l.assignments) header.push(`作业：${a.title}`);
+    header.push(t(/* i18n */ { id: "Lesson: {title}", comment: "Progress export column" }, { title: l.title }));
+    for (const q of l.quizzes) header.push(t(/* i18n */ { id: "Quiz: {lesson} / {quiz}", comment: "Progress export column" }, { lesson: l.title, quiz: q.title }));
+    for (const a of l.assignments) header.push(t(/* i18n */ { id: "Assignment: {title}", comment: "Progress export column" }, { title: a.title }));
   }
   const rows = report.students.map((s) => {
     const row: unknown[] = [s.actor.displayName, s.actor.handle, s.enrolledAt, s.lastActivityAt, s.progress.percent, s.completedAt, s.certificateCode, s.enrolledAt.toISOString()];
@@ -706,11 +726,11 @@ export async function exportCourseProgress(ctx: Ctx, courseId: string) {
       row.push(completed.get(l.id) ?? "");
       for (const q of l.quizzes) {
         const r = s.quizzes.find((x) => x.lessonId === l.id && x.blockId === q.blockId);
-        row.push(r?.attempts ? `${r.bestScore}${r.passed ? "（通过）" : ""}` : "");
+        row.push(r?.attempts ? (r.passed ? t(/* i18n */ { id: "{score} (passed)", comment: "A quiz score in a progress export" }, { score: r.bestScore }) : `${r.bestScore}`) : "");
       }
       for (const a of l.assignments) {
         const r = s.assignments.find((x) => x.lessonId === l.id && x.blockId === a.blockId);
-        row.push(r ? `${STATUS_CSV[r.status]}${r.late ? "（逾期）" : ""}` : "");
+        row.push(r ? (r.late ? t(/* i18n */ { id: "{status} (late)", comment: "An assignment status in a progress export" }, { status: t(STATUS_CSV[r.status]) }) : t(STATUS_CSV[r.status])) : "");
       }
     }
     return row;
@@ -718,7 +738,7 @@ export async function exportCourseProgress(ctx: Ctx, courseId: string) {
   const cell = csvCell(tz);
   const csv = "﻿" + [header, ...rows].map((r) => r.map(cell).join(",")).join("\r\n") + "\r\n";
   const date = formatCsvTime(new Date(), tz).slice(0, 10);
-  return { filename: `${report.courseName}-学员进度-${date}.csv`, csv };
+  return { filename: t(/* i18n */ { id: "{course}-student-progress-{date}.csv", comment: "File name of a progress export" }, { course: report.courseName, date }), csv };
 }
 
 // --- Behind schedule: suggestions, reminders -----------------------------------------------------
@@ -738,6 +758,9 @@ async function behindStudentRows(db: Conn, courseId: string, now = new Date()) {
   ]);
   if (!enrollments.length) return [];
   const ids = enrollments.map((r) => r.e.actorId);
+  // Reasons are stored with nudge suggestions for whoever teaches: written in the community's default language.
+  const [community] = await db.select({ language: schema.communities.defaultLanguage }).from(schema.spaces).innerJoin(schema.communities, eq(schema.communities.id, schema.spaces.communityId)).where(eq(schema.spaces.id, courseId));
+  const language = emailLanguage(community?.language);
   const [subs, attempts] = await Promise.all([
     db
       .select({ actorId: assignmentSubmissions.actorId, lessonId: assignmentSubmissions.lessonId, blockId: assignmentSubmissions.blockId, status: assignmentSubmissions.status })
@@ -759,7 +782,7 @@ async function behindStudentRows(db: Conn, courseId: string, now = new Date()) {
     }
     const last = e.lastActivityAt ?? e.enrolledAt;
     const idle = Math.floor((now.getTime() - last.getTime()) / DAY);
-    if (idle >= INACTIVE_DAYS) reasons.push({ kind: "inactive", label: `${idle} 天没有学习` });
+    if (idle >= INACTIVE_DAYS) reasons.push({ kind: "inactive", label: translate(language, /* i18n */ { id: "{days, plural, one {No learning for # day} other {No learning for # days}}", comment: "Why a student is behind" }, { days: idle }) });
     for (const { lesson, quiz } of limited) {
       const a = attempts.find((x) => x.actorId === e.actorId && x.lessonId === lesson.id && x.blockId === quiz.id);
       if (a && !a.passed && a.n >= quiz.maxAttempts!) reasons.push({ kind: "quiz_failed", label: quiz.title || lesson.title });

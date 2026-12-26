@@ -4,6 +4,10 @@ import { admitMember, deliverWelcomeDm, issueApiKey } from "@terminus/core";
 import { createDb, schema } from "@terminus/db";
 import { createApp } from "../src/app";
 import { seed } from "../src/seed";
+import { translate } from "@terminus/i18n/server";
+
+/** Server text as members of the test community read it (its default language, zh-CN), whatever the catalogs hold. */
+const zh = (id: string, values?: Record<string, unknown>) => translate("zh-CN", { id }, values);
 
 /** New-member activation (#11): welcome DM, Get Started checklist, key moments, rules, public About, sidebar links. */
 
@@ -63,7 +67,7 @@ test("welcome DM: scheduled 1–5 minutes after admission, sent by the guide age
   const { json: inbox } = await call(lin.key, "GET", "/conversations");
   const welcome = inbox.items.find((c: any) => c.kind === "dm");
   expect(welcome.participants.some((p: any) => p.id === s.actors.agent.id)).toBe(true);
-  expect(welcome.lastMessage.excerpt).toContain("你好 Lin");
+  expect(welcome.lastMessage.excerpt).toContain(zh("Hi {name}, welcome to {community}! I'm the community guide. Start by completing your profile and saying hello in the introductions space. If you have any questions, just reply to me.", { name: "Lin", community: "Demo Community" }).slice(0, 8));
   expect(welcome.lastMessage.excerpt).toContain("Demo Community");
   expect(welcome.pinned).toBe(true);
   expect(inbox.items[0].id).toBe(welcome.id);

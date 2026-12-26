@@ -38,7 +38,8 @@ export const accessGroupSpaces = pgTable(
   ],
 );
 
-export const accessGrantSource = pgEnum("access_grant_source", ["manual", "default", "invite", "import", "paywall"]);
+/** self: joined a free group themselves; purchase: bought it (one-time or a subscription, written by a payment module such as commerce-stripe). */
+export const accessGrantSource = pgEnum("access_grant_source", ["manual", "default", "invite", "import", "paywall", "self", "purchase"]);
 
 export const accessGroupMembers = pgTable(
   "access_group_members",
@@ -95,8 +96,9 @@ export const joinRequests = pgTable(
 );
 
 /**
- * A shareable sign-up link. Joining through it skips approval and invite-only, and adds the link's
- * access groups (source `invite`) and member tags. Revoked, expired or used-up links stop working.
+ * A shareable sign-up link. Joining through it skips approval and invite-only (and the waitlist), and adds the link's
+ * access groups (source `invite`) and member tags. Revoked, expired or used-up links stop working. A link bound to an
+ * email (a waitlist invitation) works only for an account with that email.
  */
 export const inviteLinks = pgTable(
   "invite_links",
@@ -106,6 +108,8 @@ export const inviteLinks = pgTable(
     token: text().notNull().unique(),
     /** Admin-facing name, e.g. "Spring cohort". */
     label: text(),
+    /** Lowercased: only an account with this email may sign up with or accept the link. Null: anyone with the link. */
+    email: text(),
     expiresAt: timestamp({ withTimezone: true }),
     /** Null = unlimited. */
     maxUses: integer(),
@@ -114,7 +118,7 @@ export const inviteLinks = pgTable(
     createdById: uuid().references(() => actors.id, { onDelete: "set null" }),
     createdAt: createdAt(),
   },
-  (t) => [index().on(t.communityId, t.createdAt)],
+  (t) => [index().on(t.communityId, t.createdAt), index().on(t.communityId, t.email)],
 );
 
 export const inviteLinkAccessGroups = pgTable(

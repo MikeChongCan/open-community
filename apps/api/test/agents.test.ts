@@ -3,7 +3,7 @@ import { and, eq, inArray } from "drizzle-orm";
 import {
   admitMember,
   agentEventHandlers,
-  drainOutbox,
+  drainOutboxUntilEmpty,
   issueApiKey,
   localEmbedder,
   MAX_DELIVERY_ATTEMPTS,
@@ -17,6 +17,10 @@ import {
 import { createDb, schema } from "@terminus/db";
 import { createApp } from "../src/app";
 import { seed } from "../src/seed";
+import { translate } from "@terminus/i18n/server";
+
+/** Server text as members of the test community read it (its default language, zh-CN), whatever the catalogs hold. */
+const zh = (id: string, values?: Record<string, unknown>) => translate("zh-CN", { id }, values);
 
 /**
  * Agents as operators (#17): admin-only management (profiles, keys, matrix, approval rules, quotas, webhooks,
@@ -85,7 +89,7 @@ const scoped = (handlers: EventHandlers): EventHandlers =>
   Object.fromEntries(Object.entries(handlers).map(([type, list]) => [type, list.map((h) => (e: any, d: any) => (e.communityId === s.communityId ? h(e, d) : undefined))]));
 let handlers: EventHandlers;
 async function drain() {
-  for (let i = 0; i < 50; i++) if ((await drainOutbox(db, handlers, 1000)) === 0) break;
+  await drainOutboxUntilEmpty(db, handlers);
 }
 
 beforeAll(async () => {
@@ -465,7 +469,7 @@ test("workflows: triggers and single-purpose agent actions, logged once per subj
   const agentComments = await db.select().from(schema.comments).where(and(eq(schema.comments.postId, p.id), eq(schema.comments.authorId, a.id)));
   expect(agentComments.map((c) => c.bodyText)).toEqual(["欢迎 Mia！"]);
   const [report] = await db.select().from(schema.reports).where(and(eq(schema.reports.subjectId, p.id), eq(schema.reports.reporterId, a.id)));
-  expect(report).toMatchObject({ suggestedAction: "remove", risk: "medium", note: "命中关键词：加微信" });
+  expect(report).toMatchObject({ suggestedAction: "remove", risk: "medium", note: zh("Matched keywords: {keywords}", { keywords: "加微信" }) });
   const suggestions = await db.select().from(schema.postSuggestions).where(eq(schema.postSuggestions.postId, p.id));
   expect(suggestions.find((x) => x.kind === "title")!.value.title).toBe("求助 部署 一直失败");
   expect(suggestions.find((x) => x.kind === "topics")!.value.topicIds).toHaveLength(1);

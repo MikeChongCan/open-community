@@ -1,13 +1,15 @@
-import { actorLanguages } from "./email-language";
+import { translate } from "@terminus/i18n/server";
+import { actorLanguages, communityLanguage, emailLanguage, viewerLanguage, type EmailLanguage } from "./email-language";
 import { and, asc, desc, eq, inArray, isNull, max, ne, sql } from "drizzle-orm";
 import { schema, type Conn } from "@terminus/db";
 import { DomainError, type Ctx } from "./context";
-import { logTransport, type EmailMessage } from "./email";
+import { actionLine, logTransport, type EmailMessage } from "./email";
 import { absoluteWebLink } from "./web-links";
 import { admitMember } from "./access";
 import { loadActorSummaries } from "./actors";
 import { audit, notify, type Tx } from "./audit";
 import { spaceRoomFor } from "./chat";
+import { postNotBlockedByViewer } from "./blocks";
 import { calendarTokenOf, createEvent, hydrateEvents, syncEventMembership } from "./community-events";
 import { assertCourseManager, enrollmentOf, loadCourse, lockError, lockMessage } from "./courses";
 import { isTimeZone } from "./event-calendar";
@@ -50,25 +52,28 @@ export const MAX_RUN_SEATS = 500;
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 export const RUN_FORM_KINDS: RunFormKind[] = ["goals", "midpoint", "final", "survey"];
 
-/** The reflection and survey questions a run starts with; instructors can change them. */
-export const DEFAULT_RUN_FORMS: RunForms = {
-  goals: [
-    { id: "goal", prompt: "这门课结束时，你希望自己能做到什么？", kind: "text", required: true },
-    { id: "why", prompt: "为什么现在想学这个？", kind: "text", required: false },
-  ],
-  midpoint: [
-    { id: "progress", prompt: "到目前为止，你离目标近了多少？（1–5）", kind: "rating", required: true },
-    { id: "stuck", prompt: "哪里卡住了？需要什么帮助？", kind: "text", required: false },
-  ],
-  final: [
-    { id: "achieved", prompt: "你实现开课时定下的目标了吗？（1–5）", kind: "rating", required: true },
-    { id: "takeaway", prompt: "最大的收获是什么？", kind: "text", required: true },
-  ],
-  survey: [
-    { id: "overall", prompt: "整体满意度（1–5）", kind: "rating", required: true },
-    { id: "recommend", prompt: "你会把这门课推荐给朋友吗？（1–5）", kind: "rating", required: true },
-    { id: "improve", prompt: "有什么可以改进的？", kind: "text", required: false },
-  ],
+/** The reflection and survey questions a run starts with, in a language (shown in the reader's); instructors can change them. */
+export const defaultRunForms = (language: EmailLanguage): RunForms => {
+  const t = (descriptor: Parameters<typeof translate>[1]) => translate(language, descriptor);
+  return {
+    goals: [
+      { id: "goal", prompt: t(/* i18n */ { id: "By the end of this course, what do you want to be able to do?" }), kind: "text", required: true },
+      { id: "why", prompt: t(/* i18n */ { id: "Why do you want to learn this now?" }), kind: "text", required: false },
+    ],
+    midpoint: [
+      { id: "progress", prompt: t(/* i18n */ { id: "So far, how much closer are you to your goal? (1–5)" }), kind: "rating", required: true },
+      { id: "stuck", prompt: t(/* i18n */ { id: "Where are you stuck? What help do you need?" }), kind: "text", required: false },
+    ],
+    final: [
+      { id: "achieved", prompt: t(/* i18n */ { id: "Did you reach the goal you set at the start? (1–5)" }), kind: "rating", required: true },
+      { id: "takeaway", prompt: t(/* i18n */ { id: "What was your biggest takeaway?" }), kind: "text", required: true },
+    ],
+    survey: [
+      { id: "overall", prompt: t(/* i18n */ { id: "Overall satisfaction (1–5)" }), kind: "rating", required: true },
+      { id: "recommend", prompt: t(/* i18n */ { id: "Would you recommend this course to a friend? (1–5)" }), kind: "rating", required: true },
+      { id: "improve", prompt: t(/* i18n */ { id: "What could be improved?" }), kind: "text", required: false },
+    ],
+  };
 };
 
 // --- Loading and permissions ---------------------------------------------------------------------
@@ -135,7 +140,7 @@ function formOpensAt(run: Pick<Run, "startsAt" | "endsAt">, kind: RunFormKind) {
   return new Date(Math.max(run.startsAt.getTime(), run.endsAt.getTime() - WEEK));
 }
 
-const formsOf = (run: Run): RunForms => run.forms ?? DEFAULT_RUN_FORMS;
+const formsOf = (run: Run, language: EmailLanguage = "en"): RunForms => run.forms ?? defaultRunForms(language);
 
 /** Students enrolled, waiting and applying, per run. */
 async function runCounts(conn: Conn, runIds: string[]) {
@@ -220,7 +225,7 @@ export async function getRun(ctx: Ctx, runId: string) {
           .select({ event: events, post: posts })
           .from(events)
           .innerJoin(posts, eq(posts.id, events.postId))
-          .where(and(eq(events.spaceId, run.eventSpaceId), isNull(posts.deletedAt), teaches ? undefined : eq(posts.status, "published")))
+          .where(and(eq(events.spaceId, run.eventSpaceId), isNull(posts.deletedAt), teaches ? undefined : eq(posts.status, "published"), postNotBlockedByViewer(ctx)))
           .orderBy(asc(events.startsAt))
       : [],
     enrolled ? ctx.db.select().from(courseRunResponses).where(and(eq(courseRunResponses.runId, run.id), eq(courseRunResponses.actorId, ctx.viewer.id))) : [],
@@ -259,7 +264,8 @@ export async function getRun(ctx: Ctx, runId: string) {
       events: presented.filter((e) => e.weekNumber === n),
     };
   });
-  const forms = formsOf(run);
+  const language = await viewerLanguage(ctx);
+  const forms = formsOf(run, language);
   const mine = new Map(responses.map((r) => [r.kind, r]));
   const now = Date.now();
   const feed = insider && run.eventSpaceId ? `/api/public/calendar/${await calendarTokenOf(ctx.db, ctx.viewer.id)}.ics?space=${run.eventSpaceId}` : null;
@@ -270,7 +276,7 @@ export async function getRun(ctx: Ctx, runId: string) {
     canManage: ra.canManage,
     teaches,
     /** Why the viewer cannot enroll or apply themselves (null: they can, or they are already in). */
-    enrollGate: enrolled ? null : enrollGate(ra),
+    enrollGate: enrolled ? null : enrollGate(ra, language),
     applicationQuestions: run.applicationQuestions,
     application: member && member.role === "student" && member.status !== "enrolled" ? { status: member.status, answers: member.answers, reviewNote: member.reviewNote, statusAt: member.statusAt } : null,
     /** The run's discussion (chat) and event spaces: for its members and those who teach. */
@@ -289,20 +295,21 @@ export async function getRun(ctx: Ctx, runId: string) {
   };
 }
 
-/** A gate as an API error (its reason is already in Chinese, except a course lock, which has its own reason). */
+/** A gate as an API error (its reason in English, as every API error; a course lock has its own error). */
 function gateError(ra: RunAccess, gate: NonNullable<ReturnType<typeof enrollGate>>) {
   if (gate.code === "locked" && ra.access.lock) return lockError(ra.access.lock);
   return new DomainError(gate.code === "applied" || gate.code === "waitlisted" ? "CONFLICT" : "FORBIDDEN", gate.reason);
 }
 
 /** Why the viewer cannot enroll in or apply to a run themselves, or null. */
-function enrollGate(ra: RunAccess) {
+function enrollGate(ra: RunAccess, language: EmailLanguage = "en") {
   const { run, access, member } = ra;
-  if (member?.status === "applied") return { code: "applied" as const, reason: "申请已提交，等待讲师审核" };
-  if (member?.status === "waitlisted") return { code: "waitlisted" as const, reason: "你在候补名单中，有空位时会自动加入" };
-  if (phaseOf(run) === "ended") return { code: "ended" as const, reason: "这一期已经结束" };
-  if (run.admission === "invite") return { code: "invite_only" as const, reason: "这一期只接受邀请（企业或私享班），请联系讲师或管理员" };
-  if (!run.enrollmentOpen) return { code: "closed" as const, reason: "这一期暂停报名" };
+  const t = (descriptor: Parameters<typeof translate>[1]) => translate(language, descriptor);
+  if (member?.status === "applied") return { code: "applied" as const, reason: t(/* i18n */ { id: "Application submitted. Waiting for an instructor to review it" }) };
+  if (member?.status === "waitlisted") return { code: "waitlisted" as const, reason: t(/* i18n */ { id: "You're on the waitlist and will join automatically when a seat opens up" }) };
+  if (phaseOf(run) === "ended") return { code: "ended" as const, reason: t(/* i18n */ { id: "This cohort has ended" }) };
+  if (run.admission === "invite") return { code: "invite_only" as const, reason: t(/* i18n */ { id: "This cohort is invite-only (company or private cohort). Contact an instructor or admin" }) };
+  if (!run.enrollmentOpen) return { code: "closed" as const, reason: t(/* i18n */ { id: "Enrollment for this cohort is paused" }) };
   // A run grants the course, so only the course's own level or time rule still applies (private courses are opened by runs).
   if (access.lock && access.lock.kind !== "private") return { code: "locked" as const, reason: lockMessage(access.lock) };
   return null;
@@ -372,6 +379,7 @@ export async function createRun(
     .where(and(eq(courseEnrollments.courseId, course.id), ne(courseEnrollments.role, "student"), eq(actors.status, "active")));
   const team = new Map<string, CourseRole>(teachers.map((t) => [t.actorId, t.role]));
   team.set(ctx.viewer.id, "instructor");
+  const language = await communityLanguage(ctx.db, ctx.viewer.communityId);
   const id = await ctx.db.transaction(async (tx) => {
     const [last] = await tx
       .select({ n: max(spaces.position) })
@@ -381,9 +389,24 @@ export async function createRun(
     const [chat, eventSpace] = await tx
       .insert(spaces)
       .values([
-        { ...base, type: "chat" as const, slug: chatSlug, name: `${course.name} · ${title}`, description: `「${course.name}」${title}的讨论区`, position: (last?.n ?? -1) + 1 },
+        {
+          ...base,
+          type: "chat" as const,
+          slug: chatSlug,
+          name: `${course.name} · ${title}`,
+          description: translate(language, /* i18n */ { id: "Discussion for {cohort} of \"{course}\"", comment: "Description of a course cohort's chat space" }, { cohort: title, course: course.name }),
+          position: (last?.n ?? -1) + 1,
+        },
         // Only those who teach post events; members get an invitation to each one when it is published.
-        { ...base, type: "events" as const, slug: eventSlug, name: `${course.name} · ${title} 活动`, membersCanPost: false, eventRsvpMode: "invited" as const, position: (last?.n ?? -1) + 2 },
+        {
+          ...base,
+          type: "events" as const,
+          slug: eventSlug,
+          name: translate(language, /* i18n */ { id: "{course} · {cohort} events", comment: "Name of a course cohort's event space" }, { course: course.name, cohort: title }),
+          membersCanPost: false,
+          eventRsvpMode: "invited" as const,
+          position: (last?.n ?? -1) + 2,
+        },
       ])
       .returning();
     const [run] = await tx
@@ -460,7 +483,7 @@ export async function updateRun(
         capacity: input.capacity,
         enrollmentOpen: input.enrollmentOpen,
         applicationQuestions: input.applicationQuestions ? checkQuestions(input.applicationQuestions, "q") : undefined,
-        forms: input.forms ? checkForms(input.forms, formsOf(run)) : undefined,
+        forms: input.forms ? checkForms(input.forms, formsOf(run, await viewerLanguage(ctx))) : undefined,
         refundPolicy: input.refundPolicy === undefined ? undefined : input.refundPolicy?.trim() || null,
       })
       .where(eq(courseRuns.id, run.id))
@@ -682,8 +705,13 @@ async function promoteRunWaitlist(ctx: Ctx, tx: Tx, run: Run) {
 }
 
 async function runLabel(conn: Conn, run: Run) {
-  const [course] = await conn.select({ name: spaces.name }).from(spaces).where(eq(spaces.id, run.courseId));
-  return { name: `${course?.name ?? "课程"} · ${run.title}`, courseId: run.courseId, runId: run.id };
+  const [course] = await conn
+    .select({ name: spaces.name, language: communities.defaultLanguage })
+    .from(spaces)
+    .innerJoin(communities, eq(communities.id, spaces.communityId))
+    .where(eq(spaces.id, run.courseId));
+  const courseName = course?.name ?? translate(emailLanguage(course?.language), /* i18n */ { id: "Course", comment: "Stands in for a course whose name is unknown" });
+  return { name: `${courseName} · ${run.title}`, courseId: run.courseId, runId: run.id };
 }
 
 /**
@@ -1018,12 +1046,19 @@ export async function addRunSeats(ctx: Ctx, input: { runId: string; invitees: { 
     const languages = await actorLanguages(ctx.db, result.created.map((member) => member.id));
     for (const { email, id } of result.created) {
       const url = absoluteWebLink(ctx.webUrl, `/login?mode=otp&email=${encodeURIComponent(email)}`);
+      const language = languages.get(id) ?? "en";
+      const communityName = community?.name ?? translate(language, /* i18n */ { id: "The community", comment: "Stands in for a community whose name is unknown, at the start of a sentence" });
       try {
         await send({
           to: email,
-          language: languages.get(id) ?? "zh-CN",
-          subject: languages.get(id) === "en" ? `You have a seat in ${result.label.name}` : `你获得了「${result.label.name}」的席位`,
-          text: languages.get(id) === "en" ? `${community?.name ?? "The community"} gave you access to ${result.label.name}. Your course, discussions, and event invitations are waiting.${url ? `\n\nStart learning: ${url}` : ""}\n\nGet a code using this email address to sign in.` : `${community?.name ?? "社区"} 为你开通了「${result.label.name}」，课程、讨论区和活动邀请都在等你。${url ? `\n\n开始学习：${url}` : ""}\n\n用这个邮箱获取验证码即可登录。`,
+          language,
+          subject: translate(language, /* i18n */ { id: "You have a seat in {course}" }, { course: result.label.name }),
+          text: [
+            translate(language, /* i18n */ { id: "{community} gave you access to {course}. Your course, discussions, and event invitations are waiting." }, { community: communityName, course: result.label.name }),
+            ...(url ? ["", actionLine(language, translate(language, /* i18n */ { id: "Start learning" }), url)] : []),
+            "",
+            translate(language, /* i18n */ { id: "Get a code using this email address to sign in." }),
+          ].join("\n"),
           communityId: ctx.viewer.communityId,
         });
       } catch (e) {
@@ -1067,7 +1102,7 @@ export async function runResponses(ctx: Ctx, runId: string) {
     ctx.db.select().from(courseRunSuggestions).where(and(eq(courseRunSuggestions.runId, ra.run.id), ne(courseRunSuggestions.status, "dismissed"))).orderBy(desc(courseRunSuggestions.createdAt)),
   ]);
   const people = await loadActorSummaries(ctx, [...rows.map((r) => r.actorId), ...suggestions.map((s) => s.suggestedById)]);
-  const forms = formsOf(ra.run);
+  const forms = formsOf(ra.run, await viewerLanguage(ctx));
   return {
     students: counts.get(ra.run.id)!.enrolled,
     forms: RUN_FORM_KINDS.map((kind) => {
@@ -1155,7 +1190,8 @@ export async function postRunRecap(ctx: Ctx, input: { runId: string; eventId: st
   const text = input.body.trim();
   if (!text) throw new DomainError("BAD_REQUEST", "The recap is empty", "RECAP_EMPTY");
   const room = await spaceRoomFor(ctx, space);
-  const heading = `活动纪要｜${row.title ?? "活动"}`;
+  const language = await communityLanguage(ctx.db, ctx.viewer.communityId);
+  const heading = translate(language, /* i18n */ { id: "Event recap | {event}", comment: "Heading of an event recap posted in a cohort's chat" }, { event: row.title ?? translate(language, /* i18n */ { id: "Event", comment: "Title of an event that has none" }) });
   const body = {
     type: "doc" as const,
     content: [
@@ -1194,7 +1230,7 @@ export async function postRunRecap(ctx: Ctx, input: { runId: string; eventId: st
   return { messageId: message.id, roomId: room.id, spaceId: space.id };
 }
 
-/** The runs the viewer is in (enrolled, waitlisted or applying), for "我的课程". */
+/** The runs the viewer is in (enrolled, waitlisted or applying), for "My courses". */
 export async function myRuns(ctx: Ctx) {
   assertScope(ctx, "courseRuns.read");
   const rows = await ctx.db

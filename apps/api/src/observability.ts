@@ -27,8 +27,8 @@ export function serializeError(error: unknown) {
   return { name: "NonError", message: String(error) };
 }
 
-/** Paths whose last segment is a secret (invite, calendar, unsubscribe and guest links; password reset). */
-const SECRET_PATHS = [/^(\/api\/public\/(?:invites|calendar|unsubscribe|event-guests|certificates)\/)[^/]+/, /^(\/api\/auth\/reset-password\/)[^/]+/];
+/** Paths whose last segment is a secret (invite, calendar, unsubscribe, guest and waitlist links; password reset). */
+const SECRET_PATHS = [/^(\/api\/public\/(?:invites|calendar|unsubscribe|event-guests|certificates|waitlist\/confirm|waitlist\/welcome)\/)[^/]+/, /^(\/api\/auth\/reset-password\/)[^/]+/];
 
 export function redactPath(path: string) {
   for (const re of SECRET_PATHS) path = path.replace(re, "$1:token");

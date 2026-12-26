@@ -4,10 +4,21 @@ import { useState } from "react";
 import { flatPages, pageOptions, type Client } from "@terminus/client";
 import { orpc } from "@/lib/api";
 import { usePagedList } from "@/lib/paging";
+import { t } from "@lingui/core/macro";
 
 type Step = Awaited<ReturnType<Client["onboarding"]["get"]>>["checklist"]["items"][number];
 
-export const FEED_SORTS = { latest: "最新", popular: "热门", activity: "最新活动" } as const;
+export const FEED_SORTS = {
+  get latest() {
+    return t`Latest`;
+  },
+  get popular() {
+    return t`Popular`;
+  },
+  get activity() {
+    return t`Recent activity`;
+  },
+} as const;
 export type FeedSort = keyof typeof FEED_SORTS;
 
 export function stepHref(step: Step): Href | null {
@@ -30,10 +41,8 @@ function useOnboardingUpdate() {
 
 export function useGetStarted() {
   const onboarding = useQuery(orpc.onboarding.get.queryOptions());
-  const [open, setOpen] = useState(false);
   const update = useOnboardingUpdate();
-  const checklist = onboarding.data?.checklist;
-  return { checklist, open, setOpen, update, next: checklist?.items.find((item) => !item.done) };
+  return { checklist: onboarding.data?.checklist, update };
 }
 
 export function useFirstPostMoment() {
@@ -56,12 +65,10 @@ export function useHomeFeed() {
   const feedOptions = orpc.feed.home.infiniteOptions({ input: (cursor) => ({ sort, limit: 20, bookmarked: saved || undefined, cursor }), ...pageOptions, select: flatPages });
   const feed = useInfiniteQuery(feedOptions);
   const paging = usePagedList(feed, feedOptions.queryKey);
-  const me = useQuery(orpc.me.get.queryOptions());
-  const about = useQuery(orpc.community.about.queryOptions());
   const onboarding = useQuery(orpc.onboarding.get.queryOptions());
   const spaces = useQuery(orpc.spaces.list.queryOptions());
   const spaceName = (id: string) => spaces.data?.spaces.find((space) => space.id === id)?.name;
-  return { sort, setSort, saved, setSaved, feed, paging, me, about, onboarding, spaceName };
+  return { sort, setSort, saved, setSaved, feed, paging, onboarding, spaceName };
 }
 
 export type HomeFeedProps = ReturnType<typeof useHomeFeed>;

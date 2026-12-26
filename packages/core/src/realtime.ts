@@ -17,7 +17,12 @@ export type ChatEvent = {
   parentId?: string | null;
   spaceId?: string;
   postId?: string;
+  /** `post.created`: the post's author is hidden, so the stream leaves `actorId` out for everyone else. */
+  actorHidden?: boolean;
 };
+
+/** A chat event as a viewer gets it: `actorId` is null for a new post whose author is hidden. */
+export type ViewerChatEvent = Omit<ChatEvent, "actorId" | "actorHidden"> & { actorId: string | null };
 
 /** A live room's roster changed, or a WebRTC signal waits for `toActorId` (fetched with `live.signals`). */
 export type LiveEvent = { type: "live.roster"; roomId: string } | { type: "live.signal"; roomId: string; toActorId: string };

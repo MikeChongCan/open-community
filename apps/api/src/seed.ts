@@ -34,11 +34,11 @@ export async function seed(db: Db, slug = "demo") {
     ]),
   );
 
-  // Sign-in accounts for the two humans; signing up claims the actors by email.
+  // Sign-in accounts for the two humans (emails taken as verified, so they claim the actors by email).
   const auth = createAuth({ db, baseURL: "http://localhost:3000", secret: crypto.randomUUID() + crypto.randomUUID(), trustedOrigins: [], communitySlug: slug });
   const password = "password123";
   for (const a of [admin!, member!]) {
-    await auth.api.signUpEmail({ body: { email: a.email!, password, name: a.displayName } });
+    await auth.createVerifiedLogin({ email: a.email!, password, name: a.displayName });
   }
   const logins = { admin: { email: admin!.email!, password }, member: { email: member!.email!, password } };
 

@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, expect, test } from "bun:test";
 import { and, eq, inArray, sql } from "drizzle-orm";
-import { InProcessRealtime, issueApiKey, publishScheduledPosts } from "@terminus/core";
+import { InProcessRealtime, issueApiKey, notifyClosedPolls, publishScheduledPosts } from "@terminus/core";
 import { createDb, schema } from "@terminus/db";
 import { createApp } from "../src/app";
 import { seed } from "../src/seed";
@@ -448,3 +448,50 @@ test("typed @handles become mentions: notified like editor mentions; emails, gro
 });
 
 afterAll(() => db.$client.end());
+
+test("a poll must still be open when its post goes out, however it gets there", async () => {
+  const sp = await space();
+  const soon = (minutes: number) => new Date(Date.now() + minutes * 60_000).toISOString();
+  const poll = (closesAt: string) => ({ question: "Which day?", options: ["Mon", "Fri"], closesAt });
+  const refused = (res: { status: number; json: any }) => {
+    expect(res.status).toBe(400);
+    expect(res.json.data.reason).toBe("POLL_CLOSES_BEFORE_PUBLISH");
+  };
+  const create = (body: Record<string, unknown>) => call(admin, "POST", `/spaces/${sp.id}/posts`, { body: doc("x"), ...body });
+
+  // Scheduling a new post.
+  refused(await create({ publishAt: soon(120), poll: poll(soon(60)) }));
+  const at = soon(120);
+  refused(await create({ publishAt: at, poll: poll(at) }));
+  const scheduled = (await create({ publishAt: soon(120), poll: poll(soon(180)) })).json;
+  expect(scheduled.status).toBe("scheduled");
+
+  // Editing the poll of a scheduled post, or giving it one.
+  refused(await call(admin, "PUT", `/posts/${scheduled.id}/poll`, { poll: poll(soon(90)) }));
+  const bare = (await create({ publishAt: soon(120) })).json;
+  refused(await call(admin, "PUT", `/posts/${bare.id}/poll`, { poll: poll(soon(90)) }));
+
+  // Changing the scheduled time, and publishing a draft whose poll has closed.
+  refused(await call(admin, "POST", `/posts/${scheduled.id}/publish`, { at: soon(240) }));
+  const draft = (await create({ draft: true, poll: poll(soon(60)) })).json;
+  refused(await call(admin, "POST", `/posts/${draft.id}/publish`, { at: soon(90) }));
+  await db.update(schema.polls).set({ closesAt: new Date(Date.now() - 1000) }).where(eq(schema.polls.postId, draft.id));
+  refused(await call(admin, "POST", `/posts/${draft.id}/publish`, {}));
+  expect((await call(admin, "GET", `/posts/${draft.id}`)).json.status).toBe("draft");
+});
+
+test("a scheduled post published after its poll closed tells its author, not while it waits", async () => {
+  const author = await member("late", "admin");
+  const sp = await space();
+  await call(author.key, "POST", `/spaces/${sp.id}/join`);
+  const at = new Date(Date.now() + 60_000);
+  const post = (await call(author.key, "POST", `/spaces/${sp.id}/posts`, { body: doc("x"), publishAt: at.toISOString(), poll: { question: "Lunch?", options: ["a", "b"], closesAt: new Date(at.getTime() + 60_000).toISOString() } })).json;
+  const closed = async () => (await call(author.key, "GET", "/notifications?limit=50")).json.items.filter((x: any) => x.type === "poll.closed");
+  // The worker was away past both times: the deadline passes while the post still waits.
+  const late = new Date(at.getTime() + 600_000);
+  await notifyClosedPolls(db, late);
+  expect(await closed()).toEqual([]);
+  await publishScheduledPosts(db, late);
+  await notifyClosedPolls(db, late);
+  expect(await closed()).toMatchObject([{ subjectId: post.id, data: { question: "Lunch?", votes: 0 } }]);
+});

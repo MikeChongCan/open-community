@@ -4,6 +4,10 @@ import { issueApiKey, sendAssignmentDueReminders, suggestBehindScheduleNudges } 
 import { createDb, schema } from "@terminus/db";
 import { createApp } from "../src/app";
 import { seed } from "../src/seed";
+import { translate } from "@terminus/i18n/server";
+
+/** Server text as members of the test community read it (its default language, zh-CN), whatever the catalogs hold. */
+const zh = (id: string, values?: Record<string, unknown>) => translate("zh-CN", { id }, values);
 
 /**
  * Course operations (#13): quiz scoring, retakes, instant feedback and gating; assignment drafts, submission
@@ -376,10 +380,10 @@ test("progress view: students × lessons, quiz scores, assignment status, funnel
   expect(csv.filename).toEndWith(".csv");
   const lines = csv.csv.replace(/^﻿/, "").trim().split("\r\n");
   expect(lines).toHaveLength(4);
-  expect(lines[0]).toContain("测验：测验 / 小测");
-  expect(lines.find((l: string) => l.startsWith("Jo,"))).toContain("100（通过）");
+  expect(lines[0]).toContain(zh("Quiz: {lesson} / {quiz}", { lesson: "测验", quiz: "小测" }));
+  expect(lines.find((l: string) => l.startsWith("Jo,"))).toContain(zh("{score} (passed)", { score: 100 }));
   // Readable local times (the exporter has no time zone on file: Asia/Shanghai), the start also as ISO for scripts.
-  expect(lines[0]).toContain("开始学习（Asia/Shanghai）");
+  expect(lines[0]).toContain(zh("Started ({tz})", { tz: "Asia/Shanghai" }));
   const jo2 = lines.find((l: string) => l.startsWith("Jo,"))!.split(",");
   expect(jo2[2]).toMatch(/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}$/);
   expect(new Date(jo2[7]!).getTime() - new Date(`${jo2[2]}:00+08:00`).getTime()).toBeLessThan(60_000);

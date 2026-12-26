@@ -411,7 +411,7 @@ test("settings: my time zone and language; a picked zone wins over device report
   expect((await call(tz.key, "PUT", "/me/timezone", { timezone: "America/Edmonton" })).json.timezone).toBe("Asia/Tokyo");
   expect((await call(tz.key, "GET", "/me")).json).toMatchObject({ timezone: "Asia/Tokyo", language: "en" });
   expect((await call(tz.key, "PATCH", "/me/profile", { timezone: "Nowhere/Land" })).status).toBe(400);
-  expect((await call(tz.key, "PATCH", "/me/profile", { language: "fr" })).status).toBe(400);
+  expect((await call(tz.key, "PATCH", "/me/profile", { language: "ja" })).status).toBe(400);
 
   // Clearing follows the device again; null language falls back to the community's.
   const cleared = await call(tz.key, "PATCH", "/me/profile", { timezone: null, language: null });

@@ -1,47 +1,51 @@
+import type { MessageDescriptor } from "@lingui/core";
+import { msg, plural } from "@lingui/core/macro";
+import { useLingui } from "@lingui/react/macro";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { router, Stack, useLocalSearchParams } from "expo-router";
+import { router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
-import { Linking, Pressable, ScrollView, Text, View } from "react-native";
-import { formatFieldValue, formatRelative } from "@terminus/client";
+import { Linking, Pressable, ScrollView, Text, useWindowDimensions, View } from "react-native";
+import { formatDate, formatFieldValue, formatRelative } from "@terminus/client";
 import { orpc } from "@/lib/api";
 import { confirmAction, notice } from "@/lib/confirm";
 import type { FieldValue, MemberProfile } from "@/lib/types";
 import { ActorAvatar, MemberTags } from "@/components/actor";
-import { FollowButton, Heatmap, LevelProgress, MessageButton, OnlineText } from "@/components/members";
+import { FollowButton, Heatmap, MessageButton, OnlineText } from "@/components/members";
 import { openReport } from "@/components/report";
-import { AgentBadge, UnclaimedBadge, Button, Chip, EmptyState, ErrorState, Heading, SkeletonRows } from "@/components/ui";
+import { AgentBadge, Badge, UnclaimedBadge, Button, Chip, EmptyState, ErrorState, Heading, SkeletonRows } from "@/components/ui";
 import { MoreMenu } from "@/components/more-menu";
+import { BottomEdgeScrim } from "@/components/bottom-fade";
 import { InsetGroup, RowSeparator, useGroupedItemStyle } from "@/components/inset-grouped";
-import { Capsule, Segmented } from "@/components/screen-controls";
+import { PushedNavHeader, useScrollBottomInset } from "@/components/community-hub";
+import { Segmented } from "@/components/screen-controls";
 import { Symbol } from "@/components/symbol";
 import { useColors } from "@/lib/colors";
+import { useScrolledUnder } from "@/lib/scroll-title";
+import { RADIUS } from "@/lib/style";
+import { pageError } from "@/lib/screen-state";
 
 const ios = process.env.EXPO_OS === "ios";
 
-const ROLE = { admin: "管理员", moderator: "版主", member: null } as const;
+const ROLE: Record<MemberProfile["role"], MessageDescriptor | null> = { admin: msg`Admin`, moderator: msg`Moderator`, member: null };
 
 /** A field value: links open in the browser, multi-selects are chips. */
 function FieldValueView({ type, value }: { type: string; value: FieldValue }) {
   const c = useColors();
+  if (Array.isArray(value)) {
+    return (
+      <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6 }}>
+        {value.map((v) => (
+          <Badge key={v}>{v}</Badge>
+        ))}
+      </View>
+    );
+  }
   if (ios) {
     if (type === "link" && typeof value === "string") {
       return (
         <Text dynamicTypeRamp="body" style={{ fontSize: 17, color: c.tint }} onPress={() => Linking.openURL(value)}>
           {value.replace(/^https?:\/\//, "")}
         </Text>
-      );
-    }
-    if (Array.isArray(value)) {
-      return (
-        <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6 }}>
-          {value.map((v) => (
-            <View key={v} style={{ borderRadius: 8, borderCurve: "continuous", backgroundColor: c.tertiarySystemFill, paddingHorizontal: 8, paddingVertical: 2 }}>
-              <Text dynamicTypeRamp="subheadline" style={{ fontSize: 15, color: c.label }}>
-                {v}
-              </Text>
-            </View>
-          ))}
-        </View>
       );
     }
     return (
@@ -57,62 +61,54 @@ function FieldValueView({ type, value }: { type: string; value: FieldValue }) {
       </Text>
     );
   }
-  if (Array.isArray(value)) {
-    return (
-      <View className="flex-row flex-wrap gap-1">
-        {value.map((v) => (
-          <Text key={v} className="rounded-full border border-input px-2 py-0.5 text-xs text-foreground">
-            {v}
-          </Text>
-        ))}
-      </View>
-    );
-  }
   return <Text className="text-body text-foreground">{formatFieldValue(value)}</Text>;
 }
 
-/** 资料页 (design v0.4 §8): avatar, tags, follow and message, level, fields, activity heatmap and posts. */
+/** Profile page (design v0.4 §8): the person, a way to write to them, about them, their posts, activity and level. */
 export default function Profile() {
+  const { t } = useLingui();
   const { actorId } = useLocalSearchParams<{ actorId: string }>();
   const c = useColors();
   const bg = ios ? { backgroundColor: c.systemGroupedBackground } : undefined;
+  const bottomInset = useScrollBottomInset();
+  const { scrolled, scroll } = useScrolledUnder();
   const profile = useQuery({ ...orpc.members.profile.queryOptions({ input: { actorId } }), retry: false });
   const heatmap = useQuery(orpc.members.heatmap.queryOptions({ input: { actorId } }));
   const p = profile.data;
-  if (profile.error) {
+  if (pageError(profile)) {
     return (
       <View className="flex-1 bg-background" style={bg}>
-        <Stack.Screen options={{ headerShown: true, title: "成员" }} />
-        {(profile.error as { code?: string }).code === "NOT_FOUND" ? <EmptyState title="找不到这位成员" /> : <ErrorState error={profile.error} onRetry={() => profile.refetch()} />}
+        <PushedNavHeader title={t`Member`} />
+        {(profile.error as { code?: string }).code === "NOT_FOUND" ? <EmptyState title={t`Member not found`} /> : <ErrorState error={profile.error} onRetry={() => profile.refetch()} />}
       </View>
     );
   }
   if (!p) {
     return (
       <View className="flex-1 bg-background" style={bg}>
-        <Stack.Screen options={{ headerShown: true, title: "" }} />
-        <SkeletonRows />
+        <PushedNavHeader title="" />
+        <SkeletonRows of={profile} />
       </View>
     );
   }
   const agent = p.actor.kind === "agent";
   if (ios) return <IosProfile p={p} actorId={actorId} heatmap={heatmap.data} />;
+  const role = ROLE[p.role];
+  const owner = p.agent?.owner?.displayName ?? "";
+  const adminOnly = t`Visible to admins only`;
   return (
-    <ScrollView className="flex-1 bg-background" contentContainerClassName="gap-4 p-4 pb-12">
-      <Stack.Screen options={{ headerShown: true, title: p.actor.displayName, headerRight: () => (!p.isMe ? <ProfileMenu profile={p} /> : null) }} />
-      <View className={`gap-4 rounded-2xl border p-4 ${agent ? "border-agent-border bg-agent-surface" : "border-border"}`}>
+    <View style={{ flex: 1 }}>
+      <PushedNavHeader title={p.actor.displayName} scrolled={scrolled} right={!p.isMe ? <ProfileMenu profile={p} /> : undefined} />
+      <ScrollView {...scroll} className="flex-1 bg-background" contentInsetAdjustmentBehavior="automatic" contentContainerStyle={{ gap: 16, padding: 20, paddingBottom: bottomInset }}>
+      <View className={`gap-4 rounded-xl border p-4 ${agent ? "border-agent-border bg-agent-surface" : "border-border"}`}>
         <View className="flex-row items-start gap-4">
-          <ActorAvatar actor={p.actor} size={64} />
+          <ActorAvatar actor={p.actor} size={64} showLevel />
           <View className="min-w-0 flex-1 gap-1">
             <View className="flex-row flex-wrap items-center gap-2">
               <Heading className="text-title-sm">{p.actor.displayName}</Heading>
-              {agent && (
-                <View className="rounded-sm border border-agent-border bg-agent-surface px-1.5">
-                  <Text className="text-xs font-medium text-agent">Agent</Text>
-                </View>
-              )}
+              {agent && <AgentBadge />}
               {p.actor.unclaimed && <UnclaimedBadge />}
-              {ROLE[p.role] && <Text className="rounded-sm bg-muted px-1.5 text-xs text-muted-foreground">{ROLE[p.role]}</Text>}
+              {role && <Badge>{t(role)}</Badge>}
             </View>
             <Text className="text-meta text-muted-foreground">@{p.actor.handle}</Text>
             {p.actor.headline && <Text className="text-body text-foreground">{p.actor.headline}</Text>}
@@ -120,101 +116,80 @@ export default function Profile() {
           </View>
         </View>
         {p.isMe ? (
-          <Button small variant="outline" className="self-start" label="编辑资料" onPress={() => router.push("/settings/profile")} />
+          <Button small variant="outline" className="self-start" label={t`Edit profile`} onPress={() => router.push("/settings/profile")} />
         ) : (
-          <View className="flex-row flex-wrap items-start gap-2">
-            <FollowButton actorId={p.actor.id} following={p.isFollowing} />
-            <MessageButton actorId={p.actor.id} restriction={p.messageRestriction} />
-          </View>
+          <ProfileActions p={p} />
         )}
         <View className="flex-row flex-wrap items-center gap-x-4 gap-y-1">
           {!agent && !p.actor.unclaimed && <OnlineText online={p.online} />}
-          <Text className="text-meta text-muted-foreground">{p.joinedAt.toLocaleDateString("zh-CN", { year: "numeric", month: "long" })} 加入</Text>
-          <Text className="text-meta text-muted-foreground">
-            {p.followerCount} 关注者 · 关注了 {p.followingCount} 人
-          </Text>
-          {p.showInDirectory === false && <Text className="text-meta text-muted-foreground">不在成员目录中显示</Text>}
+          <Text className="text-meta text-muted-foreground"><Facts p={p} /></Text>
+          {p.showInDirectory === false && <Text className="text-meta text-muted-foreground">{t`Hidden from the member directory`}</Text>}
         </View>
-        {p.level && (
-          <Pressable accessibilityRole="link" onPress={() => router.push("/leaderboard")}>
-            <LevelProgress level={p.level.level} points={p.level.points} />
-          </Pressable>
-        )}
         {agent && p.agent && (
           <Text className="text-sm text-foreground">
-            {p.agent.description ?? "社区 Agent"}
-            {p.agent.owner && <Text className="text-muted-foreground"> · 负责人 {p.agent.owner.displayName}</Text>}
+            {p.agent.description ?? t`Community Agent`}
+            {p.agent.owner && <Text className="text-muted-foreground"> · {t`Owner: ${owner}`}</Text>}
           </Text>
         )}
         {p.bio && <Text className="text-body text-foreground">{p.bio}</Text>}
       </View>
       {p.fields.length > 0 && (
-        <View className="gap-3 rounded-2xl border border-border p-4">
+        <View className="gap-3 rounded-xl border border-border p-4">
           {p.fields.map(({ field, value }) => (
             <View key={field.id} className="gap-1">
               <Text className="text-xs text-muted-foreground">
                 {field.label}
-                {field.adminOnly ? " · 仅管理员可见" : ""}
+                {field.adminOnly ? ` · ${adminOnly}` : ""}
               </Text>
               <FieldValueView type={field.type} value={value} />
             </View>
           ))}
         </View>
       )}
-      {heatmap.data && (
-        <View className="gap-3 rounded-2xl border border-border p-4">
-          <Text className="text-body font-semibold text-foreground">活跃度</Text>
+      <Activity actorId={actorId} />
+      {!!heatmap.data?.total && (
+        <View className="gap-3 rounded-xl border border-border p-4">
+          <Text className="text-body font-semibold text-foreground">{t`Activity`}</Text>
           <Heatmap data={heatmap.data} />
         </View>
       )}
-      <Activity actorId={actorId} />
-    </ScrollView>
+      {p.level && <LevelRow level={p.level} />}
+      </ScrollView>
+      <BottomEdgeScrim mode="nav" />
+    </View>
   );
 }
 
 
 type Heat = Parameters<typeof Heatmap>[0]["data"];
 
-/** A number over its label, as in the profile headers of the system apps. */
-function Stat({ value, label }: { value: string | number; label: string }) {
-  const c = useColors();
-  return (
-    <View style={{ alignItems: "center", minWidth: 72 }}>
-      <Text dynamicTypeRamp="headline" style={{ fontSize: 17, fontWeight: "600", color: c.label, fontVariant: ["tabular-nums"] }}>
-        {value}
-      </Text>
-      <Text dynamicTypeRamp="footnote" style={{ fontSize: 13, color: c.secondaryLabel }}>
-        {label}
-      </Text>
-    </View>
-  );
-}
-
 /**
- * iOS 资料页: a centered header on the grouped background (big avatar, name, @handle, capsules, counts), then inset
- * groups for the level, the about text, profile fields, activity and posts. The name is in the page, not the bar.
+ * iOS profile page: a centered header on the grouped background (big avatar, name, headline, tags, Message and Follow),
+ * then the about text and profile fields, their posts, their activity and their level. The name is in the page.
  */
 function IosProfile({ p, actorId, heatmap }: { p: MemberProfile; actorId: string; heatmap?: Heat }) {
+  const { t } = useLingui();
   const c = useColors();
   const agent = p.actor.kind === "agent";
+  const role = ROLE[p.role];
+  const owner = p.agent?.owner?.displayName ?? "";
+  const adminOnly = t`Visible to admins only`;
   return (
     <ScrollView style={{ flex: 1, backgroundColor: c.systemGroupedBackground }} contentContainerStyle={{ paddingBottom: 40, gap: 24 }} contentInsetAdjustmentBehavior="automatic">
-      <Stack.Screen options={{ headerShown: true, title: "", headerTransparent: true, headerStyle: { backgroundColor: "transparent" }, headerRight: () => (!p.isMe ? <ProfileMenu profile={p} /> : null) }} />
-      <View style={{ alignItems: "center", gap: 6, paddingHorizontal: 24, paddingTop: 8 }}>
-        <ActorAvatar actor={p.actor} size={96} />
+      <PushedNavHeader title="" transparent right={!p.isMe ? <ProfileMenu profile={p} /> : undefined} />
+      {/* Agent profiles have the amber header (design system §8), a filled surface with no outline on iOS. */}
+      <View
+        className={agent ? "bg-agent-surface" : undefined}
+        style={[{ alignItems: "center", gap: 6, paddingHorizontal: 24, paddingTop: 8 }, agent && { marginHorizontal: 16, paddingHorizontal: 16, paddingVertical: 16, borderRadius: RADIUS.container, borderCurve: "continuous" }]}
+      >
+        <ActorAvatar actor={p.actor} size={96} showLevel />
         <View style={{ flexDirection: "row", flexWrap: "wrap", alignItems: "center", justifyContent: "center", gap: 6, marginTop: 8 }}>
           <Text selectable accessibilityRole="header" dynamicTypeRamp="title2" style={{ fontSize: 22, fontWeight: "700", color: c.label, textAlign: "center" }}>
             {p.actor.displayName}
           </Text>
           {agent && <AgentBadge />}
           {p.actor.unclaimed && <UnclaimedBadge />}
-          {ROLE[p.role] && (
-            <View style={{ borderRadius: 5, borderCurve: "continuous", backgroundColor: c.tertiarySystemFill, paddingHorizontal: 5 }}>
-              <Text dynamicTypeRamp="caption1" style={{ fontSize: 12, fontWeight: "500", color: c.secondaryLabel }}>
-                {ROLE[p.role]}
-              </Text>
-            </View>
-          )}
+          {role && <Badge>{t(role)}</Badge>}
         </View>
         <Text selectable dynamicTypeRamp="subheadline" style={{ fontSize: 15, color: c.secondaryLabel }}>
           @{p.actor.handle}
@@ -226,44 +201,25 @@ function IosProfile({ p, actorId, heatmap }: { p: MemberProfile; actorId: string
         )}
         <MemberTags tags={p.actor.tags} />
         {!agent && !p.actor.unclaimed && <OnlineText online={p.online} />}
-        <View style={{ flexDirection: "row", flexWrap: "wrap", justifyContent: "center", alignItems: "flex-start", gap: 10, marginTop: 10 }}>
-          {p.isMe ? (
-            <CapsuleEdit />
-          ) : (
-            <>
-              <FollowButton actorId={p.actor.id} following={p.isFollowing} />
-              <MessageButton actorId={p.actor.id} restriction={p.messageRestriction} />
-            </>
-          )}
+        <View style={{ alignSelf: "stretch", alignItems: p.isMe ? "center" : "stretch", marginTop: 10 }}>
+          {p.isMe ? <Button variant="secondary" icon="pencil" label={t`Edit profile`} onPress={() => router.push("/settings/profile")} /> : <ProfileActions p={p} />}
         </View>
-        <View style={{ flexDirection: "row", justifyContent: "center", gap: 8, marginTop: 12 }}>
-          <Stat value={p.followerCount} label="关注者" />
-          <Stat value={p.followingCount} label="关注了" />
-          <Stat value={p.joinedAt.toLocaleDateString("zh-CN", { year: "numeric", month: "numeric" })} label="加入" />
-        </View>
+        <Text dynamicTypeRamp="footnote" style={{ fontSize: 13, color: c.secondaryLabel, marginTop: 12, textAlign: "center" }}>
+          <Facts p={p} />
+        </Text>
         {p.showInDirectory === false && (
           <Text dynamicTypeRamp="footnote" style={{ fontSize: 13, color: c.secondaryLabel, marginTop: 4 }}>
-            不在成员目录中显示
+            {t`Hidden from the member directory`}
           </Text>
         )}
       </View>
-      {p.level && (
-        <InsetGroup header="等级">
-          <Pressable accessibilityRole="link" onPress={() => router.push("/leaderboard")} style={({ pressed }) => ({ flexDirection: "row", alignItems: "center", gap: 12, padding: 16, backgroundColor: pressed ? c.systemFill : undefined })}>
-            <View style={{ flex: 1 }}>
-              <LevelProgress level={p.level.level} points={p.level.points} />
-            </View>
-            <Symbol name="chevron.right" size={14} weight="semibold" color={c.tertiaryLabel} />
-          </Pressable>
-        </InsetGroup>
-      )}
       {((agent && p.agent) || p.bio) && (
-        <InsetGroup header="简介">
+        <InsetGroup header={t`About`}>
           <View style={{ gap: 8, padding: 16 }}>
             {agent && p.agent && (
               <Text dynamicTypeRamp="body" style={{ fontSize: 17, color: c.label }}>
-                {p.agent.description ?? "社区 Agent"}
-                {p.agent.owner && <Text style={{ color: c.secondaryLabel }}> · 负责人 {p.agent.owner.displayName}</Text>}
+                {p.agent.description ?? t`Community Agent`}
+                {p.agent.owner && <Text style={{ color: c.secondaryLabel }}> · {t`Owner: ${owner}`}</Text>}
               </Text>
             )}
             {p.bio && (
@@ -275,12 +231,12 @@ function IosProfile({ p, actorId, heatmap }: { p: MemberProfile; actorId: string
         </InsetGroup>
       )}
       {p.fields.length > 0 && (
-        <InsetGroup header="资料">
+        <InsetGroup header={t`Profile`}>
           {p.fields.map(({ field, value }, i) => (
             <View key={field.id} style={{ gap: 2, paddingHorizontal: 16, paddingVertical: 11 }}>
               <Text dynamicTypeRamp="footnote" style={{ fontSize: 13, color: c.secondaryLabel }}>
                 {field.label}
-                {field.adminOnly ? " · 仅管理员可见" : ""}
+                {field.adminOnly ? ` · ${adminOnly}` : ""}
               </Text>
               <FieldValueView type={field.type} value={value} />
               {i < p.fields.length - 1 && <RowSeparator />}
@@ -288,29 +244,100 @@ function IosProfile({ p, actorId, heatmap }: { p: MemberProfile; actorId: string
           ))}
         </InsetGroup>
       )}
-      {heatmap && (
-        <InsetGroup header="活跃度">
+      <Activity actorId={actorId} />
+      {!!heatmap?.total && (
+        <InsetGroup header={t`Activity`}>
           <View style={{ padding: 16 }}>
             <Heatmap data={heatmap} />
           </View>
         </InsetGroup>
       )}
-      <Activity actorId={actorId} />
+      {p.level && (
+        <View style={{ paddingHorizontal: 16 }}>
+          <LevelRow level={p.level} />
+        </View>
+      )}
     </ScrollView>
   );
 }
 
-/** 编辑资料 on my own profile: the grey capsule. */
-function CapsuleEdit() {
-  return <Capsule small icon="pencil" label="编辑资料" onPress={() => router.push("/settings/profile")} />;
+/**
+ * Message (the next step, filled) and Follow (outlined), two equal 44 pt buttons; at large text they stack so neither
+ * label is cut.
+ */
+function ProfileActions({ p }: { p: MemberProfile }) {
+  const stack = useWindowDimensions().fontScale >= 1.35;
+  const half = stack ? undefined : { flex: 1 };
+  return (
+    <View style={{ flexDirection: stack ? "column" : "row", alignItems: stack ? "stretch" : "flex-start", gap: 8 }}>
+      {p.messageRestriction !== "recipient_unclaimed" && (
+        <View style={half}>
+          <MessageButton actorId={p.actor.id} restriction={p.messageRestriction} />
+        </View>
+      )}
+      <View style={half}>
+        <FollowButton actorId={p.actor.id} following={p.isFollowing} prominent />
+      </View>
+    </View>
+  );
 }
 
-const ACTIVITY_TABS = { all: "全部", post: "帖子", comment: "评论" } as const;
+/** Followers, following and when they joined, as one quiet sentence: facts, not figures to compare. */
+function Facts({ p }: { p: MemberProfile }) {
+  const { t } = useLingui();
+  const following = p.followingCount;
+  const joined = formatDate(p.joinedAt, { year: "numeric", month: "long" });
+  return <>{[plural(p.followerCount, { one: "# follower", other: "# followers" }), t`Following ${following}`, t`Joined ${joined}`].join(" · ")}</>;
+}
+
+/** Their level as one row at the end, which opens the leaderboard. */
+function LevelRow({ level }: { level: NonNullable<MemberProfile["level"]> }) {
+  const { t } = useLingui();
+  const c = useColors();
+  const number = level.level;
+  const points = level.points;
+  return (
+    <Pressable
+      accessibilityRole="link"
+      onPress={() => router.navigate("/leaderboard")}
+      style={({ pressed }) => ({ minHeight: 48, flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 16, borderRadius: RADIUS.container, borderCurve: "continuous", backgroundColor: pressed ? c.systemFill : c.surfaceSecondary })}
+    >
+      <Symbol name="trophy" size={18} color={c.secondaryLabel} />
+      <Text dynamicTypeRamp="body" style={{ flex: 1, fontSize: 17, color: c.label }}>
+        {t`Level ${number}`}
+      </Text>
+      <Text dynamicTypeRamp="subheadline" style={{ fontSize: 15, color: c.secondaryLabel, fontVariant: ["tabular-nums"] }}>
+        {plural(points, { one: "# point", other: "# points" })}
+      </Text>
+      <Symbol name="chevron.right" size={14} weight="semibold" color={c.tertiaryLabel} />
+    </Pressable>
+  );
+}
+
+type ActivityTab = "all" | "post" | "comment";
+const ACTIVITY_TABS: Record<ActivityTab, MessageDescriptor> = {
+  all: msg({ message: "All", comment: "Profile activity filter" }),
+  post: msg({ message: "Posts", comment: "Profile activity filter" }),
+  comment: msg({ message: "Comments", comment: "Profile activity filter" }),
+};
+const ACTIVITY_EMPTY: Record<ActivityTab, MessageDescriptor> = {
+  all: msg`No posts or comments you can see yet`,
+  post: msg`No posts you can see yet`,
+  comment: msg`No comments you can see yet`,
+};
 
 /** Their posts and comments the viewer can read. */
 function Activity({ actorId }: { actorId: string }) {
+  const { t } = useLingui();
   const activity = useQuery(orpc.members.activity.queryOptions({ input: { actorId, limit: 30 } }));
-  const [tab, setTab] = useState<keyof typeof ACTIVITY_TABS>("all");
+  const [tab, setTab] = useState<ActivityTab>("all");
+  const tabs = (Object.keys(ACTIVITY_TABS) as ActivityTab[]).map((k) => [k, t(ACTIVITY_TABS[k])] as [ActivityTab, string]);
+  /** "Posted in Design · 3 hours ago" / "Commented in Design · Post title · 3 hours ago". */
+  const where = (item: NonNullable<typeof activity.data>["items"][number], space: string) => {
+    const when = formatRelative(item.at);
+    const title = item.post.title ?? "";
+    return item.kind === "post" ? t`Posted in ${space} · ${when}` : t`Commented in ${space} · ${title} · ${when}`;
+  };
   const items = activity.data?.items.filter((i) => tab === "all" || i.kind === tab) ?? [];
   const c = useColors();
   const grouped = useGroupedItemStyle();
@@ -319,13 +346,13 @@ function Activity({ actorId }: { actorId: string }) {
       <View style={{ gap: 12 }}>
         <View style={{ gap: 12, paddingHorizontal: 16 }}>
           <Text accessibilityRole="header" dynamicTypeRamp="title3" style={{ fontSize: 20, fontWeight: "600", color: c.label }}>
-            动态
+            {t`Posts and comments`}
           </Text>
-          <Segmented label="动态" options={Object.entries(ACTIVITY_TABS) as [keyof typeof ACTIVITY_TABS, string][]} value={tab} onChange={setTab} />
+          <Segmented label={t`Posts and comments`} options={tabs} value={tab} onChange={setTab} />
         </View>
-        {activity.isPending && <SkeletonRows count={2} />}
-        {activity.error && <ErrorState error={activity.error} onRetry={() => activity.refetch()} />}
-        {activity.isSuccess && items.length === 0 && <EmptyState icon="text.bubble" title={`还没有你能看到的${tab === "all" ? "帖子或评论" : ACTIVITY_TABS[tab]}`} />}
+        {activity.isPending && <SkeletonRows of={activity} count={2} />}
+        {pageError(activity) && <ErrorState error={activity.error} onRetry={() => activity.refetch()} />}
+        {activity.isSuccess && items.length === 0 && <EmptyState icon="text.bubble" title={t(ACTIVITY_EMPTY[tab])} />}
         <View>
           {items.map((item, i) => (
             <Pressable
@@ -337,8 +364,7 @@ function Activity({ actorId }: { actorId: string }) {
               <View style={{ flexDirection: "row", alignItems: "center", gap: 5 }}>
                 <Symbol name={item.kind === "comment" ? "bubble.left" : "doc.text"} size={13} color={c.secondaryLabel} />
                 <Text numberOfLines={1} dynamicTypeRamp="footnote" style={{ flexShrink: 1, fontSize: 13, color: c.secondaryLabel }}>
-                  {item.kind === "post" ? "发布于" : "评论了"} {item.space.name}
-                  {item.kind === "comment" ? ` · ${item.post.title}` : ""} · {formatRelative(item.at)}
+                  {where(item, item.space.name)}
                 </Text>
               </View>
               {item.kind === "post" && item.post.title && item.post.title !== item.excerpt.slice(0, 60) && (
@@ -358,27 +384,26 @@ function Activity({ actorId }: { actorId: string }) {
   }
   return (
     <View className="gap-3">
-      <View className="flex-row items-center justify-between gap-2">
-        <Text className="text-h2 font-semibold text-foreground">动态</Text>
-        <View className="flex-row gap-1.5">
-          {(Object.keys(ACTIVITY_TABS) as (keyof typeof ACTIVITY_TABS)[]).map((t) => (
-            <Chip key={t} label={ACTIVITY_TABS[t]} selected={tab === t} onPress={() => setTab(t)} />
+      <View className="flex-row flex-wrap items-center justify-between gap-2">
+        <Text className="text-h2 font-semibold text-foreground">{t`Posts and comments`}</Text>
+        <View className="flex-row flex-wrap gap-1.5">
+          {tabs.map(([key, label]) => (
+            <Chip key={key} label={label} selected={tab === key} onPress={() => setTab(key)} />
           ))}
         </View>
       </View>
-      {activity.isPending && <SkeletonRows count={2} />}
-      {activity.error && <ErrorState error={activity.error} onRetry={() => activity.refetch()} />}
-      {activity.isSuccess && items.length === 0 && <EmptyState title={`还没有你能看到的${tab === "all" ? "帖子或评论" : ACTIVITY_TABS[tab]}`} />}
+      {activity.isPending && <SkeletonRows of={activity} count={2} />}
+      {pageError(activity) && <ErrorState error={activity.error} onRetry={() => activity.refetch()} />}
+      {activity.isSuccess && items.length === 0 && <EmptyState title={t(ACTIVITY_EMPTY[tab])} />}
       {items.map((item) => (
         <Pressable
           key={item.id}
           accessibilityRole="link"
           onPress={() => router.push({ pathname: "/posts/[postId]", params: { postId: item.post.id } })}
-          className="gap-1 rounded-2xl border border-border p-4 active:bg-muted"
+          className="gap-1 rounded-xl border border-border p-4 active:bg-muted"
         >
           <Text numberOfLines={1} className="text-meta text-muted-foreground">
-            {item.kind === "post" ? "发布于" : "评论了"} {item.space.emoji ?? "#"} {item.space.name}
-            {item.kind === "comment" ? ` · ${item.post.title}` : ""} · {formatRelative(item.at)}
+            {where(item, `${item.space.emoji ?? "#"} ${item.space.name}`)}
           </Text>
           {item.kind === "post" && item.post.title && item.post.title !== item.excerpt.slice(0, 60) && <Text className="text-h2 font-semibold text-foreground">{item.post.title}</Text>}
           <Text numberOfLines={3} className="text-sm text-foreground">
@@ -390,29 +415,32 @@ function Activity({ actorId }: { actorId: string }) {
   );
 }
 
-/** 屏蔽 and 举报 on someone's profile. Admins and moderators cannot be blocked. */
+/** Block and report on someone's profile. Admins and moderators cannot be blocked. */
 function ProfileMenu({ profile: p }: { profile: MemberProfile }) {
+  const { t } = useLingui();
   const queryClient = useQueryClient();
+  const name = p.actor.displayName;
   const blocks = useQuery(orpc.chat.blocks.queryOptions());
   const blocked = !!blocks.data?.items.some((b) => b.actor.id === p.actor.id);
   const refresh = () => queryClient.invalidateQueries({ queryKey: orpc.chat.key() }).then(() => queryClient.invalidateQueries({ queryKey: orpc.members.key() }));
   const onError = (e: Error) => notice(e.message);
-  const unblock = useMutation(orpc.chat.unblock.mutationOptions({ onSuccess: () => (refresh(), notice(`已取消屏蔽 ${p.actor.displayName}`)), onError }));
-  const block = useMutation(orpc.chat.block.mutationOptions({ onSuccess: () => (refresh(), notice(`已屏蔽 ${p.actor.displayName}`)), onError }));
+  const unblock = useMutation(orpc.chat.unblock.mutationOptions({ onSuccess: () => (refresh(), notice(t`Unblocked ${name}`)), onError }));
+  const block = useMutation(orpc.chat.block.mutationOptions({ onSuccess: () => (refresh(), notice(t`Blocked ${name}`)), onError }));
   const staff = p.role !== "member";
   return (
     <>
       <MoreMenu
         large
+        circular
         actions={[
-          { label: "取消屏蔽", hidden: staff || !blocked, onPress: () => unblock.mutate({ actorId: p.actor.id }) },
+          { label: t`Unblock`, hidden: staff || !blocked, onPress: () => unblock.mutate({ actorId: p.actor.id }) },
           {
-            label: "屏蔽",
-            hint: "对方不能再私信你，也不会收到提示",
+            label: t`Block`,
+            hint: t`They won't be able to message you, and they aren't notified`,
             hidden: staff || blocked,
-            onPress: () => confirmAction(`屏蔽 ${p.actor.displayName}？`, undefined, "屏蔽", () => block.mutate({ actorId: p.actor.id })),
+            onPress: () => confirmAction(t`Block ${name}?`, undefined, t`Block`, () => block.mutate({ actorId: p.actor.id })),
           },
-          { label: "举报成员", danger: true, onPress: () => openReport({ type: "member", id: p.actor.id, label: p.actor.displayName }) },
+          { label: t`Report member`, danger: true, onPress: () => openReport({ type: "member", id: p.actor.id, label: p.actor.displayName }) },
         ]}
       />
     </>

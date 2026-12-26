@@ -227,7 +227,7 @@ async function checkOwner(ctx: Ctx, ownerId: string | null | undefined) {
 
 const cleanQuestions = (qs: string[] | undefined) => qs?.map((q) => q.trim()).filter(Boolean).slice(0, 6);
 
-/** Only one agent answers "问知了". */
+/** Only one agent answers Ask. */
 async function claimAssistant(tx: Conn, communityId: string, agentId: string) {
   const others = tx.select({ id: actors.id }).from(actors).where(and(eq(actors.communityId, communityId), ne(actors.id, agentId)));
   await tx.update(agents).set({ isAssistant: false }).where(inArray(agents.actorId, others));
@@ -405,7 +405,7 @@ export async function agentLog(ctx: Ctx, input: { agentId: string; cursor?: stri
       subjectType: r.subjectType,
       subjectId: r.subjectId,
       payload: r.payload,
-      actor: people.get(r.actorId) ?? null,
+      actor: r.actorId ? (people.get(r.actorId) ?? null) : null,
       onBehalf: r.actorId !== input.agentId,
       createdAt: r.createdAt,
     })),
@@ -567,7 +567,7 @@ export async function decideAgentDmRequest(
 const rate = (n: number, d: number) => (d > 0 ? Math.round((n / d) * 1000) / 1000 : null);
 
 /**
- * Per agent over the last `days`: answers given (in "问知了" conversations and as top-level comments on posts),
+ * Per agent over the last `days`: answers given (in Ask conversations and as top-level comments on posts),
  * 👍 / 👎 on answers and the helpful rate, conversations and the hand-off rate, writes (audit log) and the
  * estimated time saved (`MINUTES_SAVED_PER_ANSWER` per answer that was not rated 👎 and not handed to a person).
  */

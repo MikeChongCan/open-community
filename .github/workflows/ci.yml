@@ -35,6 +35,7 @@ jobs:
       - run: bun install --frozen-lockfile
       - run: bun run typecheck
       - run: bun run check:boundaries
+      - run: bun run check:i18n
       # Packages and the mobile app's pure logic; no database.
       - run: bun run test --filter='./packages/*' --filter=@terminus/mobile
 
@@ -76,7 +77,7 @@ jobs:
           restore-keys: bun-${{ runner.os }}-
       - run: bun install --frozen-lockfile
       - run: bun run db:migrate
-      # Module tables (newsletter) are migrated by the edition, as in production.
+      # Hosted module tables are migrated by the edition, as in production.
       - run: bun --filter @terminus/edition-hosted migrate
       # paywall-stripe is not in the hosted edition yet; its tests need its tables.
       - run: bun -e 'import { runMigrations } from "./apps/api/src/server.ts"; import paywallStripe from "./modules/paywall-stripe/src/index.ts"; await runMigrations([paywallStripe]); process.exit(0)'

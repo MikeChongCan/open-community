@@ -2,11 +2,14 @@ import { useEffect, useRef, useState } from "react";
 import { AccessibilityInfo, Animated, Pressable, Text, View } from "react-native";
 import { ActorAvatar } from "@/components/actor";
 import { MoreMenu } from "@/components/more-menu";
-import { useReactionBreakdown, useReactionSet, useToggleReaction, type ReactionSubject, type ReactionSummary } from "@/components/reaction-hooks";
+import { useReactionBreakdown, useReactionSet, useToggleReaction, type MyReaction, type ReactionSubject, type ReactionSummary } from "@/components/reaction-hooks";
 import { Symbol } from "@/components/symbol";
 import { FormSheet } from "@/components/ui";
 import { useColors } from "@/lib/colors";
-import { haptics } from "@/lib/haptics";
+import { useTokens } from "@/lib/theme";
+import { PRESSED_OPACITY, RADIUS } from "@/lib/style";
+import { Trans, useLingui } from "@lingui/react/macro";
+import { plural } from "@lingui/core/macro";
 
 export { useReactionSet } from "@/components/reaction-hooks";
 
@@ -41,7 +44,7 @@ function useReduceMotion() {
 }
 
 function ReactionCount({ count, color, reduceMotion }: { count: number; color: ReturnType<typeof useColors>["secondaryLabel"]; reduceMotion: boolean }) {
-  const scale = useRef(new Animated.Value(1)).current;
+  const [scale] = useState(() => new Animated.Value(1));
   const previousCount = useRef(0);
 
   useEffect(() => {
@@ -70,14 +73,32 @@ function ReactionCount({ count, color, reduceMotion }: { count: number; color: R
 }
 
 /** Native reaction chips use SF Symbols for the built-in set and retain custom configured emoji. */
-export function ReactionBar({ subjectType, subjectId, reactions, showCounts = true }: { subjectType: ReactionSubject; subjectId: string; reactions: ReactionSummary[]; showCounts?: boolean }) {
+export function ReactionBar({
+  subjectType,
+  subjectId,
+  reactions,
+  showCounts = true,
+  breakdownOpen,
+  onBreakdown,
+}: {
+  subjectType: ReactionSubject;
+  subjectId: string;
+  reactions: ReactionSummary[];
+  showCounts?: boolean;
+  /** Who reacted is offered by the row's own menu: the bar only draws the sheet. */
+  breakdownOpen?: boolean;
+  onBreakdown?: (open: boolean) => void;
+}) {
+  const { t } = useLingui();
   const colors = useColors();
   const set = useReactionSet();
   const reduceMotion = useReduceMotion();
-  const [breakdown, setBreakdown] = useState(false);
-  const toggle = useToggleReaction(haptics.selection);
+  const [ownBreakdown, setOwnBreakdown] = useState(false);
+  const breakdown = breakdownOpen ?? ownBreakdown;
+  const setBreakdown = onBreakdown ?? setOwnBreakdown;
+  const toggle = useToggleReaction();
   const labels = new Map(set.data?.reactions.map((reaction) => [reaction.emoji, reaction.label]));
-  const react = (emoji: string) => { if (!toggle.isPending) toggle.mutate({ subjectType, subjectId, emoji }); };
+  const react = (emoji: string) => toggle({ subjectType, subjectId, emoji, reacted: reactions.some((r) => r.emoji === emoji && r.reactedByMe) });
   const total = reactions.reduce((sum, reaction) => sum + reaction.count, 0);
   const pickerActions = (set.data?.reactions ?? [])
     .filter((reaction) => reaction.enabled)
@@ -102,23 +123,71 @@ export function ReactionBar({ subjectType, subjectId, reactions, showCounts = tr
             reactedByMe={reaction.reactedByMe}
             reduceMotion={reduceMotion}
             onPress={() => react(reaction.emoji)}
+            onLongPress={showCounts ? () => setBreakdown(true) : undefined}
           />
         );
       })}
-      <MoreMenu actions={pickerActions} label="添加回应" systemImage="face.smiling" large />
-      {showCounts && total > 0 && (
+      <MoreMenu actions={pickerActions} label={t`Add reaction`} systemImage="face.smiling" large />
+      {showCounts && total > 0 && !onBreakdown && (
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={`查看回应，${total} 人`}
+          accessibilityLabel={plural(total, { one: "See reactions, # person", other: "See reactions, # people" })}
           onPress={() => setBreakdown(true)}
           style={{ minHeight: 44, flexDirection: "row", alignItems: "center", gap: 5, paddingHorizontal: 5 }}
         >
           <Symbol name="person.2" size={15} color={colors.secondaryLabel} />
-          <Text dynamicTypeRamp="footnote" style={{ color: colors.secondaryLabel, fontSize: 13 }}>查看回应</Text>
+          <Text dynamicTypeRamp="footnote" style={{ color: colors.secondaryLabel, fontSize: 13 }}>
+            <Trans>See reactions</Trans>
+          </Text>
         </Pressable>
       )}
-      {breakdown && <Breakdown subjectType={subjectType} subjectId={subjectId} onClose={() => setBreakdown(false)} />}
+      {breakdown && <ReactionBreakdownSheet subjectType={subjectType} subjectId={subjectId} onClose={() => setBreakdown(false)} />}
     </View>
+  );
+}
+
+/** Sheet picker for adding/toggling any enabled community reaction (triggered from PostCard's ••• menu on iOS). */
+export function ReactionPickerModal({ open, subjectType, subjectId, reactions, onClose }: { open: boolean; subjectType: ReactionSubject; subjectId: string; reactions: MyReaction[]; onClose: () => void }) {
+  const { t } = useLingui();
+  const colors = useColors();
+  const set = useReactionSet();
+  const toggle = useToggleReaction();
+  const enabled = (set.data?.reactions ?? []).filter((r) => r.enabled);
+  if (!open) return null;
+  return (
+    <FormSheet open title={t`Add reaction`} onClose={onClose}>
+      <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
+        {enabled.map((r) => {
+          const symbol = symbolForReaction(r.emoji);
+          return (
+            <Pressable
+              key={r.key}
+              accessibilityRole="button"
+              accessibilityLabel={r.label}
+              onPress={() => {
+                onClose();
+                toggle({ subjectType, subjectId, emoji: r.emoji, reacted: reactions.some((x) => x.emoji === r.emoji && x.reactedByMe) });
+              }}
+              style={({ pressed }) => ({
+                minHeight: 44,
+                minWidth: 44,
+                flexDirection: "row",
+                alignItems: "center",
+                justifyContent: "center",
+                gap: 6,
+                paddingHorizontal: 14,
+                borderRadius: RADIUS.full,
+                backgroundColor: colors.surfaceSecondary,
+                opacity: pressed ? PRESSED_OPACITY : 1,
+              })}
+            >
+              {symbol ? <Symbol name={symbol} size={18} color={colors.label} /> : <Text style={{ fontSize: 18 }}>{r.emoji}</Text>}
+              <Text dynamicTypeRamp="subheadline" style={{ fontSize: 15, fontWeight: "500", color: colors.label }}>{r.label}</Text>
+            </Pressable>
+          );
+        })}
+      </View>
+    </FormSheet>
   );
 }
 function ReactionChip({
@@ -130,6 +199,7 @@ function ReactionChip({
   reactedByMe,
   reduceMotion,
   onPress,
+  onLongPress,
 }: {
   emoji: string;
   symbol?: string;
@@ -139,45 +209,51 @@ function ReactionChip({
   reactedByMe: boolean;
   reduceMotion: boolean;
   onPress: () => void;
+  /** Who reacted. */
+  onLongPress?: () => void;
 }) {
   const colors = useColors();
+  const tokens = useTokens();
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={label}
       accessibilityState={{ selected: reactedByMe }}
       onPress={onPress}
+      onLongPress={onLongPress}
       style={{
         minHeight: 44,
         minWidth: 44,
         flexDirection: "row",
         alignItems: "center",
         gap: 6,
-        borderRadius: 999,
+        borderRadius: RADIUS.full,
         borderCurve: "continuous",
         paddingHorizontal: 10,
         paddingVertical: 5,
-        backgroundColor: reactedByMe ? colors.systemFill : "transparent",
+        backgroundColor: reactedByMe ? tokens.accent : "transparent",
       }}
     >
       {symbol ? (
-        <Symbol name={symbol} size={17} color={reactedByMe ? colors.tint : colors.secondaryLabel} />
+        <Symbol name={symbol} size={17} color={reactedByMe ? tokens.accentForeground : colors.secondaryLabel} />
       ) : (
         <Text accessibilityElementsHidden style={{ fontSize: 16 }}>{emoji}</Text>
       )}
-      {showCount && <ReactionCount count={count} color={reactedByMe ? colors.tint : colors.secondaryLabel} reduceMotion={reduceMotion} />}
+      {showCount && <ReactionCount count={count} color={reactedByMe ? tokens.accentForeground : colors.secondaryLabel} reduceMotion={reduceMotion} />}
     </Pressable>
   );
 }
 
-function Breakdown({ subjectType, subjectId, onClose }: { subjectType: ReactionSubject; subjectId: string; onClose: () => void }) {
+export function ReactionBreakdownSheet({ subjectType, subjectId, onClose }: { subjectType: ReactionSubject; subjectId: string; onClose: () => void }) {
+  const { t } = useLingui();
   const colors = useColors();
   const data = useReactionBreakdown(subjectType, subjectId);
+  const count = data.data?.total ?? 0;
   const [tab, setTab] = useState<string | null>(null);
   const items = data.data?.items ?? [];
   const current = items.find((item) => item.emoji === tab) ?? items[0];
   return (
-    <FormSheet open title="回应" description={data.data ? `${data.data.total} 人回应` : undefined} onClose={onClose}>
+    <FormSheet open title={t`Reactions`} description={data.data ? plural(count, { one: "# person reacted", other: "# people reacted" }) : undefined} onClose={onClose}>
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6 }}>
         {items.map((item) => {
           const symbol = symbolForReaction(item.emoji);
@@ -192,7 +268,7 @@ function Breakdown({ subjectType, subjectId, onClose }: { subjectType: ReactionS
                 flexDirection: "row",
                 alignItems: "center",
                 gap: 6,
-                borderRadius: 999,
+                borderRadius: RADIUS.full,
                 borderCurve: "continuous",
                 paddingHorizontal: 12,
                 backgroundColor: current?.emoji === item.emoji ? colors.systemFill : "transparent",
@@ -213,7 +289,11 @@ function Breakdown({ subjectType, subjectId, onClose }: { subjectType: ReactionS
           </View>
         ))
       ) : (
-        data.data && <Text dynamicTypeRamp="footnote" style={{ color: colors.secondaryLabel, fontSize: 13 }}>管理员和版主可以看到谁做了回应。</Text>
+        data.data && (
+          <Text dynamicTypeRamp="footnote" style={{ color: colors.secondaryLabel, fontSize: 13 }}>
+            <Trans>Admins and moderators can see who reacted.</Trans>
+          </Text>
+        )
       )}
     </FormSheet>
   );

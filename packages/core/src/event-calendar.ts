@@ -1,4 +1,7 @@
 import type { schema } from "@terminus/db";
+import { intlLocale, type Locale } from "@terminus/i18n";
+import { translate } from "@terminus/i18n/server";
+import { deploymentBrand } from "./brand";
 
 type RecurrenceRule = schema.RecurrenceRule;
 
@@ -129,13 +132,59 @@ export function expandRecurrence(input: { startsAt: Date; endsAt: Date; timezone
   return out;
 }
 
-/** "10月17日 周六 20:00" in a time zone. */
-export function formatEventTime(at: Date, tz: string, opts: { withZone?: boolean } = {}) {
-  const p = zonedParts(at, tz);
-  const week = ["周一", "周二", "周三", "周四", "周五", "周六", "周日"][p.weekday];
-  const time = `${p.month}月${p.day}日 ${week} ${String(p.hour).padStart(2, "0")}:${String(p.minute).padStart(2, "0")}`;
-  return opts.withZone ? `${time}（${zoneLabel(at, tz)}）` : time;
+type EventTimeParts = { weekday: string; month: string; day: string; hour: number; minute: string; dayPeriod: () => string };
+
+/**
+ * How each language writes an event time. Built from parts rather than from ICU's combined date-time pattern, which
+ * differs between ICU builds (Linux: "Sat, Oct 17, 8:00 PM", macOS: "Sat, Oct 17 at 8:00 PM"; "10月17日周六" vs
+ * "10月17日 周六"): reminders and emails must read the same wherever the server runs. The names (weekday, month,
+ * day period) still come from `Intl`; month is a number in Chinese ("10" in "10月17日").
+ */
+const eventTimePatterns: Record<Locale, (p: EventTimeParts) => string> = {
+  en: (p) => `${p.weekday}, ${p.month} ${p.day} at ${twelveHour(p)} ${p.hour < 12 ? "AM" : "PM"}`,
+  "zh-CN": (p) => `${p.month}月${p.day}日 ${p.weekday} ${twentyFourHour(p)}`,
+  // Taiwan writes the time of day as a period of the day: 晚上8:00, 凌晨12:30.
+  "zh-TW": (p) => `${p.month}月${p.day}日${p.weekday} ${p.dayPeriod()}${twelveHour(p)}`,
+  es: (p) => `${p.weekday}, ${p.day} ${p.month}, ${twentyFourHour(p)}`,
+  fr: (p) => `${p.weekday} ${p.day} ${p.month} à ${twentyFourHour(p)}`,
+};
+const twelveHour = (p: EventTimeParts) => `${p.hour % 12 || 12}:${p.minute}`;
+const twentyFourHour = (p: EventTimeParts) => `${String(p.hour).padStart(2, "0")}:${p.minute}`;
+
+const nameFormatters = new Map<string, Intl.DateTimeFormat>();
+function namesFormatter(locale: Locale, zone: string, kind: "date" | "dayPeriod") {
+  const key = `${locale}|${zone}|${kind}`;
+  let f = nameFormatters.get(key);
+  if (!f) {
+    const options: Intl.DateTimeFormatOptions =
+      kind === "date" ? { month: "short", day: "numeric", weekday: "short" } : { hour: "numeric", dayPeriod: "short" };
+    f = new Intl.DateTimeFormat(intlLocale(locale), { timeZone: zone, ...options });
+    nameFormatters.set(key, f);
+  }
+  return f;
 }
+const partValue = (parts: Intl.DateTimeFormatPart[], type: Intl.DateTimeFormatPartTypes) => parts.find((x) => x.type === type)?.value ?? "";
+
+/** "Sat, Oct 17 at 8:00 PM" in a time zone and a language (`withZone`: followed by "(GMT+8)"). */
+export function formatEventTime(at: Date, tz: string, opts: { withZone?: boolean; locale?: Locale } = {}) {
+  const locale = opts.locale ?? "en";
+  const zone = isTimeZone(tz) ? tz : "UTC";
+  const names = namesFormatter(locale, zone, "date").formatToParts(at);
+  const { hour, minute } = zonedParts(at, zone);
+  const time = eventTimePatterns[locale]({
+    weekday: partValue(names, "weekday"),
+    month: partValue(names, "month"),
+    day: partValue(names, "day"),
+    hour,
+    minute: String(minute).padStart(2, "0"),
+    dayPeriod: () => partValue(namesFormatter(locale, zone, "dayPeriod").formatToParts(at), "dayPeriod"),
+  });
+  return opts.withZone ? withParenthesis(locale, time, zoneLabel(at, zone)) : time;
+}
+
+/** "text (note)" with the language's own parentheses. */
+const withParenthesis = (locale: Locale, text: string, note: string) =>
+  translate(locale, /* i18n */ { id: "{text} ({note})", comment: "A time followed by its time zone, e.g. 'Sat, Oct 17 at 8:00 PM (GMT+8)'" }, { text, note });
 
 /** "GMT+8" for a time zone at an instant. */
 export function zoneLabel(at: Date, tz: string) {
@@ -185,11 +234,14 @@ function fold(line: string) {
   return out.join("\r\n ");
 }
 
-export function toICalendar(entries: CalendarEntry[], opts: { name: string; webUrl?: string }) {
+/** PRODID names the product that made the feed (RFC 5545 3.7.3); calendar apps show it in a subscription's details. */
+const prodId = (product: string) => `PRODID:-//${product.replace(/[/\r\n]+/g, " ").trim() || "Community"}//Events//ZH`;
+
+export function toICalendar(entries: CalendarEntry[], opts: { name: string; webUrl?: string; product?: string }) {
   const lines = [
     "BEGIN:VCALENDAR",
     "VERSION:2.0",
-    "PRODID:-//Terminus//Events//ZH",
+    prodId(opts.product ?? deploymentBrand().name),
     "CALSCALE:GREGORIAN",
     "METHOD:PUBLISH",
     `X-WR-CALNAME:${icsText(opts.name)}`,
@@ -229,21 +281,39 @@ export function googleCalendarUrl(e: Pick<CalendarEntry, "title" | "description"
 
 // --- Reminder templates --------------------------------------------------------------------------
 
-/** Variables a reminder's subject and body can use; times are written in each recipient's time zone. */
-export const REMINDER_VARIABLES = ["{名字}", "{活动}", "{开始时间}", "{结束时间}", "{时区}", "{地点}", "{链接}"] as const;
+/** Variables a reminder's subject and body can use; times are written in each recipient's time zone and language. */
+export const REMINDER_VARIABLES = ["{name}", "{event}", "{start}", "{end}", "{timezone}", "{location}", "{link}"] as const;
+
+/**
+ * The Chinese variable names templates were written with before the product spoke other languages; still filled in,
+ * so reminders saved then keep working.
+ */
+const LEGACY_REMINDER_VARIABLES: Record<string, (typeof REMINDER_VARIABLES)[number]> = {
+  "{名字}": "{name}",
+  "{活动}": "{event}",
+  "{开始时间}": "{start}",
+  "{结束时间}": "{end}",
+  "{时区}": "{timezone}",
+  "{地点}": "{location}",
+  "{链接}": "{link}",
+};
 
 export function renderReminder(
   template: string,
-  vars: { name: string; title: string; startsAt: Date; endsAt: Date; timezone: string; location: string; link: string },
+  vars: { name: string; title: string; startsAt: Date; endsAt: Date; timezone: string; location: string; link: string; locale?: Locale },
 ) {
-  const values: Record<string, string> = {
-    "{名字}": vars.name,
-    "{活动}": vars.title,
-    "{开始时间}": formatEventTime(vars.startsAt, vars.timezone),
-    "{结束时间}": formatEventTime(vars.endsAt, vars.timezone),
-    "{时区}": `${vars.timezone}（${zoneLabel(vars.startsAt, vars.timezone)}）`,
-    "{地点}": vars.location,
-    "{链接}": vars.link,
+  const locale = vars.locale ?? "en";
+  const values: Record<(typeof REMINDER_VARIABLES)[number], string> = {
+    "{name}": vars.name,
+    "{event}": vars.title,
+    "{start}": formatEventTime(vars.startsAt, vars.timezone, { locale }),
+    "{end}": formatEventTime(vars.endsAt, vars.timezone, { locale }),
+    "{timezone}": withParenthesis(locale, vars.timezone, zoneLabel(vars.startsAt, vars.timezone)),
+    "{location}": vars.location,
+    "{link}": vars.link,
   };
-  return template.replace(/\{(名字|活动|开始时间|结束时间|时区|地点|链接)\}/g, (m) => values[m] ?? m);
+  return template.replace(/\{[^{}\s]{1,12}\}/g, (m) => {
+    const key = (LEGACY_REMINDER_VARIABLES[m] ?? m) as keyof typeof values;
+    return values[key] ?? m;
+  });
 }

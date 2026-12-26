@@ -1,3 +1,5 @@
+import { plural } from "@lingui/core/macro";
+import { useLingui } from "@lingui/react/macro";
 import { DM_RESTRICTION_TEXT } from "@terminus/client";
 import { Stack } from "expo-router";
 import { FlatList, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
@@ -7,23 +9,28 @@ import { AgentBadge, EmptyState, Field, HeaderCancel, SkeletonRows } from "@/com
 import { useNewMessage } from "@/lib/chat-screens";
 import { useColors } from "@/lib/colors";
 import { haptics } from "@/lib/haptics";
+import { PRESSED_OPACITY, RADIUS } from "@/lib/style";
 
 const AVATAR = 40;
 
-/** 新消息 on iOS: the system search field in the bar, people as a plain list, picked people as tokens, the action in the bar. */
+/** New message on iOS: the system search field in the bar, people as a plain list, picked people as tokens, the action in the bar. */
 export default function NewMessage() {
+  const { t } = useLingui();
   const c = useColors();
   const { setQ, picked, toggle, title, setTitle, people, dm, error, start, pending } = useNewMessage();
-  const action = picked.length === 1 ? "私信" : "创建群聊";
+  const action = picked.length === 1 ? t({ message: "Message", context: "verb" }) : t`Create group`;
+  const first = picked[0]?.displayName ?? "";
+  const size = picked.length + 1;
+  const startLabel = picked.length === 1 ? t`Message ${first}` : plural(size, { one: "Create a group chat with # person", other: "Create a group chat with # people" });
   return (
     <>
       <Stack.Screen
         options={{
           headerShown: true,
-          title: "新消息",
+          title: t`New message`,
           headerLeft: () => <HeaderCancel />,
           headerSearchBarOptions: {
-            placeholder: "搜索名字或用户名",
+            placeholder: t`Search by name or username`,
             autoCapitalize: "none",
             autoFocus: true,
             hideWhenScrolling: false,
@@ -40,7 +47,7 @@ export default function NewMessage() {
           disabled={pending || picked.length > 9}
           variant="prominent"
           tintColor={c.tint}
-          accessibilityLabel={picked.length === 1 ? `私信 ${picked[0]!.displayName}` : `创建 ${picked.length + 1} 人群聊`}
+          accessibilityLabel={startLabel}
           onPress={() => { haptics.selection(); start(); }}
         >
           {action}
@@ -63,28 +70,28 @@ export default function NewMessage() {
                     <Pressable
                       key={p.id}
                       accessibilityRole="button"
-                      accessibilityLabel={`移除 ${p.displayName}`}
+                      accessibilityLabel={t`Remove ${p.displayName}`}
                       onPress={() => { haptics.selection(); toggle(p); }}
-                      style={({ pressed }) => ({ height: 32, flexDirection: "row", alignItems: "center", gap: 6, paddingLeft: 12, paddingRight: 8, borderRadius: 16, borderCurve: "continuous", backgroundColor: c.tint, opacity: pressed ? 0.7 : 1 })}
+                      style={({ pressed }) => ({ height: 32, flexDirection: "row", alignItems: "center", gap: 6, paddingLeft: 12, paddingRight: 8, borderRadius: RADIUS.full, borderCurve: "continuous", backgroundColor: c.tint, opacity: pressed ? PRESSED_OPACITY : 1 })}
                     >
-                      <Text dynamicTypeRamp="subheadline" style={{ fontSize: 15, fontWeight: "500", color: "#FFFFFF" }}>{p.displayName}</Text>
-                      <Symbol name="xmark.circle.fill" size={16} color="rgba(255,255,255,0.8)" />
+                      <Text dynamicTypeRamp="subheadline" style={{ fontSize: 15, fontWeight: "500", color: c.onPrimary }}>{p.displayName}</Text>
+                      <Symbol name="xmark.circle.fill" size={16} color={c.onPrimary} />
                     </Pressable>
                   ))}
                 </ScrollView>
               )}
               {picked.length >= 2 && (
                 <View style={{ paddingHorizontal: 16 }}>
-                  <Field value={title} onChangeText={setTitle} maxLength={100} placeholder="群聊名称（可选）" />
+                  <Field value={title} onChangeText={setTitle} maxLength={100} placeholder={t`Group chat name (optional)`} />
                 </View>
               )}
-              {picked.length > 9 && <Text dynamicTypeRamp="footnote" style={{ paddingHorizontal: 16, fontSize: 13, color: c.destructive }}>群聊最多 10 人。</Text>}
+              {picked.length > 9 && <Text dynamicTypeRamp="footnote" style={{ paddingHorizontal: 16, fontSize: 13, color: c.destructive }}>{t`A group chat can have up to 10 people.`}</Text>}
               {error && <Text dynamicTypeRamp="footnote" style={{ paddingHorizontal: 16, fontSize: 13, color: c.destructive }}>{error.message}</Text>}
             </View>
-          ) : null
+          ) : undefined
         }
         ItemSeparatorComponent={() => <View style={{ marginLeft: 16 + AVATAR + 12, height: StyleSheet.hairlineWidth, backgroundColor: c.separator }} />}
-        ListEmptyComponent={people.isPending ? <SkeletonRows /> : <EmptyState icon="magnifyingglass" title="没有找到成员" description="试试换个关键词。" />}
+        ListEmptyComponent={people.isPending ? <SkeletonRows of={people} /> : <EmptyState icon="magnifyingglass" title={t`No members found`} description={t`Try a different search.`} />}
         renderItem={({ item: actor }) => {
           const restriction = actor.restriction;
           const selected = picked.some((p) => p.id === actor.id);
@@ -102,7 +109,7 @@ export default function NewMessage() {
               }}
               style={({ pressed }) => ({ flexDirection: "row", alignItems: "center", gap: 12, minHeight: 60, paddingHorizontal: 16, paddingVertical: 8, opacity: disabled ? 0.4 : 1, backgroundColor: pressed ? c.systemFill : c.systemBackground })}
             >
-              <ActorAvatar actor={actor} size={AVATAR} showLevel={false} />
+              <ActorAvatar actor={actor} size={AVATAR} />
               <View style={{ flex: 1, gap: 2 }}>
                 <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
                   <Text numberOfLines={1} dynamicTypeRamp="body" style={{ flexShrink: 1, fontSize: 17, color: c.label }}>{actor.displayName}</Text>

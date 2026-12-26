@@ -1,6 +1,10 @@
+import type { ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { Plural, Trans, useLingui } from "@lingui/react/macro";
 import type { Client } from "@terminus/client";
 import { orpc } from "@/lib/api";
+import { inputClass } from "@/components/ui/input";
+import { ProgressBar } from "@/components/ui/progress";
 import { cn } from "@/lib/utils";
 
 export type Gamification = Awaited<ReturnType<Client["gamification"]["get"]>>;
@@ -11,15 +15,19 @@ import { levelTitle } from "@terminus/client";
 
 /** The level number in a small dark disc, shown at the bottom-right of a member's avatar. */
 export function LevelBadge({ level, size = "md", className }: { level: number; size?: "sm" | "md" | "lg"; className?: string }) {
+  const { t } = useLingui();
+  const label = t`Level ${level}`;
   return (
     <span
       className={cn(
         "flex shrink-0 items-center justify-center rounded-full bg-foreground font-medium text-background tabular-nums ring-2 ring-background",
-        size === "lg" ? "size-6 text-meta" : size === "md" ? "size-[18px] text-xs leading-none" : "size-4 text-xs leading-none",
+        "leading-none",
+        // The disc grows only as far as large text needs, so it does not cover the avatar it sits on.
+        size === "lg" ? "h-[max(24px,1.15em)] min-w-[max(24px,1.15em)] text-meta" : size === "md" ? "h-[max(18px,1.15em)] min-w-[max(18px,1.15em)] text-xs" : "h-[max(16px,1.15em)] min-w-[max(16px,1.15em)] text-xs",
         className,
       )}
-      title={`第 ${level} 级`}
-      aria-label={`第 ${level} 级`}
+      title={label}
+      aria-label={label}
     >
       {level}
     </span>
@@ -32,38 +40,49 @@ export function useGamification() {
 }
 
 /** A level picker for gates (1 means everyone). */
-export function LevelSelect({ value, onChange, disabled, className }: { value: number; onChange: (level: number) => void; disabled?: boolean; className?: string }) {
+export function LevelSelect({ label, value, onChange, disabled }: { label: ReactNode; value: number; onChange: (level: number) => void; disabled?: boolean }) {
+  const { t } = useLingui();
   const g = useGamification();
-  const levels = g.data?.levels ?? Array.from({ length: 9 }, (_, i) => ({ level: i + 1, name: `第 ${i + 1} 级`, minPoints: 0 }));
+  const levels = g.data?.levels ?? Array.from({ length: 9 }, (_, i) => ({ level: i + 1, name: t`Level ${i + 1}`, renamed: false, minPoints: 0 }));
   return (
-    <select className={className} value={value} disabled={disabled} onChange={(e) => onChange(Number(e.target.value))}>
-      {levels.map((l) => (
-        <option key={l.level} value={l.level}>
-          {l.level === 1 ? "所有成员（不限等级）" : `${levelTitle(l)}及以上`}
-        </option>
-      ))}
-    </select>
+    <label className="block space-y-1 text-sm">
+      <span className="text-muted-foreground">{label}</span>
+      <select className={inputClass} value={value} disabled={disabled} onChange={(e) => onChange(Number(e.target.value))}>
+        {levels.map((l) => (
+          <option key={l.level} value={l.level}>
+            {l.level === 1 ? t`All members (any level)` : t`${levelTitle(l)} and above`}
+          </option>
+        ))}
+      </select>
+    </label>
   );
 }
 
 /** Level, points and the way to the next level (profile, leaderboard). */
 export function LevelProgress({ level, points, className }: { level: number; points: number; className?: string }) {
+  const { t } = useLingui();
   const g = useGamification();
   const levels = g.data?.levels;
   const current = levels?.[level - 1];
   const next = levels?.[level];
-  const pct = current && next ? Math.min(100, Math.round(((points - current.minPoints) / (next.minPoints - current.minPoints)) * 100)) : 100;
+  const needed = next ? Math.max(0, next.minPoints - points) : 0;
+  const nextLevel = next?.level;
+  const percent = current && next ? Math.min(100, Math.round(((points - current.minPoints) / (next.minPoints - current.minPoints)) * 100)) : 100;
   return (
     <div className={cn("space-y-1.5", className)}>
-      <div className="flex items-baseline justify-between gap-3 text-sm">
-        <span className="font-medium">{current ? levelTitle(current) : `第 ${level} 级`}</span>
-        <span className="text-meta text-muted-foreground">
-          {points} 积分{next ? ` · 再得 ${Math.max(0, next.minPoints - points)} 分升到第 ${next.level} 级` : " · 已是最高级"}
-        </span>
-      </div>
-      <div className="h-1.5 overflow-hidden rounded-full bg-muted" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}>
-        <div className="h-full rounded-full bg-foreground" style={{ width: `${Math.max(pct, 2)}%` }} />
-      </div>
+      <p className="text-sm font-medium">{current ? levelTitle(current) : t`Level ${level}`}</p>
+      <ProgressBar percent={percent} />
+      <p className="text-meta text-muted-foreground">
+        {next ? (
+          <Trans>
+            <Plural value={points} one="# point" other="# points" /> · {needed} more to reach level {nextLevel}
+          </Trans>
+        ) : (
+          <Trans>
+            <Plural value={points} one="# point" other="# points" /> · Top level reached
+          </Trans>
+        )}
+      </p>
     </div>
   );
 }

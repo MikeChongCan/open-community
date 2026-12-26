@@ -48,6 +48,8 @@ export const posts = pgTable(
     excludeFromFeed: boolean().notNull().default(false),
     /** The comment the author (or a moderator) marked as the answer; agents skip answered posts (see `agents.skipIfAnswered`). */
     acceptedCommentId: uuid(),
+    /** The sender's own id for one attempt to send this, so a retry finds the row instead of adding another. Unique per author. */
+    clientKey: uuid(),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
     deletedAt: timestamp({ withTimezone: true }),
@@ -58,6 +60,7 @@ export const posts = pgTable(
     index().on(t.status, t.publishedAt),
     /** Profile activity stream and heatmap. */
     index().on(t.authorId, t.createdAt),
+    uniqueIndex("posts_author_client_key").on(t.authorId, t.clientKey).where(sql`${t.clientKey} is not null`),
     index("posts_search_idx").using("gin", sql`to_tsvector('simple', coalesce(${t.title}, '') || ' ' || ${t.bodyText})`),
   ],
 );
@@ -73,6 +76,8 @@ export const comments = pgTable(
     body: jsonb().$type<RichText>().notNull(),
     bodyText: text().notNull().default(""),
     status: commentStatus().notNull().default("published"),
+    /** As in `posts.clientKey`. */
+    clientKey: uuid(),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
     /** When its author last changed the text (shown as "已编辑"). */
@@ -80,7 +85,11 @@ export const comments = pgTable(
     /** Removed by its author, a moderator or a ban purge; one with replies stays in the thread as a placeholder. */
     deletedAt: timestamp({ withTimezone: true }),
   },
-  (t) => [index().on(t.postId, t.createdAt), index().on(t.authorId, t.createdAt)],
+  (t) => [
+    index().on(t.postId, t.createdAt),
+    index().on(t.authorId, t.createdAt),
+    uniqueIndex("comments_author_client_key").on(t.authorId, t.clientKey).where(sql`${t.clientKey} is not null`),
+  ],
 );
 
 export const reactions = pgTable(

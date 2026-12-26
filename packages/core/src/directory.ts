@@ -1,11 +1,14 @@
 import { and, desc, eq, exists, ilike, inArray, isNotNull, isNull, lt, ne, not, or, sql, type SQL } from "drizzle-orm";
 import { schema, type Db } from "@terminus/db";
 import { DomainError, type Ctx } from "./context";
+import { translate } from "@terminus/i18n/server";
+import { viewerLanguage } from "./email-language";
 import { loadActorSummaries } from "./actors";
 import { audit } from "./audit";
 import { seesAdminOnly } from "./member-tags";
 import { assertAdmin, assertScope } from "./permissions";
 import { canFilterByField, communityFields, type ProfileField } from "./profiles";
+import { notBlockedByViewer } from "./blocks";
 
 const { actors, communities, memberFollows, memberTagAssignments, memberTags, profileFieldValues } = schema;
 
@@ -66,9 +69,9 @@ export type DirectoryFilter = { key: string; op: FilterOp; value?: string };
 
 /** Built-in filters next to profile fields: member or agent, a member tag, online status. */
 const BUILTIN = {
-  kind: { label: "类型", ops: ["is", "is_not"] as FilterOp[] },
-  tag: { label: "成员标签", ops: ["is", "is_not", "empty", "not_empty"] as FilterOp[] },
-  online: { label: "在线状态", ops: ["is", "is_not"] as FilterOp[] },
+  kind: { label: /* i18n */ { id: "Type", comment: "Member directory filter: member or Agent" }, ops: ["is", "is_not"] as FilterOp[] },
+  tag: { label: /* i18n */ { id: "Member tag", comment: "Member directory filter" }, ops: ["is", "is_not", "empty", "not_empty"] as FilterOp[] },
+  online: { label: /* i18n */ { id: "Online status", comment: "Member directory filter" }, ops: ["is", "is_not"] as FilterOp[] },
 } as const;
 type BuiltinKey = keyof typeof BUILTIN;
 const isBuiltin = (key: string): key is BuiltinKey => key in BUILTIN;
@@ -198,7 +201,8 @@ async function followedByViewer(ctx: Ctx, ids: string[]) {
 /**
  * The member directory: search by name, handle or headline, and filters that all must hold (is / is not /
  * contains / does not contain / is empty / is not empty). Members hidden from the directory never appear;
- * `claimedOnly` (@mention suggestions) leaves out unclaimed members, who cannot receive a notification.
+ * `claimedOnly` (@mention suggestions) leaves out unclaimed members, who cannot receive a notification, and people the
+ * viewer blocked. The directory itself lists them: that is where they are found to unblock.
  */
 export async function listDirectory(ctx: Ctx, input: { q?: string; filters?: DirectoryFilter[]; cursor?: string; limit: number; claimedOnly?: boolean }) {
   assertScope(ctx, "members.directory");
@@ -210,6 +214,7 @@ export async function listDirectory(ctx: Ctx, input: { q?: string; filters?: Dir
     .where(
       and(
         input.claimedOnly ? rankedInDirectory(ctx.viewer.communityId) : listedInDirectory(ctx.viewer.communityId),
+        input.claimedOnly ? notBlockedByViewer(ctx, actors.id) : undefined,
         q ? or(ilike(actors.displayName, likePattern(q)), ilike(actors.handle, likePattern(q)), ilike(actors.headline, likePattern(q))) : undefined,
         input.cursor ? lt(actors.id, input.cursor) : undefined,
         ...conditions,
@@ -290,18 +295,20 @@ export async function getDirectorySettings(ctx: Ctx) {
       .where(and(eq(memberTags.communityId, ctx.viewer.communityId), seesAdminOnly(ctx) ? undefined : eq(memberTags.isPublic, true)))
       .orderBy(memberTags.position),
   ]);
+  const language = await viewerLanguage(ctx);
+  const t = (descriptor: Parameters<typeof translate>[1]) => translate(language, descriptor);
   const available = [
-    { key: "kind", label: BUILTIN.kind.label, type: "kind" as const, ops: BUILTIN.kind.ops, options: [{ value: "human", label: "成员" }, { value: "agent", label: "Agent" }] },
-    { key: "tag", label: BUILTIN.tag.label, type: "tag" as const, ops: BUILTIN.tag.ops, options: tags.map((t) => ({ value: t.id, label: `${t.emoji ? `${t.emoji} ` : ""}${t.name}` })) },
+    { key: "kind", label: t(BUILTIN.kind.label), type: "kind" as const, ops: BUILTIN.kind.ops, options: [{ value: "human", label: t(/* i18n */ { id: "Member", comment: "Member directory filter option: a person, not an Agent" }) }, { value: "agent", label: "Agent" }] },
+    { key: "tag", label: t(BUILTIN.tag.label), type: "tag" as const, ops: BUILTIN.tag.ops, options: tags.map((t) => ({ value: t.id, label: `${t.emoji ? `${t.emoji} ` : ""}${t.name}` })) },
     {
       key: "online",
-      label: BUILTIN.online.label,
+      label: t(BUILTIN.online.label),
       type: "online" as const,
       ops: BUILTIN.online.ops,
       options: [
-        { value: "online", label: "在线" },
-        { value: "idle", label: "闲置" },
-        { value: "offline", label: "离线" },
+        { value: "online", label: t(/* i18n */ { id: "Online", comment: "Member status" }) },
+        { value: "idle", label: t(/* i18n */ { id: "Idle", comment: "Member status" }) },
+        { value: "offline", label: t(/* i18n */ { id: "Offline", comment: "Member status" }) },
       ],
     },
     ...fields

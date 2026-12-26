@@ -1,22 +1,18 @@
+import type { QueryClient } from "@tanstack/react-query";
+import { dayOf, formatClockRange, formatDateTime, isTimeZone, viewerTimeZone, zonedParts } from "@terminus/client";
 import type { Me } from "@/lib/types";
 
-const WEEKDAYS = ["周日", "周一", "周二", "周三", "周四", "周五", "周六"];
-
-/** Calendar fields of an instant in an IANA zone (the device's when the zone is missing or unknown). */
-function fieldsIn(date: Date, timeZone?: string | null) {
-  let parts: Intl.DateTimeFormatPart[];
-  try {
-    parts = new Intl.DateTimeFormat("en-US", { timeZone: timeZone || undefined, hourCycle: "h23", year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric", second: "numeric" }).formatToParts(date);
-  } catch {
-    parts = new Intl.DateTimeFormat("en-US", { hourCycle: "h23", year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric", second: "numeric" }).formatToParts(date);
-  }
-  const n = (t: string) => Number(parts.find((p) => p.type === t)?.value ?? 0);
-  const [year, month, day, hour, minute, second] = [n("year"), n("month"), n("day"), n("hour"), n("minute"), n("second")];
-  const asUtc = Date.UTC(year, month - 1, day, hour, minute, second);
-  return { year, month, day, hour, minute, weekday: new Date(Date.UTC(year, month - 1, day)).getUTCDay(), offsetMinutes: Math.round((asUtc - Math.floor(date.getTime() / 1000) * 1000) / 60000) };
-}
-
 const two = (n: number) => String(n).padStart(2, "0");
+
+/** An IANA zone, or the viewer's when it is missing or unknown. */
+const zoneOr = (timeZone: string | null | undefined) => (timeZone && isTimeZone(timeZone) ? timeZone : viewerTimeZone());
+
+/** An instant in the app's language, in a zone. */
+function formatIn(date: Date, timeZone: string | null | undefined, options: Intl.DateTimeFormatOptions) {
+  return formatDateTime(date, { ...options, timeZone: zoneOr(timeZone) });
+}
+const DAY: Intl.DateTimeFormatOptions = { weekday: "short", month: "short", day: "numeric" };
+const CLOCK: Intl.DateTimeFormatOptions = { hour: "numeric", minute: "2-digit" };
 
 /** "UTC+8", "UTC-5", "UTC+5:30". */
 export function offsetLabel(minutes: number) {
@@ -25,17 +21,9 @@ export function offsetLabel(minutes: number) {
   return `UTC${sign}${Math.floor(abs / 60)}${abs % 60 ? `:${two(abs % 60)}` : ""}`;
 }
 
-/** "10月29日 周三 · 19:00–20:30" for an event in a zone; the end's date is added when it is another day there. */
-export function eventWhen(start: Date, end: Date, timeZone?: string | null) {
-  const s = fieldsIn(start, timeZone);
-  const e = fieldsIn(end, timeZone);
-  const sameDay = s.year === e.year && s.month === e.month && s.day === e.day;
-  return `${s.month}月${s.day}日 ${WEEKDAYS[s.weekday]} · ${two(s.hour)}:${two(s.minute)}–${sameDay ? "" : `${e.month}月${e.day}日 `}${two(e.hour)}:${two(e.minute)}`;
-}
-
-/** The zone this member sees times in: the one they picked or the device's last report, else this device's. */
-export function viewerZone(me?: Me) {
-  return me?.timezone || Intl.DateTimeFormat().resolvedOptions().timeZone;
+/** "Wed, Oct 29 · 7:00–8:30 PM" for an event in a zone; the end's date is added when it is another day there. */
+export function eventWhen(start: Date, end: Date, timeZone: string = viewerTimeZone()) {
+  return `${formatIn(start, timeZone, DAY)} · ${timeRange(start, end, timeZone)}`;
 }
 
 /**
@@ -43,31 +31,85 @@ export function viewerZone(me?: Me) {
  * at that moment; `community` is null when both are the same.
  */
 export function eventTimeLines(start: Date, end: Date, me?: Me) {
-  const mine = viewerZone(me);
+  const mine = viewerTimeZone();
   const home = me?.community.timezone;
-  const mineOffset = fieldsIn(start, mine).offsetMinutes;
-  const differs = !!home && fieldsIn(start, home).offsetMinutes !== mineOffset;
+  const mineOffset = zoneOffsetMinutes(start, mine);
+  const differs = !!home && zoneOffsetMinutes(start, home) !== mineOffset;
   return {
     mine: eventWhen(start, end, mine),
     mineZone: offsetLabel(mineOffset),
     community: differs ? eventWhen(start, end, home) : null,
-    communityZone: differs ? offsetLabel(fieldsIn(start, home).offsetMinutes) : null,
+    communityZone: differs ? offsetLabel(zoneOffsetMinutes(start, home)) : null,
   };
 }
 
 /** The zone's UTC offset in minutes at an instant. */
 export function zoneOffsetMinutes(at: Date, timeZone?: string | null) {
-  return fieldsIn(at, timeZone).offsetMinutes;
+  return zonedParts(at, timeZone || viewerTimeZone()).offsetMinutes;
+}
+
+/** "7:30–8:30 PM" in a zone (the clients' shared range); the end's date is added when it is another day there. */
+export function timeRange(start: Date, end: Date, timeZone: string = viewerTimeZone()) {
+  const zone = zoneOr(timeZone);
+  if (dayOf(start, zone) === dayOf(end, zone)) return formatClockRange(start, end, zone);
+  return `${formatIn(start, zone, CLOCK)}–${formatIn(end, zone, DAY)} ${formatIn(end, zone, CLOCK)}`;
 }
 
 /**
- * The start time shown on a list row: the viewer's own clock, plus the community's when it runs on another UTC
- * offset at that moment (null when both agree).
+ * The time shown on a list row: the viewer's own clock, plus the community's when it runs on another UTC offset at
+ * that moment (null when both agree). With `end`, a range.
  */
-export function eventRowTime(start: Date, me?: Me) {
-  const mine = fieldsIn(start, viewerZone(me));
+export function eventRowTime(start: Date, me?: Me, end?: Date) {
   const home = me?.community.timezone;
-  const there = home ? fieldsIn(start, home) : null;
-  const differs = !!there && there.offsetMinutes !== mine.offsetMinutes;
-  return { time: `${two(mine.hour)}:${two(mine.minute)}`, community: differs && there ? `${two(there.hour)}:${two(there.minute)}` : null };
+  const differs = !!home && zoneOffsetMinutes(start, home) !== zoneOffsetMinutes(start);
+  const show = (zone: string | null) => (end ? timeRange(start, end, zone ?? viewerTimeZone()) : formatIn(start, zone, CLOCK));
+  return { time: show(null), community: differs ? show(home) : null };
+}
+
+/** Day number and short month label for an event date tile in the viewer's time zone. */
+export function eventDateParts(start: Date) {
+  return { day: zonedParts(start).day, month: formatIn(start, null, { month: "short" }) };
+}
+
+/** Month section heading ("December 2026") in the viewer's time zone. */
+export function eventMonthHeading(start: Date) {
+  return formatIn(start, null, { year: "numeric", month: "long" });
+}
+
+/**
+ * Reports the device's IANA time zone when it differs from the member's cached `me.timezone` and writes the server's
+ * effective time zone back into the `me.get` React Query cache.
+ *
+ * Cancelling in-flight `me.get` queries before `setQueryData` prevents an older refetch from overwriting the fresh zone.
+ */
+export async function syncMemberTimezone({
+  member,
+  deviceZone,
+  setTimezone,
+  queryClient,
+  meQueryKey,
+  profileQueryKey,
+  isCancelled,
+}: {
+  member: Pick<Me, "id" | "communityId" | "timezone">;
+  deviceZone: string | undefined;
+  setTimezone: (input: { timezone: string }) => Promise<{ timezone?: string } | null | undefined>;
+  queryClient: QueryClient;
+  meQueryKey: readonly unknown[];
+  profileQueryKey: readonly unknown[];
+  isCancelled?: () => boolean;
+}): Promise<string | null> {
+  if (!deviceZone || member.timezone === deviceZone) return null;
+  const res = await setTimezone({ timezone: deviceZone });
+  if (isCancelled?.()) return null;
+  const effective = res?.timezone || deviceZone;
+  if (effective !== member.timezone) {
+    await queryClient.cancelQueries({ queryKey: meQueryKey });
+    if (isCancelled?.()) return null;
+    queryClient.setQueryData<Me>(meQueryKey, (prev) =>
+      prev && prev.id === member.id && prev.communityId === member.communityId ? { ...prev, timezone: effective } : prev,
+    );
+    void queryClient.invalidateQueries({ queryKey: profileQueryKey });
+  }
+  return effective;
 }

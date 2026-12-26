@@ -206,3 +206,19 @@ test("live rooms stay inside their community", async () => {
   expect((await call(other.keys.admin, "POST", `/live/${roomId}/signals`, { to: host, payload: offer })).status).toBe(404);
   expect((await call(other.keys.admin, "DELETE", `/live/${roomId}/participants/${s.actors.member.id}`)).status).toBe(404);
 });
+
+test("deleting a live event ends its live room", async () => {
+  const postEventId = await event();
+  const postLive = await live(postEventId);
+  expect((await call(s.keys.admin, "DELETE", `/posts/${postEventId}`)).status).toBe(200);
+  const [postRoom] = await db.select().from(schema.liveRooms).where(eq(schema.liveRooms.id, postLive.roomId));
+  expect(postRoom).toMatchObject({ state: "ended" });
+  expect(postRoom!.endedAt).toBeInstanceOf(Date);
+
+  const canceledEventId = await event();
+  const canceledLive = await live(canceledEventId);
+  expect((await call(s.keys.admin, "DELETE", `/events/${canceledEventId}`)).status).toBe(200);
+  const [canceledRoom] = await db.select().from(schema.liveRooms).where(eq(schema.liveRooms.id, canceledLive.roomId));
+  expect(canceledRoom).toMatchObject({ state: "ended" });
+  expect(canceledRoom!.endedAt).toBeInstanceOf(Date);
+});

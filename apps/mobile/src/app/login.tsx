@@ -1,13 +1,21 @@
+import { plural } from "@lingui/core/macro";
+import { useLingui } from "@lingui/react/macro";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { LOCALE_NAMES, LOCALES } from "@terminus/i18n";
 import { Redirect, router, useLocalSearchParams } from "expo-router";
 import { useQuery } from "@tanstack/react-query";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Image, KeyboardAvoidingView, Pressable, ScrollView, Text, TextInput, View, type TextInputProps } from "react-native";
-import { authErrorMessage } from "@terminus/client";
+import { authErrorMessage, formatNumber } from "@terminus/client";
 import { authClient, baseUrl, fileSource } from "@/lib/api";
 import { InsetGroup, RowSeparator } from "@/components/inset-grouped";
 import { LegalConsent } from "@/components/legal-consent";
+import { MoreMenu } from "@/components/more-menu";
+import { SocialSignIn } from "@/components/social-sign-in";
 import { Button, Field, Heading } from "@/components/ui";
 import { useColors } from "@/lib/colors";
+import { chooseLocale, useLocale } from "@/lib/i18n";
+import { RADIUS } from "@/lib/style";
 
 const ios = process.env.EXPO_OS === "ios";
 
@@ -22,13 +30,67 @@ function FieldRow({ last, style, ...props }: TextInputProps & { last?: boolean }
   );
 }
 
+/** Pick the app's language before signing in (remembered on this device): a globe button with the current language. */
+function LanguageMenu() {
+  const { t } = useLingui();
+  const c = useColors();
+  const locale = useLocale();
+  return (
+    <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 2 }}>
+      <MoreMenu
+        label={t`Language`}
+        systemImage="globe"
+        actions={LOCALES.map((l) => ({ label: LOCALE_NAMES[l], icon: l === locale ? "checkmark" : undefined, onPress: () => void chooseLocale(l) }))}
+      />
+      <Text style={{ fontSize: 13, color: c.secondaryLabel }}>{LOCALE_NAMES[locale]}</Text>
+    </View>
+  );
+}
+
 /** The email code is the default on mobile: no link that opens in the wrong browser, no password to remember. */
 type Mode = "otp" | "signIn" | "signUp";
 
+type Community = { name: string; logoUrl: string | null; description: string | null; memberCount: number };
+
+/** Whose door this is: logo, name, and one line about them (their words, else how many are inside). */
+function Door({ community }: { community?: Community }) {
+  const { t } = useLingui();
+  const c = useColors();
+  const name = community?.name ?? t`Sign in`;
+  const count = formatNumber(community?.memberCount ?? 0);
+  const line =
+    community?.description?.trim().split("\n")[0] ||
+    (community?.memberCount ? plural(community.memberCount, { one: `${count} member`, other: `${count} members` }) : "");
+  return (
+    <View style={{ alignItems: "center", gap: 8, paddingHorizontal: 20 }}>
+      {community &&
+        (community.logoUrl ? (
+          <View accessibilityElementsHidden style={{ width: 72, height: 72, borderRadius: RADIUS.sheet, borderCurve: "continuous", overflow: "hidden" }}>
+            <Image source={fileSource(community.logoUrl)} accessibilityIgnoresInvertColors style={{ width: 72, height: 72 }} />
+          </View>
+        ) : (
+          <View accessibilityElementsHidden style={{ width: 72, height: 72, borderRadius: RADIUS.sheet, borderCurve: "continuous", alignItems: "center", justifyContent: "center", backgroundColor: c.systemFill }}>
+            <Text style={{ fontSize: 30, fontWeight: "600", color: c.label }}>{community.name.slice(0, 1)}</Text>
+          </View>
+        ))}
+      <Text accessibilityRole="header" dynamicTypeRamp={ios ? "largeTitle" : undefined} style={{ fontSize: 34, lineHeight: 41, fontWeight: "700", color: c.label, textAlign: "center" }}>
+        {name}
+      </Text>
+      {!!line && (
+        <Text numberOfLines={3} dynamicTypeRamp={ios ? "subheadline" : undefined} style={{ fontSize: 15, color: c.secondaryLabel, textAlign: "center" }}>
+          {line}
+        </Text>
+      )}
+    </View>
+  );
+}
+
 export default function Login() {
+  const { t } = useLingui();
+  const insets = useSafeAreaInsets();
   const session = authClient.useSession();
-  const params = useLocalSearchParams<{ mode?: string }>();
-  // "申请加入" on the About page opens the sign-up form.
+  const params = useLocalSearchParams<{ mode?: string; error?: string; error_description?: string }>();
+  // "Ask to join" on the About page opens the sign-up form.
   const [mode, setMode] = useState<Mode>(params.mode === "signUp" || params.mode === "signIn" ? params.mode : "otp");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -38,29 +100,49 @@ export default function Login() {
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
 
+  // A Google / Apple browser sign-in that failed returns to /login?error=CODE via terminus://. The error is taken into
+  // state as it arrives (during render, so the form never paints without it)...
+  const returned = params.error ? `${params.error} ${params.error_description ?? ""}` : null;
+  const [taken, setTaken] = useState<string | null>(null);
+  if (returned !== taken) {
+    setTaken(returned);
+    if (params.error) setError(authErrorMessage({ code: params.error, message: params.error_description }, t`Couldn't sign in with that account. Try again.`));
+  }
+  // ...then consumed: a dismissed error must not come back, and the same error from a later attempt must show again.
+  useEffect(() => {
+    if (returned) router.setParams({ error: undefined, error_description: undefined });
+  }, [returned]);
+
   async function sendCode() {
     setError(null);
     setPending(true);
     const result = await authClient.emailOtp.sendVerificationOtp({ email: email.trim(), type: "sign-in" });
     setPending(false);
-    if (result.error) return setError(authErrorMessage(result.error, "发送失败，请重试"));
+    if (result.error) return setError(authErrorMessage(result.error, t`Couldn't send the code. Please try again.`));
     setCodeSent(true);
   }
 
-  async function submit() {
+  async function submit(code = otp) {
     if (mode === "otp" && !codeSent) return sendCode();
     setError(null);
     setPending(true);
     const result =
       mode === "otp"
-        ? await authClient.signIn.emailOtp({ email: email.trim(), otp })
+        ? await authClient.signIn.emailOtp({ email: email.trim(), otp: code })
         : mode === "signIn"
           ? await authClient.signIn.email({ email, password })
           : await authClient.signUp.email({ email, password, name });
     setPending(false);
-    if (result.error) setError(authErrorMessage(result.error, "出错了，请重试"));
+    if (result.error) setError(authErrorMessage(result.error, t`Something went wrong. Please try again.`));
     // On success the session updates and the redirect below takes over.
   }
+
+  // The sixth digit is the last thing to do: no button to find after it.
+  const typeCode = (text: string) => {
+    const code = text.replace(/\D/g, "");
+    setOtp(code);
+    if (code.length === 6 && code !== otp && !pending) void submit(code);
+  };
 
   const switchTo = (next: Mode) => {
     setMode(next);
@@ -70,24 +152,36 @@ export default function Login() {
   };
 
   const c = useColors();
-  // The community's name and logo (public, no sign-in): the iOS form is headed by them.
+  // The community's name, logo and a line about it (public, no sign-in): the form is headed by them.
   const about = useQuery({
     queryKey: ["public-about"],
-    queryFn: async (): Promise<{ name: string; logoUrl: string | null }> => {
+    queryFn: async (): Promise<Community> => {
       const res = await fetch(`${baseUrl}/api/public/about`);
-      if (!res.ok) throw new Error("社区不存在");
+      if (!res.ok) throw new Error(t`This community doesn't exist`);
       return res.json();
     },
-    enabled: ios,
     retry: false,
   });
   if (session.data) return <Redirect href="/" />;
 
   const input = "h-11 rounded-md border border-input bg-background px-3 text-body text-foreground";
   const canSubmit = mode === "otp" ? (codeSent ? otp.length === 6 : !!email) : !!email && password.length >= 8;
-  const title = { otp: "邮箱验证码登录", signIn: "密码登录", signUp: "注册" }[mode];
-  const action = mode === "otp" ? (codeSent ? "登录" : "发送验证码") : mode === "signIn" ? "登录" : "注册";
+  const title = { otp: t`Sign in with an email code`, signIn: t`Sign in with a password`, signUp: t`Sign up` }[mode];
+  const action = mode === "otp" ? (codeSent ? t`Sign in` : t`Continue`) : mode === "signIn" ? t`Sign in` : t`Sign up`;
+  const linkLabel = { otp: t`Email code`, signIn: t`Use a password`, signUp: t`Create an account` };
+  const sentTo = t`We sent a 6-digit code to ${email}. It expires in 5 minutes.`;
   const links = (["otp", "signIn", "signUp"] as const).filter((m) => m !== mode);
+  // One quiet button for the other ways, not a row of them.
+  const otherWays = (
+    <View style={{ alignItems: "center" }}>
+      <MoreMenu
+        fit
+        label={t`Other ways to sign in`}
+        actions={links.map((m) => ({ label: linkLabel[m], onPress: () => switchTo(m) }))}
+        trigger={<Text style={{ fontSize: 15, fontWeight: "600", color: c.label, paddingHorizontal: 12, paddingVertical: 8 }}>{t`Other ways to sign in`}</Text>}
+      />
+    </View>
+  );
   if (ios) {
     const otpStep = mode === "otp" && codeSent;
     return (
@@ -99,29 +193,11 @@ export default function Login() {
         keyboardDismissMode="interactive"
         keyboardShouldPersistTaps="handled"
       >
-        {about.data && (
-          <View style={{ alignItems: "center", gap: 8, paddingHorizontal: 20 }}>
-            {about.data.logoUrl ? (
-              <View accessibilityElementsHidden style={{ width: 72, height: 72, borderRadius: 16, borderCurve: "continuous", overflow: "hidden" }}>
-                <Image source={fileSource(about.data.logoUrl)} accessibilityIgnoresInvertColors style={{ width: 72, height: 72 }} />
-              </View>
-            ) : (
-              <View accessibilityElementsHidden style={{ width: 72, height: 72, borderRadius: 16, borderCurve: "continuous", alignItems: "center", justifyContent: "center", backgroundColor: c.systemFill }}>
-                <Text style={{ fontSize: 30, fontWeight: "600", color: c.label }}>{about.data.name.slice(0, 1)}</Text>
-              </View>
-            )}
-            <Text dynamicTypeRamp="headline" style={{ fontSize: 17, fontWeight: "600", color: c.secondaryLabel }}>
-              {about.data.name}
-            </Text>
-          </View>
-        )}
-        <Text accessibilityRole="header" dynamicTypeRamp="largeTitle" style={{ fontSize: 34, fontWeight: "700", color: c.label, paddingHorizontal: 20 }}>
-          {title}
-        </Text>
-        <InsetGroup footer={otpStep ? `6 位验证码已发送到 ${email}，5 分钟内有效。` : undefined}>
-          {mode === "signUp" && <FieldRow placeholder="名字" textContentType="name" autoComplete="name" value={name} onChangeText={setName} />}
+        <Door community={about.data} />
+        <InsetGroup footer={otpStep ? sentTo : undefined}>
+          {mode === "signUp" && <FieldRow placeholder={t`Name`} textContentType="name" autoComplete="name" value={name} onChangeText={setName} />}
           <FieldRow
-            placeholder="邮箱"
+            placeholder={t`Email`}
             autoCapitalize="none"
             autoCorrect={false}
             spellCheck={false}
@@ -136,7 +212,7 @@ export default function Login() {
           />
           {mode !== "otp" && (
             <FieldRow
-              placeholder="密码（至少 8 位）"
+              placeholder={t`Password (at least 8 characters)`}
               secureTextEntry
               textContentType={mode === "signUp" ? "newPassword" : "password"}
               autoComplete={mode === "signUp" ? "new-password" : "current-password"}
@@ -148,14 +224,14 @@ export default function Login() {
           {otpStep && (
             <FieldRow
               placeholder="000000"
-              accessibilityLabel="验证码"
+              accessibilityLabel={t`Verification code`}
               keyboardType="number-pad"
               textContentType="oneTimeCode"
               autoComplete="one-time-code"
               maxLength={6}
               autoFocus
               value={otp}
-              onChangeText={(t) => setOtp(t.replace(/\D/g, ""))}
+              onChangeText={typeCode}
               last
               style={{ minHeight: 56, textAlign: "center", fontSize: 28, fontWeight: "600", letterSpacing: 8, fontVariant: ["tabular-nums"] }}
             />
@@ -167,18 +243,16 @@ export default function Login() {
           </Text>
         )}
         <View style={{ paddingHorizontal: 16, gap: 8 }}>
-          <Button label={action} disabled={pending || !canSubmit} onPress={submit} />
-          {otpStep && <Button variant="ghost" label="没收到？重新发送" disabled={pending} onPress={sendCode} />}
+          <Button label={action} disabled={pending || !canSubmit} onPress={() => void submit()} />
+          {otpStep && <Button variant="ghost" label={t`Didn't get it? Send again`} disabled={pending} onPress={sendCode} />}
+          {!otpStep && <SocialSignIn onError={setError} />}
         </View>
-        <View style={{ flexDirection: "row", justifyContent: "center", gap: 16 }}>
-          {links.map((m) => (
-            <Button key={m} small variant="ghost" label={{ otp: "邮箱验证码", signIn: "用密码登录", signUp: "注册新账号" }[m]} onPress={() => switchTo(m)} />
-          ))}
-        </View>
-        <View style={{ alignItems: "center" }}>
-          <Button small variant="ghost" label="还不是成员？了解这个社区" onPress={() => router.push("/about")} />
+        {otherWays}
+        <View style={{ alignItems: "center", paddingHorizontal: 16 }}>
+          <Button small variant="ghost" label={t`Not a member yet? Learn about this community`} onPress={() => router.push("/about")} />
         </View>
         <LegalConsent />
+        <LanguageMenu />
       </ScrollView>
     );
   }
@@ -187,14 +261,11 @@ export default function Login() {
     // Edge to edge the window does not resize for the keyboard, so the scroll view pads for it itself.
     return (
       <KeyboardAvoidingView behavior="padding" className="flex-1 bg-background">
-        <ScrollView className="flex-1" contentContainerClassName="grow justify-center gap-4 p-6" keyboardDismissMode="on-drag" keyboardShouldPersistTaps="handled">
-          <Image source={require("../../assets/icon.png")} accessibilityIgnoresInvertColors style={{ width: 72, height: 72, borderRadius: 18, alignSelf: "center" }} />
-          <Text accessibilityRole="header" className="mb-2 text-center text-foreground" style={{ fontSize: 28, lineHeight: 36 }}>
-            {title}
-          </Text>
-          {mode === "signUp" && <Field label="名字" autoComplete="name" value={name} onChangeText={setName} />}
+        <ScrollView className="flex-1" contentContainerClassName="grow justify-center gap-4 p-6" contentContainerStyle={{ paddingTop: insets.top + 24, paddingBottom: insets.bottom + 24 }} keyboardDismissMode="on-drag" keyboardShouldPersistTaps="handled">
+          <Door community={about.data} />
+          {mode === "signUp" && <Field label={t`Name`} autoComplete="name" value={name} onChangeText={setName} />}
           <Field
-            label="邮箱"
+            label={t`Email`}
             autoCapitalize="none"
             autoCorrect={false}
             spellCheck={false}
@@ -205,31 +276,29 @@ export default function Login() {
             onChangeText={setEmail}
           />
           {mode !== "otp" && (
-            <Field label="密码" hint={mode === "signUp" ? "至少 8 位" : undefined} secureTextEntry autoComplete={mode === "signUp" ? "new-password" : "current-password"} value={password} onChangeText={setPassword} />
+            <Field label={t`Password`} hint={mode === "signUp" ? t`At least 8 characters` : undefined} secureTextEntry autoComplete={mode === "signUp" ? "new-password" : "current-password"} value={password} onChangeText={setPassword} />
           )}
           {mode === "otp" && codeSent && (
             <Field
-              label="验证码"
-              hint={`6 位验证码已发送到 ${email}，5 分钟内有效。`}
+              label={t`Verification code`}
+              hint={sentTo}
               keyboardType="number-pad"
               autoComplete="one-time-code"
               maxLength={6}
               autoFocus
               value={otp}
-              onChangeText={(t) => setOtp(t.replace(/\D/g, ""))}
+              onChangeText={typeCode}
               style={{ textAlign: "center", fontSize: 22, letterSpacing: 8 }}
             />
           )}
           {error && <Text className="text-sm text-destructive">{error}</Text>}
-          <Button label={action} disabled={pending || !canSubmit} onPress={submit} />
-          {mode === "otp" && codeSent && <Button variant="ghost" label="没收到？重新发送" disabled={pending} onPress={sendCode} />}
-          <View className="mt-2 flex-row justify-center gap-2">
-            {links.map((m) => (
-              <Button key={m} variant="ghost" label={{ otp: "邮箱验证码", signIn: "用密码登录", signUp: "注册新账号" }[m]} onPress={() => switchTo(m)} />
-            ))}
-          </View>
-          <Button variant="ghost" className="self-center" label="还不是成员？了解这个社区" onPress={() => router.push("/about")} />
+          <Button label={action} disabled={pending || !canSubmit} onPress={() => void submit()} />
+          {mode === "otp" && codeSent && <Button variant="ghost" label={t`Didn't get it? Send again`} disabled={pending} onPress={sendCode} />}
+          {!(mode === "otp" && codeSent) && <SocialSignIn onError={setError} />}
+          {otherWays}
+          <Button variant="ghost" className="self-center" label={t`Not a member yet? Learn about this community`} onPress={() => router.push("/about")} />
           <LegalConsent />
+          <LanguageMenu />
         </ScrollView>
       </KeyboardAvoidingView>
     );
@@ -244,10 +313,10 @@ export default function Login() {
       keyboardShouldPersistTaps="handled"
     >
       <Heading className="mb-2 text-title">{title}</Heading>
-      {mode === "signUp" && <TextInput className={input} placeholder="名字" value={name} onChangeText={setName} />}
+      {mode === "signUp" && <TextInput className={input} placeholder={t`Name`} value={name} onChangeText={setName} />}
       <TextInput
         className={input}
-        placeholder="邮箱"
+        placeholder={t`Email`}
         autoCapitalize="none"
         keyboardType="email-address"
         autoComplete="email"
@@ -259,7 +328,7 @@ export default function Login() {
       {mode !== "otp" && (
         <TextInput
           className={input}
-          placeholder="密码（至少 8 位）"
+          placeholder={t`Password (at least 8 characters)`}
           secureTextEntry
           textContentType={mode === "signUp" ? "newPassword" : "password"}
           autoComplete={mode === "signUp" ? "new-password" : "current-password"}
@@ -269,7 +338,7 @@ export default function Login() {
       )}
       {mode === "otp" && codeSent && (
         <>
-          <Text className="text-sm text-muted-foreground">6 位验证码已发送到 {email}，5 分钟内有效。</Text>
+          <Text className="text-sm text-muted-foreground">{sentTo}</Text>
           <TextInput
             className={`${input} text-center text-h2 tracking-[8px] text-foreground`}
             placeholder="000000"
@@ -279,30 +348,32 @@ export default function Login() {
             maxLength={6}
             autoFocus
             value={otp}
-            onChangeText={(t) => setOtp(t.replace(/\D/g, ""))}
+            onChangeText={typeCode}
           />
         </>
       )}
       {error && <Text className="text-sm text-destructive">{error}</Text>}
-      <Pressable className="h-11 items-center justify-center rounded-md bg-primary disabled:opacity-50" disabled={pending || !canSubmit} onPress={submit}>
+      <Pressable className="h-11 items-center justify-center rounded-md bg-primary disabled:opacity-50" disabled={pending || !canSubmit} onPress={() => void submit()}>
         <Text className="font-medium text-primary-foreground">{action}</Text>
       </Pressable>
       {mode === "otp" && codeSent && (
         <Pressable disabled={pending} onPress={sendCode}>
-          <Text className="text-center text-sm text-muted-foreground">没收到？重新发送</Text>
+          <Text className="text-center text-sm text-muted-foreground">{t`Didn't get it? Send again`}</Text>
         </Pressable>
       )}
-      <View className="mt-2 flex-row justify-center gap-6">
+      {!(mode === "otp" && codeSent) && <SocialSignIn onError={setError} />}
+      <View className="mt-2 flex-row flex-wrap justify-center gap-x-6">
         {links.map((m) => (
-            <Pressable key={m} accessibilityRole="button" onPress={() => switchTo(m)} className="min-h-11 justify-center">
-              <Text className="text-sm text-muted-foreground">{{ otp: "邮箱验证码", signIn: "用密码登录", signUp: "注册新账号" }[m]}</Text>
-            </Pressable>
-          ))}
+          <Pressable key={m} accessibilityRole="button" onPress={() => switchTo(m)} className="min-h-11 justify-center">
+            <Text className="text-sm text-muted-foreground">{linkLabel[m]}</Text>
+          </Pressable>
+        ))}
       </View>
       <Pressable accessibilityRole="link" onPress={() => router.push("/about")} className="mt-4 min-h-11 items-center justify-center">
-        <Text className="text-sm text-muted-foreground">还不是成员？了解这个社区</Text>
+        <Text className="text-center text-sm text-muted-foreground">{t`Not a member yet? Learn about this community`}</Text>
       </Pressable>
       <LegalConsent />
+      <LanguageMenu />
     </ScrollView>
   );
 }

@@ -1,0 +1,4307 @@
+msgid ""
+msgstr ""
+"POT-Creation-Date: 2026-12-01 15:35-0600\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: @lingui/cli\n"
+"Language: es\n"
+
+#. js-lingui-explicit-id
+#: ../client/src/chat.ts
+msgid "You blocked them, so you can't send messages"
+msgstr "Lo bloqueaste, así que no puedes enviarle mensajes"
+
+#. js-lingui-explicit-id
+#: ../client/src/chat.ts
+msgid "They aren't accepting your direct messages right now"
+msgstr "Por ahora no acepta tus mensajes directos"
+
+#. js-lingui-explicit-id
+#: ../client/src/chat.ts
+msgid "You turned off direct messages. You can only talk to admins and moderators."
+msgstr "Desactivaste los mensajes directos. Solo puedes hablar con admins y moderadores."
+
+#. js-lingui-explicit-id
+#: ../client/src/chat.ts
+#: ../contract/src/errors.ts
+msgid "They turned off direct messages"
+msgstr "Desactivó los mensajes directos"
+
+#. js-lingui-explicit-id
+#: ../client/src/chat.ts
+msgid "This community turned off direct messages between members. You can contact an admin or moderator."
+msgstr "Esta comunidad desactivó los mensajes directos entre miembros. Puedes contactar a un admin o moderador."
+
+#. js-lingui-explicit-id
+#: ../client/src/chat.ts
+msgid "An admin turned off direct messages for you. You can contact an admin or moderator."
+msgstr "Un admin desactivó tus mensajes directos. Puedes contactar a un admin o moderador."
+
+#. js-lingui-explicit-id
+#: ../client/src/chat.ts
+msgid "They only accept Agents they contacted first"
+msgstr "Solo acepta agentes a los que contactó primero"
+
+#. js-lingui-explicit-id
+#: ../client/src/chat.ts
+msgid "New members can message other members after they've been in the community for a while"
+msgstr "Los miembros nuevos pueden escribir a otros miembros después de un tiempo en la comunidad"
+
+#. js-lingui-explicit-id
+#: ../client/src/chat.ts
+msgid "An admin restricted you from writing in chat spaces"
+msgstr "Un admin te restringió la escritura en los espacios de chat"
+
+#. js-lingui-explicit-id
+#: ../client/src/chat.ts
+#: ../contract/src/errors.ts
+msgid "They haven't claimed their account yet, so they can't receive direct messages"
+msgstr "Aún no reclamó su cuenta, así que no puede recibir mensajes directos"
+
+#. js-lingui-explicit-id
+#: ../client/src/chat.ts
+msgid "Unlocks at a higher level. You level up when members like your posts and comments."
+msgstr "Se desbloquea en un nivel superior. Subes de nivel cuando a los miembros les gustan tus publicaciones y comentarios."
+
+#. How people join a cohort
+#. js-lingui-explicit-id
+#: ../client/src/course-runs.ts
+msgid "Open enrollment"
+msgstr "Inscripción abierta"
+
+#. How people join a cohort
+#. js-lingui-explicit-id
+#: ../client/src/course-runs.ts
+msgid "By application"
+msgstr "Por solicitud"
+
+#. How people join a cohort
+#. js-lingui-explicit-id
+#: ../client/src/course-runs.ts
+msgid "Invite only (company / private cohort)"
+msgstr "Solo por invitación (empresa / cohorte privada)"
+
+#. Cohort phase
+#. js-lingui-explicit-id
+#: ../client/src/course-runs.ts
+msgid "Starting soon"
+msgstr "Empieza pronto"
+
+#. Cohort phase
+#. js-lingui-explicit-id
+#: ../client/src/course-runs.ts
+msgid "In progress"
+msgstr "En curso"
+
+#. Cohort phase
+#. js-lingui-explicit-id
+#: ../client/src/course-runs.ts
+msgid "Ended"
+msgstr "Finalizada"
+
+#. A member's status in a cohort
+#. js-lingui-explicit-id
+#: ../client/src/course-runs.ts
+msgid "Pending review"
+msgstr "Pendiente de revisión"
+
+#. A member's status in a cohort
+#. js-lingui-explicit-id
+#: ../client/src/course-runs.ts
+msgid "Waitlisted"
+msgstr "En lista de espera"
+
+#. A member's status in a cohort
+#. js-lingui-explicit-id
+#: ../client/src/course-runs.ts
+msgid "Enrolled"
+msgstr "Inscrito"
+
+#. A member's status in a cohort
+#. js-lingui-explicit-id
+#: ../client/src/course-runs.ts
+msgid "Not accepted"
+msgstr "No aceptado"
+
+#. A member's status in a cohort
+#. js-lingui-explicit-id
+#: ../client/src/course-runs.ts
+msgid "Removed"
+msgstr "Eliminado"
+
+#. A member's status in a cohort
+#. js-lingui-explicit-id
+#: ../client/src/course-runs.ts
+msgid "Withdrawn"
+msgstr "Retirado"
+
+#. How a member got into a cohort
+#. js-lingui-explicit-id
+#: ../client/src/course-runs.ts
+msgid "Signed up"
+msgstr "Se inscribió"
+
+#. How a member got into a cohort
+#. js-lingui-explicit-id
+#: ../client/src/course-runs.ts
+msgid "Added by instructor"
+msgstr "Agregado por instructor"
+
+#. How a member got into a cohort
+#. js-lingui-explicit-id
+#: ../client/src/course-runs.ts
+msgid "Applied"
+msgstr "Presentó solicitud"
+
+#. How a member got into a cohort
+#. js-lingui-explicit-id
+#: ../client/src/course-runs.ts
+msgid "Company seat"
+msgstr "Plaza de empresa"
+
+#. How a member got into a cohort
+#. js-lingui-explicit-id
+#: ../client/src/course-runs.ts
+msgid "From the waitlist"
+msgstr "Desde la lista de espera"
+
+#. Cohort form
+#. js-lingui-explicit-id
+#: ../client/src/course-runs.ts
+msgid "Course goals"
+msgstr "Objetivos del curso"
+
+#. Cohort form
+#. js-lingui-explicit-id
+#: ../client/src/course-runs.ts
+msgid "Midpoint reflection"
+msgstr "Reflexión de mitad de curso"
+
+#. Cohort form
+#. js-lingui-explicit-id
+#: ../client/src/course-runs.ts
+msgid "Final summary"
+msgstr "Resumen final"
+
+#. Cohort form
+#. js-lingui-explicit-id
+#: ../client/src/course-runs.ts
+msgid "Final survey"
+msgstr "Encuesta final"
+
+#. js-lingui-explicit-id
+#: ../client/src/course-runs.ts
+msgid "{count, plural, one {# student} other {# students}}"
+msgstr "{count, plural, one {# estudiante} other {# estudiantes}}"
+
+#. A cohort with no seats left
+#. js-lingui-explicit-id
+#: ../client/src/course-runs.ts
+msgid "Full"
+msgstr "Completa"
+
+#. js-lingui-explicit-id
+#: ../client/src/course-runs.ts
+msgid "{count, plural, one {# seat left} other {# seats left}}"
+msgstr "{count, plural, one {Queda # plaza} other {Quedan # plazas}}"
+
+#. js-lingui-explicit-id
+#: ../client/src/course-runs.ts
+msgid "{count, plural, one {# on the waitlist} other {# on the waitlist}}"
+msgstr "{count, plural, one {# en lista de espera} other {# en lista de espera}}"
+
+#. Title of a locked private course
+#. js-lingui-explicit-id
+#: ../client/src/courses.ts
+msgid "Access required"
+msgstr "Acceso requerido"
+
+#. js-lingui-explicit-id
+#: ../client/src/courses.ts
+msgid "This is a private course. You can start once an instructor or admin gives you access. Free preview lessons are open now."
+msgstr "Este es un curso privado. Podrás empezar cuando un instructor o admin te dé acceso. Las lecciones de vista previa gratuitas ya están disponibles."
+
+#. js-lingui-explicit-id
+#: ../client/src/courses.ts
+msgid "Paid course"
+msgstr "Curso de pago"
+
+#. js-lingui-explicit-id
+#: ../client/src/courses.ts
+msgid "This is a paid course. Sign in with the account that bought it to start. Free preview lessons are open now."
+msgstr "Este es un curso de pago. Inicia sesión con la cuenta que lo compró para empezar. Las lecciones de vista previa gratuitas ya están disponibles."
+
+#. js-lingui-explicit-id
+#: ../client/src/courses.ts
+msgid "You're at level {level}. You level up when members like your posts and comments."
+msgstr "Estás en el nivel {level}. Subes de nivel cuando a los miembros les gustan tus publicaciones y comentarios."
+
+#. js-lingui-explicit-id
+#: ../client/src/courses.ts
+msgid "Unlocks {days, plural, one {# day} other {# days}} after joining"
+msgstr "Se desbloquea {days, plural, one {# día} other {# días}} después de unirte"
+
+#. js-lingui-explicit-id
+#: ../client/src/courses.ts
+msgid "You joined {days, plural, one {# day} other {# days}} ago. {left, plural, one {# day} other {# days}} to go."
+msgstr "Te uniste hace {days, plural, one {# día} other {# días}}. {left, plural, one {Falta # día} other {Faltan # días}}."
+
+#. js-lingui-explicit-id
+#: ../client/src/courses.ts
+msgid "Unlocks on {date}"
+msgstr "Se desbloquea el {date}"
+
+#. js-lingui-explicit-id
+#: ../client/src/courses.ts
+msgid "This section opens on schedule. We'll let you know when it does."
+msgstr "Esta sección se abre según el calendario. Te avisaremos cuando se abra."
+
+#. js-lingui-explicit-id
+#: ../client/src/courses.ts
+msgid "Unlocks {days, plural, one {# day} other {# days}} after you start"
+msgstr "Se desbloquea {days, plural, one {# día} other {# días}} después de empezar"
+
+#. js-lingui-explicit-id
+#: ../client/src/courses.ts
+msgid "This section opens step by step from the date you started."
+msgstr "Esta sección se abre paso a paso desde la fecha en que empezaste."
+
+#. js-lingui-explicit-id
+#: ../client/src/courses.ts
+msgid "Finish the previous lesson first"
+msgstr "Termina primero la lección anterior"
+
+#. js-lingui-explicit-id
+#: ../client/src/courses.ts
+msgid "This course goes in order. It unlocks after you finish \"{lesson}\"."
+msgstr "Este curso va en orden. Se desbloquea cuando termines \"{lesson}\"."
+
+#. js-lingui-explicit-id
+#: ../client/src/courses.ts
+msgid "Pass the quiz first"
+msgstr "Aprueba primero el cuestionario"
+
+#. js-lingui-explicit-id
+#: ../client/src/courses.ts
+msgid "Pass the quiz in \"{lesson}\" to unlock the lessons after it."
+msgstr "Aprueba el cuestionario de \"{lesson}\" para desbloquear las lecciones siguientes."
+
+#. js-lingui-explicit-id
+#: ../client/src/courses.ts
+#: ../client/src/posts.ts
+msgid "Unlocks at level {level}"
+msgstr "Se desbloquea en el nivel {level}"
+
+#. Assignment status
+#. js-lingui-explicit-id
+#: ../client/src/courses.ts
+msgid "Not submitted"
+msgstr "No entregada"
+
+#. Assignment status
+#. js-lingui-explicit-id
+#: ../client/src/courses.ts
+msgid "Draft"
+msgstr "Borrador"
+
+#. Assignment status
+#. js-lingui-explicit-id
+#: ../client/src/courses.ts
+msgid "Submitted"
+msgstr "Entregada"
+
+#. Assignment status: the instructor reviewed it
+#. js-lingui-explicit-id
+#: ../client/src/courses.ts
+msgid "Reviewed"
+msgstr "Revisada"
+
+#. Course role
+#. js-lingui-explicit-id
+#: ../client/src/courses.ts
+msgid "Instructor"
+msgstr "Instructor"
+
+#. Course role: teaching assistant
+#. js-lingui-explicit-id
+#: ../client/src/courses.ts
+msgid "TA"
+msgstr "Asistente"
+
+#. Course role
+#. js-lingui-explicit-id
+#: ../client/src/courses.ts
+msgid "Student"
+msgstr "Estudiante"
+
+#. Course access option
+#. js-lingui-explicit-id
+#: ../client/src/courses.ts
+msgid "Open: all members"
+msgstr "Abierto: todos los miembros"
+
+#. Course access option
+#. js-lingui-explicit-id
+#: ../client/src/courses.ts
+msgid "Private: granted manually or through access groups"
+msgstr "Privado: acceso manual o mediante grupos de acceso"
+
+#. Course access option
+#. js-lingui-explicit-id
+#: ../client/src/courses.ts
+msgid "Unlocks by level"
+msgstr "Se desbloquea por nivel"
+
+#. Course access option
+#. js-lingui-explicit-id
+#: ../client/src/courses.ts
+msgid "After N days in the community"
+msgstr "Después de N días en la comunidad"
+
+#. Course access option
+#. js-lingui-explicit-id
+#: ../client/src/courses.ts
+msgid "Paid: buy to learn (sold on the web only)"
+msgstr "De pago: compra para aprender (solo se vende en la web)"
+
+#. js-lingui-explicit-id
+#: ../client/src/errors.ts
+msgid "Something went wrong. Please try again later."
+msgstr "Algo salió mal. Inténtalo de nuevo más tarde."
+
+#. js-lingui-explicit-id
+#: ../client/src/errors.ts
+msgid "Couldn't connect. Check your network and try again."
+msgstr "No se pudo conectar. Revisa tu red e inténtalo de nuevo."
+
+#. Form field name
+#. js-lingui-explicit-id
+#: ../client/src/errors.ts
+msgid "Title"
+msgstr "Título"
+
+#. Form field name
+#. Form field name
+#. js-lingui-explicit-id
+#: ../client/src/errors.ts
+msgid "Name"
+msgstr "Nombre"
+
+#. Form field name
+#. js-lingui-explicit-id
+#: ../client/src/errors.ts
+msgid "Display name"
+msgstr "Nombre visible"
+
+#. Form field name
+#. js-lingui-explicit-id
+#: ../client/src/errors.ts
+msgid "Username"
+msgstr "Nombre de usuario"
+
+#. Form field name
+#. Form field name
+#. Notification center tab: new posts
+#. js-lingui-explicit-id
+#: ../client/src/errors.ts
+#: ../client/src/notifications.ts
+msgid "Content"
+msgstr "Contenido"
+
+#. Form field name
+#. js-lingui-explicit-id
+#: ../client/src/errors.ts
+msgid "Description"
+msgstr "Descripción"
+
+#. Form field name: a one-line introduction
+#. Profile field type: a one-line introduction
+#. js-lingui-explicit-id
+#: ../client/src/errors.ts
+#: ../client/src/members.ts
+msgid "Headline"
+msgstr "Titular"
+
+#. Form field name
+#. js-lingui-explicit-id
+#: ../client/src/errors.ts
+msgid "Bio"
+msgstr "Biografía"
+
+#. Form field name
+#. Form field name
+#. Notification channel
+#. js-lingui-explicit-id
+#: ../client/src/errors.ts
+#: ../client/src/notifications.ts
+msgid "Email"
+msgstr "Email"
+
+#. Form field name
+#. Form field name
+#. Form field name
+#. Profile field type
+#. js-lingui-explicit-id
+#: ../client/src/errors.ts
+#: ../client/src/members.ts
+msgid "Link"
+msgstr "Enlace"
+
+#. Form field name: cover image
+#. js-lingui-explicit-id
+#: ../client/src/errors.ts
+msgid "Cover"
+msgstr "Portada"
+
+#. Form field name
+#. js-lingui-explicit-id
+#: ../client/src/errors.ts
+msgid "Avatar"
+msgstr "Avatar"
+
+#. Form field name
+#. js-lingui-explicit-id
+#: ../client/src/errors.ts
+msgid "Logo"
+msgstr "Logo"
+
+#. Form field name
+#. js-lingui-explicit-id
+#: ../client/src/errors.ts
+msgid "Image"
+msgstr "Imagen"
+
+#. Form field name
+#. js-lingui-explicit-id
+#: ../client/src/errors.ts
+msgid "Recording link"
+msgstr "Enlace de la grabación"
+
+#. Form field name
+#. js-lingui-explicit-id
+#: ../client/src/errors.ts
+msgid "Start time"
+msgstr "Hora de inicio"
+
+#. Form field name
+#. js-lingui-explicit-id
+#: ../client/src/errors.ts
+msgid "End time"
+msgstr "Hora de fin"
+
+#. Form field name
+#. Form field name
+#. js-lingui-explicit-id
+#: ../client/src/errors.ts
+msgid "Publish time"
+msgstr "Hora de publicación"
+
+#. Form field name
+#. js-lingui-explicit-id
+#: ../client/src/errors.ts
+msgid "Deadline"
+msgstr "Fecha límite"
+
+#. Form field name
+#. js-lingui-explicit-id
+#: ../client/src/errors.ts
+msgid "Unlock date"
+msgstr "Fecha de desbloqueo"
+
+#. Form field name
+#. js-lingui-explicit-id
+#: ../client/src/errors.ts
+msgid "Time zone"
+msgstr "Zona horaria"
+
+#. Form field name: how many people can join
+#. Form field name: how many people can join
+#. js-lingui-explicit-id
+#: ../client/src/errors.ts
+msgid "Seats"
+msgstr "Plazas"
+
+#. Form field name
+#. Profile field type: a place on the map
+#. js-lingui-explicit-id
+#: ../client/src/errors.ts
+#: ../client/src/members.ts
+msgid "Location"
+msgstr "Ubicación"
+
+#. Form field name
+#. js-lingui-explicit-id
+#: ../client/src/errors.ts
+msgid "Address"
+msgstr "Dirección"
+
+#. Form field name: an email or reminder subject
+#. js-lingui-explicit-id
+#: ../client/src/errors.ts
+msgid "Subject"
+msgstr "Asunto"
+
+#. Form field name
+#. js-lingui-explicit-id
+#: ../client/src/errors.ts
+msgid "Message"
+msgstr "Mensaje"
+
+#. Form field name
+#. js-lingui-explicit-id
+#: ../client/src/errors.ts
+msgid "Note"
+msgstr "Nota"
+
+#. Form field name
+#. js-lingui-explicit-id
+#: ../client/src/errors.ts
+msgid "Reason"
+msgstr "Motivo"
+
+#. Form field name
+#. Form field name
+#. js-lingui-explicit-id
+#: ../client/src/errors.ts
+msgid "Question"
+msgstr "Pregunta"
+
+#. Form field name
+#. js-lingui-explicit-id
+#: ../client/src/errors.ts
+msgid "Questions"
+msgstr "Preguntas"
+
+#. Form field name
+#. js-lingui-explicit-id
+#: ../client/src/errors.ts
+msgid "Answers"
+msgstr "Respuestas"
+
+#. Form field name
+#. js-lingui-explicit-id
+#: ../client/src/errors.ts
+msgid "Answer"
+msgstr "Respuesta"
+
+#. Form field name
+#. js-lingui-explicit-id
+#: ../client/src/errors.ts
+msgid "Options"
+msgstr "Opciones"
+
+#. Form field name
+#. js-lingui-explicit-id
+#: ../client/src/errors.ts
+msgid "Icon"
+msgstr "Ícono"
+
+#. Form field name
+#. js-lingui-explicit-id
+#: ../client/src/errors.ts
+msgid "Color"
+msgstr "Color"
+
+#. Form field name
+#. js-lingui-explicit-id
+#: ../client/src/errors.ts
+msgid "Points"
+msgstr "Puntos"
+
+#. Form field name
+#. Form field name
+#. js-lingui-explicit-id
+#: ../client/src/errors.ts
+msgid "Level"
+msgstr "Nivel"
+
+#. Form field name
+#. js-lingui-explicit-id
+#: ../client/src/errors.ts
+msgid "Days"
+msgstr "Días"
+
+#. Form field name
+#. js-lingui-explicit-id
+#: ../client/src/errors.ts
+msgid "Weeks"
+msgstr "Semanas"
+
+#. Form field name
+#. js-lingui-explicit-id
+#: ../client/src/errors.ts
+msgid "Reminder time"
+msgstr "Hora del recordatorio"
+
+#. Form field name
+#. js-lingui-explicit-id
+#: ../client/src/errors.ts
+msgid "Blocked words"
+msgstr "Palabras bloqueadas"
+
+#. Form field name: the direct message new members get
+#. js-lingui-explicit-id
+#: ../client/src/errors.ts
+msgid "Welcome message"
+msgstr "Mensaje de bienvenida"
+
+#. Form field name: an Agent's instructions
+#. js-lingui-explicit-id
+#: ../client/src/errors.ts
+msgid "System prompt"
+msgstr "Prompt del sistema"
+
+#. Form field name: an AI model
+#. js-lingui-explicit-id
+#: ../client/src/errors.ts
+msgid "Model"
+msgstr "Modelo"
+
+#. Form field name
+#. js-lingui-explicit-id
+#: ../client/src/errors.ts
+msgid "Suggested questions"
+msgstr "Preguntas sugeridas"
+
+#. Form field name
+#. js-lingui-explicit-id
+#: ../client/src/errors.ts
+msgid "Capabilities"
+msgstr "Capacidades"
+
+#. Form field name
+#. js-lingui-explicit-id
+#: ../client/src/errors.ts
+msgid "Community rules"
+msgstr "Reglas de la comunidad"
+
+#. Form field name
+#. js-lingui-explicit-id
+#: ../client/src/errors.ts
+msgid "Brand color"
+msgstr "Color de marca"
+
+#. js-lingui-explicit-id
+#: ../client/src/errors.ts
+msgid "Choose at least {min, plural, one {# item} other {# items}}"
+msgstr "Elige al menos {min, plural, one {# elemento} other {# elementos}}"
+
+#. js-lingui-explicit-id
+#: ../client/src/errors.ts
+msgid "Can't be less than {min}"
+msgstr "No puede ser menor que {min}"
+
+#. js-lingui-explicit-id
+#: ../client/src/errors.ts
+msgid "Too early"
+msgstr "Demasiado pronto"
+
+#. js-lingui-explicit-id
+#: ../client/src/errors.ts
+msgid "Can't be empty"
+msgstr "No puede estar vacío"
+
+#. js-lingui-explicit-id
+#: ../client/src/errors.ts
+msgid "At least {min, plural, one {# character} other {# characters}}"
+msgstr "Al menos {min, plural, one {# carácter} other {# caracteres}}"
+
+#. js-lingui-explicit-id
+#: ../client/src/errors.ts
+msgid "At most {max, plural, one {# item} other {# items}}"
+msgstr "Como máximo {max, plural, one {# elemento} other {# elementos}}"
+
+#. js-lingui-explicit-id
+#: ../client/src/errors.ts
+msgid "Can't be more than {max}"
+msgstr "No puede ser mayor que {max}"
+
+#. js-lingui-explicit-id
+#: ../client/src/errors.ts
+msgid "Too late"
+msgstr "Demasiado tarde"
+
+#. js-lingui-explicit-id
+#: ../client/src/errors.ts
+msgid "At most {max, plural, one {# character} other {# characters}}"
+msgstr "Como máximo {max, plural, one {# carácter} other {# caracteres}}"
+
+#. js-lingui-explicit-id
+#: ../client/src/errors.ts
+msgid "Invalid email address"
+msgstr "Email no válido"
+
+#. js-lingui-explicit-id
+#: ../client/src/errors.ts
+msgid "Invalid link. Start it with https://"
+msgstr "Enlace no válido. Empiézalo con https://"
+
+#. js-lingui-explicit-id
+#: ../client/src/errors.ts
+msgid "Invalid time format"
+msgstr "Formato de hora no válido"
+
+#. js-lingui-explicit-id
+#: ../client/src/errors.ts
+msgid "Invalid link"
+msgstr "Enlace no válido"
+
+#. js-lingui-explicit-id
+#: ../client/src/errors.ts
+msgid "Invalid format"
+msgstr "Formato no válido"
+
+#. js-lingui-explicit-id
+#: ../client/src/errors.ts
+msgid "Required"
+msgstr "Obligatorio"
+
+#. js-lingui-explicit-id
+#: ../client/src/errors.ts
+msgid "Pick one of the options"
+msgstr "Elige una de las opciones"
+
+#. js-lingui-explicit-id
+#: ../client/src/errors.ts
+msgid "Must be a multiple of {divisor}"
+msgstr "Debe ser múltiplo de {divisor}"
+
+#. js-lingui-explicit-id
+#: ../client/src/errors.ts
+msgid "Contains something that isn't recognized"
+msgstr "Contiene algo que no se reconoce"
+
+#. js-lingui-explicit-id
+#: ../client/src/errors.ts
+msgid "Invalid link, or the content no longer exists"
+msgstr "Enlace no válido, o el contenido ya no existe"
+
+#. A form field's name and what is wrong with it
+#. js-lingui-explicit-id
+#: ../client/src/errors.ts
+msgid "{field}: {problem}"
+msgstr "{field}: {problem}"
+
+#. js-lingui-explicit-id
+#: ../client/src/errors.ts
+msgid "Check what you entered: {problem}"
+msgstr "Revisa lo que ingresaste: {problem}"
+
+#. A validation message, then how many other fields need fixing
+#. js-lingui-explicit-id
+#: ../client/src/errors.ts
+msgid "{text} ({count, plural, one {# more field to fix} other {# more fields to fix}})"
+msgstr "{text} ({count, plural, one {# campo más por corregir} other {# campos más por corregir}})"
+
+#. js-lingui-explicit-id
+#: ../client/src/errors.ts
+msgid "This email is already registered. Just sign in."
+msgstr "Este email ya está registrado. Solo inicia sesión."
+
+#. js-lingui-explicit-id
+#: ../client/src/errors.ts
+msgid "This email is already registered another way. Sign in with an email code first."
+msgstr "Este email ya está registrado de otra forma. Inicia sesión primero con un código por email."
+
+#. js-lingui-explicit-id
+#: ../client/src/errors.ts
+msgid "Third-party sign-in failed. Please try again."
+msgstr "Falló el inicio de sesión con terceros. Inténtalo de nuevo."
+
+#. js-lingui-explicit-id
+#: ../client/src/errors.ts
+msgid "Sign-in expired. Please try again."
+msgstr "El inicio de sesión expiró. Inténtalo de nuevo."
+
+#. js-lingui-explicit-id
+#: ../client/src/errors.ts
+msgid "Incorrect email or password"
+msgstr "Email o contraseña incorrectos"
+
+#. js-lingui-explicit-id
+#: ../client/src/errors.ts
+msgid "Password must be at least 8 characters"
+msgstr "La contraseña debe tener al menos 8 caracteres"
+
+#. js-lingui-explicit-id
+#: ../client/src/errors.ts
+msgid "Password is too long"
+msgstr "La contraseña es demasiado larga"
+
+#. js-lingui-explicit-id
+#: ../client/src/errors.ts
+msgid "Incorrect code. Check it and try again."
+msgstr "Código incorrecto. Revísalo e inténtalo de nuevo."
+
+#. js-lingui-explicit-id
+#: ../client/src/errors.ts
+msgid "The code has expired. Send a new one."
+msgstr "El código expiró. Envía uno nuevo."
+
+#. js-lingui-explicit-id
+#: ../client/src/errors.ts
+msgid "Too many attempts. Send a new code."
+msgstr "Demasiados intentos. Envía un código nuevo."
+
+#. js-lingui-explicit-id
+#: ../client/src/errors.ts
+msgid "This link is invalid or has expired. Get a new one."
+msgstr "Este enlace no es válido o expiró. Obtén uno nuevo."
+
+#. js-lingui-explicit-id
+#: ../client/src/errors.ts
+msgid "This email was removed from the community and can't sign up again"
+msgstr "Este email fue eliminado de la comunidad y no puede registrarse de nuevo"
+
+#. js-lingui-explicit-id
+#: ../client/src/errors.ts
+msgid "This community is invite-only. Sign up with an invite link."
+msgstr "Esta comunidad es solo por invitación. Regístrate con un enlace de invitación."
+
+#. js-lingui-explicit-id
+#: ../client/src/errors.ts
+msgid "Sign-in canceled"
+msgstr "Inicio de sesión cancelado"
+
+#. js-lingui-explicit-id
+#: ../client/src/errors.ts
+msgid "Couldn't get this account's email. Try another way to sign in."
+msgstr "No se pudo obtener el email de esta cuenta. Prueba otra forma de iniciar sesión."
+
+#. js-lingui-explicit-id
+#: ../client/src/errors.ts
+msgid "Too many attempts. Please try again later."
+msgstr "Demasiados intentos. Inténtalo de nuevo más tarde."
+
+#. js-lingui-explicit-id
+#: ../client/src/format.ts
+msgid "just now"
+msgstr "ahora mismo"
+
+#. js-lingui-explicit-id
+#: ../client/src/format.ts
+msgid "{count, plural, one {# minute ago} other {# minutes ago}}"
+msgstr "{count, plural, one {hace # minuto} other {hace # minutos}}"
+
+#. js-lingui-explicit-id
+#: ../client/src/format.ts
+msgid "{count, plural, one {# hour ago} other {# hours ago}}"
+msgstr "{count, plural, one {hace # hora} other {hace # horas}}"
+
+#. js-lingui-explicit-id
+#: ../client/src/format.ts
+#: ../client/src/rail.ts
+msgid "today {time}"
+msgstr "hoy {time}"
+
+#. js-lingui-explicit-id
+#: ../client/src/format.ts
+msgid "yesterday {time}"
+msgstr "ayer {time}"
+
+#. js-lingui-explicit-id
+#: ../client/src/live-livekit.ts
+msgid "Couldn't connect to the live server. Please try again later."
+msgstr "No se pudo conectar al servidor en vivo. Inténtalo de nuevo más tarde."
+
+#. js-lingui-explicit-id
+#: ../client/src/live-livekit.ts
+msgid "Lost connection to the live server"
+msgstr "Se perdió la conexión con el servidor en vivo"
+
+#. js-lingui-explicit-id
+#: ../client/src/live-livekit.ts
+msgid "You joined this live somewhere else, so it was disconnected here"
+msgstr "Te uniste a esta sesión en vivo desde otro lugar, así que se desconectó aquí"
+
+#. Profile field type
+#. js-lingui-explicit-id
+#: ../client/src/members.ts
+msgid "Short text"
+msgstr "Texto corto"
+
+#. Profile field type
+#. js-lingui-explicit-id
+#: ../client/src/members.ts
+msgid "Long text"
+msgstr "Texto largo"
+
+#. Profile field type
+#. js-lingui-explicit-id
+#: ../client/src/members.ts
+msgid "Dropdown"
+msgstr "Desplegable"
+
+#. Profile field type
+#. js-lingui-explicit-id
+#: ../client/src/members.ts
+msgid "Number"
+msgstr "Número"
+
+#. Profile field type
+#. js-lingui-explicit-id
+#: ../client/src/members.ts
+msgid "Multiple choice"
+msgstr "Opción múltiple"
+
+#. Member directory filter operator, e.g. City is Paris
+#. js-lingui-explicit-id
+#: ../client/src/members.ts
+msgid "is"
+msgstr "es"
+
+#. Member directory filter operator
+#. js-lingui-explicit-id
+#: ../client/src/members.ts
+msgid "is not"
+msgstr "no es"
+
+#. Member directory filter operator
+#. js-lingui-explicit-id
+#: ../client/src/members.ts
+msgid "contains"
+msgstr "contiene"
+
+#. Member directory filter operator
+#. js-lingui-explicit-id
+#: ../client/src/members.ts
+msgid "doesn't contain"
+msgstr "no contiene"
+
+#. Member directory filter operator
+#. js-lingui-explicit-id
+#: ../client/src/members.ts
+msgid "is empty"
+msgstr "está vacío"
+
+#. Member directory filter operator
+#. js-lingui-explicit-id
+#: ../client/src/members.ts
+msgid "is not empty"
+msgstr "no está vacío"
+
+#. Presence
+#. js-lingui-explicit-id
+#: ../client/src/members.ts
+msgid "Online"
+msgstr "En línea"
+
+#. Presence: online but idle
+#. js-lingui-explicit-id
+#: ../client/src/members.ts
+msgid "Away"
+msgstr "Ausente"
+
+#. Presence
+#. js-lingui-explicit-id
+#: ../client/src/members.ts
+msgid "Offline"
+msgstr "Desconectado"
+
+#. js-lingui-explicit-id
+#: ../client/src/members.ts
+msgid "Last seen {count, plural, one {# hour ago} other {# hours ago}}"
+msgstr "Visto por última vez {count, plural, one {hace # hora} other {hace # horas}}"
+
+#. js-lingui-explicit-id
+#: ../client/src/members.ts
+msgid "Last seen {count, plural, one {# day ago} other {# days ago}}"
+msgstr "Visto por última vez {count, plural, one {hace # día} other {hace # días}}"
+
+#. js-lingui-explicit-id
+#: ../client/src/members.ts
+msgid "Last seen {date}"
+msgstr "Visto por última vez el {date}"
+
+#. Title of an event that has none
+#. js-lingui-explicit-id
+#: ../client/src/notifications.ts
+msgid "Event"
+msgstr "Evento"
+
+#. An event's title, then when it starts
+#. js-lingui-explicit-id
+#: ../client/src/notifications.ts
+msgid "{event} ({time})"
+msgstr "{event} ({time})"
+
+#. Notification center tab
+#. js-lingui-explicit-id
+#: ../client/src/notifications.ts
+msgid "Inbox"
+msgstr "Bandeja de entrada"
+
+#. Notification category
+#. Notification center tab
+#. Notification filter chip
+#. js-lingui-explicit-id
+#: ../client/src/notifications.ts
+#: ../contract/src/notification-types.ts
+msgid "Mentions"
+msgstr "Menciones"
+
+#. Notification category: posts and members you follow
+#. Notification center tab: posts and members you follow
+#. js-lingui-explicit-id
+#: ../client/src/notifications.ts
+#: ../contract/src/notification-types.ts
+msgid "Following"
+msgstr "Siguiendo"
+
+#. Notification category
+#. Notification center tab
+#. js-lingui-explicit-id
+#: ../client/src/notifications.ts
+#: ../contract/src/notification-types.ts
+msgid "Moderation"
+msgstr "Moderación"
+
+#. Notification center tab
+#. Notification filter chip
+#. js-lingui-explicit-id
+#: ../client/src/notifications.ts
+#: ../contract/src/notification-types.ts
+msgid "All"
+msgstr "Todo"
+
+#. Notification channel
+#. js-lingui-explicit-id
+#: ../client/src/notifications.ts
+msgid "In-app"
+msgstr "En la app"
+
+#. Notification channel
+#. js-lingui-explicit-id
+#: ../client/src/notifications.ts
+msgid "Push"
+msgstr "Push"
+
+#. Sort order
+#. Sort order
+#. js-lingui-explicit-id
+#: ../client/src/posts.ts
+msgid "Latest"
+msgstr "Más recientes"
+
+#. Sort order
+#. Sort order
+#. js-lingui-explicit-id
+#: ../client/src/posts.ts
+msgid "Oldest"
+msgstr "Más antiguos"
+
+#. Sort order
+#. js-lingui-explicit-id
+#: ../client/src/posts.ts
+msgid "Popular (most comments)"
+msgstr "Populares (más comentarios)"
+
+#. Sort order
+#. js-lingui-explicit-id
+#: ../client/src/posts.ts
+msgid "Most liked"
+msgstr "Más gustados"
+
+#. Sort order
+#. js-lingui-explicit-id
+#: ../client/src/posts.ts
+msgid "Recent activity"
+msgstr "Actividad reciente"
+
+#. Sort order
+#. js-lingui-explicit-id
+#: ../client/src/posts.ts
+msgid "By title (A–Z)"
+msgstr "Por título (A–Z)"
+
+#. Sort order
+#. js-lingui-explicit-id
+#: ../client/src/posts.ts
+msgid "Top (7 days)"
+msgstr "Top (7 días)"
+
+#. Sort order
+#. js-lingui-explicit-id
+#: ../client/src/posts.ts
+msgid "Top (30 days)"
+msgstr "Top (30 días)"
+
+#. Report reason
+#. js-lingui-explicit-id
+#: ../client/src/posts.ts
+msgid "Harassment"
+msgstr "Acoso"
+
+#. Report reason
+#. js-lingui-explicit-id
+#: ../client/src/posts.ts
+msgid "Spam"
+msgstr "Spam"
+
+#. Report reason
+#. js-lingui-explicit-id
+#: ../client/src/posts.ts
+msgid "Breaks community guidelines"
+msgstr "Incumple las normas de la comunidad"
+
+#. Report reason
+#. js-lingui-explicit-id
+#: ../client/src/posts.ts
+msgid "Other"
+msgstr "Otro"
+
+#. Why a post waits for review
+#. js-lingui-explicit-id
+#: ../client/src/posts.ts
+msgid "New member's first post"
+msgstr "Primera publicación de un miembro nuevo"
+
+#. Why a post waits for review
+#. js-lingui-explicit-id
+#: ../client/src/posts.ts
+msgid "Flagged member"
+msgstr "Miembro marcado"
+
+#. Why a post waits for review
+#. js-lingui-explicit-id
+#: ../client/src/posts.ts
+msgid "Matched a sensitive word"
+msgstr "Coincide con una palabra sensible"
+
+#. Why a post waits for review
+#. js-lingui-explicit-id
+#: ../client/src/posts.ts
+msgid "Agent needs approval"
+msgstr "El agente necesita aprobación"
+
+#. A level and the name an admin gave it
+#. js-lingui-explicit-id
+#: ../client/src/posts.ts
+msgid "Level {level} · {name}"
+msgstr "Nivel {level} · {name}"
+
+#. js-lingui-explicit-id
+#: ../client/src/posts.ts
+msgid "Level {level}"
+msgstr "Nivel {level}"
+
+#. An event that has started and not ended
+#. js-lingui-explicit-id
+#: ../client/src/rail.ts
+msgid "on now"
+msgstr "en curso"
+
+#. js-lingui-explicit-id
+#: ../client/src/rail.ts
+msgid "tomorrow {time}"
+msgstr "mañana {time}"
+
+#. js-lingui-explicit-id
+#: ../client/src/rail.ts
+msgid "{count, plural, one {# waiting for you} other {# waiting for you}}"
+msgstr "{count, plural, one {# te espera} other {# te esperan}}"
+
+#. Carry on with a course: the next lesson's title
+#. js-lingui-explicit-id
+#: ../client/src/rail.ts
+msgid "Continue: {lesson}"
+msgstr "Continuar: {lesson}"
+
+#. The member's own RSVP to an event
+#. js-lingui-explicit-id
+#: ../client/src/rail.ts
+msgid "Going"
+msgstr "Asistiré"
+
+#. js-lingui-explicit-id
+#: ../client/src/rail.ts
+msgid "On the waitlist"
+msgstr "En lista de espera"
+
+#. js-lingui-explicit-id
+#: ../client/src/uploads.ts
+msgid "Upload failed. Please try again."
+msgstr "Error al subir. Inténtalo de nuevo."
+
+#. js-lingui-explicit-id
+#: ../client/src/uploads.ts
+msgid "Upload failed. Check your network and try again."
+msgstr "Error al subir. Revisa tu red e inténtalo de nuevo."
+
+#. Video status
+#. js-lingui-explicit-id
+#: ../client/src/videos.ts
+msgid "Uploading"
+msgstr "Subiendo"
+
+#. Video status
+#. js-lingui-explicit-id
+#: ../client/src/videos.ts
+msgid "Processing"
+msgstr "Procesando"
+
+#. Video status
+#. js-lingui-explicit-id
+#: ../client/src/videos.ts
+msgid "Ready to play"
+msgstr "Listo para reproducir"
+
+#. Video status
+#. js-lingui-explicit-id
+#: ../client/src/videos.ts
+msgid "Processing failed"
+msgstr "Error al procesar"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Notification not found"
+msgstr "Notificación no encontrada"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Type your sign-in email exactly to confirm"
+msgstr "Escribe exactamente tu correo de acceso para confirmar"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Only people signed in to the apps can delete their account"
+msgstr "Solo las personas con sesión iniciada en las apps pueden eliminar su cuenta"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Make someone else an admin of {communities} before deleting your account"
+msgstr "Haz administrador de {communities} a otra persona antes de eliminar tu cuenta"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Access group not found"
+msgstr "Grupo de acceso no encontrado"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "This action can't be used with this trigger"
+msgstr "Esta acción no se puede usar con este disparador"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Only active members can be given a role"
+msgstr "Solo los miembros activos pueden recibir un rol"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Add at least one keyword"
+msgstr "Agrega al menos una palabra clave"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Add at least one option"
+msgstr "Agrega al menos una opción"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Only admins can add or remove members"
+msgstr "Solo los admins pueden agregar o quitar miembros"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Only admins can ban members"
+msgstr "Solo los admins pueden suspender miembros"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Admins can't be banned"
+msgstr "Los admins no pueden ser suspendidos"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Only admins can change the community logo"
+msgstr "Solo los admins pueden cambiar el logo de la comunidad"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Only admins can change how people join"
+msgstr "Solo los admins pueden cambiar cómo se une la gente"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Only admins can edit the community rules and About page"
+msgstr "Solo los admins pueden editar las reglas de la comunidad y la página Acerca de"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Only admins can import content"
+msgstr "Solo los admins pueden importar contenido"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Only admins, moderators and the Agent's owner can handle conversations"
+msgstr "Solo los admins, moderadores y el dueño del agente pueden gestionar conversaciones"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Only admins, moderators and Agent owners can view the AI inbox"
+msgstr "Solo los admins, moderadores y dueños de agentes pueden ver la bandeja de IA"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Only admins and moderators can approve or reject"
+msgstr "Solo los admins y moderadores pueden aprobar o rechazar"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Admins and moderators can't be blocked"
+msgstr "Los admins y moderadores no pueden ser bloqueados"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Admins and moderators can't be restricted"
+msgstr "Los admins y moderadores no pueden ser restringidos"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Only admins and moderators get these notifications"
+msgstr "Solo los admins y moderadores reciben estas notificaciones"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Only admins and moderators can moderate"
+msgstr "Solo los admins y moderadores pueden moderar"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Only admins and moderators can pin messages"
+msgstr "Solo los admins y moderadores pueden fijar mensajes"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Only admins and moderators can post in this space"
+msgstr "Solo los admins y moderadores pueden publicar en este espacio"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Only admins and moderators can review join requests"
+msgstr "Solo los admins y moderadores pueden revisar solicitudes de ingreso"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Only admins and moderators can review reports"
+msgstr "Solo los admins y moderadores pueden revisar reportes"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Only admins and moderators can save drafts or schedule posts"
+msgstr "Solo los admins y moderadores pueden guardar borradores o programar publicaciones"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Only admins and moderators can see drafts and scheduled posts"
+msgstr "Solo los admins y moderadores pueden ver borradores y publicaciones programadas"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Only admins and moderators can use this topic"
+msgstr "Solo los admins y moderadores pueden usar este tema"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Only admins can do this"
+msgstr "Solo los admins pueden hacer esto"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "An admin or moderator turned off following for you"
+msgstr "Un admin o moderador te desactivó la opción de seguir"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Only the Agent's answers can be rated"
+msgstr "Solo se pueden calificar las respuestas del agente"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Only Agents need approval to send direct messages"
+msgstr "Solo los agentes necesitan aprobación para enviar mensajes directos"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Agents can't be added to group messages"
+msgstr "Los agentes no se pueden agregar a mensajes grupales"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Agents can't pin messages"
+msgstr "Los agentes no pueden fijar mensajes"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "This Agent needs approval before sending direct messages"
+msgstr "Este agente necesita aprobación antes de enviar mensajes directos"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Agents can't take community roles"
+msgstr "Los agentes no pueden tener roles en la comunidad"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Agents can draft lessons, but a person has to do this step"
+msgstr "Los agentes pueden redactar lecciones, pero una persona debe hacer este paso"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Agents can only edit drafts. A person has to change published lessons."
+msgstr "Los agentes solo pueden editar borradores. Una persona debe cambiar las lecciones publicadas."
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Only Agents have wake-ups"
+msgstr "Solo los agentes tienen activaciones"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Agents can only write the digest intro. People decide what the digest contains."
+msgstr "Los agentes solo pueden escribir la introducción del resumen. Las personas deciden qué contiene."
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "The Agent needs to be a teaching assistant in this course first"
+msgstr "El agente primero debe ser asistente en este curso"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Agents can read reports, but a person decides"
+msgstr "Los agentes pueden leer reportes, pero una persona decide"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Agents can suggest this change, but a person makes it"
+msgstr "Los agentes pueden sugerir este cambio, pero una persona lo hace"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Agents can suggest this, but a person decides"
+msgstr "Los agentes pueden sugerir esto, pero una persona decide"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Agents can suggest resetting points, but an admin does it"
+msgstr "Los agentes pueden sugerir reiniciar puntos, pero lo hace un admin"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "This Agent is deactivated"
+msgstr "Este agente está desactivado"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "This Agent isn't allowed to do this in this space"
+msgstr "Este agente no tiene permiso para hacer esto en este espacio"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Agent not found"
+msgstr "Agente no encontrado"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "An Agent teaching assistant can only draft this. A person decides."
+msgstr "Un agente asistente solo puede redactar esto. Una persona decide."
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "An Agent can be a teaching assistant, but not an instructor"
+msgstr "Un agente puede ser asistente, pero no instructor"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "The AI inbox is only for people"
+msgstr "La bandeja de IA es solo para personas"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "You're already in another cohort of this course. Leave that cohort first."
+msgstr "Ya estás en otra cohorte de este curso. Sal de esa cohorte primero."
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "This has already been deleted"
+msgstr "Esto ya fue eliminado"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "You're already a member"
+msgstr "Ya eres miembro"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "You're already a member of this space"
+msgstr "Ya eres miembro de este espacio"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Already restored"
+msgstr "Ya restaurado"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Already in this cohort"
+msgstr "Ya está en esta cohorte"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Already submitted. To make changes, submit again."
+msgstr "Ya entregado. Para hacer cambios, vuelve a entregar."
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "You've already voted"
+msgstr "Ya votaste"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Another post in this space already uses this link"
+msgstr "Otra publicación de este espacio ya usa este enlace"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Answers must match this quiz's questions"
+msgstr "Las respuestas deben coincidir con las preguntas de este cuestionario"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "This API key can't be used in this space"
+msgstr "Esta clave de API no se puede usar en este espacio"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "This application has already been handled"
+msgstr "Esta solicitud ya fue gestionada"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Approval card not found"
+msgstr "Tarjeta de aprobación no encontrada"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Approve or reject this post in the moderation inbox"
+msgstr "Aprueba o rechaza esta publicación en la bandeja de moderación"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Ask a question"
+msgstr "Haz una pregunta"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Your question is too short. Please add a bit more."
+msgstr "Tu pregunta es muy corta. Agrega un poco más."
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Only the author, admins and moderators can change the poll"
+msgstr "Solo el autor, los admins y moderadores pueden cambiar la encuesta"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Only the author, admins and moderators can delete a comment"
+msgstr "Solo el autor, los admins y moderadores pueden eliminar un comentario"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Only the author, admins and moderators can edit this post"
+msgstr "Solo el autor, los admins y moderadores pueden editar esta publicación"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Only the author can edit a comment"
+msgstr "Solo el autor puede editar un comentario"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Only the sender can edit a message"
+msgstr "Solo quien lo envió puede editar un mensaje"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Only the author or a moderator can accept an answer"
+msgstr "Solo el autor o un moderador puede aceptar una respuesta"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Only banned members can be unbanned"
+msgstr "Solo se puede quitar la suspensión a miembros suspendidos"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Block ids must be unique"
+msgstr "Los ids de bloque deben ser únicos"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Calendar not found"
+msgstr "Calendario no encontrado"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "You can't block yourself"
+msgstr "No puedes bloquearte a ti mismo"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "You can't change your own role"
+msgstr "No puedes cambiar tu propio rol"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "You can't change your own status"
+msgstr "No puedes cambiar tu propio estado"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "You can't follow this member"
+msgstr "No puedes seguir a este miembro"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "You can't follow yourself"
+msgstr "No puedes seguirte a ti mismo"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "You can't message yourself"
+msgstr "No puedes enviarte mensajes a ti mismo"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "You can't report yourself"
+msgstr "No puedes reportarte a ti mismo"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "You can't review requests for this space"
+msgstr "No puedes revisar solicitudes de este espacio"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "You can't suggest action against yourself"
+msgstr "No puedes sugerir acciones contra ti mismo"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "You can't warn yourself"
+msgstr "No puedes advertirte a ti mismo"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Capacity must be at least 1"
+msgstr "La capacidad debe ser al menos 1"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "This card has already been handled"
+msgstr "Esta tarjeta ya fue gestionada"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Certificate not found"
+msgstr "Certificado no encontrado"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Checklist step not found"
+msgstr "Paso de la lista no encontrado"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "A choice question needs at least two options"
+msgstr "Una pregunta de opción necesita al menos dos opciones"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Choose one of this community's Agents"
+msgstr "Elige uno de los agentes de esta comunidad"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Choose a topic for this post"
+msgstr "Elige un tema para esta publicación"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Comments are closed"
+msgstr "Los comentarios están cerrados"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Comment can't be empty"
+msgstr "El comentario no puede estar vacío"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Comment not found. It may have been deleted."
+msgstr "Comentario no encontrado. Puede que se haya eliminado."
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Only community admins can give seats to people who aren't members yet"
+msgstr "Solo los admins de la comunidad pueden dar plazas a personas que aún no son miembros"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "This community no longer accepts new requests from you"
+msgstr "Esta comunidad ya no acepta nuevas solicitudes tuyas"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "This community doesn't have an Agent answering questions yet"
+msgstr "Esta comunidad aún no tiene un agente que responda preguntas"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "This community is invite-only. Ask an admin for an invite link."
+msgstr "Esta comunidad es solo por invitación. Pide un enlace de invitación a un admin."
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Community not found"
+msgstr "Comunidad no encontrada"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "You've been removed from this community and can't join again"
+msgstr "Fuiste eliminado de esta comunidad y no puedes volver a unirte"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Sign in yourself to switch or join communities"
+msgstr "Inicia sesión tú mismo para cambiar de comunidad o unirte a una"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Verify your email first: sign in with the link or code sent to this email"
+msgstr "Verifica primero tu email: inicia sesión con el enlace o código enviado a este email"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Only community members can talk to the community Agent"
+msgstr "Solo los miembros de la comunidad pueden hablar con el agente de la comunidad"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Conversation not found"
+msgstr "Conversación no encontrada"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Only this course's instructors and admins can manage cohorts"
+msgstr "Solo los instructores y admins de este curso pueden gestionar cohortes"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Course not found"
+msgstr "Curso no encontrado"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "This course is private"
+msgstr "Este curso es privado"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "This course is private. Ask an admin or instructor for access."
+msgstr "Este curso es privado. Pide acceso a un admin o instructor."
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "The deadline must be in the future"
+msgstr "La fecha límite debe ser futura"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "This decision can't be undone"
+msgstr "Esta decisión no se puede deshacer"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "You can only delete your own messages"
+msgstr "Solo puedes eliminar tus propios mensajes"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Discussion post not found"
+msgstr "Publicación de discusión no encontrada"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Draft lessons can't be marked complete"
+msgstr "Las lecciones en borrador no se pueden marcar como completadas"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "This draft has already been handled"
+msgstr "Este borrador ya fue gestionado"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Each week can appear only once"
+msgstr "Cada semana puede aparecer solo una vez"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Events can only be created in event spaces"
+msgstr "Los eventos solo se pueden crear en espacios de eventos"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Only the event's hosts, admins and moderators can change its reminders"
+msgstr "Solo los anfitriones del evento, admins y moderadores pueden cambiar sus recordatorios"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Only the event's hosts, admins and moderators can do this"
+msgstr "Solo los anfitriones del evento, admins y moderadores pueden hacer esto"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Only events in the cohort's event space belong to the cohort"
+msgstr "Solo los eventos del espacio de eventos de la cohorte pertenecen a la cohorte"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Events in secret spaces can't take public RSVPs"
+msgstr "Los eventos en espacios secretos no pueden aceptar confirmaciones públicas"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "This event already has a recap"
+msgstr "Este evento ya tiene un resumen"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "The end time can't be before the start time"
+msgstr "La hora de fin no puede ser anterior a la de inicio"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "This event has ended"
+msgstr "Este evento ha finalizado"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "An event can last at most 31 days"
+msgstr "Un evento puede durar como máximo 31 días"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "The event link must start with http:// or https://"
+msgstr "El enlace del evento debe empezar con http:// o https://"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "An event needs at least one host"
+msgstr "Un evento necesita al menos un anfitrión"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Enter a name for the event"
+msgstr "Ingresa un nombre para el evento"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Event not found"
+msgstr "Evento no encontrado"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "This event isn't part of this cohort"
+msgstr "Este evento no forma parte de esta cohorte"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Every lesson must belong to this course"
+msgstr "Cada lección debe pertenecer a este curso"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Everyone must be an active member of this community"
+msgstr "Todos deben ser miembros activos de esta comunidad"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Everyone must be a student in this course"
+msgstr "Todos deben ser estudiantes de este curso"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Every section must belong to this course"
+msgstr "Cada sección debe pertenecer a este curso"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Feedback can't be empty"
+msgstr "La retroalimentación no puede estar vacía"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Feedback not found"
+msgstr "Retroalimentación no encontrada"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "The file hasn't finished uploading yet"
+msgstr "El archivo aún no terminó de subirse"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "File not found"
+msgstr "Archivo no encontrado"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "File uploads aren't set up yet"
+msgstr "La subida de archivos aún no está configurada"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Unlocking on a fixed date needs a date"
+msgstr "Desbloquear en una fecha fija requiere una fecha"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Only group messages can be left"
+msgstr "Solo se puede salir de mensajes grupales"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "A group message needs at least two other people. To chat with one person, send a direct message."
+msgstr "Un mensaje grupal necesita al menos dos personas más. Para hablar con una sola persona, envía un mensaje directo."
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "This username is taken"
+msgstr "Este nombre de usuario ya está en uso"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "You haven't voted"
+msgstr "No has votado"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "You don't have a pending request for this space"
+msgstr "No tienes una solicitud pendiente para este espacio"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Hiding applies to content only. To act on a member, ban or flag them."
+msgstr "Ocultar solo aplica al contenido. Para actuar sobre un miembro, suspéndelo o márcalo."
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Only admins themselves can manage Agents"
+msgstr "Solo los propios admins pueden gestionar agentes"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Only an admin themselves can ban or unban members"
+msgstr "Solo un admin en persona puede suspender o quitar la suspensión a miembros"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Only an admin themselves can change roles"
+msgstr "Solo un admin en persona puede cambiar roles"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Only an admin themselves can reveal imported members"
+msgstr "Solo un admin en persona puede revelar miembros importados"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Only instructors and admins can change this course"
+msgstr "Solo los instructores y admins pueden cambiar este curso"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Only instructors and admins can manage course members"
+msgstr "Solo los instructores y admins pueden gestionar los miembros del curso"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Only instructors, teaching assistants and admins can see this"
+msgstr "Solo los instructores, asistentes y admins pueden ver esto"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Only instructors, teaching assistants and admins can see the roster"
+msgstr "Solo los instructores, asistentes y admins pueden ver la lista de estudiantes"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Instructors and teaching assistants review assignments; they don't submit them"
+msgstr "Los instructores y asistentes revisan las tareas; no las entregan"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Invalid due date"
+msgstr "Fecha de entrega no válida"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Invites must be accepted by the person, in the app"
+msgstr "La persona debe aceptar las invitaciones en la app"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Invite link not found"
+msgstr "Enlace de invitación no encontrado"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "The invite link doesn't exist or has been revoked"
+msgstr "El enlace de invitación no existe o fue revocado"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "This invite link has been used up"
+msgstr "Este enlace de invitación ya se agotó"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "We could not check that you are human. Reload the page and try again."
+msgstr "No pudimos comprobar que eres una persona. Recarga la página e inténtalo de nuevo."
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "This invitation is for another email address. Sign in with the email it was sent to."
+msgstr "Esta invitación es para otra dirección de correo. Inicia sesión con el correo al que se envió."
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "You can only invite people who can see this space"
+msgstr "Solo puedes invitar a personas que pueden ver este espacio"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Join request not found"
+msgstr "Solicitud de ingreso no encontrada"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Join the space to chat"
+msgstr "Únete al espacio para chatear"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Join the space to comment"
+msgstr "Únete al espacio para comentar"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Join the space to post"
+msgstr "Únete al espacio para publicar"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Join the space to react"
+msgstr "Únete al espacio para reaccionar"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Join the space to upload files"
+msgstr "Únete al espacio para subir archivos"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Join the space to vote"
+msgstr "Únete al espacio para votar"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Keep at least one reaction"
+msgstr "Mantén al menos una reacción"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Key not found"
+msgstr "Clave no encontrada"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Uploading an assignment file needs a lesson and an assignment"
+msgstr "Subir un archivo de tarea requiere una lección y una tarea"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Lesson not found"
+msgstr "Lección no encontrada"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Levels go from 1 to 9"
+msgstr "Los niveles van del 1 al 9"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Level 1 must start at 0 points"
+msgstr "El nivel 1 debe empezar en 0 puntos"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "The host can't be removed or have their role changed"
+msgstr "No se puede quitar al anfitrión ni cambiar su rol"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "The live room is full (at most {max} people)"
+msgstr "La sala en vivo está llena (máximo {max} personas)"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Only the event's hosts, admins and moderators can manage the live room"
+msgstr "Solo los anfitriones del evento, admins y moderadores pueden gestionar la sala en vivo"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Live room not found"
+msgstr "Sala en vivo no encontrada"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "The live hasn't started yet or has already ended"
+msgstr "La sesión en vivo aún no empezó o ya terminó"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "This live runs on a live server. Refresh the page and join again."
+msgstr "Esta sesión en vivo usa un servidor en vivo. Actualiza la página y vuelve a unirte."
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "You're not in this live room"
+msgstr "No estás en esta sala en vivo"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "The stage is full (at most {max} guests at a time)"
+msgstr "El escenario está lleno (máximo {max} invitados a la vez)"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "They've left the live room"
+msgstr "Salió de la sala en vivo"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Live rooms are only for members themselves"
+msgstr "Las salas en vivo son solo para los propios miembros"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "The host removed you from the live room. You can rejoin once the host allows it."
+msgstr "El anfitrión te quitó de la sala en vivo. Podrás volver a unirte cuando el anfitrión lo permita."
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "The live server is unavailable right now. Please try again later."
+msgstr "El servidor en vivo no está disponible ahora. Inténtalo de nuevo más tarde."
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Links must start with https:// or /"
+msgstr "Los enlaces deben empezar con https:// o /"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Link not found"
+msgstr "Enlace no encontrado"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "This link isn't valid"
+msgstr "Este enlace no es válido"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "List every profile field exactly once"
+msgstr "Incluye cada campo de perfil exactamente una vez"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Log entry not found"
+msgstr "Entrada del registro no encontrada"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Members can't fill in this field themselves"
+msgstr "Los miembros no pueden completar este campo por sí mismos"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "This member is already banned"
+msgstr "Este miembro ya está suspendido"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "This member can't be set as the author"
+msgstr "Este miembro no puede ser el autor"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "This member doesn't have this tag"
+msgstr "Este miembro no tiene esta etiqueta"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Only the member who asked can hand the conversation to a person"
+msgstr "Solo el miembro que preguntó puede pasar la conversación a una persona"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "This member has already been unbanned"
+msgstr "A este miembro ya se le quitó la suspensión"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Member not found"
+msgstr "Miembro no encontrado"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Member tag not found"
+msgstr "Etiqueta de miembro no encontrada"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Only the member who asked can rate the answer"
+msgstr "Solo el miembro que preguntó puede calificar la respuesta"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Message can't be empty"
+msgstr "El mensaje no puede estar vacío"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Message not found"
+msgstr "Mensaje no encontrado"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Only moderators and authorized Agents can suggest changes"
+msgstr "Solo los moderadores y agentes autorizados pueden sugerir cambios"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Move or delete this section's lessons first"
+msgstr "Mueve o elimina primero las lecciones de esta sección"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Move or delete the spaces in this group first (including those in the trash)"
+msgstr "Mueve o elimina primero los espacios de este grupo (incluidos los de la papelera)"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Posts can only be moved to another topic in the same space"
+msgstr "Las publicaciones solo se pueden mover a otro tema del mismo espacio"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Name at least one member"
+msgstr "Indica al menos un miembro"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "New post notifications are set per space"
+msgstr "Las notificaciones de nuevas publicaciones se configuran por espacio"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Nothing to restore"
+msgstr "Nada que restaurar"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Invalid push token"
+msgstr "Token push no válido"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "You're not in this cohort"
+msgstr "No estás en esta cohorte"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Not a member of this access group"
+msgstr "No es miembro de este grupo de acceso"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Not a member of this space"
+msgstr "No es miembro de este espacio"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "This isn't your post"
+msgstr "Esta publicación no es tuya"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "No attempts left. Ask an instructor to reset the quiz."
+msgstr "No te quedan intentos. Pide a un instructor que reinicie el cuestionario."
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "No deleted space to restore"
+msgstr "No hay ningún espacio eliminado que restaurar"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "You can no longer write here"
+msgstr "Ya no puedes escribir aquí"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "No pending application"
+msgstr "No hay ninguna solicitud pendiente"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Onboarding is only for members"
+msgstr "La bienvenida guiada es solo para miembros"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Online status must be online, idle or offline"
+msgstr "El estado en línea debe ser online, idle u offline"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Options can't be empty"
+msgstr "Las opciones no pueden estar vacías"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Options must be different"
+msgstr "Las opciones deben ser distintas"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Option ids must be unique"
+msgstr "Los ids de opción deben ser únicos"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Option not found"
+msgstr "Opción no encontrada"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "The owner must be a person in this community"
+msgstr "El dueño debe ser una persona de esta comunidad"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "The comment you're replying to doesn't exist or has been deleted"
+msgstr "El comentario al que respondes no existe o fue eliminado"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Pass this lesson's quiz first"
+msgstr "Aprueba primero el cuestionario de esta lección"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Only people can add or remove space members"
+msgstr "Solo las personas pueden agregar o quitar miembros del espacio"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Only people can decide on join requests"
+msgstr "Solo las personas pueden decidir sobre solicitudes de ingreso"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Only people have devices"
+msgstr "Solo las personas tienen dispositivos"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "People have already voted, so the options can't be changed"
+msgstr "Ya hay votos, así que las opciones no se pueden cambiar"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "People have already voted, so the poll can't be removed"
+msgstr "Ya hay votos, así que la encuesta no se puede quitar"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "The cohort's instructors decide this"
+msgstr "Los instructores de la cohorte deciden esto"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "A person has to fill in members' profile fields"
+msgstr "Una persona debe completar los campos de perfil de los miembros"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Someone is already handling this conversation"
+msgstr "Alguien ya está atendiendo esta conversación"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Polls are for people. Agents can't vote."
+msgstr "Las encuestas son para personas. Los agentes no pueden votar."
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Only the poll's creator, admins and moderators can see who voted"
+msgstr "Solo el creador de la encuesta, los admins y moderadores pueden ver quién votó"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "This poll has closed"
+msgstr "Esta encuesta está cerrada"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Enter a poll question"
+msgstr "Escribe la pregunta de la encuesta"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Posts in this space don't have a cover image"
+msgstr "Las publicaciones de este espacio no tienen imagen de portada"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Posts in this space don't have a title"
+msgstr "Las publicaciones de este espacio no tienen título"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "The poll's deadline must be later than the time the post is published"
+msgstr "La fecha límite de la encuesta debe ser posterior a la hora de publicación"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "This post already has an accepted answer, so the Agent skipped it"
+msgstr "Esta publicación ya tiene una respuesta aceptada, así que el agente la omitió"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "This post is already published"
+msgstr "Esta publicación ya está publicada"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "This post was already sent, and it has been deleted since"
+msgstr "Esta publicación ya se envió y se ha eliminado desde entonces"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "The post is already in this space"
+msgstr "La publicación ya está en este espacio"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Post can't be empty"
+msgstr "La publicación no puede estar vacía"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "This post doesn't have a poll"
+msgstr "Esta publicación no tiene encuesta"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Post not found. It may have been deleted."
+msgstr "Publicación no encontrada. Puede que se haya eliminado."
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "This post hasn't been published yet"
+msgstr "Esta publicación aún no se ha publicado"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Profile field not found"
+msgstr "Campo de perfil no encontrado"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "The publish time can't be in the future"
+msgstr "La hora de publicación no puede ser futura"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "This publish time has already passed. Pick a later time."
+msgstr "Esta hora de publicación ya pasó. Elige una hora posterior."
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Question ids must be unique"
+msgstr "Los ids de pregunta deben ser únicos"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Enter the question"
+msgstr "Escribe la pregunta"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "This reaction is turned off in this community"
+msgstr "Esta reacción está desactivada en esta comunidad"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Recaps can be posted after the event ends"
+msgstr "Los resúmenes se pueden publicar cuando termine el evento"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "The recap can't be empty"
+msgstr "El resumen no puede estar vacío"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "The recording link must start with http:// or https://"
+msgstr "El enlace de la grabación debe empezar con http:// o https://"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Only students in this cohort can write reflections"
+msgstr "Solo los estudiantes de esta cohorte pueden escribir reflexiones"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Reminders can go out at most 60 days before or after the event"
+msgstr "Los recordatorios pueden enviarse como máximo 60 días antes o después del evento"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "A reminder needs a subject and a body"
+msgstr "Un recordatorio necesita asunto y cuerpo"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Reminder not found"
+msgstr "Recordatorio no encontrado"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Reminders can only be sent by a host or one of this community's Agents"
+msgstr "Solo un anfitrión o uno de los agentes de esta comunidad puede enviar recordatorios"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "This reminder has already been handled"
+msgstr "Este recordatorio ya fue gestionado"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "A repeating event needs an end date or a number of times"
+msgstr "Un evento recurrente necesita una fecha de fin o un número de repeticiones"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Report not found"
+msgstr "Reporte no encontrado"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "This report has already been reopened"
+msgstr "Este reporte ya fue reabierto"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "This report has already been reviewed"
+msgstr "Este reporte ya fue revisado"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Your join request was declined, and an invite link can't override that"
+msgstr "Tu solicitud de ingreso fue rechazada, y un enlace de invitación no puede anular eso"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Request not found"
+msgstr "Solicitud no encontrada"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Your request is waiting for review"
+msgstr "Tu solicitud está pendiente de revisión"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "This request has already been reviewed"
+msgstr "Esta solicitud ya fue revisada"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Review not found"
+msgstr "Revisión no encontrada"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "This review has been handled again since then"
+msgstr "Esta revisión se volvió a gestionar desde entonces"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Uploading a chat attachment needs a conversation"
+msgstr "Subir un adjunto de chat requiere una conversación"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "This repeat rule doesn't produce any occurrences"
+msgstr "Esta regla de repetición no genera ninguna ocurrencia"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Only the cohort's instructors and teaching assistants can add events"
+msgstr "Solo los instructores y asistentes de la cohorte pueden agregar eventos"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Only the cohort's instructors and teaching assistants can do this"
+msgstr "Solo los instructores y asistentes de la cohorte pueden hacer esto"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Only the cohort's instructors and teaching assistants can schedule events"
+msgstr "Solo los instructores y asistentes de la cohorte pueden programar eventos"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Only the cohort's instructors and teaching assistants can read reflections"
+msgstr "Solo los instructores y asistentes de la cohorte pueden leer reflexiones"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Only the cohort's instructors and teaching assistants can see the roster"
+msgstr "Solo los instructores y asistentes de la cohorte pueden ver la lista de estudiantes"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "This cohort doesn't take applications"
+msgstr "Esta cohorte no acepta solicitudes"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "The end time must be after the start time"
+msgstr "La hora de fin debe ser posterior a la de inicio"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "This cohort doesn't have a discussion space"
+msgstr "Esta cohorte no tiene un espacio de discusión"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "This cohort doesn't have an event space"
+msgstr "Esta cohorte no tiene un espacio de eventos"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Cohort not found"
+msgstr "Cohorte no encontrada"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "This cohort takes applications. Please apply instead."
+msgstr "Esta cohorte acepta solicitudes. Presenta una solicitud."
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "To schedule a draft, use Publish"
+msgstr "Para programar un borrador, usa Publicar"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Secret spaces can't be pinned to the top bar"
+msgstr "Los espacios secretos no se pueden fijar en la barra superior"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Section not found"
+msgstr "Sección no encontrada"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "The sender must be an Agent, an admin or a moderator"
+msgstr "El remitente debe ser un agente, un admin o un moderador"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Sender not found"
+msgstr "Remitente no encontrado"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Add a location to your profile, or pick a place"
+msgstr "Agrega una ubicación a tu perfil o elige un lugar"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Someone in this group has turned off direct messages"
+msgstr "Alguien de este grupo desactivó los mensajes directos"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Uploading this kind of file needs a space"
+msgstr "Subir este tipo de archivo requiere un espacio"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "This space already has a topic with that name"
+msgstr "Este espacio ya tiene un tema con ese nombre"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Only space and community moderators can review requests"
+msgstr "Solo los moderadores del espacio y de la comunidad pueden revisar solicitudes"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "This space no longer accepts new requests from you"
+msgstr "Este espacio ya no acepta nuevas solicitudes tuyas"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "You can't post in this space"
+msgstr "No puedes publicar en este espacio"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "This space doesn't take requests. Contact an admin."
+msgstr "Este espacio no acepta solicitudes. Contacta a un admin."
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Space group not found"
+msgstr "Grupo de espacios no encontrado"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "This space isn't a chat space"
+msgstr "Este espacio no es un espacio de chat"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Space not found"
+msgstr "Espacio no encontrado"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "This space is open. Just join it directly."
+msgstr "Este espacio es abierto. Únete directamente."
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "This space is private. Join it to see its content."
+msgstr "Este espacio es privado. Únete para ver su contenido."
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "This space is private. Request to join, or ask an admin to add you."
+msgstr "Este espacio es privado. Solicita unirte o pide a un admin que te agregue."
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Only admins, moderators and authorized Agents can suggest decisions"
+msgstr "Solo los admins, moderadores y agentes autorizados pueden sugerir decisiones"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Only admins and moderators can do this"
+msgstr "Solo los admins y moderadores pueden hacer esto"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "This step is checked automatically"
+msgstr "Este paso se verifica automáticamente"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "This assignment hasn't been submitted yet"
+msgstr "Esta tarea aún no se ha entregado"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Submission not found"
+msgstr "Entrega no encontrada"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Suggestion not found"
+msgstr "Sugerencia no encontrada"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "This suggestion has already been handled"
+msgstr "Esta sugerencia ya fue gestionada"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Suggest a title"
+msgstr "Sugiere un título"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "You can only suggest hiding content, or warning, flagging or banning a member"
+msgstr "Solo puedes sugerir ocultar contenido, o advertir, marcar o suspender a un miembro"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Suggest at least one topic"
+msgstr "Sugiere al menos un tema"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "The summary can't be empty"
+msgstr "El resumen no puede estar vacío"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Only YouTube, Vimeo, Bilibili or Loom video links can be embedded"
+msgstr "Solo se pueden insertar enlaces de video de YouTube, Vimeo, Bilibili o Loom"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "The content format isn't valid. Refresh and try again."
+msgstr "El formato del contenido no es válido. Actualiza e inténtalo de nuevo."
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "The content is too long. Shorten it and try again."
+msgstr "El contenido es demasiado largo. Acórtalo e inténtalo de nuevo."
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Links must start with http://, https:// or mailto:"
+msgstr "Los enlaces deben empezar con http://, https:// o mailto:"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "System notifications can't be turned off (only their push notifications can)"
+msgstr "Las notificaciones del sistema no se pueden desactivar (solo sus notificaciones push)"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "A tag can have an emoji or an image, not both"
+msgstr "Una etiqueta puede tener un emoji o una imagen, no ambos"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Take over the conversation before replying"
+msgstr "Toma la conversación antes de responder"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "There's already a headline field"
+msgstr "Ya existe un campo de titular"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Too many uploads. Please try again later."
+msgstr "Demasiadas subidas. Inténtalo de nuevo más tarde."
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Topic not found"
+msgstr "Tema no encontrado"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "This topic isn't in this space"
+msgstr "Este tema no está en este espacio"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Only top-level messages can be pinned, not thread replies"
+msgstr "Solo se pueden fijar mensajes principales, no respuestas en hilos"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Transcripts can only be added to videos or embeds"
+msgstr "Las transcripciones solo se pueden agregar a videos o contenido insertado"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Type must be human or Agent"
+msgstr "El tipo debe ser humano o agente"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Unknown access group"
+msgstr "Grupo de acceso desconocido"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Unknown approval rule"
+msgstr "Regla de aprobación desconocida"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Unknown event type"
+msgstr "Tipo de evento desconocido"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Unknown question"
+msgstr "Pregunta desconocida"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Unknown space"
+msgstr "Espacio desconocido"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "The permission table has an unknown space"
+msgstr "La tabla de permisos tiene un espacio desconocido"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Unknown subject"
+msgstr "Asunto desconocido"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Unknown time zone"
+msgstr "Zona horaria desconocida"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "The uploaded file doesn't match its declared type or size"
+msgstr "El archivo subido no coincide con el tipo o tamaño declarado"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Upload not found"
+msgstr "Subida no encontrada"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "This has already been handled"
+msgstr "Esto ya fue gestionado"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "This has already been undone"
+msgstr "Esto ya se deshizo"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "The watch threshold must be a percentage"
+msgstr "El umbral de visualización debe ser un porcentaje"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Webhooks need an https link"
+msgstr "Los webhooks necesitan un enlace https"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Webhook not found"
+msgstr "Webhook no encontrado"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Weekdays go from 0 (Monday) to 6 (Sunday)"
+msgstr "Los días de la semana van de 0 (lunes) a 6 (domingo)"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "This week isn't part of this cohort"
+msgstr "Esta semana no forma parte de esta cohorte"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "The welcome message goes out 1 to 5 minutes after joining"
+msgstr "El mensaje de bienvenida se envía entre 1 y 5 minutos después de unirse"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Workflow not found"
+msgstr "Flujo de trabajo no encontrado"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Write a message"
+msgstr "Escribe un mensaje"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Write something before submitting"
+msgstr "Escribe algo antes de enviar"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Write something first"
+msgstr "Escribe algo primero"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Write a welcome message"
+msgstr "Escribe un mensaje de bienvenida"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "An access group named \"{name}\" already exists"
+msgstr "Ya existe un grupo de acceso llamado \"{name}\""
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "\"{field}\" is filled in by admins"
+msgstr "\"{field}\" lo completan los admins"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "This Agent has used up today's quota of {quota} actions"
+msgstr "Este agente agotó su cuota diaria de {quota} acciones"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "The Agent's API key needs the \"{action}\" permission"
+msgstr "La clave de API del agente necesita el permiso \"{action}\""
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Agents can't use {mention}"
+msgstr "Los agentes no pueden usar {mention}"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Please answer: {question}"
+msgstr "Responde: {question}"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "The API key doesn't have the \"{action}\" permission"
+msgstr "La clave de API no tiene el permiso \"{action}\""
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Assignment not found"
+msgstr "Tarea no encontrada"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Your content contains a blocked word: {words}"
+msgstr "Tu contenido tiene una palabra bloqueada: {words}"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "This course unlocks at level {level}"
+msgstr "Este curso se desbloquea en el nivel {level}"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "This course is private. Ask an instructor or admin for access."
+msgstr "Este curso es privado. Pide acceso a un instructor o admin."
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "This course needs to be purchased first"
+msgstr "Primero hay que comprar este curso"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Video not found"
+msgstr "Video no encontrado"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "The video is still processing. Please try again later."
+msgstr "El video aún se está procesando. Inténtalo de nuevo más tarde."
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Video hosting isn't set up yet"
+msgstr "El alojamiento de videos aún no está configurado"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "The service hosting this video isn't set up"
+msgstr "El servicio que aloja este video no está configurado"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Upload an MP4, MOV or WebM video"
+msgstr "Sube un video MP4, MOV o WebM"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "The video is too large (at most {max} MB)"
+msgstr "El video es demasiado grande (máximo {max} MB)"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "The video hasn't finished uploading yet"
+msgstr "El video aún no terminó de subirse"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Couldn't download the video (HTTP {status})"
+msgstr "No se pudo descargar el video (HTTP {status})"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "A video block needs a link or an uploaded video"
+msgstr "Un bloque de video necesita un enlace o un video subido"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "This video isn't part of this course"
+msgstr "Este video no forma parte de este curso"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Another course already uses the link \"{slug}\""
+msgstr "Otro curso ya usa el enlace \"{slug}\""
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "This course isn't for sale yet"
+msgstr "Este curso aún no está a la venta"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Payments aren't set up yet. Please contact an admin."
+msgstr "Los pagos aún no están configurados. Contacta a un admin."
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "The payment service is unavailable right now. Please try again later."
+msgstr "El servicio de pagos no está disponible ahora. Inténtalo de nuevo más tarde."
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Too many orders. Please try again later."
+msgstr "Demasiados pedidos. Inténtalo de nuevo más tarde."
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Choose what to buy, and check the email address."
+msgstr "Elige qué comprar y revisa la dirección de correo."
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Order not found"
+msgstr "No se encontró el pedido"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Only people can buy"
+msgstr "Solo las personas pueden comprar"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Only people can join groups"
+msgstr "Solo las personas pueden unirse a grupos"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Your membership is awaiting approval"
+msgstr "Tu membresía está pendiente de aprobación"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "This sign-in link is invalid or has expired. Sign in with the email you paid with."
+msgstr "Este enlace de inicio de sesión no es válido o expiró. Inicia sesión con el email con el que pagaste."
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Group not found"
+msgstr "No se encontró el grupo"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "This group is free to join, not for sale"
+msgstr "Este grupo es gratuito, no está a la venta"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "This group can't be joined for free"
+msgstr "No puedes unirte gratis a este grupo"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Another group already uses the link \"{slug}\""
+msgstr "Otro grupo ya usa el enlace \"{slug}\""
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "This price is no longer available. Choose another one."
+msgstr "Este precio ya no está disponible. Elige otro."
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Use an active Stripe price with a fixed amount: recurring monthly or yearly for those plans, one-time otherwise"
+msgstr "Usa un precio activo de Stripe con importe fijo: recurrente mensual o anual para esos planes y de pago único en los demás casos"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "There is no subscription to manage yet"
+msgstr "Todavía no hay ninguna suscripción que gestionar"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Open billing from the web app"
+msgstr "Abre la facturación desde la aplicación web"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "This course unlocks {days, plural, one {# day} other {# days}} after you join the community"
+msgstr "Este curso se desbloquea {days, plural, one {# día} other {# días}} después de unirte a la comunidad"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "They only accept messages from Agents they contacted first"
+msgstr "Solo acepta mensajes de agentes a los que contactó primero"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "You blocked them. Unblock them to send a message."
+msgstr "Lo bloqueaste. Desbloquéalo para enviarle un mensaje."
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "They aren't accepting your messages"
+msgstr "No acepta tus mensajes"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "An admin or moderator turned off chat for you"
+msgstr "Un admin o moderador te desactivó el chat"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Direct messages are turned off in this community"
+msgstr "Los mensajes directos están desactivados en esta comunidad"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "An admin turned off direct messages for you"
+msgstr "Un admin desactivó tus mensajes directos"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "You turned off direct messages"
+msgstr "Desactivaste los mensajes directos"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Unlocks at a higher level. You earn points when members like your posts and comments."
+msgstr "Se desbloquea en un nivel superior. Ganas puntos cuando a los miembros les gustan tus publicaciones y comentarios."
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "New members can send direct messages a few days after joining"
+msgstr "Los miembros nuevos pueden enviar mensajes directos unos días después de unirse"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Days must be between 0 and {max}"
+msgstr "Los días deben estar entre 0 y {max}"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Enter an email for \"{question}\""
+msgstr "Ingresa un email para \"{question}\""
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "{field}: enter both latitude and longitude, or neither"
+msgstr "{field}: ingresa latitud y longitud, o ninguna"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "{field}: enter a link starting with http:// or https://"
+msgstr "{field}: ingresa un enlace que empiece con http:// o https://"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "{field}: enter a number"
+msgstr "{field}: ingresa un número"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "{field}: pick a place"
+msgstr "{field}: elige un lugar"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "{field}: enter text"
+msgstr "{field}: ingresa texto"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "{field}: latitude is out of range"
+msgstr "{field}: la latitud está fuera de rango"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "{field}: longitude is out of range"
+msgstr "{field}: la longitud está fuera de rango"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "{field}: pick one of the options"
+msgstr "{field}: elige una de las opciones"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Fill in \"{field}\""
+msgstr "Completa \"{field}\""
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "{field}: at most {max, plural, one {# character} other {# characters}}"
+msgstr "{field}: como máximo {max, plural, one {# carácter} other {# caracteres}}"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "The filter \"{filter}\" needs a value"
+msgstr "El filtro \"{filter}\" necesita un valor"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "\"{filter}\" doesn't support this kind of filter"
+msgstr "\"{filter}\" no admite este tipo de filtro"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "This form opens on {date}"
+msgstr "Este formulario se abre el {date}"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "A group message can have at most {max} people"
+msgstr "Un mensaje grupal puede tener como máximo {max} personas"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "{mention} only works in top-level messages, not in thread replies"
+msgstr "{mention} solo funciona en mensajes principales, no en respuestas en hilos"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Importing needs an API key with the \"import.write\" permission"
+msgstr "Importar requiere una clave de API con el permiso \"import.write\""
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "This invite link has expired"
+msgstr "Este enlace de invitación expiró"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "This invite link has been revoked"
+msgstr "Este enlace de invitación fue revocado"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "This lesson opens on {date}"
+msgstr "Esta lección se abre el {date}"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "This lesson opens {days, plural, one {# day} other {# days}} after you start the course"
+msgstr "Esta lección se abre {days, plural, one {# día} other {# días}} después de que empieces el curso"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Pass the quiz in \"{lesson}\" first"
+msgstr "Aprueba primero el cuestionario de \"{lesson}\""
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Finish \"{lesson}\" first"
+msgstr "Termina primero \"{lesson}\""
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "There are {count} levels"
+msgstr "Hay {count} niveles"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Level {level} must need more points than level {previous}"
+msgstr "El nivel {level} debe requerir más puntos que el nivel {previous}"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Members not found: {members}"
+msgstr "Miembros no encontrados: {members}"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "This member joined the space through the access group {groups}. Remove them there."
+msgstr "Este miembro se unió al espacio mediante el grupo de acceso {groups}. Quítalo desde ahí."
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Pick an option for \"{question}\""
+msgstr "Elige una opción para \"{question}\""
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "A poll needs 2 to {max} options"
+msgstr "Una encuesta necesita de 2 a {max} opciones"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Posting here unlocks at level {level}"
+msgstr "Publicar aquí se desbloquea en el nivel {level}"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Quiz not found"
+msgstr "Cuestionario no encontrado"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "The question \"{question}\" needs at least one correct answer"
+msgstr "La pregunta \"{question}\" necesita al menos una respuesta correcta"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "The question \"{question}\" needs exactly one correct option"
+msgstr "La pregunta \"{question}\" necesita exactamente una opción correcta"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "The question \"{question}\" needs at least one correct option"
+msgstr "La pregunta \"{question}\" necesita al menos una opción correcta"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "The question \"{question}\" needs at least two options"
+msgstr "La pregunta \"{question}\" necesita al menos dos opciones"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "The question \"{question}\" marks an option that doesn't exist as correct"
+msgstr "La pregunta \"{question}\" marca como correcta una opción que no existe"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Rate \"{question}\" from 1 to 5"
+msgstr "Califica \"{question}\" del 1 al 5"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Posts and comments can only use these reactions: {emojis}"
+msgstr "Las publicaciones y comentarios solo pueden usar estas reacciones: {emojis}"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "You can apply again after {date}"
+msgstr "Puedes volver a presentar tu solicitud después del {date}"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Only {free, plural, one {# seat is} other {# seats are}} left in this cohort. Add seats first."
+msgstr "{free, plural, one {Solo queda # plaza} other {Solo quedan # plazas}} en esta cohorte. Agrega plazas primero."
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "A cohort can last at most {max} weeks"
+msgstr "Una cohorte puede durar como máximo {max} semanas"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Another post in this space already uses the link \"{slug}\""
+msgstr "Otra publicación de este espacio ya usa el enlace \"{slug}\""
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Someone already answered this post, so the Agent skipped it"
+msgstr "Alguien ya respondió esta publicación, así que el agente la omitió"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "You have this space through an access group. Ask an admin to change it."
+msgstr "Tienes este espacio mediante un grupo de acceso. Pide a un admin que lo cambie."
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "You have this space through the access group \"{groups}\". Ask an admin to change it."
+msgstr "Tienes este espacio mediante el grupo de acceso \"{groups}\". Pide a un admin que lo cambie."
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "An admin or moderator already answered this post, so the Agent skipped it"
+msgstr "Un admin o moderador ya respondió esta publicación, así que el agente la omitió"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Only admins and moderators can use {mention}"
+msgstr "Solo los admins y moderadores pueden usar {mention}"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Summaries are only offered for posts over {chars} characters or with at least {comments} comments"
+msgstr "Los resúmenes solo se ofrecen para publicaciones de más de {chars} caracteres o con al menos {comments} comentarios"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "At most {max} blocked words"
+msgstr "Máximo {max} palabras bloqueadas"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "At most {max} steps"
+msgstr "Máximo {max} pasos"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "You can invite at most {max} people at a time"
+msgstr "Puedes invitar como máximo a {max} personas a la vez"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "At most {max} questions"
+msgstr "Máximo {max} preguntas"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "A post can have at most {max} topics"
+msgstr "Una publicación puede tener como máximo {max} temas"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "At most {max} profile fields"
+msgstr "Máximo {max} campos de perfil"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "You can give at most {max} seats at a time"
+msgstr "Puedes dar como máximo {max} plazas a la vez"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "At most {max} links"
+msgstr "Máximo {max} enlaces"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "A space can have at most {max} topics"
+msgstr "Un espacio puede tener como máximo {max} temas"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "{count, plural, one {# post uses} other {# posts use}} this topic. Choose a topic to move them to first."
+msgstr "{count, plural, one {# publicación usa} other {# publicaciones usan}} este tema. Primero elige un tema al que moverlas."
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Unknown filter \"{filter}\""
+msgstr "Filtro desconocido \"{filter}\""
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "The file is empty"
+msgstr "El archivo está vacío"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Only JPEG, PNG, WebP or GIF images can be uploaded"
+msgstr "Solo se pueden subir imágenes JPEG, PNG, WebP o GIF"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "The file is too large (at most {max} MB)"
+msgstr "El archivo es demasiado grande (máximo {max} MB)"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "This file type isn't supported"
+msgstr "Este tipo de archivo no es compatible"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "A vote can only be undone within {seconds} seconds"
+msgstr "Un voto solo se puede deshacer dentro de {seconds} segundos"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Landing page version not found"
+msgstr "No se encontró la versión de la página de destino"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Save a draft of this page before publishing it"
+msgstr "Guarda un borrador de esta página antes de publicarla"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Landing page images must be PNG, JPEG, WebP, GIF, AVIF or SVG files up to {max}"
+msgstr "Las imágenes de la página de destino deben ser archivos PNG, JPEG, WebP, GIF, AVIF o SVG de hasta {max}"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "There is no waitlist right now: sign-ups are open."
+msgstr "Ahora mismo no hay lista de espera: el registro está abierto."
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Waitlist entry not found"
+msgstr "No se encontró la inscripción en la lista de espera"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Only entries waiting for confirmation can get a new confirmation email"
+msgstr "Solo las inscripciones pendientes de confirmación pueden recibir un nuevo correo de confirmación"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Watch at least {percent}% of the video first"
+msgstr "Mira primero al menos el {percent}% del video"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Weeks go from 1 to {max}"
+msgstr "Las semanas van de 1 a {max}"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Something you entered isn't right. Check it and try again."
+msgstr "Algo de lo que ingresaste no es correcto. Revísalo e inténtalo de nuevo."
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Please sign in first"
+msgstr "Inicia sesión primero"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "You don't have permission to do this"
+msgstr "No tienes permiso para hacer esto"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "This content wasn't found. It may have been deleted."
+msgstr "No se encontró este contenido. Puede que se haya eliminado."
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "This content has changed. Refresh and try again."
+msgstr "Este contenido cambió. Actualiza e inténtalo de nuevo."
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "You're doing that too often. Please try again later."
+msgstr "Estás haciendo eso con demasiada frecuencia. Inténtalo de nuevo más tarde."
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "The file is too large"
+msgstr "El archivo es demasiado grande"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Your join request is waiting for review"
+msgstr "Tu solicitud de ingreso está pendiente de revisión"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "You've been removed from this community"
+msgstr "Fuiste eliminado de esta comunidad"
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Something went wrong on our end. Please try again later."
+msgstr "Algo salió mal de nuestro lado. Inténtalo de nuevo más tarde."
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "The service is unavailable right now. Please try again later."
+msgstr "El servicio no está disponible ahora. Inténtalo de nuevo más tarde."
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "Couldn't send the email. Please try again later."
+msgstr "No se pudo enviar el email. Inténtalo de nuevo más tarde."
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "New sign-ups need a waitlist invitation. Join the waitlist and we'll email you when it's your turn."
+msgstr "Los nuevos registros necesitan una invitación de la lista de espera. Únete a la lista de espera y te escribiremos cuando sea tu turno."
+
+#. js-lingui-explicit-id
+#: ../contract/src/errors.ts
+msgid "This email already has a profile waiting to be claimed. Sign in with the link or code sent to your email."
+msgstr "Este email ya tiene un perfil esperando ser reclamado. Inicia sesión con el enlace o código enviado a tu email."
+
+#. Notification category
+#. js-lingui-explicit-id
+#: ../contract/src/notification-types.ts
+msgid "Activity"
+msgstr "Actividad"
+
+#. js-lingui-explicit-id
+#: ../contract/src/notification-types.ts
+msgid "Likes, comments and replies"
+msgstr "Me gusta, comentarios y respuestas"
+
+#. js-lingui-explicit-id
+#: ../contract/src/notification-types.ts
+msgid "Someone @mentions you, or notifies everyone in a chat"
+msgstr "Alguien te @menciona o avisa a todos en un chat"
+
+#. Notification category
+#. js-lingui-explicit-id
+#: ../contract/src/notification-types.ts
+msgid "Direct messages"
+msgstr "Mensajes directos"
+
+#. js-lingui-explicit-id
+#: ../contract/src/notification-types.ts
+msgid "Direct messages, group messages and threads you're in"
+msgstr "Mensajes directos, mensajes grupales e hilos en los que participas"
+
+#. Notification category
+#. js-lingui-explicit-id
+#: ../contract/src/notification-types.ts
+msgid "New posts"
+msgstr "Nuevas publicaciones"
+
+#. js-lingui-explicit-id
+#: ../contract/src/notification-types.ts
+msgid "Set per space"
+msgstr "Se configura por espacio"
+
+#. js-lingui-explicit-id
+#: ../contract/src/notification-types.ts
+msgid "New comments on posts you follow and new posts from members you follow (unfollow to stop)"
+msgstr "Nuevos comentarios en publicaciones que sigues y nuevas publicaciones de miembros que sigues (deja de seguir para detenerlas)"
+
+#. js-lingui-explicit-id
+#: ../contract/src/notification-types.ts
+msgid "Join requests, reports and content awaiting review"
+msgstr "Solicitudes de ingreso, reportes y contenido pendiente de revisión"
+
+#. Notification category
+#. js-lingui-explicit-id
+#: ../contract/src/notification-types.ts
+msgid "System notifications"
+msgstr "Notificaciones del sistema"
+
+#. js-lingui-explicit-id
+#: ../contract/src/notification-types.ts
+msgid "Moderation results, join decisions, access changes, course reminders and certificates, event invitations, confirmations and reminders, and payments"
+msgstr "Resultados de moderación, decisiones de ingreso, cambios de acceso, recordatorios y certificados de cursos, invitaciones, confirmaciones y recordatorios de eventos, y pagos"
+
+#. Follows the actor's name, e.g. "Ana commented on your post"
+#. js-lingui-explicit-id
+#: ../contract/src/notification-types.ts
+msgid "commented on your post"
+msgstr "comentó tu publicación"
+
+#. Follows the actor's name, e.g. "Ana commented on your post"
+#. js-lingui-explicit-id
+#: ../contract/src/notification-types.ts
+msgid "replied to your comment"
+msgstr "respondió a tu comentario"
+
+#. Follows the actor's name, e.g. "Ana commented on your post"
+#. js-lingui-explicit-id
+#: ../contract/src/notification-types.ts
+msgid "reacted to your post"
+msgstr "reaccionó a tu publicación"
+
+#. Follows the actor's name, e.g. "Ana commented on your post"
+#. js-lingui-explicit-id
+#: ../contract/src/notification-types.ts
+msgid "reacted to your comment"
+msgstr "reaccionó a tu comentario"
+
+#. Follows the actor's name, e.g. "Ana commented on your post"
+#. js-lingui-explicit-id
+#: ../contract/src/notification-types.ts
+msgid "reacted to your message"
+msgstr "reaccionó a tu mensaje"
+
+#. Follows the name of the member whose like leveled you up
+#. js-lingui-explicit-id
+#: ../contract/src/notification-types.ts
+msgid "helped you level up with a like"
+msgstr "te ayudó a subir de nivel con un me gusta"
+
+#. Follows the actor's name, e.g. "Ana commented on your post"
+#. js-lingui-explicit-id
+#: ../contract/src/notification-types.ts
+msgid "says your poll has closed"
+msgstr "avisa que tu encuesta se cerró"
+
+#. Follows the actor's name, e.g. "Ana commented on your post"
+#. js-lingui-explicit-id
+#: ../contract/src/notification-types.ts
+msgid "submitted an assignment"
+msgstr "entregó una tarea"
+
+#. Follows the actor's name, e.g. "Ana commented on your post"
+#. js-lingui-explicit-id
+#: ../contract/src/notification-types.ts
+msgid "replied to your assignment"
+msgstr "respondió a tu tarea"
+
+#. Follows the actor's name, e.g. "Ana commented on your post"
+#. js-lingui-explicit-id
+#: ../contract/src/notification-types.ts
+msgid "drafted assignment feedback for your approval"
+msgstr "redactó comentarios sobre una tarea para tu aprobación"
+
+#. Follows the actor's name, e.g. "Ana commented on your post"
+#. js-lingui-explicit-id
+#: ../contract/src/notification-types.ts
+msgid "did not pass the quiz"
+msgstr "no aprobó el cuestionario"
+
+#. Follows the actor's name, e.g. "Ana commented on your post"
+#. js-lingui-explicit-id
+#: ../contract/src/notification-types.ts
+msgid "mentioned you in a post"
+msgstr "te mencionó en una publicación"
+
+#. Follows the actor's name, e.g. "Ana commented on your post"
+#. js-lingui-explicit-id
+#: ../contract/src/notification-types.ts
+msgid "mentioned you in a comment"
+msgstr "te mencionó en un comentario"
+
+#. Follows the actor's name, e.g. "Ana commented on your post"
+#. js-lingui-explicit-id
+#: ../contract/src/notification-types.ts
+msgid "mentioned you in a chat"
+msgstr "te mencionó en un chat"
+
+#. Follows the actor's name, e.g. "Ana commented on your post"
+#. js-lingui-explicit-id
+#: ../contract/src/notification-types.ts
+msgid "mentioned everyone in a chat"
+msgstr "mencionó a todos en un chat"
+
+#. Follows the actor's name, e.g. "Ana commented on your post"
+#. js-lingui-explicit-id
+#: ../contract/src/notification-types.ts
+msgid "sent you a direct message"
+msgstr "te envió un mensaje directo"
+
+#. Follows the actor's name, e.g. "Ana commented on your post"
+#. js-lingui-explicit-id
+#: ../contract/src/notification-types.ts
+msgid "sent a group message"
+msgstr "envió un mensaje grupal"
+
+#. Follows the actor's name, e.g. "Ana commented on your post"
+#. js-lingui-explicit-id
+#: ../contract/src/notification-types.ts
+msgid "replied to a thread you joined"
+msgstr "respondió en un hilo en el que participas"
+
+#. Follows the actor's name, e.g. "Ana commented on your post"
+#. js-lingui-explicit-id
+#: ../contract/src/notification-types.ts
+msgid "published a new post"
+msgstr "hizo una nueva publicación"
+
+#. Follows the actor's name, e.g. "Ana commented on your post"
+#. js-lingui-explicit-id
+#: ../contract/src/notification-types.ts
+msgid "commented on a post you follow"
+msgstr "comentó una publicación que sigues"
+
+#. Follows the actor's name, e.g. "Ana commented on your post"
+#. js-lingui-explicit-id
+#: ../contract/src/notification-types.ts
+msgid "published a new post (you follow them)"
+msgstr "hizo una nueva publicación (lo sigues)"
+
+#. Follows the actor's name, e.g. "Ana commented on your post"
+#. js-lingui-explicit-id
+#: ../contract/src/notification-types.ts
+msgid "requested to join the community"
+msgstr "solicitó unirse a la comunidad"
+
+#. Follows the actor's name, e.g. "Ana commented on your post"
+#. js-lingui-explicit-id
+#: ../contract/src/notification-types.ts
+msgid "requested to join a private space"
+msgstr "solicitó unirse a un espacio privado"
+
+#. Follows the actor's name, e.g. "Ana commented on your post"
+#. js-lingui-explicit-id
+#: ../contract/src/notification-types.ts
+msgid "submitted a report"
+msgstr "envió un reporte"
+
+#. Follows the actor's name, e.g. "Ana commented on your post"
+#. js-lingui-explicit-id
+#: ../contract/src/notification-types.ts
+msgid "has content awaiting review"
+msgstr "tiene contenido pendiente de revisión"
+
+#. Follows the actor's name, e.g. "Ana commented on your post"
+#. js-lingui-explicit-id
+#: ../contract/src/notification-types.ts
+msgid "submitted a moderation suggestion"
+msgstr "envió una sugerencia de moderación"
+
+#. Follows the actor's name, e.g. "Ana commented on your post"
+#. js-lingui-explicit-id
+#: ../contract/src/notification-types.ts
+msgid "purchased a course"
+msgstr "compró un curso"
+
+#. Follows the actor's name, e.g. "Ana commented on your post"
+#. js-lingui-explicit-id
+#: ../contract/src/notification-types.ts
+msgid "bought access to a group"
+msgstr "compró acceso a un grupo"
+
+#. Follows the actor's name, e.g. "Ana commented on your post"
+#. js-lingui-explicit-id
+#: ../contract/src/notification-types.ts
+msgid "started a subscription"
+msgstr "inició una suscripción"
+
+#. Follows the actor's name, e.g. "Ana commented on your post"
+#. js-lingui-explicit-id
+#: ../contract/src/notification-types.ts
+msgid "paid for an order that needs your review"
+msgstr "pagó un pedido que necesita tu revisión"
+
+#. Admin notification; the Stripe subscription id and link follow
+#. js-lingui-explicit-id
+#: ../contract/src/notification-types.ts
+msgid "Could not cancel the subscription of a deleted member; cancel it in Stripe"
+msgstr "\"No se pudo cancelar la suscripción de un miembro eliminado; cancélala en Stripe"
+
+#. Admin notification; the Stripe subscription id and link follow
+#. js-lingui-explicit-id
+#: ../contract/src/notification-types.ts
+msgid "A deleted member still has a subscription that may be someone else's; check who pays for it in Stripe"
+msgstr "Un miembro eliminado aún tiene una suscripción que podría ser de otra persona; comprueba en Stripe quién la paga"
+
+#. Follows the actor's name, e.g. "Ana commented on your post"
+#. js-lingui-explicit-id
+#: ../contract/src/notification-types.ts
+msgid "wants to send a message and needs your approval"
+msgstr "quiere enviar un mensaje y necesita tu aprobación"
+
+#. Follows the actor's name, e.g. "Ana commented on your post"
+#. js-lingui-explicit-id
+#: ../contract/src/notification-types.ts
+msgid "requested a human response"
+msgstr "solicitó una respuesta humana"
+
+#. Follows the actor's name, e.g. "Ana commented on your post"
+#. js-lingui-explicit-id
+#: ../contract/src/notification-types.ts
+msgid "replied to your assistant conversation"
+msgstr "respondió a tu conversación con el asistente"
+
+#. Follows the actor's name, e.g. "Ana commented on your post"
+#. js-lingui-explicit-id
+#: ../contract/src/notification-types.ts
+msgid "approved your community request"
+msgstr "aprobó tu solicitud a la comunidad"
+
+#. Follows the actor's name, e.g. "Ana commented on your post"
+#. js-lingui-explicit-id
+#: ../contract/src/notification-types.ts
+msgid "declined your community request"
+msgstr "rechazó tu solicitud a la comunidad"
+
+#. Follows the actor's name, e.g. "Ana commented on your post"
+#. js-lingui-explicit-id
+#: ../contract/src/notification-types.ts
+msgid "approved your space request"
+msgstr "aprobó tu solicitud al espacio"
+
+#. Follows the actor's name, e.g. "Ana commented on your post"
+#. js-lingui-explicit-id
+#: ../contract/src/notification-types.ts
+msgid "declined your space request"
+msgstr "rechazó tu solicitud al espacio"
+
+#. Follows the actor's name, e.g. "Ana commented on your post"
+#. js-lingui-explicit-id
+#: ../contract/src/notification-types.ts
+msgid "added you to a space"
+msgstr "te agregó a un espacio"
+
+#. Follows the actor's name, e.g. "Ana commented on your post"
+#. js-lingui-explicit-id
+#: ../contract/src/notification-types.ts
+msgid "added you to an access group"
+msgstr "te agregó a un grupo de acceso"
+
+#. Follows the actor's name, e.g. "Ana commented on your post"
+#. js-lingui-explicit-id
+#: ../contract/src/notification-types.ts
+msgid "changed your access groups and removed some space access"
+msgstr "cambió tus grupos de acceso y quitó acceso a algunos espacios"
+
+#. Follows the actor's name, e.g. "Ana commented on your post"
+#. js-lingui-explicit-id
+#: ../contract/src/notification-types.ts
+msgid "approved your content"
+msgstr "aprobó tu contenido"
+
+#. Follows the actor's name, e.g. "Ana commented on your post"
+#. js-lingui-explicit-id
+#: ../contract/src/notification-types.ts
+msgid "did not approve your content"
+msgstr "no aprobó tu contenido"
+
+#. Follows the actor's name, e.g. "Ana commented on your post"
+#. js-lingui-explicit-id
+#: ../contract/src/notification-types.ts
+msgid "sent you a warning"
+msgstr "te envió una advertencia"
+
+#. Follows the actor's name, e.g. "Ana commented on your post"
+#. js-lingui-explicit-id
+#: ../contract/src/notification-types.ts
+msgid "made you the author of a post"
+msgstr "te hizo autor de una publicación"
+
+#. Follows the actor's name, e.g. "Ana commented on your post"
+#. js-lingui-explicit-id
+#: ../contract/src/notification-types.ts
+msgid "asked you to complete your profile"
+msgstr "te pidió completar tu perfil"
+
+#. Follows the actor's name, e.g. "Ana commented on your post"
+#. js-lingui-explicit-id
+#: ../contract/src/notification-types.ts
+msgid "let you know your subscription ended, so its access was removed"
+msgstr "te informa que tu suscripción terminó y se retiró su acceso"
+
+#. Follows the actor's name, e.g. "Ana commented on your post"
+#. js-lingui-explicit-id
+#: ../contract/src/notification-types.ts
+msgid "gave you access to a course"
+msgstr "te dio acceso a un curso"
+
+#. Follows the actor's name, e.g. "Ana commented on your post"
+#. js-lingui-explicit-id
+#: ../contract/src/notification-types.ts
+msgid "opened a new course section"
+msgstr "abrió una nueva sección del curso"
+
+#. Follows the actor's name, e.g. "Ana commented on your post"
+#. js-lingui-explicit-id
+#: ../contract/src/notification-types.ts
+msgid "issued your course certificate"
+msgstr "emitió tu certificado del curso"
+
+#. Follows the actor's name, e.g. "Ana commented on your post"
+#. js-lingui-explicit-id
+#: ../contract/src/notification-types.ts
+msgid "reminded you to continue your course"
+msgstr "te recordó continuar tu curso"
+
+#. Follows the actor's name, e.g. "Ana commented on your post"
+#. js-lingui-explicit-id
+#: ../contract/src/notification-types.ts
+msgid "assigned work due within 24 hours"
+msgstr "asignó trabajo con entrega en menos de 24 horas"
+
+#. Follows the actor's name, e.g. "Ana commented on your post"
+#. js-lingui-explicit-id
+#: ../contract/src/notification-types.ts
+msgid "enrolled you in a course run"
+msgstr "te inscribió en una cohorte de un curso"
+
+#. Follows the actor's name, e.g. "Ana commented on your post"
+#. js-lingui-explicit-id
+#: ../contract/src/notification-types.ts
+msgid "says the course run is full and you are on the waitlist"
+msgstr "avisa que la cohorte del curso está llena y estás en lista de espera"
+
+#. Follows the actor's name, e.g. "Ana commented on your post"
+#. js-lingui-explicit-id
+#: ../contract/src/notification-types.ts
+msgid "moved you from the waitlist into the course run"
+msgstr "te pasó de la lista de espera a la cohorte del curso"
+
+#. Follows the actor's name, e.g. "Ana commented on your post"
+#. js-lingui-explicit-id
+#: ../contract/src/notification-types.ts
+msgid "approved your course run application"
+msgstr "aprobó tu solicitud a la cohorte del curso"
+
+#. Follows the actor's name, e.g. "Ana commented on your post"
+#. js-lingui-explicit-id
+#: ../contract/src/notification-types.ts
+msgid "declined your course run application"
+msgstr "rechazó tu solicitud a la cohorte del curso"
+
+#. Follows the actor's name, e.g. "Ana commented on your post"
+#. js-lingui-explicit-id
+#: ../contract/src/notification-types.ts
+msgid "removed you from a course run"
+msgstr "te quitó de una cohorte de un curso"
+
+#. Follows the actor's name, e.g. "Ana commented on your post"
+#. js-lingui-explicit-id
+#: ../contract/src/notification-types.ts
+msgid "applied to a course run"
+msgstr "presentó una solicitud a una cohorte de un curso"
+
+#. Follows the actor's name, e.g. "Ana commented on your post"
+#. js-lingui-explicit-id
+#: ../contract/src/notification-types.ts
+msgid "prepared a summary of learner reflections"
+msgstr "preparó un resumen de las reflexiones de los estudiantes"
+
+#. Follows the actor's name, e.g. "Ana commented on your post"
+#. js-lingui-explicit-id
+#: ../contract/src/notification-types.ts
+msgid "published a recap in the course discussion"
+msgstr "publicó un resumen en la discusión del curso"
+
+#. Follows the actor's name, e.g. "Ana commented on your post"
+#. js-lingui-explicit-id
+#: ../contract/src/notification-types.ts
+msgid "invited you to an event"
+msgstr "te invitó a un evento"
+
+#. Follows the actor's name, e.g. "Ana commented on your post"
+#. js-lingui-explicit-id
+#: ../contract/src/notification-types.ts
+msgid "confirmed your event registration"
+msgstr "confirmó tu inscripción al evento"
+
+#. Follows the actor's name, e.g. "Ana commented on your post"
+#. js-lingui-explicit-id
+#: ../contract/src/notification-types.ts
+msgid "moved you from the waitlist into the event"
+msgstr "te pasó de la lista de espera al evento"
+
+#. Follows the actor's name, e.g. "Ana commented on your post"
+#. js-lingui-explicit-id
+#: ../contract/src/notification-types.ts
+msgid "changed the time or location of your event"
+msgstr "cambió la hora o el lugar de tu evento"
+
+#. Follows the actor's name, e.g. "Ana commented on your post"
+#. js-lingui-explicit-id
+#: ../contract/src/notification-types.ts
+msgid "canceled your event"
+msgstr "canceló tu evento"
+
+#. Follows the host's name, e.g. "Ana went live"; an event's live room just started
+#. js-lingui-explicit-id
+#: ../contract/src/notification-types.ts
+msgid "went live"
+msgstr "empezó un directo"
+
+#. Follows the actor's name, e.g. "Ana commented on your post"
+#. js-lingui-explicit-id
+#: ../contract/src/notification-types.ts
+msgid "sent an event reminder"
+msgstr "envió un recordatorio del evento"
+
+#. Notification to the buyer; the course or group name follows
+#. js-lingui-explicit-id
+#: ../contract/src/notification-types.ts
+msgid "Your purchase is complete"
+msgstr "Tu compra se ha completado"
+
+#. Notification text about a payment; it may follow a name
+#. js-lingui-explicit-id
+#: ../contract/src/notification-types.ts
+msgid "payment succeeded"
+msgstr "pago realizado"
+
+#. Notification text about a payment; it may follow a name
+#. js-lingui-explicit-id
+#: ../contract/src/notification-types.ts
+msgid "payment failed"
+msgstr "pago fallido"
+
+#. Follows the actor's name, e.g. "Ana commented on your post"
+#. js-lingui-explicit-id
+#: ../contract/src/notification-types.ts
+msgid "replied to your first post"
+msgstr "respondió a tu primera publicación"
+
+#. Notification filter chip
+#. js-lingui-explicit-id
+#: ../contract/src/notification-types.ts
+msgid "Comments"
+msgstr "Comentarios"
+
+#. Notification filter chip
+#. js-lingui-explicit-id
+#: ../contract/src/notification-types.ts
+msgid "Replies"
+msgstr "Respuestas"
+
+#. Notification filter chip: likes and other reactions
+#. js-lingui-explicit-id
+#: ../contract/src/notification-types.ts
+msgid "Likes"
+msgstr "Me gusta"
+
+#. Notification filter chip
+#. js-lingui-explicit-id
+#: ../contract/src/notification-types.ts
+msgid "Events"
+msgstr "Eventos"
+
+#. Notification filter chip: direct messages
+#. js-lingui-explicit-id
+#: ../contract/src/notification-types.ts
+msgid "Messages"
+msgstr "Mensajes"
+
+#. Reaction name
+#. js-lingui-explicit-id
+#: ../contract/src/reactions.ts
+msgid "Like"
+msgstr "Me gusta"
+
+#. Reaction name
+#. js-lingui-explicit-id
+#: ../contract/src/reactions.ts
+msgid "Celebrate"
+msgstr "Celebrar"
+
+#. Reaction name
+#. js-lingui-explicit-id
+#: ../contract/src/reactions.ts
+msgid "Support"
+msgstr "Apoyo"
+
+#. Reaction name
+#. js-lingui-explicit-id
+#: ../contract/src/reactions.ts
+msgid "Love"
+msgstr "Me encanta"
+
+#. Reaction name
+#. js-lingui-explicit-id
+#: ../contract/src/reactions.ts
+msgid "Insightful"
+msgstr "Interesante"
+
+#. Reaction name
+#. js-lingui-explicit-id
+#: ../contract/src/reactions.ts
+msgid "Funny"
+msgstr "Divertido"

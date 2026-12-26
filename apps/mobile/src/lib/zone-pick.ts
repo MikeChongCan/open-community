@@ -1,4 +1,4 @@
-/** The time zone picked on the 选择时区 screen, handed back to the form that opened it (profile settings). */
+/** The time zone picked on the "Choose time zone" screen, handed back to the form that opened it (profile settings). */
 let picked: string | null = null;
 const listeners = new Set<() => void>();
 

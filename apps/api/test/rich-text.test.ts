@@ -60,7 +60,7 @@ test("an editor document (heading, list, link, mention, image, embed) is stored 
   expect(res.status).toBe(200);
   expect(res.json.body.content[2].content[1].marks).toEqual([{ type: "link", attrs: { href: "https://example.com/doc" } }]);
   expect(res.json.body.content[2].content[3]).toEqual({ type: "mention", attrs: { id: carol.id, label: "carol" } });
-  expect(res.json.bodyText).toBe("本周分享\n第一点\n资料 在这里，@carol\n[图片]\n[视频] https://www.youtube.com/watch?v=dQw4w9WgXcQ");
+  expect(res.json.bodyText).toBe("本周分享\n第一点\n资料 在这里，@carol\n[Image]\n[Video] https://www.youtube.com/watch?v=dQw4w9WgXcQ");
   expect((await call(carol.key, "GET", "/notifications?tab=mentions")).json.items.map((x: any) => x.type)).toEqual(["post.mentioned"]);
 
   // Editing keeps the rules: an unsafe link is refused, the post stays as it was.

@@ -1,0 +1,1 @@
+ALTER TYPE "public"."newsletter_subscriber_source" ADD VALUE 'waitlist';

@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, isNull, lte, sql } from "drizzle-orm";
+import { and, asc, desc, eq, isNull, lt, lte, or, sql } from "drizzle-orm";
 import { schema, type Db } from "@terminus/db";
 
 /**
@@ -35,7 +35,9 @@ export function mergeEventHandlers(...sets: EventHandlers[]): EventHandlers {
  * Deliver pending outbox events to handlers, oldest first. Each event is locked while it is
  * processed so several workers can drain concurrently. When a handler throws, the event is
  * retried later with exponential backoff, and marked failed after MAX_DELIVERY_ATTEMPTS so one
- * bad event never blocks the queue. Handlers must be idempotent (delivery is at-least-once).
+ * bad event never blocks the queue. A retry skips the handlers that already succeeded, so one failing handler does
+ * not repeat another's email. Handlers must still be idempotent (delivery is at-least-once). A delivered event keeps no
+ * email address: consumers get it at delivery time only.
  * `onGiveUp` hears about events that just failed for good (for error reporting).
  */
 export async function drainOutbox(
@@ -67,16 +69,17 @@ export async function drainOutbox(
         payload,
         createdAt: row.createdAt,
       };
+      const list = [...(handlers[row.type] ?? []), ...(handlers["*"] ?? [])];
+      let done = row.handlersDone;
       try {
-        for (const handler of [...(handlers[row.type] ?? []), ...(handlers["*"] ?? [])]) {
-          await handler(event, { db });
-        }
-        await tx.update(outboxEvents).set({ processedAt: sql`now()` }).where(eq(outboxEvents.id, row.id));
+        for (; done < list.length; done++) await list[done]!(event, { db });
+        await tx.update(outboxEvents).set({ processedAt: sql`now()`, payload: sql`${outboxEvents.payload} - 'email'` }).where(eq(outboxEvents.id, row.id));
       } catch (error) {
         const attempts = row.attempts + 1;
         await tx
           .update(outboxEvents)
           .set({
+            handlersDone: done,
             attempts,
             lastError: String(error instanceof Error ? (error.stack ?? error.message) : error).slice(0, 2000),
             availableAt: sql`now() + make_interval(secs => ${2 ** attempts})`,
@@ -91,6 +94,22 @@ export async function drainOutbox(
     delivered++;
   }
   return delivered;
+}
+
+/**
+ * Deliver until no event is due, however many are queued (tests and one-off runs; the worker drains in batches).
+ * An event whose handler throws waits for its retry time, so it ends the loop instead of repeating.
+ */
+export async function drainOutboxUntilEmpty(db: Db, handlers: EventHandlers, onGiveUp?: (error: unknown, event: DomainEvent) => void) {
+  let delivered = 0;
+  for (let n = 1; n > 0; delivered += n) n = await drainOutbox(db, handlers, 1000, onGiveUp);
+  return delivered;
+}
+
+/** Delivered events are kept a week (to look into what happened), events that failed for good a month. */
+export async function pruneOutbox(db: Db) {
+  const { outboxEvents } = schema;
+  await db.delete(outboxEvents).where(or(lt(outboxEvents.processedAt, sql`now() - interval '7 days'`), lt(outboxEvents.failedAt, sql`now() - interval '30 days'`)));
 }
 
 /** Records that a worker just finished draining the outbox. */

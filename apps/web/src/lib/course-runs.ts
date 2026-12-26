@@ -11,8 +11,8 @@ export type RunResponses = Awaited<ReturnType<Client["courseRuns"]["responses"]>
 export { ADMISSION_LABELS, FORM_LABELS, PHASE_LABELS, RUN_SOURCE_LABELS, RUN_STATUS_LABELS, runDates, seatsText, weekDates } from "@terminus/client";
 
 /**
- * Seats from a pasted list or a CSV file: one person per line, "邮箱" or "姓名,邮箱" (either order) or
- * "姓名 <邮箱>"; a header row and blank lines are skipped.
+ * Seats from a pasted list or a CSV file: one person per line, "email" or "name,email" (either order) or
+ * "name <email>"; a header row (in English or Chinese) and blank lines are skipped.
  */
 export function parseSeats(text: string) {
   return text

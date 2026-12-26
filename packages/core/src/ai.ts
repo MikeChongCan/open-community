@@ -2,7 +2,7 @@ import Anthropic from "@anthropic-ai/sdk";
 import type { Ctx } from "./context";
 
 /**
- * Adapters for semantic search, "问知了" answers and AI summaries (issue #16). Both are configured by environment
+ * Adapters for semantic search, Ask answers and AI summaries (issue #16). Both are configured by environment
  * and have a local fallback, so development and tests never touch the network:
  * - embeddings: `EMBEDDINGS_PROVIDER=voyage` with `VOYAGE_API_KEY` (model `EMBEDDINGS_MODEL`, default voyage-3.5),
  *   otherwise a deterministic hashing embedder (bag of words and Chinese character bigrams);

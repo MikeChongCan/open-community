@@ -1,6 +1,7 @@
 import { router } from "expo-router";
 import { useEffect } from "react";
 import { confirmAction } from "./confirm";
+import { t } from "@lingui/core/macro";
 
 const activeRooms = new Set<symbol>();
 
@@ -24,9 +25,9 @@ export function openUnlessLive(open: () => void) {
     open();
     return;
   }
-  confirmAction("离开直播间？", "打开这个链接会离开直播间。", "离开并打开", () => {
+  confirmAction(t`Leave the live room?`, t`Opening this link will take you out of the live room.`, t`Leave and open`, () => {
     activeRooms.clear();
     router.back();
     requestAnimationFrame(open);
-  }, "留在直播间", false);
+  }, t`Stay in the live room`, false);
 }

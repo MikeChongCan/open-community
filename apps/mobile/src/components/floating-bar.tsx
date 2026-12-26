@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { Platform, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useHostColorScheme } from "@/lib/theme";
+import { RADIUS } from "@/lib/style";
 
 /** iOS 26: Liquid Glass. Checked once; older iOS, Android and the web keep the docked bar. */
 const glass = Platform.OS === "ios" && isLiquidGlassAvailable() && isGlassEffectAPIAvailable();
@@ -14,7 +15,7 @@ export function useFloatingBarInset() {
 }
 
 /**
- * The action bar at the bottom of a screen (报名参加). On iOS 26 it is a glass capsule floating over the content, like
+ * The action bar at the bottom of a screen (Sign up). On iOS 26 it is a glass capsule floating over the content, like
  * the tab bar; elsewhere it is docked under the content.
  */
 export function FloatingBar({ children }: { children: ReactNode }) {
@@ -25,7 +26,7 @@ export function FloatingBar({ children }: { children: ReactNode }) {
       <GlassView
         glassEffectStyle="regular"
         colorScheme={hostScheme}
-        style={{ position: "absolute", left: 12, right: 12, bottom: Math.max(insets.bottom, 12), borderRadius: 32 }}
+        style={{ position: "absolute", left: 12, right: 12, bottom: Math.max(insets.bottom, 12), borderRadius: RADIUS.full }}
       >
         <View className="min-h-16 flex-row items-center gap-3 px-5 py-2.5">{children}</View>
       </GlassView>

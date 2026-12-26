@@ -1,5 +1,7 @@
+import { useLingui } from "@lingui/react/macro";
 import { TabStack } from "@/components/tab-stack";
 
 export default function Layout() {
-  return <TabStack screen="notifications" title="通知" />;
+  const { t } = useLingui();
+  return <TabStack screen="notifications" title={t`Notifications`} />;
 }

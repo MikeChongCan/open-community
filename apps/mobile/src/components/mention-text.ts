@@ -63,7 +63,7 @@ export function splitPictures(doc: { content?: unknown[] } | null | undefined) {
   return { rest: { ...doc, content: nodes.filter((n) => !pictures.includes(n)) }, pictures };
 }
 
-/** Replies shown under a comment: the first two, the rest behind "查看另外 N 条回复" (all of them once opened or highlighted). */
+/** Replies shown under a comment: the first two, the rest behind "View N more replies" (all of them once opened or highlighted). */
 export const VISIBLE_REPLIES = 2;
 export function collapseReplies<T extends { id: string }>(replies: T[], opened: boolean, highlightId?: string) {
   const open = opened || replies.length <= VISIBLE_REPLIES || replies.slice(VISIBLE_REPLIES).some((r) => r.id === highlightId);

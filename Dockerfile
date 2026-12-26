@@ -1,6 +1,8 @@
 # syntax=docker/dockerfile:1
 # Builds one deployable package and only the workspaces it depends on, plus the web app it serves.
 #   docker build -t terminus .                                          # hosted edition (default)
+#   docker build --build-arg PACKAGE=@terminus/edition-<name> --build-arg APP_DIR=editions/<name> -t <name> .   # another edition
+# The brand (BRAND_* env vars) is read at runtime, so the same build serves any brand; see packages/config/src/brand.ts.
 #   docker build --build-arg PACKAGE=@terminus/api --build-arg APP_DIR=apps/api -t terminus-core .
 # Behind a TLS-intercepting proxy, pass its CA: --secret id=ca,src=/path/to/ca.crt
 ARG BUN_IMAGE=oven/bun:1.4.4-alpine
@@ -46,6 +48,7 @@ ENV UPLOAD_DIR=/data/uploads
 USER bun
 EXPOSE 3000
 HEALTHCHECK --interval=10s --timeout=3s CMD wget -qO- "http://127.0.0.1:${PORT}/health" || exit 1
-# Same image runs the API and web app (default), the outbox worker (`worker`) and migrations (`migrate`).
-ENTRYPOINT ["sh", "-c", "cd \"$APP_DIR\" && exec bun run \"${0:-start}\""]
+# Same image runs the API and web app (default), the outbox worker (`worker`), migrations (`migrate`) and the admin CLI
+# (`admin <command> …`; arguments after the script name are passed to it).
+ENTRYPOINT ["sh", "-c", "cd \"$APP_DIR\" && exec bun run \"${0:-start}\" \"$@\""]
 CMD ["start"]

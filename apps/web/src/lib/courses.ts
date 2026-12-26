@@ -1,3 +1,4 @@
+import { t } from "@lingui/core/macro";
 import type { Client } from "@terminus/client";
 
 export type CourseDetail = Awaited<ReturnType<Client["courses"]["get"]>>;
@@ -7,6 +8,35 @@ export type LessonSummary = CourseDetail["sections"][number]["lessons"][number];
 export type LessonBlock = NonNullable<LessonDetail["blocks"]>[number];
 export type LessonResource = NonNullable<LessonDetail["resources"]>[number];
 export type CourseSettings = CourseDetail["settings"];
+
+type Progress = CourseCard["progress"];
+export type CourseStage = "in_progress" | "not_started" | "finished";
+
+export const courseStage = ({ completed, total }: Progress): CourseStage => (total > 0 && completed >= total ? "finished" : completed > 0 ? "in_progress" : "not_started");
+
+const STAGE_ORDER: Record<CourseStage, number> = { in_progress: 0, not_started: 1, finished: 2 };
+
+/** The catalog as the member reads it: what they are in the middle of (furthest first), then the new ones, then the done. */
+export function orderCourses<T extends { progress: Progress }>(courses: T[]): T[] {
+  return [...courses].sort((a, b) => {
+    const stage = courseStage(a.progress);
+    return STAGE_ORDER[stage] - STAGE_ORDER[courseStage(b.progress)] || (stage === "in_progress" ? b.progress.percent - a.progress.percent : 0);
+  });
+}
+
+/** The course to go on with in one tap: the first one under way whose next lesson the member may open. */
+export function courseToResume<T extends Pick<CourseCard, "progress" | "granted" | "nextLessonId">>(courses: T[]): T | undefined {
+  return orderCourses(courses).find((c) => courseStage(c.progress) === "in_progress" && c.granted && c.nextLessonId);
+}
+
+type Outlined = { sections: { lessons: { id: string }[] }[] };
+
+/** "Lesson 2 of 8": where a lesson stands in the outline the viewer sees. */
+export function lessonPosition(course: Outlined, lessonId: string) {
+  const ids = course.sections.flatMap((s) => s.lessons.map((l) => l.id));
+  const at = ids.indexOf(lessonId);
+  return at < 0 ? null : { number: at + 1, total: ids.length };
+}
 
 /** 18:42, or 1:02:05. */
 export function formatDuration(seconds: number | null | undefined) {
@@ -42,7 +72,18 @@ export function videoEmbedUrl(url: string) {
   return null;
 }
 
-export const SECTION_DRIP_LABELS = { none: "不滴灌", days: "开始后第 N 天", date: "固定日期" } as const;
+/** Section drip options. Getters, so each read is in the active language. */
+export const SECTION_DRIP_LABELS = {
+  get none() {
+    return t`No drip`;
+  },
+  get days() {
+    return t`Day N after start`;
+  },
+  get date() {
+    return t`Fixed date`;
+  },
+};
 
 export type QuizState = LessonDetail["quizzes"][number];
 export type QuizAttemptResult = Awaited<ReturnType<Client["courseOps"]["attemptQuiz"]>>;

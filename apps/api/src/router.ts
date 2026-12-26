@@ -13,6 +13,8 @@ export const coreRouter = os.router({
     setTimezone: p.me.setTimezone.handler(({ context, input }) => core.setMyTimezone(context, input.timezone)),
     communities: p.me.communities.handler(({ context }) => core.listMyCommunities(context)),
     switchCommunity: p.me.switchCommunity.handler(({ context, input }) => core.switchCommunity(context, input.communityId)),
+    accountDeletion: p.me.accountDeletion.handler(({ context }) => core.getAccountDeletion(context)),
+    deleteAccount: p.me.deleteAccount.handler(({ context, input }) => core.deleteMyAccount(context, input)),
   },
   communities: {
     join: p.communities.join.handler(({ context, input }) => core.joinCommunity(context, input)),
@@ -184,7 +186,10 @@ export const coreRouter = os.router({
     list: p.invites.list.handler(({ context }) => core.listInviteLinks(context)),
     create: p.invites.create.handler(({ context, input }) => core.createInviteLink(context, input)),
     revoke: p.invites.revoke.handler(({ context, input }) => core.revokeInviteLink(context, input.inviteLinkId)),
-    accept: p.invites.accept.handler(({ context, input }) => core.acceptInvite(context, input.token)),
+    accept: p.invites.accept.handler(async ({ context, input }) => {
+      await core.requireHuman(context);
+      return core.acceptInvite(context, input.token);
+    }),
     email: p.invites.email.handler(({ context, input }) => core.inviteByEmail(context, input)),
   },
   onboarding: {
@@ -336,6 +341,10 @@ export const coreRouter = os.router({
     messages: p.chat.messages.handler(({ context, input }) => core.listMessages(context, input)),
     send: p.chat.send.handler(({ context, input }) => core.sendMessage(context, input)),
     thread: p.chat.thread.handler(({ context, input }) => core.getThread(context, input)),
+    threads: p.chat.threads.handler(({ context, input }) => core.listThreads(context, input)),
+    unreadThreads: p.chat.unreadThreads.handler(({ context }) => core.countUnreadThreads(context)),
+    followThread: p.chat.followThread.handler(({ context, input }) => core.followThread(context, input)),
+    markThreadRead: p.chat.markThreadRead.handler(({ context, input }) => core.markThreadRead(context, input)),
     edit: p.chat.edit.handler(({ context, input }) => core.editMessage(context, input)),
     delete: p.chat.delete.handler(({ context, input }) => core.deleteMessage(context, input.messageId)),
     pin: p.chat.pin.handler(({ context, input }) => core.pinMessage(context, input)),
@@ -381,6 +390,7 @@ export const coreRouter = os.router({
     remove: p.live.remove.handler(({ context, input }) => core.removeFromLive(context, input)),
     allow: p.live.allow.handler(({ context, input }) => core.allowIntoLive(context, input)),
     signal: p.live.signal.handler(({ context, input }) => core.sendLiveSignal(context, input)),
+    token: p.live.token.handler(({ context, input }) => core.liveToken(context, input.roomId)),
     signals: p.live.signals.handler(({ context, input }) => core.listLiveSignals(context, input)),
     events: p.live.events.handler(({ context, input, signal }) => core.liveEvents(context, input.roomId, signal)),
   },
@@ -407,7 +417,8 @@ export const coreRouter = os.router({
     list: p.notifications.list.handler(({ context, input }) => core.listNotifications(context, input)),
     counts: p.notifications.counts.handler(({ context }) => core.notificationCounts(context)),
     markRead: p.notifications.markRead.handler(({ context, input }) => core.markNotificationsRead(context, input)),
-    types: p.notifications.types.handler(() => core.listNotificationTypes()),
+    markPostRead: p.notifications.markPostRead.handler(({ context, input }) => core.markPostNotificationsRead(context, input.postId)),
+    types: p.notifications.types.handler(({ context }) => core.listNotificationTypes(context)),
     preferences: p.notifications.preferences.handler(({ context }) => core.getNotificationPreferences(context)),
     updatePreferences: p.notifications.updatePreferences.handler(({ context, input }) => core.updateNotificationPreferences(context, input)),
     defaults: p.notifications.defaults.handler(({ context }) => core.getNotificationDefaults(context)),
@@ -419,10 +430,81 @@ export const coreRouter = os.router({
     updateDigestSettings: p.notifications.updateDigestSettings.handler(({ context, input }) => core.updateDigestSettings(context, input)),
     digestPreview: p.notifications.digestPreview.handler(({ context, input }) => core.previewDigest(context, input)),
   },
+  videos: {
+    createUpload: p.videos.createUpload.handler(({ context, input }) => core.createVideoUpload(context, input)),
+    complete: p.videos.complete.handler(({ context, input }) => core.completeVideoUpload(context, input)),
+    get: p.videos.get.handler(({ context, input }) => core.getVideo(context, input.videoId)),
+    playback: p.videos.playback.handler(({ context, input }) => core.videoPlayback(context, input)),
+  },
   uploads: {
     create: p.uploads.create.handler(({ context, input }) => core.createUpload(context, input)),
     complete: p.uploads.complete.handler(({ context, input }) => core.completeUpload(context, input.uploadId)),
   },
+  settings: {
+    email: {
+      get: p.settings.email.get.handler(({ context }) => core.getSettingsSection(context, "email")),
+      set: p.settings.email.set.handler(({ context, input }) => core.setSettingsSection(context, "email", sectionValues("email", input))),
+      test: p.settings.email.test.handler(({ context, input }) => core.testEmailSettings(context, input)),
+    },
+    storage: {
+      get: p.settings.storage.get.handler(({ context }) => core.getSettingsSection(context, "storage")),
+      set: p.settings.storage.set.handler(({ context, input }) => core.setSettingsSection(context, "storage", sectionValues("storage", input))),
+      test: p.settings.storage.test.handler(({ context }) => core.testStorageSettings(context)),
+    },
+    payments: {
+      get: p.settings.payments.get.handler(({ context }) => core.getSettingsSection(context, "payments")),
+      set: p.settings.payments.set.handler(({ context, input }) => core.setSettingsSection(context, "payments", sectionValues("payments", input))),
+      test: p.settings.payments.test.handler(({ context }) => core.testPaymentsSettings(context)),
+    },
+    brand: {
+      get: p.settings.brand.get.handler(({ context }) => core.getSettingsSection(context, "brand")),
+      set: p.settings.brand.set.handler(({ context, input }) => core.setSettingsSection(context, "brand", sectionValues("brand", input))),
+    },
+    live: {
+      get: p.settings.live.get.handler(({ context }) => core.getSettingsSection(context, "live")),
+      set: p.settings.live.set.handler(({ context, input }) => core.setSettingsSection(context, "live", sectionValues("live", input))),
+      test: p.settings.live.test.handler(({ context }) => core.testLiveSettings(context)),
+      },
+    auth: {
+      get: p.settings.auth.get.handler(({ context }) => core.getAuthSettingsSection(context)),
+      set: p.settings.auth.set.handler(({ context, input }) => core.setAuthSettingsSection(context, sectionValues("auth", input))),
+    },
+    site: {
+      get: p.settings.site.get.handler(({ context }) => core.getSettingsSection(context, "site")),
+      set: p.settings.site.set.handler(({ context, input }) => core.setSettingsSection(context, "site", sectionValues("site", input))),
+    },
+    audit: p.settings.audit.handler(({ context, input }) => core.listSettingsAudit(context, input)),
+  },
+  oauthApps: {
+    list: p.oauthApps.list.handler(({ context }) => core.listConnectedApps(context)),
+    revoke: p.oauthApps.revoke.handler(({ context, input }) => core.revokeConnectedApp(context, input)),
+  },
+  landing: {
+    list: p.landing.list.handler(({ context }) => core.listLandingPages(context)),
+    get: p.landing.get.handler(({ context, input }) => core.getLandingPage(context, input)),
+    saveDraft: p.landing.saveDraft.handler(({ context, input }) => core.saveLandingDraft(context, input)),
+    publish: p.landing.publish.handler(({ context, input }) => core.publishLandingPage(context, input)),
+    unpublish: p.landing.unpublish.handler(({ context, input }) => core.unpublishLandingPage(context, input)),
+    versions: p.landing.versions.handler(({ context, input }) => core.listLandingVersions(context, input)),
+    version: p.landing.version.handler(({ context, input }) => core.getLandingVersion(context, input)),
+    preview: p.landing.preview.handler(({ context, input }) => core.previewLandingPage(context, input)),
+    uploadAsset: p.landing.uploadAsset.handler(({ context, input }) => core.uploadLandingAsset(context, input)),
+    listAssets: p.landing.listAssets.handler(({ context }) => core.listLandingAssets(context)),
+  },
+  waitlist: {
+    stats: p.waitlist.stats.handler(({ context }) => core.waitlistStats(context)),
+    list: p.waitlist.list.handler(({ context, input }) => core.listWaitlist(context, input)),
+    exportCsv: p.waitlist.exportCsv.handler(({ context, input }) => core.exportWaitlistCsv(context, input)),
+    invite: p.waitlist.invite.handler(({ context, input }) => core.inviteFromWaitlist(context, input)),
+    remove: p.waitlist.remove.handler(({ context, input }) => core.removeFromWaitlist(context, input)),
+    resendConfirmation: p.waitlist.resendConfirmation.handler(({ context, input }) => core.resendWaitlistConfirmation(context, input)),
+    setLaunchMode: p.waitlist.setLaunchMode.handler(({ context, input }) => core.setLaunchMode(context, input)),
+  },
 });
+
+/** `{ provider: "ses" }` in the email section → `{ "email.provider": "ses" }`. */
+function sectionValues(section: core.SettingSection, input: Record<string, string | null | undefined>) {
+  return Object.fromEntries(Object.entries(input).map(([k, v]) => [`${section}.${k}`, v]));
+}
 
 export type CoreRouter = typeof coreRouter;

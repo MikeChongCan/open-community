@@ -1,6 +1,8 @@
 import { and, asc, count, eq, inArray, isNull, lte } from "drizzle-orm";
 import { schema, type Conn, type Db } from "@terminus/db";
 import { DomainError, type Ctx } from "./context";
+import { translate } from "@terminus/i18n/server";
+import { viewerLanguage } from "./email-language";
 import { assertScope, loadSpaceAccess, moderatesSpace } from "./permissions";
 import { loadActorSummaries } from "./actors";
 import { audit, notify, type Tx } from "./audit";
@@ -12,7 +14,8 @@ const { actors, agents, polls, pollOptions, pollVotes, posts } = schema;
  * Polls in posts (issue #16, after other community platforms):
  * - up to 5 options, single choice; the options are locked once anyone voted (question, deadline and the
  *   results switch stay editable);
- * - an optional deadline: the poll closes then and the worker tells its creator;
+ * - an optional deadline: the poll closes then and the worker tells its creator; it must be later than the post
+ *   goes out, so members can vote;
  * - "members can see results": off, only the creator and the space's admins and moderators see the counts;
  * - the creator and moderators see who voted for what and export it as CSV;
  * - a vote is final, except that it can be taken back within 15 seconds (a mis-tap);
@@ -33,6 +36,11 @@ function checkPoll(input: PollInput, now = new Date(), imported = false) {
   if (new Set(options.map((o) => o.toLowerCase())).size !== options.length) throw new DomainError("BAD_REQUEST", "Options must differ", "OPTIONS_MUST_DIFFER");
   if (input.closesAt && input.closesAt <= now && !imported) throw new DomainError("BAD_REQUEST", "The deadline must be in the future", "DEADLINE_MUST_FUTURE");
   return { question, options };
+}
+
+/** A poll that has closed by the time its post is published could never be voted in. */
+export function assertPollOpenAt(closesAt: Date | null | undefined, publishedAt: Date) {
+  if (closesAt && closesAt <= publishedAt) throw new DomainError("BAD_REQUEST", "The poll must close after the post is published", "POLL_CLOSES_BEFORE_PUBLISH");
 }
 
 /** Checks a poll for a new post (call before its transaction). */
@@ -152,6 +160,9 @@ export async function setPoll(ctx: Ctx, input: { postId: string; poll: PollInput
     return { poll: null };
   }
   const next = input.poll;
+  // A deadline left as it was is not refused again.
+  const deadlineChanged = !existing || (next.closesAt?.getTime() ?? null) !== (existing.closesAt?.getTime() ?? null);
+  if (post.status === "scheduled" && deadlineChanged) assertPollOpenAt(next.closesAt, post.publishedAt!);
   if (!existing) {
     await ctx.db.transaction(async (tx) => {
       await insertPoll(tx, post.id, next);
@@ -160,7 +171,6 @@ export async function setPoll(ctx: Ctx, input: { postId: string; poll: PollInput
     return { poll: await getPoll(ctx, post.id) };
   }
   // A deadline that already passed may stay as it is (editing the question of a closed poll).
-  const deadlineChanged = (next.closesAt?.getTime() ?? null) !== (existing.closesAt?.getTime() ?? null);
   const { question, options } = checkPoll({ ...next, closesAt: deadlineChanged ? next.closesAt : null });
   const current = await ctx.db.select().from(pollOptions).where(eq(pollOptions.postId, post.id)).orderBy(asc(pollOptions.position));
   const optionsChanged = current.length !== options.length || current.some((o, i) => o.label !== options[i]);
@@ -243,15 +253,24 @@ const csvCell = (v: unknown) => {
   return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 };
 
-/** The votes as CSV (UTF-8 with a BOM so spreadsheets read the Chinese headers): same people as `pollVoters`. */
+/** The votes as CSV in the viewer's language (UTF-8 with a BOM so spreadsheets read non-ASCII text): same people as `pollVoters`. */
 export async function exportPollCsv(ctx: Ctx, postId: string) {
   const { options } = await pollVoters(ctx, postId);
   const [poll] = await ctx.db.select({ question: polls.question }).from(polls).where(eq(polls.postId, postId));
-  const rows = [["选项", "姓名", "用户名", "投票时间"]];
+  const language = await viewerLanguage(ctx);
+  const t = (descriptor: Parameters<typeof translate>[1], values?: Record<string, unknown>) => translate(language, descriptor, values);
+  const rows = [
+    [
+      t(/* i18n */ { id: "Option", comment: "Poll export column" }),
+      t(/* i18n */ { id: "Name", comment: "Progress export column" }),
+      t(/* i18n */ { id: "Username", comment: "Progress export column" }),
+      t(/* i18n */ { id: "Voted at", comment: "Poll export column" }),
+    ],
+  ];
   for (const o of options) for (const v of o.voters) rows.push([o.label, v.actor.displayName, v.actor.handle, v.votedAt.toISOString()]);
   const csv = "﻿" + rows.map((r) => r.map(csvCell).join(",")).join("\r\n") + "\r\n";
-  const name = (poll?.question ?? "投票").replace(/[\\/:*?"<>|]/g, "").slice(0, 40);
-  return { filename: `${name}-投票结果.csv`, csv };
+  const name = (poll?.question ?? t(/* i18n */ { id: "Poll", comment: "Name of a poll export without a question" })).replace(/[\\/:*?"<>|]/g, "").slice(0, 40);
+  return { filename: t(/* i18n */ { id: "{name}-poll-results.csv", comment: "File name of a poll export" }, { name }), csv };
 }
 
 /** The community's built-in guide agent, which signs system messages that have no other sender. */
@@ -266,14 +285,18 @@ async function guideAgent(db: Conn, communityId: string) {
   return guide?.id ?? null;
 }
 
-/** Run by the worker: tells the creators of polls whose deadline passed that they closed (once per deadline). */
+/**
+ * Run by the worker: tells the creators of polls whose deadline passed that they closed (once per deadline). A poll on
+ * a post still waiting (held for review, or published late) is told about once the post is out, so nobody's poll
+ * closes without their knowing.
+ */
 export async function notifyClosedPolls(db: Db, now = new Date()) {
   const due = await db
     .select({ poll: polls, post: posts, communityId: actors.communityId })
     .from(polls)
     .innerJoin(posts, eq(posts.id, polls.postId))
     .innerJoin(actors, eq(actors.id, posts.authorId))
-    .where(and(lte(polls.closesAt, now), isNull(polls.closedNotifiedAt)))
+    .where(and(lte(polls.closesAt, now), isNull(polls.closedNotifiedAt), eq(posts.status, "published"), isNull(posts.deletedAt)))
     .limit(100);
   let sent = 0;
   for (const { poll, post, communityId } of due) {
@@ -283,7 +306,7 @@ export async function notifyClosedPolls(db: Db, now = new Date()) {
         .set({ closedNotifiedAt: now })
         .where(and(eq(polls.postId, poll.postId), isNull(polls.closedNotifiedAt)))
         .returning({ postId: polls.postId });
-      if (!claimed || post.deletedAt || post.status !== "published") return;
+      if (!claimed) return;
       const [total] = await tx.select({ n: count() }).from(pollVotes).where(eq(pollVotes.postId, poll.postId));
       // Notifications need a sender other than the recipient: the guide agent tells the creator.
       const sender = await guideAgent(tx, communityId);

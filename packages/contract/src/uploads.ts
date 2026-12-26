@@ -1,5 +1,6 @@
 /**
- * Upload limits shared by the API (enforced) and the apps (checked before uploading, with the same messages in Chinese).
+ * Upload limits shared by the API (enforced) and the apps (checked before uploading). The apps show the reason's
+ * message (`uploadProblemReason` with ERROR_TEXT in ./errors) in the active language.
  */
 
 export type UploadPurpose = "avatar" | "community_logo" | "post_cover" | "post_image" | "post_attachment" | "chat_attachment" | "assignment_submission" | "cover" | "page_image";
@@ -68,17 +69,20 @@ export const acceptFor = (purpose: UploadPurpose) => UPLOAD_LIMITS[purpose].type
 export const maxBytesFor = (purpose: UploadPurpose, contentType: string) =>
   isImageType(contentType) ? Math.min(UPLOAD_LIMITS[purpose].maxBytes, IMAGE_MAX_BYTES) : UPLOAD_LIMITS[purpose].maxBytes;
 
-/** Why a file cannot be uploaded for a purpose (null: it can). `zh` gives the apps' wording. */
-export function uploadProblem(purpose: UploadPurpose, file: { contentType: string; size: number }, lang: "en" | "zh" = "en") {
+/**
+ * Why a file cannot be uploaded for a purpose, in the API's English (null: it can). The apps show
+ * `uploadProblemReason`'s message instead (`uploadProblem` in @terminus/client).
+ */
+export function uploadProblem(purpose: UploadPurpose, file: { contentType: string; size: number }) {
   const contentType = file.contentType.toLowerCase();
   const limit = UPLOAD_LIMITS[purpose];
   if (!limit.types.includes(contentType)) {
-    if (limit.types === IMAGE_TYPES) return lang === "zh" ? "只能上传 JPEG、PNG、WebP 或 GIF 图片" : "Only JPEG, PNG, WebP or GIF images can be uploaded here";
-    return lang === "zh" ? "不支持这种文件类型" : `Files of type ${contentType || "unknown"} cannot be uploaded`;
+    if (limit.types === IMAGE_TYPES) return "Only JPEG, PNG, WebP or GIF images can be uploaded here";
+    return `Files of type ${contentType || "unknown"} cannot be uploaded`;
   }
-  if (file.size < 1) return lang === "zh" ? "文件是空的" : "The file is empty";
+  if (file.size < 1) return "The file is empty";
   const max = maxBytesFor(purpose, contentType);
-  if (file.size > max) return lang === "zh" ? `文件太大了，最大 ${Math.round(max / MB)} MB` : `The file is too large (at most ${Math.round(max / MB)} MB)`;
+  if (file.size > max) return `The file is too large (at most ${Math.round(max / MB)} MB)`;
   return null;
 }
 

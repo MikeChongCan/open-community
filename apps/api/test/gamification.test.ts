@@ -4,6 +4,10 @@ import { issueApiKey } from "@terminus/core";
 import { createDb, schema } from "@terminus/db";
 import { createApp } from "../src/app";
 import { seed } from "../src/seed";
+import { translate } from "@terminus/i18n/server";
+
+/** Server text as members of the test community read it (its default language, zh-CN), whatever the catalogs hold. */
+const zh = (id: string, values?: Record<string, unknown>) => translate("zh-CN", { id }, values);
 
 /** Gamification (#10): points from likes, agent exclusion, levels and their settings, leaderboard windows and exclusions, level gates. */
 
@@ -102,7 +106,7 @@ test("agents earn nothing, their likes give nothing, and they have no level", as
 test("levels: defaults, renaming and thresholds (admins), level-up notifications, member counts", async () => {
   const defaults = (await call(admin, "GET", "/gamification")).json;
   expect(defaults.levels.map((l: any) => l.minPoints)).toEqual([0, 5, 20, 65, 155, 515, 2015, 8015, 33015]);
-  expect(defaults.levels[2].name).toBe("第 3 级");
+  expect(defaults.levels[2].name).toBe(zh("Level {level}", { level: 3 }));
 
   const ann = await member("Ann");
   const fans = await Promise.all([member("F1"), member("F2"), member("F3")]);
@@ -110,13 +114,15 @@ test("levels: defaults, renaming and thresholds (admins), level-up notifications
   for (const f of fans) await like(f.key, postId);
   expect((await standing(ann.id))!).toMatchObject({ points: 3, level: 1 });
 
-  const levels = [0, 2, 4, 6, 8, 10, 12, 14, 16].map((minPoints, i) => ({ name: i === 1 ? "新星" : null, minPoints }));
+  const levels = [0, 2, 4, 6, 8, 10, 12, 14, 16].map((minPoints, i) => ({ name: i === 1 ? "新星" : i === 2 ? "Niveau 3" : null, minPoints }));
   expect((await call(ann.key, "PUT", "/gamification/settings", { levels })).status).toBe(403);
   const bad = levels.map((l, i) => (i === 3 ? { ...l, minPoints: 1 } : l));
   expect((await call(admin, "PUT", "/gamification/settings", { levels: bad })).status).toBe(400);
   const updated = await call(admin, "PUT", "/gamification/settings", { levels });
   expect(updated.status).toBe(200);
-  expect(updated.json.levels[1].name).toBe("新星");
+  expect(updated.json.levels[1]).toMatchObject({ name: "新星", renamed: true });
+  // A default saved back from another language is no name of its own: it reads in the viewer's language again.
+  expect(updated.json.levels[2]).toMatchObject({ name: zh("Level {level}", { level: 3 }), renamed: false });
   // Existing members move to their level under the new thresholds.
   expect((await standing(ann.id))!.level).toBe(2);
 

@@ -15,6 +15,7 @@ import { Route as HandoffRouteImport } from './routes/handoff'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as PendingRouteImport } from './routes/pending'
 import { Route as PrivacyRouteImport } from './routes/privacy'
+import { Route as RefundRouteImport } from './routes/refund'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as AppIndexRouteImport } from './routes/_app/index'
 import { Route as AppAccessRouteImport } from './routes/_app/access'
@@ -28,22 +29,38 @@ import { Route as AppSettingsRouteImport } from './routes/_app/settings'
 import { Route as AppWelcomeRouteImport } from './routes/_app/welcome'
 import { Route as CertificatesCodeRouteImport } from './routes/certificates/$code'
 import { Route as EEventIdRouteImport } from './routes/e/$eventId'
+import { Route as GroupsIndexRouteImport } from './routes/groups/index'
+import { Route as GroupsSlugRouteImport } from './routes/groups/$slug'
 import { Route as InviteTokenRouteImport } from './routes/invite/$token'
+import { Route as LearnIndexRouteImport } from './routes/learn/index'
+import { Route as LearnSlugRouteImport } from './routes/learn/$slug'
+import { Route as OauthConsentRouteImport } from './routes/oauth/consent'
+import { Route as OauthLoginRouteImport } from './routes/oauth/login'
+import { Route as SubscribeIndexRouteImport } from './routes/subscribe/index'
 import { Route as UnsubscribeTokenRouteImport } from './routes/unsubscribe/$token'
 import { Route as AppAdminAccessGroupsRouteImport } from './routes/_app/admin/access-groups'
 import { Route as AppAdminAiInboxRouteImport } from './routes/_app/admin/ai-inbox'
+import { Route as AppAdminBroadcastsRouteImport } from './routes/_app/admin/broadcasts'
 import { Route as AppAdminCommunityRouteImport } from './routes/_app/admin/community'
+import { Route as AppAdminConnectedAppsRouteImport } from './routes/_app/admin/connected-apps'
 import { Route as AppAdminGamificationRouteImport } from './routes/_app/admin/gamification'
+import { Route as AppAdminGroupsRouteImport } from './routes/_app/admin/groups'
 import { Route as AppAdminInvitesRouteImport } from './routes/_app/admin/invites'
 import { Route as AppAdminJoinRouteImport } from './routes/_app/admin/join'
+import { Route as AppAdminLandingRouteImport } from './routes/_app/admin/landing'
 import { Route as AppAdminMemberTagsRouteImport } from './routes/_app/admin/member-tags'
 import { Route as AppAdminMembersRouteImport } from './routes/_app/admin/members'
 import { Route as AppAdminModerationRouteImport } from './routes/_app/admin/moderation'
 import { Route as AppAdminNotificationsRouteImport } from './routes/_app/admin/notifications'
 import { Route as AppAdminOnboardingRouteImport } from './routes/_app/admin/onboarding'
+import { Route as AppAdminOrdersRouteImport } from './routes/_app/admin/orders'
+import { Route as AppAdminPaymentsRouteImport } from './routes/_app/admin/payments'
 import { Route as AppAdminProfileFieldsRouteImport } from './routes/_app/admin/profile-fields'
 import { Route as AppAdminReactionsRouteImport } from './routes/_app/admin/reactions'
+import { Route as AppAdminSettingsRouteImport } from './routes/_app/admin/settings'
 import { Route as AppAdminSpacesRouteImport } from './routes/_app/admin/spaces'
+import { Route as AppAdminSubscribersRouteImport } from './routes/_app/admin/subscribers'
+import { Route as AppAdminWaitlistRouteImport } from './routes/_app/admin/waitlist'
 import { Route as AppAdminWorkflowsRouteImport } from './routes/_app/admin/workflows'
 import { Route as AppCoursesIndexRouteImport } from './routes/_app/courses/index'
 import { Route as AppCoursesCourseIdRouteImport } from './routes/_app/courses/$courseId'
@@ -54,15 +71,23 @@ import { Route as AppMembersIndexRouteImport } from './routes/_app/members/index
 import { Route as AppMembersActorIdRouteImport } from './routes/_app/members/$actorId'
 import { Route as AppMessagesIndexRouteImport } from './routes/_app/messages/index'
 import { Route as AppMessagesRoomIdRouteImport } from './routes/_app/messages/$roomId'
+import { Route as AppMessagesThreadsRouteImport } from './routes/_app/messages/threads'
 import { Route as AppPostsPostIdRouteImport } from './routes/_app/posts/$postId'
 import { Route as AppRunsRunIdRouteImport } from './routes/_app/runs/$runId'
 import { Route as AppSettingsIndexRouteImport } from './routes/_app/settings/index'
 import { Route as AppSettingsAppearanceRouteImport } from './routes/_app/settings/appearance'
+import { Route as AppSettingsDeleteAccountRouteImport } from './routes/_app/settings/delete-account'
 import { Route as AppSettingsMessagesRouteImport } from './routes/_app/settings/messages'
 import { Route as AppSettingsNotificationsRouteImport } from './routes/_app/settings/notifications'
 import { Route as AppSettingsProfileRouteImport } from './routes/_app/settings/profile'
+import { Route as AppSettingsPurchasesRouteImport } from './routes/_app/settings/purchases'
 import { Route as AppSpacesIndexRouteImport } from './routes/_app/spaces/index'
 import { Route as AppSpacesSpaceIdRouteImport } from './routes/_app/spaces/$spaceId'
+import { Route as AppVideosVideoIdRouteImport } from './routes/_app/videos/$videoId'
+import { Route as GroupsSlugSuccessRouteImport } from './routes/groups/$slug_.success'
+import { Route as LearnSlugSuccessRouteImport } from './routes/learn/$slug_.success'
+import { Route as NewsletterUnsubscribeTokenRouteImport } from './routes/newsletter/unsubscribe/$token'
+import { Route as SubscribeConfirmTokenRouteImport } from './routes/subscribe/confirm.$token'
 import { Route as AppAdminAgentsIndexRouteImport } from './routes/_app/admin/agents/index'
 import { Route as AppAdminAgentsAgentIdRouteImport } from './routes/_app/admin/agents/$agentId'
 import { Route as AppCoursesCourseIdProgressRouteImport } from './routes/_app/courses/$courseId_.progress'
@@ -96,6 +121,11 @@ const PendingRoute = PendingRouteImport.update({
 const PrivacyRoute = PrivacyRouteImport.update({
   id: '/privacy',
   path: '/privacy',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RefundRoute = RefundRouteImport.update({
+  id: '/refund',
+  path: '/refund',
   getParentRoute: () => rootRouteImport,
 } as any)
 const TermsRoute = TermsRouteImport.update({
@@ -163,9 +193,44 @@ const EEventIdRoute = EEventIdRouteImport.update({
   path: '/e/$eventId',
   getParentRoute: () => rootRouteImport,
 } as any)
+const GroupsIndexRoute = GroupsIndexRouteImport.update({
+  id: '/groups/',
+  path: '/groups/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GroupsSlugRoute = GroupsSlugRouteImport.update({
+  id: '/groups/$slug',
+  path: '/groups/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const InviteTokenRoute = InviteTokenRouteImport.update({
   id: '/invite/$token',
   path: '/invite/$token',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LearnIndexRoute = LearnIndexRouteImport.update({
+  id: '/learn/',
+  path: '/learn/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LearnSlugRoute = LearnSlugRouteImport.update({
+  id: '/learn/$slug',
+  path: '/learn/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const OauthConsentRoute = OauthConsentRouteImport.update({
+  id: '/oauth/consent',
+  path: '/oauth/consent',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const OauthLoginRoute = OauthLoginRouteImport.update({
+  id: '/oauth/login',
+  path: '/oauth/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SubscribeIndexRoute = SubscribeIndexRouteImport.update({
+  id: '/subscribe/',
+  path: '/subscribe/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const UnsubscribeTokenRoute = UnsubscribeTokenRouteImport.update({
@@ -183,14 +248,29 @@ const AppAdminAiInboxRoute = AppAdminAiInboxRouteImport.update({
   path: '/admin/ai-inbox',
   getParentRoute: () => AppRoute,
 } as any)
+const AppAdminBroadcastsRoute = AppAdminBroadcastsRouteImport.update({
+  id: '/admin/broadcasts',
+  path: '/admin/broadcasts',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppAdminCommunityRoute = AppAdminCommunityRouteImport.update({
   id: '/admin/community',
   path: '/admin/community',
   getParentRoute: () => AppRoute,
 } as any)
+const AppAdminConnectedAppsRoute = AppAdminConnectedAppsRouteImport.update({
+  id: '/admin/connected-apps',
+  path: '/admin/connected-apps',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppAdminGamificationRoute = AppAdminGamificationRouteImport.update({
   id: '/admin/gamification',
   path: '/admin/gamification',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppAdminGroupsRoute = AppAdminGroupsRouteImport.update({
+  id: '/admin/groups',
+  path: '/admin/groups',
   getParentRoute: () => AppRoute,
 } as any)
 const AppAdminInvitesRoute = AppAdminInvitesRouteImport.update({
@@ -201,6 +281,11 @@ const AppAdminInvitesRoute = AppAdminInvitesRouteImport.update({
 const AppAdminJoinRoute = AppAdminJoinRouteImport.update({
   id: '/admin/join',
   path: '/admin/join',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppAdminLandingRoute = AppAdminLandingRouteImport.update({
+  id: '/admin/landing',
+  path: '/admin/landing',
   getParentRoute: () => AppRoute,
 } as any)
 const AppAdminMemberTagsRoute = AppAdminMemberTagsRouteImport.update({
@@ -228,6 +313,16 @@ const AppAdminOnboardingRoute = AppAdminOnboardingRouteImport.update({
   path: '/admin/onboarding',
   getParentRoute: () => AppRoute,
 } as any)
+const AppAdminOrdersRoute = AppAdminOrdersRouteImport.update({
+  id: '/admin/orders',
+  path: '/admin/orders',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppAdminPaymentsRoute = AppAdminPaymentsRouteImport.update({
+  id: '/admin/payments',
+  path: '/admin/payments',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppAdminProfileFieldsRoute = AppAdminProfileFieldsRouteImport.update({
   id: '/admin/profile-fields',
   path: '/admin/profile-fields',
@@ -238,9 +333,24 @@ const AppAdminReactionsRoute = AppAdminReactionsRouteImport.update({
   path: '/admin/reactions',
   getParentRoute: () => AppRoute,
 } as any)
+const AppAdminSettingsRoute = AppAdminSettingsRouteImport.update({
+  id: '/admin/settings',
+  path: '/admin/settings',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppAdminSpacesRoute = AppAdminSpacesRouteImport.update({
   id: '/admin/spaces',
   path: '/admin/spaces',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppAdminSubscribersRoute = AppAdminSubscribersRouteImport.update({
+  id: '/admin/subscribers',
+  path: '/admin/subscribers',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppAdminWaitlistRoute = AppAdminWaitlistRouteImport.update({
+  id: '/admin/waitlist',
+  path: '/admin/waitlist',
   getParentRoute: () => AppRoute,
 } as any)
 const AppAdminWorkflowsRoute = AppAdminWorkflowsRouteImport.update({
@@ -293,6 +403,11 @@ const AppMessagesRoomIdRoute = AppMessagesRoomIdRouteImport.update({
   path: '/$roomId',
   getParentRoute: () => AppMessagesRoute,
 } as any)
+const AppMessagesThreadsRoute = AppMessagesThreadsRouteImport.update({
+  id: '/threads',
+  path: '/threads',
+  getParentRoute: () => AppMessagesRoute,
+} as any)
 const AppPostsPostIdRoute = AppPostsPostIdRouteImport.update({
   id: '/posts/$postId',
   path: '/posts/$postId',
@@ -313,6 +428,12 @@ const AppSettingsAppearanceRoute = AppSettingsAppearanceRouteImport.update({
   path: '/appearance',
   getParentRoute: () => AppSettingsRoute,
 } as any)
+const AppSettingsDeleteAccountRoute =
+  AppSettingsDeleteAccountRouteImport.update({
+    id: '/delete-account',
+    path: '/delete-account',
+    getParentRoute: () => AppSettingsRoute,
+  } as any)
 const AppSettingsMessagesRoute = AppSettingsMessagesRouteImport.update({
   id: '/messages',
   path: '/messages',
@@ -329,6 +450,11 @@ const AppSettingsProfileRoute = AppSettingsProfileRouteImport.update({
   path: '/profile',
   getParentRoute: () => AppSettingsRoute,
 } as any)
+const AppSettingsPurchasesRoute = AppSettingsPurchasesRouteImport.update({
+  id: '/purchases',
+  path: '/purchases',
+  getParentRoute: () => AppSettingsRoute,
+} as any)
 const AppSpacesIndexRoute = AppSpacesIndexRouteImport.update({
   id: '/spaces/',
   path: '/spaces/',
@@ -338,6 +464,32 @@ const AppSpacesSpaceIdRoute = AppSpacesSpaceIdRouteImport.update({
   id: '/spaces/$spaceId',
   path: '/spaces/$spaceId',
   getParentRoute: () => AppRoute,
+} as any)
+const AppVideosVideoIdRoute = AppVideosVideoIdRouteImport.update({
+  id: '/videos/$videoId',
+  path: '/videos/$videoId',
+  getParentRoute: () => AppRoute,
+} as any)
+const GroupsSlugSuccessRoute = GroupsSlugSuccessRouteImport.update({
+  id: '/groups/$slug_/success',
+  path: '/groups/$slug/success',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LearnSlugSuccessRoute = LearnSlugSuccessRouteImport.update({
+  id: '/learn/$slug_/success',
+  path: '/learn/$slug/success',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const NewsletterUnsubscribeTokenRoute =
+  NewsletterUnsubscribeTokenRouteImport.update({
+    id: '/newsletter/unsubscribe/$token',
+    path: '/newsletter/unsubscribe/$token',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const SubscribeConfirmTokenRoute = SubscribeConfirmTokenRouteImport.update({
+  id: '/subscribe/confirm/$token',
+  path: '/subscribe/confirm/$token',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const AppAdminAgentsIndexRoute = AppAdminAgentsIndexRouteImport.update({
   id: '/admin/agents/',
@@ -374,6 +526,7 @@ export interface FileRoutesByFullPath {
   '/login': typeof LoginRoute
   '/pending': typeof PendingRoute
   '/privacy': typeof PrivacyRoute
+  '/refund': typeof RefundRoute
   '/terms': typeof TermsRoute
   '/access': typeof AppAccessRoute
   '/leaderboard': typeof AppLeaderboardRoute
@@ -386,35 +539,59 @@ export interface FileRoutesByFullPath {
   '/welcome': typeof AppWelcomeRoute
   '/certificates/$code': typeof CertificatesCodeRoute
   '/e/$eventId': typeof EEventIdRoute
+  '/groups/$slug': typeof GroupsSlugRoute
   '/invite/$token': typeof InviteTokenRoute
+  '/learn/$slug': typeof LearnSlugRoute
+  '/oauth/consent': typeof OauthConsentRoute
+  '/oauth/login': typeof OauthLoginRoute
   '/unsubscribe/$token': typeof UnsubscribeTokenRoute
+  '/groups/': typeof GroupsIndexRoute
+  '/learn/': typeof LearnIndexRoute
+  '/subscribe/': typeof SubscribeIndexRoute
   '/admin/access-groups': typeof AppAdminAccessGroupsRoute
   '/admin/ai-inbox': typeof AppAdminAiInboxRoute
+  '/admin/broadcasts': typeof AppAdminBroadcastsRoute
   '/admin/community': typeof AppAdminCommunityRoute
+  '/admin/connected-apps': typeof AppAdminConnectedAppsRoute
   '/admin/gamification': typeof AppAdminGamificationRoute
+  '/admin/groups': typeof AppAdminGroupsRoute
   '/admin/invites': typeof AppAdminInvitesRoute
   '/admin/join': typeof AppAdminJoinRoute
+  '/admin/landing': typeof AppAdminLandingRoute
   '/admin/member-tags': typeof AppAdminMemberTagsRoute
   '/admin/members': typeof AppAdminMembersRoute
   '/admin/moderation': typeof AppAdminModerationRoute
   '/admin/notifications': typeof AppAdminNotificationsRoute
   '/admin/onboarding': typeof AppAdminOnboardingRoute
+  '/admin/orders': typeof AppAdminOrdersRoute
+  '/admin/payments': typeof AppAdminPaymentsRoute
   '/admin/profile-fields': typeof AppAdminProfileFieldsRoute
   '/admin/reactions': typeof AppAdminReactionsRoute
+  '/admin/settings': typeof AppAdminSettingsRoute
   '/admin/spaces': typeof AppAdminSpacesRoute
+  '/admin/subscribers': typeof AppAdminSubscribersRoute
+  '/admin/waitlist': typeof AppAdminWaitlistRoute
   '/admin/workflows': typeof AppAdminWorkflowsRoute
   '/courses/$courseId': typeof AppCoursesCourseIdRoute
   '/events/$eventId': typeof AppEventsEventIdRoute
   '/lessons/$lessonId': typeof AppLessonsLessonIdRoute
   '/members/$actorId': typeof AppMembersActorIdRoute
   '/messages/$roomId': typeof AppMessagesRoomIdRoute
+  '/messages/threads': typeof AppMessagesThreadsRoute
   '/posts/$postId': typeof AppPostsPostIdRoute
   '/runs/$runId': typeof AppRunsRunIdRoute
   '/settings/appearance': typeof AppSettingsAppearanceRoute
+  '/settings/delete-account': typeof AppSettingsDeleteAccountRoute
   '/settings/messages': typeof AppSettingsMessagesRoute
   '/settings/notifications': typeof AppSettingsNotificationsRoute
   '/settings/profile': typeof AppSettingsProfileRoute
+  '/settings/purchases': typeof AppSettingsPurchasesRoute
   '/spaces/$spaceId': typeof AppSpacesSpaceIdRoute
+  '/videos/$videoId': typeof AppVideosVideoIdRoute
+  '/groups/$slug/success': typeof GroupsSlugSuccessRoute
+  '/learn/$slug/success': typeof LearnSlugSuccessRoute
+  '/newsletter/unsubscribe/$token': typeof NewsletterUnsubscribeTokenRoute
+  '/subscribe/confirm/$token': typeof SubscribeConfirmTokenRoute
   '/courses/': typeof AppCoursesIndexRoute
   '/events/': typeof AppEventsIndexRoute
   '/members/': typeof AppMembersIndexRoute
@@ -433,6 +610,7 @@ export interface FileRoutesByTo {
   '/login': typeof LoginRoute
   '/pending': typeof PendingRoute
   '/privacy': typeof PrivacyRoute
+  '/refund': typeof RefundRoute
   '/terms': typeof TermsRoute
   '/access': typeof AppAccessRoute
   '/leaderboard': typeof AppLeaderboardRoute
@@ -443,36 +621,60 @@ export interface FileRoutesByTo {
   '/welcome': typeof AppWelcomeRoute
   '/certificates/$code': typeof CertificatesCodeRoute
   '/e/$eventId': typeof EEventIdRoute
+  '/groups/$slug': typeof GroupsSlugRoute
   '/invite/$token': typeof InviteTokenRoute
+  '/learn/$slug': typeof LearnSlugRoute
+  '/oauth/consent': typeof OauthConsentRoute
+  '/oauth/login': typeof OauthLoginRoute
   '/unsubscribe/$token': typeof UnsubscribeTokenRoute
   '/': typeof AppIndexRoute
+  '/groups': typeof GroupsIndexRoute
+  '/learn': typeof LearnIndexRoute
+  '/subscribe': typeof SubscribeIndexRoute
   '/admin/access-groups': typeof AppAdminAccessGroupsRoute
   '/admin/ai-inbox': typeof AppAdminAiInboxRoute
+  '/admin/broadcasts': typeof AppAdminBroadcastsRoute
   '/admin/community': typeof AppAdminCommunityRoute
+  '/admin/connected-apps': typeof AppAdminConnectedAppsRoute
   '/admin/gamification': typeof AppAdminGamificationRoute
+  '/admin/groups': typeof AppAdminGroupsRoute
   '/admin/invites': typeof AppAdminInvitesRoute
   '/admin/join': typeof AppAdminJoinRoute
+  '/admin/landing': typeof AppAdminLandingRoute
   '/admin/member-tags': typeof AppAdminMemberTagsRoute
   '/admin/members': typeof AppAdminMembersRoute
   '/admin/moderation': typeof AppAdminModerationRoute
   '/admin/notifications': typeof AppAdminNotificationsRoute
   '/admin/onboarding': typeof AppAdminOnboardingRoute
+  '/admin/orders': typeof AppAdminOrdersRoute
+  '/admin/payments': typeof AppAdminPaymentsRoute
   '/admin/profile-fields': typeof AppAdminProfileFieldsRoute
   '/admin/reactions': typeof AppAdminReactionsRoute
+  '/admin/settings': typeof AppAdminSettingsRoute
   '/admin/spaces': typeof AppAdminSpacesRoute
+  '/admin/subscribers': typeof AppAdminSubscribersRoute
+  '/admin/waitlist': typeof AppAdminWaitlistRoute
   '/admin/workflows': typeof AppAdminWorkflowsRoute
   '/courses/$courseId': typeof AppCoursesCourseIdRoute
   '/events/$eventId': typeof AppEventsEventIdRoute
   '/lessons/$lessonId': typeof AppLessonsLessonIdRoute
   '/members/$actorId': typeof AppMembersActorIdRoute
   '/messages/$roomId': typeof AppMessagesRoomIdRoute
+  '/messages/threads': typeof AppMessagesThreadsRoute
   '/posts/$postId': typeof AppPostsPostIdRoute
   '/runs/$runId': typeof AppRunsRunIdRoute
   '/settings/appearance': typeof AppSettingsAppearanceRoute
+  '/settings/delete-account': typeof AppSettingsDeleteAccountRoute
   '/settings/messages': typeof AppSettingsMessagesRoute
   '/settings/notifications': typeof AppSettingsNotificationsRoute
   '/settings/profile': typeof AppSettingsProfileRoute
+  '/settings/purchases': typeof AppSettingsPurchasesRoute
   '/spaces/$spaceId': typeof AppSpacesSpaceIdRoute
+  '/videos/$videoId': typeof AppVideosVideoIdRoute
+  '/groups/$slug/success': typeof GroupsSlugSuccessRoute
+  '/learn/$slug/success': typeof LearnSlugSuccessRoute
+  '/newsletter/unsubscribe/$token': typeof NewsletterUnsubscribeTokenRoute
+  '/subscribe/confirm/$token': typeof SubscribeConfirmTokenRoute
   '/courses': typeof AppCoursesIndexRoute
   '/events': typeof AppEventsIndexRoute
   '/members': typeof AppMembersIndexRoute
@@ -493,6 +695,7 @@ export interface FileRoutesById {
   '/login': typeof LoginRoute
   '/pending': typeof PendingRoute
   '/privacy': typeof PrivacyRoute
+  '/refund': typeof RefundRoute
   '/terms': typeof TermsRoute
   '/_app/access': typeof AppAccessRoute
   '/_app/leaderboard': typeof AppLeaderboardRoute
@@ -505,36 +708,60 @@ export interface FileRoutesById {
   '/_app/welcome': typeof AppWelcomeRoute
   '/certificates/$code': typeof CertificatesCodeRoute
   '/e/$eventId': typeof EEventIdRoute
+  '/groups/$slug': typeof GroupsSlugRoute
   '/invite/$token': typeof InviteTokenRoute
+  '/learn/$slug': typeof LearnSlugRoute
+  '/oauth/consent': typeof OauthConsentRoute
+  '/oauth/login': typeof OauthLoginRoute
   '/unsubscribe/$token': typeof UnsubscribeTokenRoute
   '/_app/': typeof AppIndexRoute
+  '/groups/': typeof GroupsIndexRoute
+  '/learn/': typeof LearnIndexRoute
+  '/subscribe/': typeof SubscribeIndexRoute
   '/_app/admin/access-groups': typeof AppAdminAccessGroupsRoute
   '/_app/admin/ai-inbox': typeof AppAdminAiInboxRoute
+  '/_app/admin/broadcasts': typeof AppAdminBroadcastsRoute
   '/_app/admin/community': typeof AppAdminCommunityRoute
+  '/_app/admin/connected-apps': typeof AppAdminConnectedAppsRoute
   '/_app/admin/gamification': typeof AppAdminGamificationRoute
+  '/_app/admin/groups': typeof AppAdminGroupsRoute
   '/_app/admin/invites': typeof AppAdminInvitesRoute
   '/_app/admin/join': typeof AppAdminJoinRoute
+  '/_app/admin/landing': typeof AppAdminLandingRoute
   '/_app/admin/member-tags': typeof AppAdminMemberTagsRoute
   '/_app/admin/members': typeof AppAdminMembersRoute
   '/_app/admin/moderation': typeof AppAdminModerationRoute
   '/_app/admin/notifications': typeof AppAdminNotificationsRoute
   '/_app/admin/onboarding': typeof AppAdminOnboardingRoute
+  '/_app/admin/orders': typeof AppAdminOrdersRoute
+  '/_app/admin/payments': typeof AppAdminPaymentsRoute
   '/_app/admin/profile-fields': typeof AppAdminProfileFieldsRoute
   '/_app/admin/reactions': typeof AppAdminReactionsRoute
+  '/_app/admin/settings': typeof AppAdminSettingsRoute
   '/_app/admin/spaces': typeof AppAdminSpacesRoute
+  '/_app/admin/subscribers': typeof AppAdminSubscribersRoute
+  '/_app/admin/waitlist': typeof AppAdminWaitlistRoute
   '/_app/admin/workflows': typeof AppAdminWorkflowsRoute
   '/_app/courses/$courseId': typeof AppCoursesCourseIdRoute
   '/_app/events/$eventId': typeof AppEventsEventIdRoute
   '/_app/lessons/$lessonId': typeof AppLessonsLessonIdRoute
   '/_app/members/$actorId': typeof AppMembersActorIdRoute
   '/_app/messages/$roomId': typeof AppMessagesRoomIdRoute
+  '/_app/messages/threads': typeof AppMessagesThreadsRoute
   '/_app/posts/$postId': typeof AppPostsPostIdRoute
   '/_app/runs/$runId': typeof AppRunsRunIdRoute
   '/_app/settings/appearance': typeof AppSettingsAppearanceRoute
+  '/_app/settings/delete-account': typeof AppSettingsDeleteAccountRoute
   '/_app/settings/messages': typeof AppSettingsMessagesRoute
   '/_app/settings/notifications': typeof AppSettingsNotificationsRoute
   '/_app/settings/profile': typeof AppSettingsProfileRoute
+  '/_app/settings/purchases': typeof AppSettingsPurchasesRoute
   '/_app/spaces/$spaceId': typeof AppSpacesSpaceIdRoute
+  '/_app/videos/$videoId': typeof AppVideosVideoIdRoute
+  '/groups/$slug_/success': typeof GroupsSlugSuccessRoute
+  '/learn/$slug_/success': typeof LearnSlugSuccessRoute
+  '/newsletter/unsubscribe/$token': typeof NewsletterUnsubscribeTokenRoute
+  '/subscribe/confirm/$token': typeof SubscribeConfirmTokenRoute
   '/_app/courses/': typeof AppCoursesIndexRoute
   '/_app/events/': typeof AppEventsIndexRoute
   '/_app/members/': typeof AppMembersIndexRoute
@@ -556,6 +783,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/pending'
     | '/privacy'
+    | '/refund'
     | '/terms'
     | '/access'
     | '/leaderboard'
@@ -568,35 +796,59 @@ export interface FileRouteTypes {
     | '/welcome'
     | '/certificates/$code'
     | '/e/$eventId'
+    | '/groups/$slug'
     | '/invite/$token'
+    | '/learn/$slug'
+    | '/oauth/consent'
+    | '/oauth/login'
     | '/unsubscribe/$token'
+    | '/groups/'
+    | '/learn/'
+    | '/subscribe/'
     | '/admin/access-groups'
     | '/admin/ai-inbox'
+    | '/admin/broadcasts'
     | '/admin/community'
+    | '/admin/connected-apps'
     | '/admin/gamification'
+    | '/admin/groups'
     | '/admin/invites'
     | '/admin/join'
+    | '/admin/landing'
     | '/admin/member-tags'
     | '/admin/members'
     | '/admin/moderation'
     | '/admin/notifications'
     | '/admin/onboarding'
+    | '/admin/orders'
+    | '/admin/payments'
     | '/admin/profile-fields'
     | '/admin/reactions'
+    | '/admin/settings'
     | '/admin/spaces'
+    | '/admin/subscribers'
+    | '/admin/waitlist'
     | '/admin/workflows'
     | '/courses/$courseId'
     | '/events/$eventId'
     | '/lessons/$lessonId'
     | '/members/$actorId'
     | '/messages/$roomId'
+    | '/messages/threads'
     | '/posts/$postId'
     | '/runs/$runId'
     | '/settings/appearance'
+    | '/settings/delete-account'
     | '/settings/messages'
     | '/settings/notifications'
     | '/settings/profile'
+    | '/settings/purchases'
     | '/spaces/$spaceId'
+    | '/videos/$videoId'
+    | '/groups/$slug/success'
+    | '/learn/$slug/success'
+    | '/newsletter/unsubscribe/$token'
+    | '/subscribe/confirm/$token'
     | '/courses/'
     | '/events/'
     | '/members/'
@@ -615,6 +867,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/pending'
     | '/privacy'
+    | '/refund'
     | '/terms'
     | '/access'
     | '/leaderboard'
@@ -625,36 +878,60 @@ export interface FileRouteTypes {
     | '/welcome'
     | '/certificates/$code'
     | '/e/$eventId'
+    | '/groups/$slug'
     | '/invite/$token'
+    | '/learn/$slug'
+    | '/oauth/consent'
+    | '/oauth/login'
     | '/unsubscribe/$token'
     | '/'
+    | '/groups'
+    | '/learn'
+    | '/subscribe'
     | '/admin/access-groups'
     | '/admin/ai-inbox'
+    | '/admin/broadcasts'
     | '/admin/community'
+    | '/admin/connected-apps'
     | '/admin/gamification'
+    | '/admin/groups'
     | '/admin/invites'
     | '/admin/join'
+    | '/admin/landing'
     | '/admin/member-tags'
     | '/admin/members'
     | '/admin/moderation'
     | '/admin/notifications'
     | '/admin/onboarding'
+    | '/admin/orders'
+    | '/admin/payments'
     | '/admin/profile-fields'
     | '/admin/reactions'
+    | '/admin/settings'
     | '/admin/spaces'
+    | '/admin/subscribers'
+    | '/admin/waitlist'
     | '/admin/workflows'
     | '/courses/$courseId'
     | '/events/$eventId'
     | '/lessons/$lessonId'
     | '/members/$actorId'
     | '/messages/$roomId'
+    | '/messages/threads'
     | '/posts/$postId'
     | '/runs/$runId'
     | '/settings/appearance'
+    | '/settings/delete-account'
     | '/settings/messages'
     | '/settings/notifications'
     | '/settings/profile'
+    | '/settings/purchases'
     | '/spaces/$spaceId'
+    | '/videos/$videoId'
+    | '/groups/$slug/success'
+    | '/learn/$slug/success'
+    | '/newsletter/unsubscribe/$token'
+    | '/subscribe/confirm/$token'
     | '/courses'
     | '/events'
     | '/members'
@@ -674,6 +951,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/pending'
     | '/privacy'
+    | '/refund'
     | '/terms'
     | '/_app/access'
     | '/_app/leaderboard'
@@ -686,36 +964,60 @@ export interface FileRouteTypes {
     | '/_app/welcome'
     | '/certificates/$code'
     | '/e/$eventId'
+    | '/groups/$slug'
     | '/invite/$token'
+    | '/learn/$slug'
+    | '/oauth/consent'
+    | '/oauth/login'
     | '/unsubscribe/$token'
     | '/_app/'
+    | '/groups/'
+    | '/learn/'
+    | '/subscribe/'
     | '/_app/admin/access-groups'
     | '/_app/admin/ai-inbox'
+    | '/_app/admin/broadcasts'
     | '/_app/admin/community'
+    | '/_app/admin/connected-apps'
     | '/_app/admin/gamification'
+    | '/_app/admin/groups'
     | '/_app/admin/invites'
     | '/_app/admin/join'
+    | '/_app/admin/landing'
     | '/_app/admin/member-tags'
     | '/_app/admin/members'
     | '/_app/admin/moderation'
     | '/_app/admin/notifications'
     | '/_app/admin/onboarding'
+    | '/_app/admin/orders'
+    | '/_app/admin/payments'
     | '/_app/admin/profile-fields'
     | '/_app/admin/reactions'
+    | '/_app/admin/settings'
     | '/_app/admin/spaces'
+    | '/_app/admin/subscribers'
+    | '/_app/admin/waitlist'
     | '/_app/admin/workflows'
     | '/_app/courses/$courseId'
     | '/_app/events/$eventId'
     | '/_app/lessons/$lessonId'
     | '/_app/members/$actorId'
     | '/_app/messages/$roomId'
+    | '/_app/messages/threads'
     | '/_app/posts/$postId'
     | '/_app/runs/$runId'
     | '/_app/settings/appearance'
+    | '/_app/settings/delete-account'
     | '/_app/settings/messages'
     | '/_app/settings/notifications'
     | '/_app/settings/profile'
+    | '/_app/settings/purchases'
     | '/_app/spaces/$spaceId'
+    | '/_app/videos/$videoId'
+    | '/groups/$slug_/success'
+    | '/learn/$slug_/success'
+    | '/newsletter/unsubscribe/$token'
+    | '/subscribe/confirm/$token'
     | '/_app/courses/'
     | '/_app/events/'
     | '/_app/members/'
@@ -736,11 +1038,23 @@ export interface RootRouteChildren {
   LoginRoute: typeof LoginRoute
   PendingRoute: typeof PendingRoute
   PrivacyRoute: typeof PrivacyRoute
+  RefundRoute: typeof RefundRoute
   TermsRoute: typeof TermsRoute
   CertificatesCodeRoute: typeof CertificatesCodeRoute
   EEventIdRoute: typeof EEventIdRoute
+  GroupsSlugRoute: typeof GroupsSlugRoute
   InviteTokenRoute: typeof InviteTokenRoute
+  LearnSlugRoute: typeof LearnSlugRoute
+  OauthConsentRoute: typeof OauthConsentRoute
+  OauthLoginRoute: typeof OauthLoginRoute
   UnsubscribeTokenRoute: typeof UnsubscribeTokenRoute
+  GroupsIndexRoute: typeof GroupsIndexRoute
+  LearnIndexRoute: typeof LearnIndexRoute
+  SubscribeIndexRoute: typeof SubscribeIndexRoute
+  GroupsSlugSuccessRoute: typeof GroupsSlugSuccessRoute
+  LearnSlugSuccessRoute: typeof LearnSlugSuccessRoute
+  NewsletterUnsubscribeTokenRoute: typeof NewsletterUnsubscribeTokenRoute
+  SubscribeConfirmTokenRoute: typeof SubscribeConfirmTokenRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -785,6 +1099,13 @@ declare module '@tanstack/react-router' {
       path: '/privacy'
       fullPath: '/privacy'
       preLoaderRoute: typeof PrivacyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/refund': {
+      id: '/refund'
+      path: '/refund'
+      fullPath: '/refund'
+      preLoaderRoute: typeof RefundRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/terms': {
@@ -878,11 +1199,60 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof EEventIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/groups/': {
+      id: '/groups/'
+      path: '/groups'
+      fullPath: '/groups/'
+      preLoaderRoute: typeof GroupsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/groups/$slug': {
+      id: '/groups/$slug'
+      path: '/groups/$slug'
+      fullPath: '/groups/$slug'
+      preLoaderRoute: typeof GroupsSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/invite/$token': {
       id: '/invite/$token'
       path: '/invite/$token'
       fullPath: '/invite/$token'
       preLoaderRoute: typeof InviteTokenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/learn/': {
+      id: '/learn/'
+      path: '/learn'
+      fullPath: '/learn/'
+      preLoaderRoute: typeof LearnIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/learn/$slug': {
+      id: '/learn/$slug'
+      path: '/learn/$slug'
+      fullPath: '/learn/$slug'
+      preLoaderRoute: typeof LearnSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/oauth/consent': {
+      id: '/oauth/consent'
+      path: '/oauth/consent'
+      fullPath: '/oauth/consent'
+      preLoaderRoute: typeof OauthConsentRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/oauth/login': {
+      id: '/oauth/login'
+      path: '/oauth/login'
+      fullPath: '/oauth/login'
+      preLoaderRoute: typeof OauthLoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/subscribe/': {
+      id: '/subscribe/'
+      path: '/subscribe'
+      fullPath: '/subscribe/'
+      preLoaderRoute: typeof SubscribeIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/unsubscribe/$token': {
@@ -906,6 +1276,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppAdminAiInboxRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/admin/broadcasts': {
+      id: '/_app/admin/broadcasts'
+      path: '/admin/broadcasts'
+      fullPath: '/admin/broadcasts'
+      preLoaderRoute: typeof AppAdminBroadcastsRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/admin/community': {
       id: '/_app/admin/community'
       path: '/admin/community'
@@ -913,11 +1290,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppAdminCommunityRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/admin/connected-apps': {
+      id: '/_app/admin/connected-apps'
+      path: '/admin/connected-apps'
+      fullPath: '/admin/connected-apps'
+      preLoaderRoute: typeof AppAdminConnectedAppsRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/admin/gamification': {
       id: '/_app/admin/gamification'
       path: '/admin/gamification'
       fullPath: '/admin/gamification'
       preLoaderRoute: typeof AppAdminGamificationRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/admin/groups': {
+      id: '/_app/admin/groups'
+      path: '/admin/groups'
+      fullPath: '/admin/groups'
+      preLoaderRoute: typeof AppAdminGroupsRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/admin/invites': {
@@ -932,6 +1323,13 @@ declare module '@tanstack/react-router' {
       path: '/admin/join'
       fullPath: '/admin/join'
       preLoaderRoute: typeof AppAdminJoinRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/admin/landing': {
+      id: '/_app/admin/landing'
+      path: '/admin/landing'
+      fullPath: '/admin/landing'
+      preLoaderRoute: typeof AppAdminLandingRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/admin/member-tags': {
@@ -969,6 +1367,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppAdminOnboardingRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/admin/orders': {
+      id: '/_app/admin/orders'
+      path: '/admin/orders'
+      fullPath: '/admin/orders'
+      preLoaderRoute: typeof AppAdminOrdersRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/admin/payments': {
+      id: '/_app/admin/payments'
+      path: '/admin/payments'
+      fullPath: '/admin/payments'
+      preLoaderRoute: typeof AppAdminPaymentsRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/admin/profile-fields': {
       id: '/_app/admin/profile-fields'
       path: '/admin/profile-fields'
@@ -983,11 +1395,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppAdminReactionsRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/admin/settings': {
+      id: '/_app/admin/settings'
+      path: '/admin/settings'
+      fullPath: '/admin/settings'
+      preLoaderRoute: typeof AppAdminSettingsRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/admin/spaces': {
       id: '/_app/admin/spaces'
       path: '/admin/spaces'
       fullPath: '/admin/spaces'
       preLoaderRoute: typeof AppAdminSpacesRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/admin/subscribers': {
+      id: '/_app/admin/subscribers'
+      path: '/admin/subscribers'
+      fullPath: '/admin/subscribers'
+      preLoaderRoute: typeof AppAdminSubscribersRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/admin/waitlist': {
+      id: '/_app/admin/waitlist'
+      path: '/admin/waitlist'
+      fullPath: '/admin/waitlist'
+      preLoaderRoute: typeof AppAdminWaitlistRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/admin/workflows': {
@@ -1060,6 +1493,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppMessagesRoomIdRouteImport
       parentRoute: typeof AppMessagesRoute
     }
+    '/_app/messages/threads': {
+      id: '/_app/messages/threads'
+      path: '/threads'
+      fullPath: '/messages/threads'
+      preLoaderRoute: typeof AppMessagesThreadsRouteImport
+      parentRoute: typeof AppMessagesRoute
+    }
     '/_app/posts/$postId': {
       id: '/_app/posts/$postId'
       path: '/posts/$postId'
@@ -1088,6 +1528,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppSettingsAppearanceRouteImport
       parentRoute: typeof AppSettingsRoute
     }
+    '/_app/settings/delete-account': {
+      id: '/_app/settings/delete-account'
+      path: '/delete-account'
+      fullPath: '/settings/delete-account'
+      preLoaderRoute: typeof AppSettingsDeleteAccountRouteImport
+      parentRoute: typeof AppSettingsRoute
+    }
     '/_app/settings/messages': {
       id: '/_app/settings/messages'
       path: '/messages'
@@ -1109,6 +1556,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppSettingsProfileRouteImport
       parentRoute: typeof AppSettingsRoute
     }
+    '/_app/settings/purchases': {
+      id: '/_app/settings/purchases'
+      path: '/purchases'
+      fullPath: '/settings/purchases'
+      preLoaderRoute: typeof AppSettingsPurchasesRouteImport
+      parentRoute: typeof AppSettingsRoute
+    }
     '/_app/spaces/': {
       id: '/_app/spaces/'
       path: '/spaces'
@@ -1122,6 +1576,41 @@ declare module '@tanstack/react-router' {
       fullPath: '/spaces/$spaceId'
       preLoaderRoute: typeof AppSpacesSpaceIdRouteImport
       parentRoute: typeof AppRoute
+    }
+    '/_app/videos/$videoId': {
+      id: '/_app/videos/$videoId'
+      path: '/videos/$videoId'
+      fullPath: '/videos/$videoId'
+      preLoaderRoute: typeof AppVideosVideoIdRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/groups/$slug_/success': {
+      id: '/groups/$slug_/success'
+      path: '/groups/$slug/success'
+      fullPath: '/groups/$slug/success'
+      preLoaderRoute: typeof GroupsSlugSuccessRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/learn/$slug_/success': {
+      id: '/learn/$slug_/success'
+      path: '/learn/$slug/success'
+      fullPath: '/learn/$slug/success'
+      preLoaderRoute: typeof LearnSlugSuccessRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/newsletter/unsubscribe/$token': {
+      id: '/newsletter/unsubscribe/$token'
+      path: '/newsletter/unsubscribe/$token'
+      fullPath: '/newsletter/unsubscribe/$token'
+      preLoaderRoute: typeof NewsletterUnsubscribeTokenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/subscribe/confirm/$token': {
+      id: '/subscribe/confirm/$token'
+      path: '/subscribe/confirm/$token'
+      fullPath: '/subscribe/confirm/$token'
+      preLoaderRoute: typeof SubscribeConfirmTokenRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/_app/admin/agents/': {
       id: '/_app/admin/agents/'
@@ -1163,11 +1652,13 @@ declare module '@tanstack/react-router' {
 
 interface AppMessagesRouteChildren {
   AppMessagesRoomIdRoute: typeof AppMessagesRoomIdRoute
+  AppMessagesThreadsRoute: typeof AppMessagesThreadsRoute
   AppMessagesIndexRoute: typeof AppMessagesIndexRoute
 }
 
 const AppMessagesRouteChildren: AppMessagesRouteChildren = {
   AppMessagesRoomIdRoute: AppMessagesRoomIdRoute,
+  AppMessagesThreadsRoute: AppMessagesThreadsRoute,
   AppMessagesIndexRoute: AppMessagesIndexRoute,
 }
 
@@ -1177,17 +1668,21 @@ const AppMessagesRouteWithChildren = AppMessagesRoute._addFileChildren(
 
 interface AppSettingsRouteChildren {
   AppSettingsAppearanceRoute: typeof AppSettingsAppearanceRoute
+  AppSettingsDeleteAccountRoute: typeof AppSettingsDeleteAccountRoute
   AppSettingsMessagesRoute: typeof AppSettingsMessagesRoute
   AppSettingsNotificationsRoute: typeof AppSettingsNotificationsRoute
   AppSettingsProfileRoute: typeof AppSettingsProfileRoute
+  AppSettingsPurchasesRoute: typeof AppSettingsPurchasesRoute
   AppSettingsIndexRoute: typeof AppSettingsIndexRoute
 }
 
 const AppSettingsRouteChildren: AppSettingsRouteChildren = {
   AppSettingsAppearanceRoute: AppSettingsAppearanceRoute,
+  AppSettingsDeleteAccountRoute: AppSettingsDeleteAccountRoute,
   AppSettingsMessagesRoute: AppSettingsMessagesRoute,
   AppSettingsNotificationsRoute: AppSettingsNotificationsRoute,
   AppSettingsProfileRoute: AppSettingsProfileRoute,
+  AppSettingsPurchasesRoute: AppSettingsPurchasesRoute,
   AppSettingsIndexRoute: AppSettingsIndexRoute,
 }
 
@@ -1208,18 +1703,27 @@ interface AppRouteChildren {
   AppIndexRoute: typeof AppIndexRoute
   AppAdminAccessGroupsRoute: typeof AppAdminAccessGroupsRoute
   AppAdminAiInboxRoute: typeof AppAdminAiInboxRoute
+  AppAdminBroadcastsRoute: typeof AppAdminBroadcastsRoute
   AppAdminCommunityRoute: typeof AppAdminCommunityRoute
+  AppAdminConnectedAppsRoute: typeof AppAdminConnectedAppsRoute
   AppAdminGamificationRoute: typeof AppAdminGamificationRoute
+  AppAdminGroupsRoute: typeof AppAdminGroupsRoute
   AppAdminInvitesRoute: typeof AppAdminInvitesRoute
   AppAdminJoinRoute: typeof AppAdminJoinRoute
+  AppAdminLandingRoute: typeof AppAdminLandingRoute
   AppAdminMemberTagsRoute: typeof AppAdminMemberTagsRoute
   AppAdminMembersRoute: typeof AppAdminMembersRoute
   AppAdminModerationRoute: typeof AppAdminModerationRoute
   AppAdminNotificationsRoute: typeof AppAdminNotificationsRoute
   AppAdminOnboardingRoute: typeof AppAdminOnboardingRoute
+  AppAdminOrdersRoute: typeof AppAdminOrdersRoute
+  AppAdminPaymentsRoute: typeof AppAdminPaymentsRoute
   AppAdminProfileFieldsRoute: typeof AppAdminProfileFieldsRoute
   AppAdminReactionsRoute: typeof AppAdminReactionsRoute
+  AppAdminSettingsRoute: typeof AppAdminSettingsRoute
   AppAdminSpacesRoute: typeof AppAdminSpacesRoute
+  AppAdminSubscribersRoute: typeof AppAdminSubscribersRoute
+  AppAdminWaitlistRoute: typeof AppAdminWaitlistRoute
   AppAdminWorkflowsRoute: typeof AppAdminWorkflowsRoute
   AppCoursesCourseIdRoute: typeof AppCoursesCourseIdRoute
   AppEventsEventIdRoute: typeof AppEventsEventIdRoute
@@ -1228,6 +1732,7 @@ interface AppRouteChildren {
   AppPostsPostIdRoute: typeof AppPostsPostIdRoute
   AppRunsRunIdRoute: typeof AppRunsRunIdRoute
   AppSpacesSpaceIdRoute: typeof AppSpacesSpaceIdRoute
+  AppVideosVideoIdRoute: typeof AppVideosVideoIdRoute
   AppCoursesIndexRoute: typeof AppCoursesIndexRoute
   AppEventsIndexRoute: typeof AppEventsIndexRoute
   AppMembersIndexRoute: typeof AppMembersIndexRoute
@@ -1252,18 +1757,27 @@ const AppRouteChildren: AppRouteChildren = {
   AppIndexRoute: AppIndexRoute,
   AppAdminAccessGroupsRoute: AppAdminAccessGroupsRoute,
   AppAdminAiInboxRoute: AppAdminAiInboxRoute,
+  AppAdminBroadcastsRoute: AppAdminBroadcastsRoute,
   AppAdminCommunityRoute: AppAdminCommunityRoute,
+  AppAdminConnectedAppsRoute: AppAdminConnectedAppsRoute,
   AppAdminGamificationRoute: AppAdminGamificationRoute,
+  AppAdminGroupsRoute: AppAdminGroupsRoute,
   AppAdminInvitesRoute: AppAdminInvitesRoute,
   AppAdminJoinRoute: AppAdminJoinRoute,
+  AppAdminLandingRoute: AppAdminLandingRoute,
   AppAdminMemberTagsRoute: AppAdminMemberTagsRoute,
   AppAdminMembersRoute: AppAdminMembersRoute,
   AppAdminModerationRoute: AppAdminModerationRoute,
   AppAdminNotificationsRoute: AppAdminNotificationsRoute,
   AppAdminOnboardingRoute: AppAdminOnboardingRoute,
+  AppAdminOrdersRoute: AppAdminOrdersRoute,
+  AppAdminPaymentsRoute: AppAdminPaymentsRoute,
   AppAdminProfileFieldsRoute: AppAdminProfileFieldsRoute,
   AppAdminReactionsRoute: AppAdminReactionsRoute,
+  AppAdminSettingsRoute: AppAdminSettingsRoute,
   AppAdminSpacesRoute: AppAdminSpacesRoute,
+  AppAdminSubscribersRoute: AppAdminSubscribersRoute,
+  AppAdminWaitlistRoute: AppAdminWaitlistRoute,
   AppAdminWorkflowsRoute: AppAdminWorkflowsRoute,
   AppCoursesCourseIdRoute: AppCoursesCourseIdRoute,
   AppEventsEventIdRoute: AppEventsEventIdRoute,
@@ -1272,6 +1786,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppPostsPostIdRoute: AppPostsPostIdRoute,
   AppRunsRunIdRoute: AppRunsRunIdRoute,
   AppSpacesSpaceIdRoute: AppSpacesSpaceIdRoute,
+  AppVideosVideoIdRoute: AppVideosVideoIdRoute,
   AppCoursesIndexRoute: AppCoursesIndexRoute,
   AppEventsIndexRoute: AppEventsIndexRoute,
   AppMembersIndexRoute: AppMembersIndexRoute,
@@ -1292,11 +1807,23 @@ const rootRouteChildren: RootRouteChildren = {
   LoginRoute: LoginRoute,
   PendingRoute: PendingRoute,
   PrivacyRoute: PrivacyRoute,
+  RefundRoute: RefundRoute,
   TermsRoute: TermsRoute,
   CertificatesCodeRoute: CertificatesCodeRoute,
   EEventIdRoute: EEventIdRoute,
+  GroupsSlugRoute: GroupsSlugRoute,
   InviteTokenRoute: InviteTokenRoute,
+  LearnSlugRoute: LearnSlugRoute,
+  OauthConsentRoute: OauthConsentRoute,
+  OauthLoginRoute: OauthLoginRoute,
   UnsubscribeTokenRoute: UnsubscribeTokenRoute,
+  GroupsIndexRoute: GroupsIndexRoute,
+  LearnIndexRoute: LearnIndexRoute,
+  SubscribeIndexRoute: SubscribeIndexRoute,
+  GroupsSlugSuccessRoute: GroupsSlugSuccessRoute,
+  LearnSlugSuccessRoute: LearnSlugSuccessRoute,
+  NewsletterUnsubscribeTokenRoute: NewsletterUnsubscribeTokenRoute,
+  SubscribeConfirmTokenRoute: SubscribeConfirmTokenRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

@@ -1,7 +1,9 @@
 import { and, asc, eq, ilike, inArray, isNotNull, isNull, max, ne, or, sql } from "drizzle-orm";
 import { schema, type Conn, type Db } from "@terminus/db";
-import { DomainError, type Ctx } from "./context";
+import { DomainError, type CoursePurchaseOffer, type CoursePurchaseOption, type Ctx } from "./context";
 import { savedIds } from "./saved-flags";
+import { translate } from "@terminus/i18n/server";
+import { communityLanguage } from "./email-language";
 import { loadActorSummaries } from "./actors";
 import { audit, notify, type Tx } from "./audit";
 import { assertScope, findSpace, isStaff, meetsAccessCondition, spaceMembership, viewableSpaceIds, viewerLevel } from "./permissions";
@@ -10,6 +12,7 @@ import { toPlainText, validateRichText } from "./richtext";
 import { createSpace } from "./space-admin";
 import { assertImporter } from "./imports";
 import { removeRunMember } from "./course-runs";
+import { lessonVideos, withVideoFacts } from "./videos";
 
 const { actors, courseCertificates, courseEnrollments, courseLessons, courseRuns, courseSections, courses, courseUnlockNotices, lessonProgress, posts, quizAttempts, spaceMembers, spaces } = schema;
 
@@ -44,12 +47,14 @@ export const MAX_DRIP_DAYS = 999;
 /**
  * Why a lesson (or the whole course) is closed to the viewer, for a RestrictedAction:
  * - private / level / time: the course's access rule is not met (ask for a grant, level up, wait);
+ * - paid: a paid course the viewer has not bought (or been granted);
  * - drip: its section opens at `unlockAt` (null: N days after enrolling, and they have not enrolled yet);
  * - sequential: the previous lesson `lessonId` must be completed first;
  * - quiz: a gating quiz in the earlier lesson `lessonId` must be passed first.
  */
 export type CourseLock =
   | { kind: "private" }
+  | { kind: "paid" }
   | { kind: "level"; requiredLevel: number; level: number }
   | { kind: "time"; requiredDays: number; days: number }
   | { kind: "drip"; unlockAt: Date | null; days: number | null }
@@ -84,6 +89,9 @@ async function accessLock(ctx: Ctx, course: Course): Promise<CourseLock | null> 
       return null;
     case "private":
       return { kind: "private" };
+    // Bought (a `purchase` enrollment) or granted (any own enrollment, or an access group) passed the check above.
+    case "paid":
+      return { kind: "paid" };
     case "level": {
       // Agents never earn levels; their API-key scopes and course roles govern what they may do.
       if (ctx.viewer.kind === "agent" || (await meetsAccessCondition(ctx, { kind: "level", min: course.minLevel }))) return null;
@@ -317,8 +325,45 @@ async function studentCount(db: Conn, courseId: string) {
   return row?.n ?? 0;
 }
 
+/** The sales-page fields of a course, for those who see the course (the public page has its own projection). */
+export const salesPageOf = (c: Course) => ({
+  publicSalesPage: c.publicSalesPage,
+  subtitle: c.subtitle,
+  previewVideoUrl: c.previewVideoUrl,
+  outcomes: c.outcomes,
+  instructorBio: c.instructorBio,
+  faq: c.faq,
+});
+
+/**
+ * Buying state of paid courses for the viewer (null for other courses): the offer comes from the payment module
+ * (`ctx.coursePurchase`); without one a paid course has no price and cannot be bought.
+ */
+async function purchaseStates(ctx: Ctx, rows: { course: Course; granted: boolean }[]) {
+  const paid = rows.filter((r) => r.course.access === "paid");
+  const offers = paid.length && ctx.coursePurchase ? await ctx.coursePurchase(ctx.db, { communityId: ctx.viewer.communityId, courseIds: paid.map((r) => r.course.spaceId) }) : new Map<string, CoursePurchaseOffer>();
+  const out = new Map<string, { priceDisplay: string | null; amount: number | null; currency: string | null; purchasable: boolean; owned: boolean; options: CoursePurchaseOption[] } | null>();
+  for (const r of rows) {
+    if (r.course.access !== "paid") {
+      out.set(r.course.spaceId, null);
+      continue;
+    }
+    const offer = offers.get(r.course.spaceId);
+    out.set(r.course.spaceId, {
+      priceDisplay: offer?.priceDisplay ?? null,
+      amount: offer?.amount ?? null,
+      currency: offer?.currency ?? null,
+      purchasable: !!offer?.purchasable && !r.granted && ctx.viewer.kind === "human",
+      owned: r.granted,
+      options: offer?.options ?? (offer ? [{ planId: null, interval: "one_time", amount: offer.amount, currency: offer.currency, priceDisplay: offer.priceDisplay }] : []),
+    });
+  }
+  return out;
+}
+
 const courseInfo = (space: Space, course: Course) => ({
   id: space.id,
+  slug: course.slug,
   name: space.name,
   emoji: space.emoji,
   description: space.description,
@@ -336,9 +381,12 @@ export async function getCourse(ctx: Ctx, courseId: string) {
   assertScope(ctx, "courses.read", courseId);
   const access = await loadCourse(ctx, courseId);
   const o = access.canView ? await outline(ctx, access) : null;
+  const purchase = (await purchaseStates(ctx, [{ course: access.course, granted: access.granted }])).get(access.space.id) ?? null;
   return {
     ...courseInfo(access.space, access.course),
     canView: access.canView,
+    purchase,
+    salesPage: salesPageOf(access.course),
     canEdit: access.canEdit,
     teaches: access.teaches,
     role: access.role,
@@ -386,6 +434,7 @@ export async function listCourses(ctx: Ctx, input: { filter?: "all" | "mine" } =
     items.push({
       ...courseInfo(space, access.course),
       canView: access.canView,
+      purchase: (await purchaseStates(ctx, [{ course: access.course, granted: access.granted }])).get(space.id) ?? null,
       role: access.role,
       enrolled: !!access.enrollment,
       granted: access.granted,
@@ -442,6 +491,8 @@ async function readableDiscussion(ctx: Ctx, postId: string | null) {
 export async function getLesson(ctx: Ctx, lessonId: string) {
   const { access, outline: o, item, items, index } = await loadLesson(ctx, lessonId, "courses.read");
   const { lesson, lock } = item;
+  // Paid content is refused outright (403 COURSE_LOCK_PAID with the course id, for the buy button), not sent as a locked card: free previews stay open.
+  if (lock?.kind === "paid") throw new DomainError("FORBIDDEN", lockError(lock).message, "COURSE_LOCK_PAID", { courseId: lesson.courseId });
   const neighbours = items.filter((i) => i.lesson.status === "published" || access.teaches);
   const at = neighbours.findIndex((i) => i.lesson.id === lessonId);
   void index;
@@ -464,6 +515,8 @@ export async function getLesson(ctx: Ctx, lessonId: string) {
     canEdit: access.canEdit,
     teaches: access.teaches,
     quizzes: lock ? [] : await quizStates(ctx.db, lesson, ctx.viewer.id),
+    /** Hosted videos the blocks show and their state; play them through `videoPlayback`. */
+    videos: lock ? [] : await lessonVideos(ctx.db, lesson.courseId, lesson.blocks),
   };
 }
 
@@ -565,10 +618,25 @@ export async function issueCertificateIfEarned(tx: Tx, courseId: string, actorId
   return { code: cert.code, issuedAt: cert.issuedAt };
 }
 
-/** Enrolls the viewer: on first progress, or when they press "开始学习". */
+/**
+ * Enrolls the viewer: on first progress, or when they press "Start learning". A member who has the course only
+ * through an access group is recorded as `access_group` under every access rule, so the enrollment lapses with the
+ * group (a refund or an ended subscription). An own grant (`purchase`, `manual`, `import`, `run`) is never
+ * downgraded, and a plain `self` enrollment left by an older build is upgraded: it is not a grant of their own.
+ */
 export async function ensureEnrollment(ctx: Ctx, tx: Tx, access: CourseAccess) {
-  if (access.enrollment) return access.enrollment;
-  const source = access.course.access === "private" && access.membership?.source === "access_group" ? "access_group" : "self";
+  const own = (source: Enrollment["source"] | undefined) => !!source && source !== "access_group" && source !== "self";
+  const throughGroup = access.membership?.source === "access_group" && !own(access.enrollment?.source);
+  if (access.enrollment) {
+    if (!throughGroup || access.enrollment.source === "access_group") return access.enrollment;
+    const [row] = await tx
+      .update(courseEnrollments)
+      .set({ source: "access_group" })
+      .where(and(eq(courseEnrollments.courseId, access.space.id), eq(courseEnrollments.actorId, ctx.viewer.id)))
+      .returning();
+    return row ?? access.enrollment;
+  }
+  const source = throughGroup ? "access_group" : "self";
   const [row] = await tx.insert(courseEnrollments).values({ courseId: access.space.id, actorId: ctx.viewer.id, source }).onConflictDoNothing().returning();
   if (row) await audit(ctx, tx, "courses.enroll", "course", access.space.id, { source });
   return row ?? (await enrollmentOf(tx, access.space.id, ctx.viewer.id))!;
@@ -589,6 +657,8 @@ export function lockError(lock: CourseLock) {
   switch (lock.kind) {
     case "private":
       return new DomainError("FORBIDDEN", message, "COURSE_LOCK_PRIVATE");
+    case "paid":
+      return new DomainError("FORBIDDEN", message, "COURSE_LOCK_PAID");
     case "level":
       return new DomainError("FORBIDDEN", message, "COURSE_LOCK_LEVEL", { level: lock.requiredLevel });
     case "time":
@@ -608,6 +678,8 @@ export function lockMessage(lock: CourseLock) {
   switch (lock.kind) {
     case "private":
       return "This course is private; ask an instructor or admin for access";
+    case "paid":
+      return "Buy this course to take it";
     case "level":
       return `This course unlocks at level ${lock.requiredLevel}`;
     case "time":
@@ -653,7 +725,7 @@ function assertGatePassed(o: Outline, item: OutlineItem) {
   if (gate) throw new DomainError("FORBIDDEN", "Pass this lesson's quiz first", "PASS_LESSONS_QUIZ");
 }
 
-/** "完成并继续": completes the lesson and says which one comes next. With the watch rule on, the video must have been watched far enough. */
+/** "Complete and continue": completes the lesson and says which one comes next. With the watch rule on, the video must have been watched far enough. */
 export async function completeLesson(ctx: Ctx, lessonId: string) {
   const { access, outline: o, item } = await loadLesson(ctx, lessonId, "courses.progress");
   assertCanProgress(access, item);
@@ -747,7 +819,7 @@ async function fillVideoDuration(ctx: Ctx, lesson: typeof courseLessons.$inferSe
 /**
  * Of the given courses, the lessons the viewer can open: courses they can see (and their API key names), lessons
  * published (drafts for those who teach) and not locked for them (access rule, drip, sequence, quiz gate).
- * Search and "问知了" show and cite only these.
+ * Search and Ask show and cite only these.
  */
 export async function openLessons(ctx: Ctx, courseIds: string[]) {
   const open = new Map<string, { courseId: string; courseName: string }>();
@@ -812,7 +884,38 @@ export async function searchLessons(ctx: Ctx, input: { q: string; courseId?: str
 
 // --- Building the course -------------------------------------------------------------------------
 
-type SettingsInput = Partial<ReturnType<typeof settingsOf>> & { coverUrl?: string | null };
+type SettingsInput = Partial<ReturnType<typeof settingsOf>> & { coverUrl?: string | null } & SalesPageInput;
+type SalesPageInput = Partial<ReturnType<typeof salesPageOf>> & { slug?: string };
+
+const COURSE_SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+
+/** Serializes slug changes within a community (inside the caller's transaction). */
+const lockCourseSlugs = (tx: Tx, communityId: string) => tx.execute(sql`select pg_advisory_xact_lock(hashtext('terminus.course-slug'), hashtext(${communityId}))`);
+
+async function courseSlugTaken(tx: Tx, communityId: string, slug: string, exceptCourseId?: string) {
+  const [row] = await tx
+    .select({ id: courses.spaceId })
+    .from(courses)
+    .innerJoin(spaces, eq(spaces.id, courses.spaceId))
+    .where(and(eq(spaces.communityId, communityId), eq(courses.slug, slug), exceptCourseId ? ne(courses.spaceId, exceptCourseId) : undefined))
+    .limit(1);
+  return !!row;
+}
+
+/** A course's sales-page slug must be URL-safe and unique within its community. */
+async function assertCourseSlug(tx: Tx, communityId: string, slug: string, exceptCourseId?: string) {
+  if (!COURSE_SLUG.test(slug) || slug.length > 80) throw new DomainError("BAD_REQUEST", "Use lowercase letters, digits and single hyphens for the course link");
+  await lockCourseSlugs(tx, communityId);
+  if (await courseSlugTaken(tx, communityId, slug, exceptCourseId)) throw new DomainError("CONFLICT", `Another course already uses "${slug}"`, "COURSE_SLUG_TAKEN", { slug });
+}
+
+/** A new course's slug: its space's slug when that is URL-safe and free, else one made from its id. */
+async function defaultCourseSlug(tx: Tx, communityId: string, space: { id: string; slug: string }) {
+  await lockCourseSlugs(tx, communityId);
+  const candidate = space.slug.toLowerCase();
+  if (COURSE_SLUG.test(candidate) && candidate.length <= 80 && !(await courseSlugTaken(tx, communityId, candidate))) return candidate;
+  return `course-${space.id.replaceAll("-", "").slice(-12)}`;
+}
 
 function checkSettings(s: SettingsInput) {
   if (s.minLevel !== undefined && (s.minLevel < 1 || s.minLevel > 9)) throw new DomainError("BAD_REQUEST", "Levels go from 1 to 9", "LEVELS_GO_FROM_1_9");
@@ -830,7 +933,9 @@ export async function createCourse(
   checkSettings(settings);
   const space = await createSpace(ctx, { name, description, emoji, visibility, groupId, type: "course" });
   await ctx.db.transaction(async (tx) => {
-    await tx.insert(courses).values({ spaceId: space.id, ...settings }).onConflictDoNothing();
+    if (settings.slug) await assertCourseSlug(tx, ctx.viewer.communityId, settings.slug);
+    const slug = settings.slug ?? (await defaultCourseSlug(tx, ctx.viewer.communityId, space));
+    await tx.insert(courses).values({ spaceId: space.id, ...settings, slug }).onConflictDoNothing();
     if (ctx.viewer.kind === "human") {
       await tx.insert(courseEnrollments).values({ courseId: space.id, actorId: ctx.viewer.id, role: "instructor", source: "manual" }).onConflictDoNothing();
     }
@@ -846,6 +951,7 @@ export async function updateCourse(ctx: Ctx, input: { courseId: string; name?: s
   const { courseId, name, description, emoji, ...settings } = input;
   checkSettings(settings);
   await ctx.db.transaction(async (tx) => {
+    if (settings.slug !== undefined) await assertCourseSlug(tx, ctx.viewer.communityId, settings.slug, courseId);
     if (Object.keys(settings).length) await tx.update(courses).set(settings).where(eq(courses.spaceId, courseId));
     if (name !== undefined || description !== undefined || emoji !== undefined) {
       await tx
@@ -951,7 +1057,7 @@ export async function importCourse(
   assertImporter(ctx);
   const space = await createSpace(ctx, { ...input, type: "course" });
   await ctx.db.transaction(async (tx) => {
-    await tx.insert(courses).values({ spaceId: space.id }).onConflictDoNothing();
+    await tx.insert(courses).values({ spaceId: space.id, slug: await defaultCourseSlug(tx, ctx.viewer.communityId, space) }).onConflictDoNothing();
     await audit(ctx, tx, "course.imported", "course", space.id, { name: input.name });
   });
   return { id: space.id, slug: space.slug };
@@ -986,7 +1092,7 @@ export async function importLesson(
   const section = await loadSection(ctx, input.sectionId);
   const access = await loadReadableCourse(ctx, section.courseId);
   assertCourseEditor(ctx, access, "courses.write", { humanOnly: true });
-  const { blocks = [] } = prepareContent(input.blocks, undefined);
+  const { blocks } = await withVideoFacts(ctx.db, section.courseId, prepareContent(input.blocks, undefined).blocks ?? []);
   const [last] = await ctx.db.select({ n: max(courseLessons.position) }).from(courseLessons).where(eq(courseLessons.sectionId, section.id));
   const createdAt = input.createdAt ?? new Date();
   return ctx.db.transaction(async (tx) => {
@@ -1017,7 +1123,7 @@ export async function importLessonBody(ctx: Ctx, input: { lessonId: string; bloc
   const lesson = await lessonRow(ctx, input.lessonId);
   const access = await loadReadableCourse(ctx, lesson.courseId);
   assertCourseEditor(ctx, access, "courses.write", { humanOnly: true });
-  const { blocks = [] } = prepareContent(input.blocks, undefined);
+  const { blocks } = await withVideoFacts(ctx.db, lesson.courseId, prepareContent(input.blocks, undefined).blocks ?? []);
   await ctx.db.transaction(async (tx) => {
     await tx
       .update(courseLessons)
@@ -1144,7 +1250,10 @@ export async function createLesson(
   const access = await loadReadableCourse(ctx, section.courseId);
   assertCourseEditor(ctx, access, "courses.write");
   if (input.discussionPostId) await checkDiscussionPost(ctx, input.discussionPostId);
-  const { blocks = [], resources = [] } = prepareContent(input.blocks, input.resources);
+  const prepared = prepareContent(input.blocks, input.resources);
+  const { resources = [] } = prepared;
+  const facts = await withVideoFacts(ctx.db, section.courseId, prepared.blocks ?? []);
+  const blocks = facts.blocks;
   const [last] = await ctx.db.select({ n: max(courseLessons.position) }).from(courseLessons).where(eq(courseLessons.sectionId, section.id));
   const id = await ctx.db.transaction(async (tx) => {
     const [row] = await tx
@@ -1160,7 +1269,7 @@ export async function createLesson(
         isPreview: input.isPreview ?? false,
         discussionPostId: input.discussionPostId ?? null,
         durationSeconds: input.durationSeconds ?? null,
-        thumbnailUrl: input.thumbnailUrl ?? null,
+        thumbnailUrl: input.thumbnailUrl ?? facts.thumbnailUrl,
       })
       .returning({ id: courseLessons.id });
     await audit(ctx, tx, "courses.lesson_create", "course_lesson", row!.id, { courseId: section.courseId, title: input.title });
@@ -1188,7 +1297,12 @@ export async function updateLesson(
   assertCourseEditor(ctx, access, "courses.write");
   if (ctx.viewer.kind === "agent" && lesson.status !== "draft") throw new DomainError("FORBIDDEN", "Agents edit drafts; a person changes published lessons", "AGENTS_EDIT_DRAFTS_PERSON_CHANGES_PUBLISHED");
   if (input.discussionPostId) await checkDiscussionPost(ctx, input.discussionPostId);
-  const { blocks, resources } = prepareContent(input.blocks, input.resources);
+  const prepared = prepareContent(input.blocks, input.resources);
+  const { resources } = prepared;
+  const facts = prepared.blocks ? await withVideoFacts(ctx.db, lesson.courseId, prepared.blocks) : null;
+  const blocks = facts?.blocks;
+  // A newly attached video's poster becomes the lesson's thumbnail when it has none (and none is being set).
+  const thumbnailUrl = input.thumbnailUrl !== undefined ? input.thumbnailUrl : !lesson.thumbnailUrl && facts?.thumbnailUrl ? facts.thumbnailUrl : undefined;
   await ctx.db.transaction(async (tx) => {
     await tx
       .update(courseLessons)
@@ -1200,7 +1314,7 @@ export async function updateLesson(
         isPreview: input.isPreview,
         discussionPostId: input.discussionPostId,
         durationSeconds: input.durationSeconds,
-        thumbnailUrl: input.thumbnailUrl,
+        thumbnailUrl,
       })
       .where(eq(courseLessons.id, lesson.id));
     await audit(ctx, tx, "courses.lesson_update", "course_lesson", lesson.id, {
@@ -1295,7 +1409,7 @@ export async function createLessonDiscussion(ctx: Ctx, input: { lessonId: string
   const lesson = await lessonRow(ctx, input.lessonId);
   const access = await loadReadableCourse(ctx, lesson.courseId);
   assertCourseEditor(ctx, access, "courses.write", { humanOnly: true });
-  const text = `课时讨论：${access.space.name} · ${lesson.title}`;
+  const text = translate(await communityLanguage(ctx.db, ctx.viewer.communityId), /* i18n */ { id: "Lesson discussion: {course} · {lesson}", comment: "Body of the post opened to discuss a lesson" }, { course: access.space.name, lesson: lesson.title });
   const post = await createPost(ctx, { spaceId: input.spaceId, title: lesson.title, body: { type: "doc", content: [{ type: "paragraph", content: [{ type: "text", text }] }] } });
   await ctx.db.transaction(async (tx) => {
     await tx.update(courseLessons).set({ discussionPostId: post.id }).where(eq(courseLessons.id, lesson.id));

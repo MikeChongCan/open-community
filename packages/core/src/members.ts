@@ -92,7 +92,7 @@ export async function importedHiddenCount(ctx: Ctx) {
 }
 
 /**
- * Lists every imported, unclaimed member whose directory visibility the source did not give (marked 未认领). Members the
+ * Lists every imported, unclaimed member whose directory visibility the source did not give (marked unclaimed). Members the
  * source explicitly hid stay hidden. Human admins only, never agents; audited. Claimed members decide for themselves.
  */
 export async function revealImportedMembers(ctx: Ctx) {

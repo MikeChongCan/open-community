@@ -653,7 +653,7 @@ export async function decideReview(ctx: Ctx, input: { reviewId: string; decision
     });
   });
   if (status === "approved" && review.subjectType === "post") {
-    const [post] = await ctx.db.select({ id: posts.id, spaceId: posts.spaceId, authorId: posts.authorId }).from(posts).where(eq(posts.id, review.subjectId));
+    const [post] = await ctx.db.select({ id: posts.id, spaceId: posts.spaceId, authorId: posts.authorId, authorHidden: posts.authorHidden }).from(posts).where(eq(posts.id, review.subjectId));
     if (post) announcePostLive(ctx, post);
   }
   return (await hydrateReviews(ctx, [await loadReview(ctx, review.id)]))[0]!;

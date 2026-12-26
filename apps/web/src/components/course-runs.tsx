@@ -1,46 +1,44 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { Bot, CalendarDays, FileText, PlayCircle, Plus, Users, Video } from "lucide-react";
+import { Bot, CalendarDays, FileText, PlayCircle, Users, Video } from "lucide-react";
 import { useState } from "react";
+import { Plural, Trans, useLingui } from "@lingui/react/macro";
+import { addDays, deviceTimeZone, today, viewerTimeZone, zonedInstant } from "@terminus/client";
+import { Field } from "@/components/ui/field";
 import { EventDateBlock } from "@/components/events";
 import { inputClass } from "@/components/post-dialogs";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { orpc } from "@/lib/api";
 import { ADMISSION_LABELS, PHASE_LABELS, RUN_STATUS_LABELS, runDates, seatsText, type RunDetail, type RunEvent, type RunSummary } from "@/lib/course-runs";
-import { browserTimeZone, COMMON_TIME_ZONES, eventWhen, fromWallInput, toWallInput } from "@/lib/events";
+import { COMMON_TIME_ZONES, eventWhen, fromWallInput, toWallInput } from "@/lib/events";
 import { cn } from "@/lib/utils";
+import { Badge } from "@/components/ui/badge";
 
-const phaseClass = { upcoming: "bg-accent text-accent-foreground", active: "bg-success/10 text-success", ended: "bg-muted text-muted-foreground" } as const;
+const phaseTone = { upcoming: "neutral", active: "success", ended: "neutral" } as const;
 
 export function PhaseBadge({ phase }: { phase: RunSummary["phase"] }) {
-  return <span className={cn("rounded-md px-2 py-0.5 text-xs font-medium", phaseClass[phase])}>{PHASE_LABELS[phase]}</span>;
+  return <Badge tone={phaseTone[phase]}>{PHASE_LABELS[phase]}</Badge>;
 }
 
 /**
- * The runs (cohorts) on a course page (Maven): dates, admission, seats left and the viewer's place; instructors and
- * admins create new ones here.
+ * The runs (cohorts) on a course page (Maven): dates, admission, seats left and the viewer's place. A course without any
+ * shows nothing; those who manage runs start one from the page's Manage menu (`CreateRunDialog`).
  */
 export function CourseRuns({ courseId }: { courseId: string }) {
+  const { t } = useLingui();
   const runs = useQuery({ ...orpc.courseRuns.list.queryOptions({ input: { courseId } }), retry: false });
-  const [creating, setCreating] = useState(false);
-  if (!runs.data || (runs.data.items.length === 0 && !runs.data.canManage)) return null;
+  if (!runs.data?.items.length) return null;
   return (
-    <section className="space-y-2" aria-label="期次">
-      <div className="flex items-center justify-between gap-2">
-        <h2 className="font-heading text-h2">期次</h2>
-        {runs.data.canManage && (
-          <Button size="sm" variant="outline" onClick={() => setCreating(true)}>
-            <Plus /> 新建期次
-          </Button>
-        )}
-      </div>
-      {runs.data.items.length === 0 && <p className="text-sm text-muted-foreground">还没有期次。新建一期，设定开课和结课日期，系统会按周排好章节，并为这一期建好讨论区和活动空间。</p>}
+    <section className="space-y-2" aria-label={t`Cohorts`}>
+      <h2 className="font-sans font-semibold text-h2">
+        <Trans>Cohorts</Trans>
+      </h2>
       <ul className="space-y-2">
         {runs.data.items.map((r) => (
           <li key={r.id}>
-            <Link to="/runs/$runId" params={{ runId: r.id }} className="flex items-center gap-3 rounded-2xl border p-4 hover:bg-muted">
-              <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-muted text-muted-foreground">
+            <Link to="/runs/$runId" params={{ runId: r.id }} className="flex items-center gap-3 rounded-xl border bg-card p-4 hover:bg-muted">
+              <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground">
                 <Users className="size-5" />
               </span>
               <div className="min-w-0 flex-1 space-y-0.5">
@@ -48,27 +46,26 @@ export function CourseRuns({ courseId }: { courseId: string }) {
                   {r.title} <PhaseBadge phase={r.phase} />
                 </p>
                 <p className="text-meta text-muted-foreground">
-                  {runDates(r)} · {r.weekCount} 周 · {ADMISSION_LABELS[r.admission]} · {seatsText(r)}
+                  {runDates(r)} · <Plural value={r.weekCount} one="# week" other="# weeks" /> · {ADMISSION_LABELS[r.admission]} · {seatsText(r)}
                 </p>
               </div>
-              {r.viewer.status && <span className={cn("shrink-0 rounded-md px-2 py-1 text-xs font-medium", r.viewer.status === "enrolled" ? "bg-success/10 text-success" : "bg-muted text-muted-foreground")}>{RUN_STATUS_LABELS[r.viewer.status]}</span>}
+              {r.viewer.status && <Badge tone={r.viewer.status === "enrolled" ? "success" : "neutral"}>{RUN_STATUS_LABELS[r.viewer.status]}</Badge>}
             </Link>
           </li>
         ))}
       </ul>
-      {creating && <CreateRunDialog courseId={courseId} onOpenChange={setCreating} />}
     </section>
   );
 }
 
 /** A new run: title, dates in a time zone, admission, capacity, refund policy text. */
-function CreateRunDialog({ courseId, onOpenChange }: { courseId: string; onOpenChange: (open: boolean) => void }) {
+export function CreateRunDialog({ courseId, onOpenChange }: { courseId: string; onOpenChange: (open: boolean) => void }) {
+  const { t } = useLingui();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
-  const [timezone, setTimezone] = useState(browserTimeZone());
-  const start = new Date();
-  start.setDate(start.getDate() + 7);
-  start.setHours(9, 0, 0, 0);
+  const [timezone, setTimezone] = useState(() => viewerTimeZone());
+  // A week from today at 09:00.
+  const start = zonedInstant(addDays(today(timezone), 7), 9, 0, timezone);
   const [title, setTitle] = useState("");
   const [starts, setStarts] = useState(toWallInput(start, timezone));
   const [ends, setEnds] = useState(toWallInput(new Date(start.getTime() + 28 * 86_400_000), timezone));
@@ -83,22 +80,31 @@ function CreateRunDialog({ courseId, onOpenChange }: { courseId: string; onOpenC
       },
     }),
   );
-  const zones = [...new Set([browserTimeZone(), ...COMMON_TIME_ZONES])];
+  const zones = [...new Set([viewerTimeZone(), deviceTimeZone() ?? "UTC", ...COMMON_TIME_ZONES])];
   return (
-    <Dialog open onOpenChange={onOpenChange} title="新建期次" description="按开课和结课日期自动排好周次（每周一个章节），并建好这一期专属的讨论区和活动空间。" className="w-[34rem]">
-      <input className={inputClass} placeholder="期次名称，例如：2026 秋季班" value={title} onChange={(e) => setTitle(e.target.value)} />
+    <Dialog open onOpenChange={onOpenChange} title={t`New cohort`}
+      description={t`Weeks are laid out from the start and end dates (one section per week), and the cohort gets its own discussion and events spaces.`} className="w-[34rem]">
+      <Field label={t`Cohort name`}>
+        <input className={inputClass} placeholder={t`Cohort name, e.g. Fall 2026`} value={title} onChange={(e) => setTitle(e.target.value)} />
+      </Field>
       <div className="grid gap-3 sm:grid-cols-2">
         <label className="space-y-1 text-sm">
-          <span className="text-muted-foreground">开课</span>
+          <span className="text-muted-foreground">
+            <Trans>Starts</Trans>
+          </span>
           <input type="datetime-local" className={inputClass} value={starts} onChange={(e) => setStarts(e.target.value)} />
         </label>
         <label className="space-y-1 text-sm">
-          <span className="text-muted-foreground">结课</span>
+          <span className="text-muted-foreground">
+            <Trans>Ends</Trans>
+          </span>
           <input type="datetime-local" className={inputClass} value={ends} onChange={(e) => setEnds(e.target.value)} />
         </label>
       </div>
       <label className="space-y-1 text-sm">
-        <span className="text-muted-foreground">时区</span>
+        <span className="text-muted-foreground">
+          <Trans>Time zone</Trans>
+        </span>
         <select className={inputClass} value={timezone} onChange={(e) => setTimezone(e.target.value)}>
           {zones.map((z) => (
             <option key={z}>{z}</option>
@@ -107,7 +113,9 @@ function CreateRunDialog({ courseId, onOpenChange }: { courseId: string; onOpenC
       </label>
       <div className="grid gap-3 sm:grid-cols-2">
         <label className="space-y-1 text-sm">
-          <span className="text-muted-foreground">入学方式</span>
+          <span className="text-muted-foreground">
+            <Trans>Admission</Trans>
+          </span>
           <select className={inputClass} value={admission} onChange={(e) => setAdmission(e.target.value as RunSummary["admission"])}>
             {Object.entries(ADMISSION_LABELS).map(([v, l]) => (
               <option key={v} value={v}>
@@ -117,18 +125,22 @@ function CreateRunDialog({ courseId, onOpenChange }: { courseId: string; onOpenC
           </select>
         </label>
         <label className="space-y-1 text-sm">
-          <span className="text-muted-foreground">名额（满员后进入候补）</span>
-          <input type="number" min={1} className={inputClass} placeholder="不限" value={capacity} onChange={(e) => setCapacity(e.target.value)} />
+          <span className="text-muted-foreground">
+            <Trans>Seats (waitlist opens when full)</Trans>
+          </span>
+          <input type="number" min={1} className={inputClass} placeholder={t`No limit`} value={capacity} onChange={(e) => setCapacity(e.target.value)} />
         </label>
       </div>
       <label className="space-y-1 text-sm">
-        <span className="text-muted-foreground">退款政策（仅展示；付费功能上线前不会自动执行）</span>
-        <textarea className={inputClass} rows={2} placeholder="例如：开课后两周内可全额退款" value={refund} onChange={(e) => setRefund(e.target.value)} />
+        <span className="text-muted-foreground">
+          <Trans>Refund policy (display only; not enforced automatically until payments launch)</Trans>
+        </span>
+        <textarea className={inputClass} rows={2} placeholder={t`e.g. Full refund within two weeks of the start`} value={refund} onChange={(e) => setRefund(e.target.value)} />
       </label>
       {create.error && <p className="text-sm text-destructive">{create.error.message}</p>}
-      <div className="flex justify-end gap-2">
+      <div className="flex flex-wrap justify-end gap-2">
         <Button variant="ghost" onClick={() => onOpenChange(false)}>
-          取消
+          <Trans>Cancel</Trans>
         </Button>
         <Button
           disabled={!title.trim() || create.isPending}
@@ -145,7 +157,7 @@ function CreateRunDialog({ courseId, onOpenChange }: { courseId: string; onOpenC
             })
           }
         >
-          创建
+          <Trans>Create</Trans>
         </Button>
       </div>
     </Dialog>
@@ -153,10 +165,11 @@ function CreateRunDialog({ courseId, onOpenChange }: { courseId: string; onOpenC
 }
 
 /**
- * An event in a run's timeline: before it ends, "加入" opens the meeting link (for people going; others RSVP on the
- * event page); after it ends, "看回放" opens the recording. The recap an agent posted links to the discussion.
+ * An event in a run's timeline: before it ends, "Join" opens the meeting link (for people going; others RSVP on the
+ * event page); after it ends, "Watch replay" opens the recording. The recap an agent posted links to the discussion.
  */
 export function RunEventCard({ event: e, run }: { event: RunEvent; run: RunDetail }) {
+  const { t } = useLingui();
   const queryClient = useQueryClient();
   const attach = useMutation(orpc.courseRuns.attachEvent.mutationOptions({ onSuccess: () => queryClient.invalidateQueries() }));
   return (
@@ -168,48 +181,50 @@ export function RunEventCard({ event: e, run }: { event: RunEvent; run: RunDetai
         </Link>
         <p className="text-meta text-muted-foreground">
           {eventWhen(e)}
-          {e.status !== "published" && " · 草稿"}
-          {e.viewer.rsvp === "going" && " · 已报名"}
+          {e.status !== "published" && <> · {t`Draft`}</>}
+          {e.viewer.rsvp === "going" && <> · {t`Registered`}</>}
         </p>
         {e.recap && (
           <Link to="/spaces/$spaceId" params={{ spaceId: e.recap.spaceId }} className="inline-flex items-center gap-1 text-meta text-accent-foreground hover:underline">
-            <FileText className="size-3.5" /> 活动纪要
+            <FileText className="size-3.5 shrink-0" /> <Trans>Event recap</Trans>
           </Link>
         )}
       </div>
-      <div className="flex shrink-0 items-center gap-2">
+      <div className="flex shrink-0 flex-wrap items-center gap-2">
         {run.teaches && (
           <select
-            aria-label="挂到周"
-            className="rounded-md border border-input bg-transparent px-1.5 py-1 text-xs"
+            aria-label={t`Attach to week`}
+            className="rounded-lg border border-input bg-transparent px-1.5 py-1 text-meta"
             value={e.weekAttached ? (run.weeks.find((w) => w.number === e.weekNumber)?.id ?? "") : ""}
             onChange={(ev) => attach.mutate({ runId: run.id, eventId: e.id, weekId: ev.target.value || null })}
           >
-            <option value="">按日期</option>
+            <option value="">{t`By date`}</option>
             {run.weeks
               .filter((w) => w.id)
               .map((w) => (
                 <option key={w.id} value={w.id!}>
-                  第 {w.number} 周
+                  {t`Week ${w.number}`}
                 </option>
               ))}
           </select>
         )}
         {e.ended ? (
           e.recordingUrl ? (
-            <a href={e.recordingUrl} target="_blank" rel="noreferrer" className="inline-flex h-8 items-center gap-1.5 rounded-md bg-primary px-3 text-sm font-medium text-primary-foreground hover:bg-primary/90">
-              <PlayCircle className="size-4" /> 看回放
+            <a href={e.recordingUrl} target="_blank" rel="noreferrer" className={buttonVariants({ size: "sm" })}>
+              <PlayCircle className="size-4" /> <Trans>Watch replay</Trans>
             </a>
           ) : (
-            <span className="text-xs text-muted-foreground">回放整理中</span>
+            <span className="text-meta text-muted-foreground">
+              <Trans>Replay being processed</Trans>
+            </span>
           )
         ) : e.location.url ? (
-          <a href={e.location.url} target="_blank" rel="noreferrer" className="inline-flex h-8 items-center gap-1.5 rounded-md bg-primary px-3 text-sm font-medium text-primary-foreground hover:bg-primary/90">
-            <Video className="size-4" /> 加入
+          <a href={e.location.url} target="_blank" rel="noreferrer" className={buttonVariants({ size: "sm" })}>
+            <Video className="size-4" /> <Trans>Join</Trans>
           </a>
         ) : (
-          <Link to="/events/$eventId" params={{ eventId: e.id }} className="inline-flex h-8 items-center gap-1.5 rounded-md border px-3 text-sm font-medium hover:bg-muted">
-            <CalendarDays className="size-4" /> {e.viewer.invited && !e.viewer.rsvp ? "回复邀请" : "查看"}
+          <Link to="/events/$eventId" params={{ eventId: e.id }} className={buttonVariants({ variant: "outline", size: "sm" })}>
+            <CalendarDays className="size-4" /> {e.viewer.invited && !e.viewer.rsvp ? t`Respond to invite` : t`View`}
           </Link>
         )}
       </div>
@@ -225,7 +240,7 @@ export function AgentNoteCard({ by, label, hint, children, actions }: { by: stri
         <Bot className="size-4 text-agent" />
         <span className="font-medium text-agent">{by}</span>
         <span className="rounded-sm border border-agent-border px-1 text-xs font-medium text-agent">{label}</span>
-        <span className="text-xs text-muted-foreground">{hint}</span>
+        <span className="text-meta text-muted-foreground">{hint}</span>
       </p>
       {children}
       {actions && <div className="flex flex-wrap gap-2">{actions}</div>}

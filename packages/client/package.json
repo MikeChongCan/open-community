@@ -4,20 +4,24 @@
   "private": true,
   "type": "module",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./live-livekit": "./src/live-livekit.ts"
   },
   "scripts": {
     "typecheck": "tsc",
     "test": "bun test"
   },
   "dependencies": {
+    "@lingui/core": "6.12.0",
     "@orpc/client": "^1.15.6",
     "@orpc/contract": "^1.15.6",
     "@orpc/tanstack-query": "^1.15.6",
     "@tanstack/react-query": "^5.104.2",
-    "@terminus/contract": "workspace:*"
+    "@terminus/contract": "workspace:*",
+    "@terminus/i18n": "workspace:*"
   },
   "devDependencies": {
+    "@lingui/message-utils": "6.12.0",
     "@types/bun": "^1.4.3",
     "typescript": "^7.0.2"
   }

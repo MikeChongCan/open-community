@@ -1,4 +1,4 @@
-/** What the "加入社区" box was given: an invite link or code, or a community's slug or link. */
+/** What the "Join a community" box was given: an invite link or code, or a community's slug or link. */
 export type JoinTarget = { inviteToken: string } | { slug: string };
 
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;

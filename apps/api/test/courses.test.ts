@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, expect, test } from "bun:test";
 import { and, eq } from "drizzle-orm";
-import { issueApiKey, sendCourseUnlockNotices } from "@terminus/core";
+import { addToAccessGroup, issueApiKey, removeFromAccessGroup, sendCourseUnlockNotices } from "@terminus/core";
 import { createDb, schema } from "@terminus/db";
 import { createApp } from "../src/app";
 import { seed } from "../src/seed";
@@ -269,6 +269,55 @@ test("access groups grant private courses while the member is in the group", asy
 
   await call(admin, "DELETE", `/access-groups/${group.id}/members/${fay.id}`);
   expect((await call(fay.key, "GET", `/course-lessons/${c.lessonIds[0]}`)).status).toBe(403);
+});
+
+test("an access group's course lapses with the group under every access rule (#44)", async () => {
+  // The member reaches the space only through the group, so the enrollment must count as the group's under `open`,
+  // `paid`, `level` and `time` too, not just `private`.
+  const rules: { settings: Record<string, unknown>; satisfy?: (actor: { id: string }) => Promise<void> }[] = [
+    { settings: { access: "open" } },
+    { settings: { access: "paid" } },
+    { settings: { access: "level", minLevel: 3 }, satisfy: async (actor) => void (await db.insert(schema.memberPoints).values({ actorId: actor.id, communityId: s.communityId, points: 30, level: 3 })) },
+    { settings: { access: "time", minDaysSinceJoin: 30 } },
+  ];
+  for (const [i, rule] of rules.entries()) {
+    const c = await course({ visibility: "private", ...rule.settings }, [{ title: "第一课" }, { title: "第二课" }]);
+    const actor = await member(`Round${i}`, rule.settings.access === "time" ? { joinedDaysAgo: 31 } : {});
+    await rule.satisfy?.(actor);
+
+    const group = (await call(admin, "POST", "/access-groups", { name: `Rule ${n++}` })).json;
+    await call(admin, "PUT", `/access-groups/${group.id}/spaces`, { spaceIds: [c.courseId], spaceGroupIds: [] });
+    await addToAccessGroup(db, { accessGroupId: group.id, actorId: actor.id, source: "purchase" });
+    expect((await call(actor.key, "GET", `/course-lessons/${c.lessonIds[0]}`)).json.lock).toBeNull();
+
+    // First progress records the enrollment; its source is the group, whatever the access rule.
+    expect((await call(actor.key, "POST", `/course-lessons/${c.lessonIds[0]}/complete`)).status).toBe(200);
+    const [enrolled] = await db.select().from(schema.courseEnrollments).where(and(eq(schema.courseEnrollments.courseId, c.courseId), eq(schema.courseEnrollments.actorId, actor.id)));
+    expect(enrolled?.source).toBe("access_group");
+
+    const removed = await removeFromAccessGroup(db, { accessGroupId: group.id, actorId: actor.id, source: "purchase" });
+    expect(removed.removedSpaceIds).toContain(c.courseId);
+    expect((await call(actor.key, "GET", `/course-lessons/${c.lessonIds[1]}`)).status).toBe(403);
+    expect((await call(actor.key, "GET", `/courses/${c.courseId}`)).json.granted).toBe(false);
+  }
+});
+
+test("an own purchase enrollment keeps the course after the access group goes (#44)", async () => {
+  const c = await course({ visibility: "private", access: "paid" }, [{ title: "第一课" }, { title: "第二课" }]);
+  const zoe = await member("Zoe");
+  await db.insert(schema.courseEnrollments).values({ courseId: c.courseId, actorId: zoe.id, source: "purchase" });
+
+  const group = (await call(admin, "POST", "/access-groups", { name: `Buyers ${n++}` })).json;
+  await call(admin, "PUT", `/access-groups/${group.id}/spaces`, { spaceIds: [c.courseId], spaceGroupIds: [] });
+  await addToAccessGroup(db, { accessGroupId: group.id, actorId: zoe.id, source: "purchase" });
+  expect((await call(zoe.key, "POST", `/course-lessons/${c.lessonIds[0]}/complete`)).status).toBe(200);
+  // The purchase is not downgraded to the group.
+  const [kept] = await db.select().from(schema.courseEnrollments).where(and(eq(schema.courseEnrollments.courseId, c.courseId), eq(schema.courseEnrollments.actorId, zoe.id)));
+  expect(kept?.source).toBe("purchase");
+
+  await removeFromAccessGroup(db, { accessGroupId: group.id, actorId: zoe.id, source: "purchase" });
+  expect((await call(zoe.key, "GET", `/course-lessons/${c.lessonIds[1]}`)).json.lock).toBeNull();
+  expect((await call(zoe.key, "GET", `/courses/${c.courseId}`)).json.granted).toBe(true);
 });
 
 test("secret courses are 404 to non-members everywhere, including the catalog and search", async () => {

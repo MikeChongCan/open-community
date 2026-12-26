@@ -1,3 +1,4 @@
+import { Trans, useLingui } from "@lingui/react/macro";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, redirect, useNavigate } from "@tanstack/react-router";
 import { Clock, Lock } from "lucide-react";
@@ -7,7 +8,9 @@ import { FieldInput, type FieldValue } from "@/components/members";
 import { Button } from "@/components/ui/button";
 import { authClient, errorCode, orpc } from "@/lib/api";
 import { inputClass } from "@/components/ui/input";
-import { Skeleton } from "@/components/ui/states";
+import { Skeleton, QueryState } from "@/components/ui/states";
+import { formatDate } from "@terminus/client";
+import { signOut } from "@/lib/sign-out";
 
 export const Route = createFileRoute("/pending")({
   beforeLoad: async () => {
@@ -17,48 +20,46 @@ export const Route = createFileRoute("/pending")({
   component: Pending,
 });
 
-const date = (d: Date) => d.toLocaleDateString("zh-CN", { year: "numeric", month: "long", day: "numeric" });
-
-/** Where people wait before they are members: join questions, "等待审批", a rejection, or a ban. */
+/** Where people wait before they are members: join questions, "Waiting for approval", a rejection, or a ban. */
 function Pending() {
+  const { t } = useLingui();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const status = useQuery({ ...orpc.join.status.queryOptions(), retry: false, refetchInterval: 60_000 });
-  const signOut = async () => {
-    await authClient.signOut();
+  const leave = async () => {
+    if (!(await signOut())) return;
     queryClient.clear();
     navigate({ to: "/login" });
   };
 
-  let body: React.ReactNode = <Skeleton className="h-32 rounded-2xl" />;
+  let body: React.ReactNode = <QueryState query={status} skeleton={<Skeleton className="h-32 rounded-xl" />} />;
   if (errorCode(status.error) === "BANNED") {
     body = (
-      <Notice icon={<Lock className="size-5" />} title="你已无法访问这个社区">
-        管理员已将你移出社区，无法再次申请加入。如有疑问，请联系社区管理员。
+      <Notice icon={<Lock className="size-5" />} title={t`You can no longer access this community`}>
+        <Trans>An admin removed you from the community, and you can't apply again. Contact a community admin if you have questions.</Trans>
       </Notice>
     );
-  } else if (status.error) {
-    body = <p className="text-sm text-destructive">{status.error.message}</p>;
   } else if (status.data) {
     const { policy, memberStatus, questions, request } = status.data;
     const canReapply = request?.status === "rejected" && request.reapplyAfter !== null && request.reapplyAfter <= new Date();
     if (memberStatus === "active") {
       body = (
-        <Notice icon={<Clock className="size-5" />} title="你已经是成员了">
+        <Notice icon={<Clock className="size-5" />} title={t`You are already a member`}>
           <Button size="sm" className="mt-3" onClick={() => (queryClient.clear(), navigate({ to: "/" }))}>
-            进入社区
+            <Trans>Go to community</Trans>
           </Button>
         </Notice>
       );
     } else if (request?.status === "pending") {
+      const submitted = formatDate(request.createdAt);
       body = (
-        <Notice icon={<Clock className="size-5" />} title="等待审批">
-          你的入群申请已于 {date(request.createdAt)} 提交，管理员审核后会通知你。
+        <Notice icon={<Clock className="size-5" />} title={t`Waiting for approval`}>
+          <Trans>You sent your join request on {submitted}. We will let you know once an admin reviews it.</Trans>
           {request.answers.length > 0 && (
             <dl className="mt-4 space-y-2 text-left">
               {request.answers.map((a) => (
                 <div key={a.questionId}>
-                  <dt className="text-xs text-muted-foreground">{a.prompt}</dt>
+                  <dt className="text-meta text-muted-foreground">{a.prompt}</dt>
                   <dd className="text-sm text-foreground">{a.answer}</dd>
                 </div>
               ))}
@@ -67,16 +68,22 @@ function Pending() {
         </Notice>
       );
     } else if (request?.status === "rejected" && !canReapply) {
+      const note = request.reviewNote;
+      const reapplyDate = request.reapplyAfter ? formatDate(request.reapplyAfter) : null;
       body = (
-        <Notice icon={<Lock className="size-5" />} title="申请未通过">
-          {request.reviewNote && <p className="mb-2 rounded-lg bg-muted p-3 text-left text-foreground">管理员备注：{request.reviewNote}</p>}
-          {request.reapplyAfter ? `你可以在 ${date(request.reapplyAfter)} 之后重新申请。` : "这个社区不再接受你的申请。"}
+        <Notice icon={<Lock className="size-5" />} title={t`Request not approved`}>
+          {note && (
+            <p className="mb-2 rounded-lg bg-muted p-3 text-left text-foreground">
+              <Trans>Note from the admin: {note}</Trans>
+            </p>
+          )}
+          {reapplyDate ? <Trans>You can apply again after {reapplyDate}.</Trans> : <Trans>This community no longer accepts requests from you.</Trans>}
         </Notice>
       );
     } else if (policy === "invite") {
       body = (
-        <Notice icon={<Lock className="size-5" />} title="仅限邀请加入">
-          这个社区只接受受邀成员。请向管理员索取邀请链接，打开链接即可加入。
+        <Notice icon={<Lock className="size-5" />} title={t`Invite only`}>
+          <Trans>This community only accepts invited members. Ask an admin for an invite link and open it to join.</Trans>
         </Notice>
       );
     } else {
@@ -89,8 +96,8 @@ function Pending() {
       {body}
       <OtherCommunities />
       <div className="text-center">
-        <Button variant="link" size="sm" onClick={signOut}>
-          退出登录
+        <Button variant="link" size="sm" onClick={leave}>
+          <Trans>Sign out</Trans>
         </Button>
       </div>
     </div>
@@ -112,6 +119,7 @@ type SignupField = Parameters<typeof FieldInput>[0]["field"] & { value: FieldVal
 
 /** Join questions, then the profile fields the community asks on sign-up (saved to the profile). */
 function ApplyForm({ questions, fields, rejectedNote }: { questions: Question[]; fields: SignupField[]; rejectedNote: string | null }) {
+  const { t } = useLingui();
   const queryClient = useQueryClient();
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [values, setValues] = useState<Record<string, FieldValue | null>>(() => Object.fromEntries(fields.map((f) => [f.id, f.value])));
@@ -126,19 +134,36 @@ function ApplyForm({ questions, fields, rejectedNote }: { questions: Question[];
   return (
     <form className="space-y-4 rounded-xl border p-6" onSubmit={submit}>
       <div>
-        <h1 className="text-title">申请加入社区</h1>
-        <p className="mt-1 text-sm text-muted-foreground">这个社区需要管理员审批。{questions.length + fields.length > 0 && "请先回答几个问题。"}</p>
+        <h1 className="text-title">
+          <Trans>Request to join the community</Trans>
+        </h1>
+        <p className="mt-1 text-sm text-muted-foreground">
+          {questions.length + fields.length > 0 ? (
+            <Trans>This community needs admin approval. Please answer a few questions first.</Trans>
+          ) : (
+            <Trans>This community needs admin approval.</Trans>
+          )}
+        </p>
       </div>
-      {rejectedNote && <p className="rounded-lg bg-muted p-3 text-sm">上次申请的管理员备注：{rejectedNote}</p>}
+      {rejectedNote && (
+        <p className="rounded-lg bg-muted p-3 text-sm">
+          <Trans>Note from the admin on your last request: {rejectedNote}</Trans>
+        </p>
+      )}
       {questions.map((q) => (
         <label key={q.id} className="block space-y-1.5 text-sm">
           <span className="font-medium">
             {q.prompt}
-            {!q.required && <span className="font-normal text-muted-foreground">（选填）</span>}
+            {!q.required && (
+              <span className="font-normal text-muted-foreground">
+                {" "}
+                <Trans>(optional)</Trans>
+              </span>
+            )}
           </span>
           {q.kind === "choice" ? (
             <select className={inputClass} required={q.required} value={answers[q.id] ?? ""} onChange={(e) => setAnswers({ ...answers, [q.id]: e.target.value })}>
-              <option value="">请选择</option>
+              <option value="">{t`Choose one`}</option>
               {q.options.map((o) => (
                 <option key={o}>{o}</option>
               ))}
@@ -155,7 +180,7 @@ function ApplyForm({ questions, fields, rejectedNote }: { questions: Question[];
       ))}
       {apply.error && <p className="text-sm text-destructive">{apply.error.message}</p>}
       <Button type="submit" className="w-full" disabled={apply.isPending}>
-        提交申请
+        <Trans>Submit request</Trans>
       </Button>
     </form>
   );

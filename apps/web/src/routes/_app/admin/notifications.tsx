@@ -3,11 +3,16 @@ import { createFileRoute } from "@tanstack/react-router";
 import { NOTIFICATION_CATEGORY_LABELS, type Client } from "@terminus/client";
 import { Bot } from "lucide-react";
 import { useEffect, useState } from "react";
+import { msg } from "@lingui/core/macro";
+import { Plural, Trans, useLingui } from "@lingui/react/macro";
+import { intlTag } from "@terminus/client";
+import { Field } from "@/components/ui/field";
 import { NotificationMatrix, type MatrixRow } from "@/components/notification-matrix";
 import { Button } from "@/components/ui/button";
 import { orpc } from "@/lib/api";
-import { Skeleton } from "@/components/ui/states";
+import { Skeleton, QueryState } from "@/components/ui/states";
 import { AgentBadge } from "@/components/actor";
+import { askToConfirm } from "@/components/ui/confirm-dialog";
 
 type Tab = "defaults" | "digest";
 type Defaults = Awaited<ReturnType<Client["notifications"]["defaults"]>>;
@@ -20,18 +25,23 @@ export const Route = createFileRoute("/_app/admin/notifications")({
 
 /** Admin: notification defaults for new members (with reset per space), and the weekly digest. */
 function AdminNotifications() {
+  const { t } = useLingui();
   const { tab = "defaults" } = Route.useSearch();
   const navigate = Route.useNavigate();
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="font-heading text-title">通知与摘要</h1>
-        <p className="mt-1 text-sm text-muted-foreground">新成员的默认通知设置，以及每周精选邮件。</p>
+        <h1 className="font-sans font-semibold text-title">
+          <Trans>Notifications and digest</Trans>
+        </h1>
+        <p className="mt-1 text-sm text-muted-foreground">
+          <Trans>Default notification settings for new members, and the weekly digest email.</Trans>
+        </p>
       </div>
-      <div className="flex gap-1">
-        {(["defaults", "digest"] as const).map((t) => (
-          <Button key={t} size="sm" variant={tab === t ? "secondary" : "ghost"} onClick={() => navigate({ search: { tab: t === "defaults" ? undefined : t } })}>
-            {t === "defaults" ? "默认设置" : "每周精选"}
+      <div className="flex flex-wrap gap-1">
+        {(["defaults", "digest"] as const).map((key) => (
+          <Button key={key} size="sm" variant={tab === key ? "selected" : "ghost"} onClick={() => navigate({ search: { tab: key === "defaults" ? undefined : key } })}>
+            {key === "defaults" ? t`Defaults` : t`Weekly digest`}
           </Button>
         ))}
       </div>
@@ -41,6 +51,7 @@ function AdminNotifications() {
 }
 
 function DefaultsPanel() {
+  const { t, i18n } = useLingui();
   const queryClient = useQueryClient();
   const defaults = useQuery(orpc.notifications.defaults.queryOptions());
   const onSuccess = (data: Defaults) => queryClient.setQueryData(orpc.notifications.defaults.queryKey(), data);
@@ -48,12 +59,12 @@ function DefaultsPanel() {
   const reset = useMutation(orpc.notifications.resetSpace.mutationOptions());
   const [resetDone, setResetDone] = useState<{ spaceId: string; count: number } | null>(null);
   const d = defaults.data;
-  if (!d) return <Skeleton className="h-40 rounded-2xl" />;
-  const note = (custom: boolean) => (custom ? "已自定义" : "内置默认");
+  if (!d) return <QueryState query={defaults} skeleton={<Skeleton className="h-40 rounded-xl" />} />;
+  const note = (custom: boolean) => (custom ? t`Customized` : t`Built-in default`);
 
   const categoryRows: MatrixRow[] = d.categories.map((c) => ({
     key: c.category,
-    label: c.category === "new_posts" ? "新帖子（所有空间）" : NOTIFICATION_CATEGORY_LABELS[c.category].label,
+    label: c.category === "new_posts" ? t`New posts (all spaces)` : NOTIFICATION_CATEGORY_LABELS[c.category].label,
     description: NOTIFICATION_CATEGORY_LABELS[c.category].description,
     value: c,
     locked: c.mandatory ? ["inApp", "email"] : undefined,
@@ -63,26 +74,31 @@ function DefaultsPanel() {
     key: s.spaceId,
     label: `${s.emoji ?? "#"} ${s.name}`,
     value: s,
-    note: s.custom ? "已自定义" : "同“新帖子”",
+    note: s.custom ? t`Customized` : t`Same as "New posts"`,
     description: (
       <button
         type="button"
         className="text-meta text-accent-foreground hover:underline disabled:opacity-50"
         disabled={reset.isPending}
-        onClick={() => {
-          if (!confirm(`把所有成员在「${s.name}」的新帖子设置重置为默认？成员自己的选择会被清除。`)) return;
+        onClick={async () => {
+          const name = s.name;
+          if (!(await askToConfirm({ title: t`Reset every member's new-post settings in "${name}" to the default?`, description: t`Members' own choices will be cleared.`, action: t`Reset settings` }))) return;
           reset.mutate({ spaceId: s.spaceId }, { onSuccess: (r) => setResetDone({ spaceId: s.spaceId, count: r.reset }) });
         }}
       >
-        {resetDone?.spaceId === s.spaceId ? `已重置 ${resetDone.count} 位成员` : "把成员重置为默认"}
+        {resetDone?.spaceId === s.spaceId ? <Plural value={resetDone.count} one="Reset # member" other="Reset # members" /> : t`Reset members to default`}
       </button>
     ),
   }));
   return (
     <div className="space-y-8">
       <section className="space-y-3">
-        <h2 className="text-body font-semibold">通知类型</h2>
-        <p className="text-meta text-muted-foreground">适用于新成员和从未改过这一项的成员。系统通知的站内和邮件不能关闭。</p>
+        <h2 className="text-body font-semibold">
+          <Trans>Notification types</Trans>
+        </h2>
+        <p className="text-meta text-muted-foreground">
+          <Trans>Applies to new members and to members who never changed this setting. In-app and email for system notifications can't be turned off.</Trans>
+        </p>
         <NotificationMatrix
           rows={categoryRows}
           disabled={update.isPending}
@@ -93,7 +109,9 @@ function DefaultsPanel() {
         />
       </section>
       <section className="space-y-3">
-        <h2 className="text-body font-semibold">按空间：新帖子</h2>
+        <h2 className="text-body font-semibold">
+          <Trans>New posts by space</Trans>
+        </h2>
         <NotificationMatrix
           rows={spaceRows}
           disabled={update.isPending}
@@ -108,9 +126,10 @@ function DefaultsPanel() {
   );
 }
 
-const SECTIONS = { hotPosts: "热门帖子", hotComments: "热门评论", events: "活动", newMembers: "新成员", stats: "本周数据" } as const;
+const SECTIONS = { hotPosts: msg`Top posts`, hotComments: msg`Top comments`, events: msg`Events`, newMembers: msg`New members`, stats: msg`This week's stats` } as const;
 
 function DigestPanel() {
+  const { t } = useLingui();
   const queryClient = useQueryClient();
   const settings = useQuery(orpc.notifications.digestSettings.queryOptions());
   const preview = useQuery(orpc.notifications.digestPreview.queryOptions({ input: {} }));
@@ -131,7 +150,7 @@ function DigestPanel() {
       setIntro(s.intro);
     }
   }, [s]);
-  if (!s) return <Skeleton className="h-40 rounded-2xl" />;
+  if (!s) return <QueryState query={settings} skeleton={<Skeleton className="h-40 rounded-xl" />} />;
   const p = preview.data;
   return (
     <div className="space-y-8">
@@ -139,62 +158,79 @@ function DigestPanel() {
         <label className="flex items-start gap-3 text-sm">
           <input type="checkbox" className="mt-1 size-4 accent-primary" checked={s.enabled} disabled={update.isPending} onChange={(e) => update.mutate({ enabled: e.target.checked })} />
           <span>
-            发送每周精选
+            <Trans>Send the weekly digest</Trans>
             <span className="block text-meta text-muted-foreground">
-              每周一按成员所在空间个性化发送。7 天内新帖少于 {s.rules.minNewPosts} 篇、还在入群流程中、或选择了不接收的成员不会收到。
+              <DigestRules minPosts={s.rules.minNewPosts} />
             </span>
           </span>
         </label>
       </section>
 
       <section className="space-y-3">
-        <h2 className="text-body font-semibold">标题与引言</h2>
-        <input className="h-10 w-full rounded-[10px] border border-input bg-background px-3 text-sm" value={title} maxLength={120} onChange={(e) => setTitle(e.target.value)} />
-        <textarea
-          className="min-h-24 w-full rounded-[10px] border border-input bg-background p-3 text-sm"
-          placeholder="写几句本周的开场白（可以交给摘要员 Agent 起草）"
-          value={intro}
-          maxLength={2000}
-          onChange={(e) => setIntro(e.target.value)}
-        />
+        <h2 className="text-body font-semibold">
+          <Trans>Title and intro</Trans>
+        </h2>
+        <Field label={t`Title`}>
+          <input className="h-10 w-full rounded-lg border border-input bg-background px-3 text-sm" value={title} maxLength={120} onChange={(e) => setTitle(e.target.value)} />
+        </Field>
+        <Field label={t`Intro`}>
+          <textarea
+            className="min-h-24 w-full rounded-lg border border-input bg-background p-3 text-sm"
+            placeholder={t`Write a few opening lines for this week (the digest Agent can draft them)`}
+            value={intro}
+            maxLength={2000}
+            onChange={(e) => setIntro(e.target.value)}
+          />
+        </Field>
         {s.introBy && (
           <p className="flex items-center gap-1 text-meta text-muted-foreground">
-            {s.introBy.kind === "agent" && <Bot className="size-3.5" />}引言由 {s.introBy.displayName} 撰写
+            {s.introBy.kind === "agent" && <Bot className="size-3.5 shrink-0" />}
+            <IntroBy name={s.introBy.displayName} />
             {s.introBy.kind === "agent" && (
               <AgentBadge />
             )}
           </p>
         )}
         <Button size="sm" disabled={update.isPending || (title === s.title && intro === s.intro)} onClick={() => update.mutate({ title, intro })}>
-          保存
+          <Trans>Save</Trans>
         </Button>
       </section>
 
       <section className="space-y-3">
-        <h2 className="text-body font-semibold">区块</h2>
+        <h2 className="text-body font-semibold">
+          <Trans>Sections</Trans>
+        </h2>
         <div className="grid gap-2 sm:grid-cols-2">
           {(Object.keys(SECTIONS) as (keyof typeof SECTIONS)[]).map((k) => (
             <label key={k} className="flex items-center gap-3 text-sm">
               <input type="checkbox" className="size-4 accent-primary" checked={s.sections[k]} disabled={update.isPending} onChange={(e) => update.mutate({ sections: { [k]: e.target.checked } })} />
-              {SECTIONS[k]}
+              {t(SECTIONS[k])}
             </label>
           ))}
         </div>
         <p className="text-meta text-muted-foreground">
-          热门帖子评分 = {s.rules.commentWeight} × 评论 + {s.rules.likeWeight === 1 ? "" : `${s.rules.likeWeight} × `}点赞，置顶帖 +{s.rules.pinnedBoost}。不进动态的空间和帖子不会出现在精选里。
+          <ScoreRule commentWeight={s.rules.commentWeight} likeWeight={s.rules.likeWeight} pinnedBoost={s.rules.pinnedBoost} />
         </p>
       </section>
 
       <section className="space-y-3">
-        <h2 className="text-body font-semibold">预览（以你的空间为例）</h2>
+        <h2 className="text-body font-semibold">
+          <Trans>Preview (based on your spaces)</Trans>
+        </h2>
         {p && (
-          <div className="space-y-4 rounded-2xl border px-7 py-6">
+          <div className="space-y-4 rounded-xl border px-4 py-5 sm:px-7 sm:py-6">
             {p.skipped && (
               <p className="rounded-xl bg-muted px-4 py-3 text-sm text-muted-foreground">
-                {p.skipped === "not_enough_posts" ? `本周你的空间只有 ${p.newPostCount} 篇新帖，这一期不会发给你。` : p.skipped === "disabled" ? "每周精选已关闭。" : "这一期不会发给你。"}
+                {p.skipped === "not_enough_posts" ? (
+                  <Plural value={p.newPostCount} one="Your spaces have only # new post this week, so you won't get this issue." other="Your spaces have only # new posts this week, so you won't get this issue." />
+                ) : p.skipped === "disabled" ? (
+                  t`The weekly digest is off.`
+                ) : (
+                  t`You won't get this issue.`
+                )}
               </p>
             )}
-            <h3 className="font-heading text-title-sm">{p.title}</h3>
+            <h3 className="font-sans font-semibold text-title-sm">{p.title}</h3>
             {p.intro && <p className="text-body whitespace-pre-wrap">{p.intro}</p>}
             {p.hotPosts && p.hotPosts.length > 0 && (
               <ol className="space-y-2">
@@ -202,7 +238,7 @@ function DigestPanel() {
                   <li key={post.id} className="text-sm">
                     <span className="font-medium">{post.title ?? post.excerpt}</span>
                     <span className="block text-meta text-muted-foreground">
-                      {post.spaceName} · {post.comments} 评论 · {post.likes} 赞{post.pinned ? " · 置顶" : ""} · 评分 {post.score}
+                      <PostStats space={post.spaceName} comments={post.comments} likes={post.likes} pinned={post.pinned} score={post.score} />
                     </span>
                   </li>
                 ))}
@@ -210,20 +246,24 @@ function DigestPanel() {
             )}
             {p.hotComments && p.hotComments.length > 0 && (
               <div className="space-y-1 text-sm">
-                <p className="font-medium">热门评论</p>
+                <p className="font-medium">
+                  <Trans>Top comments</Trans>
+                </p>
                 {p.hotComments.map((c) => (
                   <p key={c.id} className="text-muted-foreground">
-                    {c.author?.displayName ?? "成员"}：{c.excerpt}（{c.likes} 赞）
+                    <TopComment name={c.author?.displayName ?? t`Member`} excerpt={c.excerpt} likes={c.likes} />
                   </p>
                 ))}
               </div>
             )}
             {p.newMembers && p.newMembers.count > 0 && (
-              <p className="text-sm">新成员：{p.newMembers.people.map((m) => m.displayName).join("、")}{p.newMembers.count > p.newMembers.people.length ? ` 等 ${p.newMembers.count} 人` : ""}</p>
+              <p className="text-sm">
+                <NewMembers names={p.newMembers.people.map((m) => m.displayName)} count={p.newMembers.count} />
+              </p>
             )}
             {p.stats && (
               <p className="text-meta text-muted-foreground">
-                本周 {p.stats.newPosts} 篇新帖 · {p.stats.newComments} 条评论 · {p.stats.newMembers} 位新成员
+                <WeekStats posts={p.stats.newPosts} comments={p.stats.newComments} members={p.stats.newMembers} />
               </p>
             )}
           </div>
@@ -231,5 +271,62 @@ function DigestPanel() {
       </section>
       {update.error && <p className="text-sm text-destructive">{update.error.message}</p>}
     </div>
+  );
+}
+
+function DigestRules({ minPosts }: { minPosts: number }) {
+  return (
+    <Plural
+      value={minPosts}
+      one="Sent every Monday, personalized to each member's spaces. Members with fewer than # new post in 7 days, members still onboarding, and members who opted out don't get it."
+      other="Sent every Monday, personalized to each member's spaces. Members with fewer than # new posts in 7 days, members still onboarding, and members who opted out don't get it."
+    />
+  );
+}
+
+function IntroBy({ name }: { name: string }) {
+  return <Trans>Intro written by {name}</Trans>;
+}
+
+/** The top-post score formula, e.g. "Top post score = 3 × comments + likes, pinned posts +5." */
+function ScoreRule({ commentWeight, likeWeight, pinnedBoost }: { commentWeight: number; likeWeight: number; pinnedBoost: number }) {
+  return likeWeight === 1 ? (
+    <Trans>Top post score = {commentWeight} × comments + likes, pinned posts +{pinnedBoost}. Spaces and posts kept out of the feed don't appear in the digest.</Trans>
+  ) : (
+    <Trans>
+      Top post score = {commentWeight} × comments + {likeWeight} × likes, pinned posts +{pinnedBoost}. Spaces and posts kept out of the feed don't appear in the digest.
+    </Trans>
+  );
+}
+
+function PostStats({ space, comments, likes, pinned, score }: { space: string; comments: number; likes: number | null; pinned: boolean; score: number }) {
+  return (
+    <>
+      {space} · <Plural value={comments} one="# comment" other="# comments" />
+      {likes === null ? null : <> · <Plural value={likes} one="# like" other="# likes" /></>}
+      {pinned ? <> · <Trans context="status">Pinned</Trans></> : null} · <Trans>Score {score}</Trans>
+    </>
+  );
+}
+
+function TopComment({ name, excerpt, likes }: { name: string; excerpt: string; likes: number }) {
+  return (
+    <Trans>
+      {name}: {excerpt} (<Plural value={likes} one="# like" other="# likes" />)
+    </Trans>
+  );
+}
+
+function NewMembers({ names, count }: { names: string[]; count: number }) {
+  const list = new Intl.ListFormat(intlTag(), { type: "unit", style: "short" }).format(names);
+  return count > names.length ? <Trans>New members: {list} and more ({count} in total)</Trans> : <Trans>New members: {list}</Trans>;
+}
+
+function WeekStats({ posts, comments, members }: { posts: number; comments: number; members: number }) {
+  return (
+    <>
+      <Plural value={posts} one="# new post this week" other="# new posts this week" /> · <Plural value={comments} one="# comment" other="# comments" /> ·{" "}
+      <Plural value={members} one="# new member" other="# new members" />
+    </>
   );
 }

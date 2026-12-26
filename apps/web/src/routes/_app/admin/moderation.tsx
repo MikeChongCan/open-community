@@ -2,12 +2,18 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import type { Client } from "@terminus/client";
 import { useState, type ReactNode } from "react";
+import type { MessageDescriptor } from "@lingui/core";
+import { msg } from "@lingui/core/macro";
+import { Plural, Trans, useLingui } from "@lingui/react/macro";
+import { intlTag } from "@terminus/client";
 import { ActorAvatar } from "@/components/actor";
 import { ACTIONS, BanDialog, LogEntryRow, MemberPanel, REVIEW_REASONS, RISK } from "@/components/moderation";
 import { Button } from "@/components/ui/button";
 import { orpc } from "@/lib/api";
 import { formatChatTime, REPORT_REASONS } from "@/lib/chat";
-import { ErrorState } from "@/components/ui/states";
+import { QueryState, EmptyState, SkeletonList } from "@/components/ui/states";
+import { ShieldCheck } from "lucide-react";
+import { Badge, type BadgeTone } from "@/components/ui/badge";
 
 type Tab = "pending" | "approved" | "rejected" | "log" | "risky" | "settings";
 type InboxItem = Awaited<ReturnType<Client["moderation"]["inbox"]>>["items"][number];
@@ -19,16 +25,33 @@ export const Route = createFileRoute("/_app/admin/moderation")({
   component: Moderation,
 });
 
-const TABS: Record<Tab, string> = { pending: "待处理", approved: "已批准", rejected: "已拒绝", log: "审核记录", risky: "风险成员", settings: "设置" };
-const SUBJECT = { message: "消息", post: "帖子", comment: "评论", member: "成员" } as const;
-const ROOM = { dm: "私信", group: "群组私信", space: "聊天空间" } as const;
+const TABS: Record<Tab, MessageDescriptor> = {
+  pending: msg({ message: "Pending", context: "moderation tab" }),
+  approved: msg({ message: "Approved", context: "moderation tab" }),
+  rejected: msg({ message: "Rejected", context: "moderation tab" }),
+  log: msg`Moderation log`,
+  risky: msg`Risky members`,
+  settings: msg`Settings`,
+};
+const SUBJECT = {
+  message: msg({ message: "Message", context: "report subject" }),
+  post: msg({ message: "Post", context: "report subject" }),
+  comment: msg({ message: "Comment", context: "report subject" }),
+  member: msg({ message: "Member", context: "report subject" }),
+} as const;
+const REPORTED = { message: msg`Reported message`, post: msg`Reported post`, comment: msg`Reported comment`, member: msg`Reported member` } as const;
+const ROOM = { dm: msg`Direct message`, group: msg`Group message`, space: msg`Chat space` } as const;
+const list = (items: string[]) => new Intl.ListFormat(intlTag()).format(items);
+/** Shared label tables may hold plain strings or message descriptors. */
+const text = (i18n: { _: (d: MessageDescriptor) => string }, label: string | MessageDescriptor) => (typeof label === "string" ? label : i18n._(label));
 
 /**
- * The moderation inbox (design: 内容审核): held posts and comments, member reports and agent suggestions
+ * The moderation inbox (design: "Moderation"): held posts and comments, member reports and agent suggestions
  * (approval cards) in one queue with pending / approved / rejected tabs; the log with undo; risky members;
  * first-post review and the word filter.
  */
 function Moderation() {
+  const { i18n } = useLingui();
   const { tab = "pending" } = Route.useSearch();
   const navigate = Route.useNavigate();
   const me = useQuery(orpc.me.get.queryOptions());
@@ -37,25 +60,30 @@ function Moderation() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="font-heading text-title">内容审核</h1>
-        <p className="mt-1 text-sm text-muted-foreground">待审的帖子和评论、成员举报、Agent 的建议都在这里。每个决定都会记录，可以撤回。判断依据见
-          <Link to="/rules" className="text-accent-foreground hover:underline">
-            社区规则
-          </Link>
-          。
+        <h1 className="font-sans font-semibold text-title">
+          <Trans>Moderation</Trans>
+        </h1>
+        <p className="mt-1 text-sm text-muted-foreground">
+          <Trans>
+            Posts and comments awaiting review, member reports and Agent suggestions all land here. Every decision is recorded and can be undone. Base your decisions on the{" "}
+            <Link to="/rules" className="text-accent-foreground hover:underline">
+              community rules
+            </Link>
+            .
+          </Trans>
         </p>
       </div>
       <div className="flex flex-wrap gap-1">
         {(Object.keys(TABS) as Tab[])
-          .filter((t) => t !== "settings" || isAdmin)
-          .map((t) => (
+          .filter((key) => key !== "settings" || isAdmin)
+          .map((key) => (
             <Button
-              key={t}
+              key={key}
               size="sm"
-              variant={tab === t ? "secondary" : "ghost"}
-              onClick={() => navigate({ search: { tab: t === "pending" ? undefined : t } })}
+              variant={tab === key ? "selected" : "ghost"}
+              onClick={() => navigate({ search: { tab: key === "pending" ? undefined : key } })}
             >
-              {TABS[t]}
+              {i18n._(TABS[key])}
             </Button>
           ))}
       </div>
@@ -69,14 +97,13 @@ function Moderation() {
 }
 
 function Inbox({ tab, isAdmin, onMember }: { tab: "pending" | "approved" | "rejected"; isAdmin: boolean; onMember: (id: string) => void }) {
+  const { t } = useLingui();
   const list = useQuery(orpc.moderation.inbox.queryOptions({ input: { tab, limit: 50 } }));
   return (
     <div className="space-y-3">
-      {list.error && <ErrorState error={list.error} onRetry={() => list.refetch()} />}
+      {!list.data && <QueryState query={list} />}
       {list.isSuccess && list.data.items.length === 0 && (
-        <div className="rounded-2xl border p-8 text-center text-sm text-muted-foreground">
-          {tab === "pending" ? "队列是空的，没有需要处理的内容。" : `没有${TABS[tab]}的内容。`}
-        </div>
+        <EmptyState icon={ShieldCheck} title={tab === "pending" ? t`The queue is empty` : tab === "approved" ? t`No approved content` : t`No rejected content`} description={tab === "pending" ? t`Nothing needs your attention.` : undefined} noAction="Nothing to decide" />
       )}
       {list.data?.items.map((item) =>
         item.kind === "review" ? (
@@ -91,26 +118,18 @@ function Inbox({ tab, isAdmin, onMember }: { tab: "pending" | "approved" | "reje
   );
 }
 
-const Pill = ({ children, tone = "muted" }: { children: ReactNode; tone?: "muted" | "danger" | "agent" }) => (
-  <span
-    className={
-      tone === "danger"
-        ? "rounded-sm bg-destructive/10 px-1.5 py-0.5 text-xs font-medium text-destructive"
-        : tone === "agent"
-          ? "rounded-sm border border-agent-border px-1.5 py-0.5 text-xs font-medium text-agent"
-          : "rounded-sm bg-muted px-1.5 py-0.5 text-xs font-medium text-muted-foreground"
-    }
-  >
+const Pill = ({ children, tone = "neutral" }: { children: ReactNode; tone?: BadgeTone }) => (
+  <Badge tone={tone} className="shrink whitespace-normal">
     {children}
-  </span>
+  </Badge>
 );
 
 function Person({ actor, onClick }: { actor: Review["author"]; onClick?: () => void }) {
   return (
-    <button type="button" className="flex items-center gap-2 text-left text-sm hover:underline disabled:no-underline" disabled={!onClick} onClick={onClick}>
+    <button type="button" className="flex min-w-0 items-center gap-2 text-left text-sm hover:underline disabled:no-underline" disabled={!onClick} onClick={onClick}>
       <ActorAvatar actor={actor} size={28} />
-      <span className="font-medium">{actor.displayName}</span>
-      <span className="text-muted-foreground">@{actor.handle}</span>
+      <span className="truncate font-medium">{actor.displayName}</span>
+      <span className="truncate text-muted-foreground">@{actor.handle}</span>
     </button>
   );
 }
@@ -118,7 +137,7 @@ function Person({ actor, onClick }: { actor: Review["author"]; onClick?: () => v
 function Excerpt({ title, text }: { title?: string | null; text?: string }) {
   if (!title && !text) return null;
   return (
-    <blockquote className="rounded-[10px] bg-muted px-3 py-2 text-body whitespace-pre-wrap">
+    <blockquote className="rounded-lg bg-muted px-3 py-2 text-body whitespace-pre-wrap">
       {title && <span className="block font-medium">{title}</span>}
       {text}
     </blockquote>
@@ -127,8 +146,8 @@ function Excerpt({ title, text }: { title?: string | null; text?: string }) {
 
 function NoteInput({ value, onChange, placeholder }: { value: string; onChange: (v: string) => void; placeholder: string }) {
   return (
-    <input
-      className="h-9 w-full rounded-[10px] border border-input bg-transparent px-3 text-sm"
+    <input aria-label={placeholder}
+      className="h-9 w-full rounded-lg border border-input bg-transparent px-3 text-sm"
       maxLength={1000}
       placeholder={placeholder}
       value={value}
@@ -139,37 +158,52 @@ function NoteInput({ value, onChange, placeholder }: { value: string; onChange: 
 
 /** A held post or comment: approve publishes it; reject keeps it hidden and tells the author why. */
 function ReviewCard({ review }: { review: Review }) {
+  const { t, i18n } = useLingui();
   const queryClient = useQueryClient();
   const [note, setNote] = useState("");
   const decide = useMutation(orpc.moderation.decide.mutationOptions({ onSuccess: () => queryClient.invalidateQueries() }));
+  const reviewer = review.reviewedBy?.displayName ?? t`A moderator`;
+  const reviewNote = review.note;
+  const title = review.content?.title;
+  const kind =
+    review.subjectType === "post"
+      ? review.status === "pending"
+        ? t`Pending post`
+        : t({ message: "Post", context: "noun" })
+      : review.status === "pending"
+        ? t`Pending comment`
+        : t({ message: "Comment", context: "noun" });
   return (
-    <article className="space-y-3 rounded-2xl border p-5">
+    <article className="space-y-3 rounded-xl border p-5">
       <div className="flex flex-wrap items-center gap-2 text-sm">
-        {review.reasons.map((r) => (
-          <Pill key={r}>
-            {REVIEW_REASONS[r]}
-            {r === "keyword" && review.matchedWords.length > 0 && `：${review.matchedWords.join("、")}`}
-          </Pill>
-        ))}
-        <span className="text-muted-foreground">{review.status === "pending" ? "待审" : ""}{review.subjectType === "post" ? "帖子" : "评论"}</span>
-        <span className="ml-auto text-meta text-muted-foreground">{formatChatTime(review.createdAt)}</span>
+        {review.reasons.map((r) => {
+          const reason = text(i18n, REVIEW_REASONS[r]);
+          const words = list(review.matchedWords);
+          return <Pill key={r}>{r === "keyword" && review.matchedWords.length > 0 ? t`${reason}: ${words}` : reason}</Pill>;
+        })}
+        <span className="text-muted-foreground">{kind}</span>
+        <span className="ml-auto text-meta whitespace-nowrap text-muted-foreground">{formatChatTime(review.createdAt)}</span>
       </div>
       <Person actor={review.author} />
       {review.content && (
         <>
           <Excerpt title={review.subjectType === "post" ? review.content.title : null} text={review.content.excerpt} />
-          {review.subjectType === "comment" && review.content.title && <p className="text-meta text-muted-foreground">评论在《{review.content.title}》下</p>}
+          {review.subjectType === "comment" && title && (
+            <p className="text-meta text-muted-foreground">
+              <Trans>Comment on "{title}"</Trans>
+            </p>
+          )}
           <Link to="/posts/$postId" params={{ postId: review.content.postId }} className="inline-block text-sm text-accent-foreground hover:underline">
-            查看帖子
+            <Trans>View post</Trans>
           </Link>
         </>
       )}
       {review.status === "pending" ? (
         <div className="space-y-2">
-          <NoteInput value={note} onChange={setNote} placeholder="拒绝原因（作者能看到，可选）" />
-          <div className="flex gap-2">
+          <NoteInput value={note} onChange={setNote} placeholder={t`Reason for rejection (optional, the author can see it)`} />
+          <div className="flex flex-wrap gap-2">
             <Button size="sm" disabled={decide.isPending} onClick={() => decide.mutate({ reviewId: review.id, decision: "approve" })}>
-              通过
+              <Trans>Approve</Trans>
             </Button>
             <Button
               size="sm"
@@ -178,15 +212,22 @@ function ReviewCard({ review }: { review: Review }) {
               disabled={decide.isPending}
               onClick={() => decide.mutate({ reviewId: review.id, decision: "reject", note: note || null })}
             >
-              拒绝
+              <Trans>Reject</Trans>
             </Button>
           </div>
           {decide.error && <p className="text-sm text-destructive">{decide.error.message}</p>}
         </div>
       ) : (
         <p className="text-meta text-muted-foreground">
-          {review.reviewedBy?.displayName} {review.status === "approved" ? "已通过" : "已拒绝"}
-          {review.note && `：${review.note}`} · 在「审核记录」里可以撤回
+          {review.status === "approved" ? <Trans>Approved by {reviewer}</Trans> : <Trans>Rejected by {reviewer}</Trans>}
+          {reviewNote && (
+            <>
+              {" · "}
+              <Trans>Note: {reviewNote}</Trans>
+            </>
+          )}
+          {" · "}
+          <Trans>You can undo this in the moderation log</Trans>
         </p>
       )}
     </article>
@@ -208,6 +249,7 @@ function reportExcerpt(r: Report) {
 
 /** Actions on a report: keep (dismiss) or act — hide the content, warn, flag (posts need approval), ban (admins). */
 function ReportActions({ report, isAdmin, suggested }: { report: Report; isAdmin: boolean; suggested?: boolean }) {
+  const { t } = useLingui();
   const queryClient = useQueryClient();
   const [note, setNote] = useState("");
   const [banning, setBanning] = useState(false);
@@ -216,13 +258,14 @@ function ReportActions({ report, isAdmin, suggested }: { report: Report; isAdmin
   const target = report.subjectActor;
   const isContent = report.subjectType !== "member";
   const recommended = report.suggestedAction;
+  const action = recommended ? ACTIONS[recommended] : "";
   return (
     <div className="space-y-2">
-      <NoteInput value={note} onChange={setNote} placeholder="备注（警告时会发给对方）" />
+      <NoteInput value={note} onChange={setNote} placeholder={t`Note (sent to them if you warn)`} />
       <div className="flex flex-wrap gap-2">
         {suggested && recommended && (recommended !== "ban" || isAdmin) && (
           <Button size="sm" disabled={review.isPending} onClick={() => (recommended === "ban" ? setBanning(true) : act(recommended))}>
-            批准：{ACTIONS[recommended]}
+            {t`Approve: ${action}`}
           </Button>
         )}
         <Button
@@ -231,11 +274,11 @@ function ReportActions({ report, isAdmin, suggested }: { report: Report; isAdmin
           disabled={review.isPending}
           onClick={() => review.mutate({ reportId: report.id, decision: "dismiss", note: note || null })}
         >
-          {suggested ? "拒绝建议" : "忽略"}
+          {suggested ? t`Reject suggestion` : t`Ignore`}
         </Button>
         {isContent && recommended !== "remove" && (
           <Button size="sm" variant="ghost" disabled={review.isPending} onClick={() => act("remove")}>
-            隐藏
+            <Trans context="verb">Hide</Trans>
           </Button>
         )}
         {target && recommended !== "warn" && (
@@ -243,25 +286,25 @@ function ReportActions({ report, isAdmin, suggested }: { report: Report; isAdmin
             size="sm"
             variant="ghost"
             disabled={review.isPending || !note.trim()}
-            title={note.trim() ? undefined : "先写备注"}
+            title={note.trim() ? undefined : t`Write a note first`}
             onClick={() => act("warn")}
           >
-            警告
+            <Trans context="verb">Warn</Trans>
           </Button>
         )}
         {target && recommended !== "flag" && (
           <Button size="sm" variant="ghost" disabled={review.isPending} onClick={() => act("flag")}>
-            标记
+            <Trans context="verb">Flag</Trans>
           </Button>
         )}
         {target && isAdmin && recommended !== "ban" && (
           <Button size="sm" variant="ghost" className="text-destructive" onClick={() => setBanning(true)}>
-            封禁
+            <Trans context="verb">Ban</Trans>
           </Button>
         )}
         {!suggested && (
           <Button size="sm" variant="ghost" disabled={review.isPending} onClick={() => act(null)}>
-            标记为已处理
+            <Trans>Mark as handled</Trans>
           </Button>
         )}
       </div>
@@ -272,11 +315,29 @@ function ReportActions({ report, isAdmin, suggested }: { report: Report; isAdmin
 }
 
 function Decided({ report }: { report: Report }) {
+  const { t } = useLingui();
+  const reviewer = report.reviewedBy?.displayName ?? t`A moderator`;
+  const action = report.actionTaken ? ACTIONS[report.actionTaken] : null;
+  const note = report.reviewNote;
   return (
     <p className="text-meta text-muted-foreground">
-      {report.reviewedBy?.displayName}{" "}
-      {report.status === "dismissed" ? "已驳回，内容保留" : `已处理${report.actionTaken ? `（${ACTIONS[report.actionTaken]}）` : ""}`}
-      {report.reviewNote && `：${report.reviewNote}`} · 在「审核记录」里可以撤回
+      {report.status === "dismissed" ? (
+        <Trans>Dismissed by {reviewer}, content kept</Trans>
+      ) : action ? (
+        <Trans>
+          Handled by {reviewer} ({action})
+        </Trans>
+      ) : (
+        <Trans>Handled by {reviewer}</Trans>
+      )}
+      {note && (
+        <>
+          {" · "}
+          <Trans>Note: {note}</Trans>
+        </>
+      )}
+      {" · "}
+      <Trans>You can undo this in the moderation log</Trans>
     </p>
   );
 }
@@ -289,7 +350,7 @@ function ReportBody({ report, onMember }: { report: Report; onMember: (id: strin
       <Excerpt title={snap.title} text={report.subjectType === "member" ? (snap.headline ?? undefined) : snap.excerpt} />
       {postId && (
         <Link to="/posts/$postId" params={{ postId }} className="text-sm text-accent-foreground hover:underline">
-          查看帖子
+          <Trans>View post</Trans>
         </Link>
       )}
     </>
@@ -298,20 +359,23 @@ function ReportBody({ report, onMember }: { report: Report; onMember: (id: strin
 
 /** A member's report. */
 function ReportCard({ report, isAdmin, onMember }: { report: Report; isAdmin: boolean; onMember: (id: string) => void }) {
+  const { t, i18n } = useLingui();
   const { snap } = reportExcerpt(report);
+  const name = report.reporter.displayName;
+  const note = report.note;
   return (
-    <article className="space-y-3 rounded-2xl border p-5">
+    <article className="space-y-3 rounded-xl border p-5">
       <div className="flex flex-wrap items-center gap-2 text-sm">
-        <Pill tone="danger">{REPORT_REASONS[report.reason]}</Pill>
+        <Pill tone="danger">{text(i18n, REPORT_REASONS[report.reason])}</Pill>
         <span className="text-muted-foreground">
-          举报{SUBJECT[report.subjectType]}
-          {snap.roomKind && ` · ${ROOM[snap.roomKind]}`}
+          {i18n._(REPORTED[report.subjectType])}
+          {snap.roomKind && ` · ${i18n._(ROOM[snap.roomKind])}`}
         </span>
-        <span className="ml-auto text-meta text-muted-foreground">{formatChatTime(report.createdAt)}</span>
+        <span className="ml-auto text-meta whitespace-nowrap text-muted-foreground">{formatChatTime(report.createdAt)}</span>
       </div>
       <ReportBody report={report} onMember={onMember} />
       <p className="text-sm text-muted-foreground">
-        {report.reporter.displayName} 举报{report.note && `：${report.note}`}
+        {note ? t`Reported by ${name}: ${note}` : t`Reported by ${name}`}
       </p>
       {report.status === "open" ? <ReportActions report={report} isAdmin={isAdmin} /> : <Decided report={report} />}
     </article>
@@ -320,19 +384,24 @@ function ReportCard({ report, isAdmin, onMember }: { report: Report; isAdmin: bo
 
 /** An agent's suggestion as an approval card (amber, design §5.5): what it recommends, why, and the decision. */
 function SuggestionCard({ report, isAdmin, onMember }: { report: Report; isAdmin: boolean; onMember: (id: string) => void }) {
+  const { t, i18n } = useLingui();
+  const subject = i18n._(SUBJECT[report.subjectType]);
+  const note = report.note;
+  const risk = report.risk ? RISK[report.risk] : "";
   return (
-    <article className="space-y-3 rounded-2xl border border-agent-border bg-agent-surface p-5">
+    <article className="space-y-3 rounded-xl border border-agent-border bg-agent-surface p-5">
       <div className="flex flex-wrap items-center gap-2 text-sm">
         <ActorAvatar actor={report.reporter} size={28} />
         <span className="font-medium text-agent">{report.reporter.displayName}</span>
-        <Pill tone="agent">Agent 建议</Pill>
-        {report.suggestedAction && <Pill tone="agent">{ACTIONS[report.suggestedAction]}</Pill>}
-        {report.risk && <Pill tone={report.risk === "high" ? "danger" : "muted"}>风险{RISK[report.risk]}</Pill>}
-        <span className="ml-auto text-meta text-muted-foreground">{formatChatTime(report.createdAt)}</span>
+        <Pill tone="approval">
+          <Trans>Agent suggestion</Trans>
+        </Pill>
+        {report.suggestedAction && <Pill tone="approval">{ACTIONS[report.suggestedAction]}</Pill>}
+        {report.risk && <Pill tone={report.risk === "high" ? "danger" : "neutral"}>{t`Risk: ${risk}`}</Pill>}
+        <span className="ml-auto text-meta whitespace-nowrap text-muted-foreground">{formatChatTime(report.createdAt)}</span>
       </div>
       <p className="text-body">
-        {SUBJECT[report.subjectType]}
-        {report.note && `：${report.note}`}
+        {note ? t`${subject}: ${note}` : subject}
       </p>
       <ReportBody report={report} onMember={onMember} />
       {report.status === "open" ? <ReportActions report={report} isAdmin={isAdmin} suggested /> : <Decided report={report} />}
@@ -341,11 +410,12 @@ function SuggestionCard({ report, isAdmin, onMember }: { report: Report; isAdmin
 }
 
 function Log() {
+  const { t } = useLingui();
   const log = useQuery(orpc.moderation.log.queryOptions({ input: { limit: 100 } }));
   return (
-    <section className="rounded-2xl border px-5">
-      {log.error && <p className="py-3 text-sm text-destructive">{log.error.message}</p>}
-      {log.isSuccess && log.data.items.length === 0 && <p className="py-6 text-center text-sm text-muted-foreground">还没有审核记录。</p>}
+    <section className="rounded-xl border px-5">
+      {!log.data && <QueryState compact query={log} skeleton={<SkeletonList className="border-0" />} />}
+      {log.isSuccess && log.data.items.length === 0 && <EmptyState compact title={t`No moderation log entries yet`} noAction="The log fills as moderators act" />}
       <div className="divide-y">
         {log.data?.items.map((e) => (
           <LogEntryRow key={e.id} entry={e} />
@@ -357,35 +427,40 @@ function Log() {
 
 /** Members with risk signals; the moderator agent reads the same list and turns it into suggestions. */
 function Risky({ onMember }: { onMember: (id: string) => void }) {
+  const { t } = useLingui();
   const list = useQuery(orpc.moderation.riskyMembers.queryOptions({ input: { limit: 50 } }));
   return (
     <section className="space-y-3">
-      <p className="text-sm text-muted-foreground">根据举报、被拒绝或命中敏感词的内容、新成员短时间内大量发帖算出的排序，只是线索，不是结论。</p>
-      {list.isSuccess && list.data.items.length === 0 && (
-        <div className="rounded-2xl border p-8 text-center text-sm text-muted-foreground">暂时没有风险信号。</div>
-      )}
-      <div className="divide-y rounded-2xl border">
-        {list.data?.items.map((m) => (
+      <p className="text-sm text-muted-foreground">
+        <Trans>Ranked by reports, rejected or word-filtered content, and new members posting a lot in a short time. These are leads, not conclusions.</Trans>
+      </p>
+      {!list.data && <QueryState query={list} />}
+      {list.isSuccess && list.data.items.length === 0 && <EmptyState icon={ShieldCheck} title={t`No risk signals right now`} noAction="Nothing to decide" />}
+      <div className="divide-y rounded-xl border empty:hidden">
+        {list.data?.items.map((m) => {
+          const { openReports, upheldReports, rejectedContent, filteredContent, postsLastDay } = m.signals;
+          return (
           <div key={m.actor.id} className="flex items-center justify-between gap-3 p-4 text-sm">
             <div className="min-w-0 space-y-1">
               <Person actor={m.actor} onClick={() => onMember(m.actor.id)} />
               <p className="text-meta text-muted-foreground">
                 {[
-                  m.signals.openReports && `待处理举报 ${m.signals.openReports}`,
-                  m.signals.upheldReports && `成立的举报 ${m.signals.upheldReports}`,
-                  m.signals.rejectedContent && `被拒内容 ${m.signals.rejectedContent}`,
-                  m.signals.filteredContent && `命中敏感词 ${m.signals.filteredContent}`,
-                  m.isNew && m.signals.postsLastDay && `新成员 24 小时发帖 ${m.signals.postsLastDay}`,
+                  openReports && t`Open reports: ${openReports}`,
+                  upheldReports && t`Upheld reports: ${upheldReports}`,
+                  rejectedContent && t`Rejected content: ${rejectedContent}`,
+                  filteredContent && t`Word filter hits: ${filteredContent}`,
+                  m.isNew && postsLastDay && t`Posts in 24 hours by a new member: ${postsLastDay}`,
                 ]
                   .filter(Boolean)
                   .join(" · ")}
               </p>
             </div>
-            <Button size="sm" variant="ghost" onClick={() => onMember(m.actor.id)}>
-              查看
+            <Button size="sm" variant="ghost" className="shrink-0" onClick={() => onMember(m.actor.id)}>
+              <Trans>View</Trans>
             </Button>
           </div>
-        ))}
+          );
+        })}
       </div>
     </section>
   );
@@ -393,6 +468,7 @@ function Risky({ onMember }: { onMember: (id: string) => void }) {
 
 /** First-post review and the word filter (admins). */
 function Settings() {
+  const { t } = useLingui();
   const queryClient = useQueryClient();
   const settings = useQuery(orpc.moderation.settings.queryOptions());
   const update = useMutation(
@@ -404,29 +480,37 @@ function Settings() {
   const text = words ?? s.blockedWords.join("\n");
   return (
     <div className="space-y-4">
-      <section className="space-y-3 rounded-2xl border p-5">
-        <h2 className="text-body font-semibold">新成员首帖先审</h2>
+      <section className="space-y-3 rounded-xl border p-5">
+        <h2 className="text-body font-semibold">
+          <Trans>Review new members' first posts</Trans>
+        </h2>
         <label className="flex items-start gap-2 text-sm">
           <input
             type="checkbox"
-            className="mt-1"
+            className="mt-1 shrink-0"
             checked={s.firstPostReview}
             disabled={update.isPending}
             onChange={(e) => update.mutate({ firstPostReview: e.target.checked })}
           />
           <span>
-            新成员发的第一篇帖子先进入审核队列
-            <span className="block text-xs text-muted-foreground">通过前只有作者本人和管理员、版主能看到。管理员和版主发帖不受影响。</span>
+            <Trans>A new member's first post goes to the review queue first</Trans>
+            <span className="block text-meta text-muted-foreground">
+              <Trans>Until approved, only the author, admins and moderators can see it. Posts by admins and moderators are not affected.</Trans>
+            </span>
           </span>
         </label>
       </section>
-      <section className="space-y-3 rounded-2xl border p-5">
-        <h2 className="text-body font-semibold">敏感词过滤</h2>
+      <section className="space-y-3 rounded-xl border p-5">
+        <h2 className="text-body font-semibold">
+          <Trans>Word filter</Trans>
+        </h2>
         <p className="text-sm text-muted-foreground">
-          每行一个词，不区分大小写。包含这些词的帖子和评论会先进入审核队列；聊天和私信消息会直接被拦下，发送人会看到提示。管理员和版主不受影响。
+          <Trans>
+            One word per line, not case-sensitive. Posts and comments containing these words go to the review queue first; chat and direct messages are blocked outright and the sender sees a notice. Admins and moderators are not affected.
+          </Trans>
         </p>
-        <textarea
-          className="w-full rounded-[10px] border border-input bg-transparent px-3 py-2 text-sm"
+        <textarea aria-label={t`Blocked words`}
+          className="w-full rounded-lg border border-input bg-transparent px-3 py-2 text-sm"
           rows={8}
           value={text}
           onChange={(e) => setWords(e.target.value)}
@@ -437,9 +521,11 @@ function Settings() {
             disabled={words === null || update.isPending}
             onClick={() => update.mutate({ blockedWords: text.split("\n") }, { onSuccess: () => setWords(null) })}
           >
-            保存
+            <Trans>Save</Trans>
           </Button>
-          <span className="text-meta text-muted-foreground">{s.blockedWords.length} 个词</span>
+          <span className="text-meta text-muted-foreground">
+            <Plural value={s.blockedWords.length} one="# word" other="# words" />
+          </span>
         </div>
         {update.error && <p className="text-sm text-destructive">{update.error.message}</p>}
       </section>

@@ -10,6 +10,7 @@ const origin = "http://localhost:5173";
 const emails: { to: string; subject: string; text: string }[] = [];
 let s: Awaited<ReturnType<typeof seed>>;
 let app: ReturnType<typeof createApp>;
+let auth: ReturnType<typeof createAuth>;
 let admin: string;
 let mia: string;
 let n = 0;
@@ -48,7 +49,7 @@ const setPolicy = (policy: "open" | "approval" | "invite") => put("/api/v1/join/
 beforeAll(async () => {
   const slug = `invites-${Date.now()}`;
   s = await seed(db, slug);
-  const auth = createAuth({
+  auth = createAuth({
     db,
     baseURL: "http://test",
     secret: "test-secret-test-secret-test-secret",
@@ -235,6 +236,25 @@ test("private spaces: request, moderators decide, and the reapply rule", async (
   expect((await json(request("/api/v1/notifications", { cookie: bob.cookie }))).items[0].type).toBe("space.join_approved");
   const access = await json(request("/api/v1/me/access", { cookie: bob.cookie }));
   expect(access.spaces.find((x: any) => x.space.id === lab!.id)).toMatchObject({ source: "manual", canLeave: true });
+});
+
+test("with Turnstile on, a signed-in browser accepts an invite only after the human check", async () => {
+  const guarded = createApp(db, [], { auth, corsOrigins: [origin], turnstile: { siteKey: "site-key", verify: async (token) => token === "human" } });
+  const link = await json(post("/api/v1/invite-links", {}, { cookie: admin }));
+  const accept = (path: string, body: unknown, headers: Record<string, string>) =>
+    guarded.fetch(new Request(`http://test${path}`, { method: "POST", headers: { "content-type": "application/json", origin, ...headers }, body: JSON.stringify(body) }));
+  for (const captcha of [{}, { "x-captcha-response": "robot" }] as Record<string, string>[]) {
+    const rest = await accept("/api/v1/invites/accept", { token: link.token }, { cookie: mia, ...captcha });
+    expect(rest.status).toBe(403);
+    expect(await rest.json()).toMatchObject({ data: { reason: "CAPTCHA_FAILED" } });
+    const rpc = await accept("/rpc/invites/accept", { json: { token: link.token } }, { cookie: mia, ...captcha });
+    expect(rpc.status).toBe(403);
+    expect(await rpc.json()).toMatchObject({ json: { data: { reason: "CAPTCHA_FAILED" } } });
+  }
+  expect((await accept("/rpc/invites/accept", { json: { token: link.token } }, { cookie: mia, "x-captcha-response": "human" })).status).toBe(200);
+  // An API key has no browser to check: it gets the refusal it always got.
+  const viaKey = await accept("/api/v1/invites/accept", { token: link.token }, { authorization: `Bearer ${s.keys.member}` });
+  expect(await viaKey.json()).toMatchObject({ data: { reason: "INVITES_ACCEPTED_PEOPLE_APP" } });
 });
 
 // Test files share one Postgres; give the connections back for the files after this one.

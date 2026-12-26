@@ -3,7 +3,7 @@ import { index, jsonb, pgEnum, pgTable, primaryKey, text, timestamp, uniqueIndex
 import { createdAt, id } from "./_shared";
 import { actors, communities } from "./community";
 
-/** One person blocking another: no 1:1 DMs either way. Group chats are unaffected; admins and moderators cannot be blocked. */
+/** One person blocking another: no 1:1 DMs either way, and the blocked person's content is hidden from the blocker (see `@terminus/core` blocks). Admins and moderators cannot be blocked. */
 export const actorBlocks = pgTable(
   "actor_blocks",
   {

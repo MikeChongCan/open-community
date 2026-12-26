@@ -2,13 +2,21 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { Copy, Link2, Upload } from "lucide-react";
 import { useState } from "react";
+import { msg } from "@lingui/core/macro";
+import { Plural, Trans, useLingui } from "@lingui/react/macro";
+import { formatDate, intlTag } from "@terminus/client";
+import { Field } from "@/components/ui/field";
 import { Button } from "@/components/ui/button";
 import { orpc } from "@/lib/api";
 import { inputClass } from "@/components/ui/input";
+import { QueryState, EmptyState } from "@/components/ui/states";
+import { Badge } from "@/components/ui/badge";
+import { askToConfirm } from "@/components/ui/confirm-dialog";
 
 export const Route = createFileRoute("/_app/admin/invites")({ component: Invites });
 
-const problemLabels = { revoked: "已撤销", expired: "已过期", used_up: "次数已用完" } as const;
+const problemLabels = { revoked: msg`Revoked`, expired: msg`Expired`, used_up: msg`No uses left` } as const;
+const list = (items: string[]) => new Intl.ListFormat(intlTag()).format(items);
 const inviteUrl = (token: string) => `${window.location.origin}/invite/${token}`;
 
 /** Admin: invite links (with access groups, expiry and a use limit) and bulk email invites from a CSV. */
@@ -16,8 +24,12 @@ function Invites() {
   return (
     <div className="space-y-8">
       <div>
-        <h1 className="text-title">邀请</h1>
-        <p className="mt-1 text-sm text-muted-foreground">通过邀请链接或邮件邀请加入的人无需审批，"仅邀请"的社区也能注册。</p>
+        <h1 className="text-title">
+          <Trans>Invites</Trans>
+        </h1>
+        <p className="mt-1 text-sm text-muted-foreground">
+          <Trans>People who join through an invite link or email invite skip approval, and can sign up even when the community is invite-only.</Trans>
+        </p>
       </div>
       <InviteLinks />
       <EmailInvites />
@@ -30,7 +42,9 @@ function GroupPicker({ value, onChange }: { value: string[]; onChange: (ids: str
   if (!groups.data?.items.length) return null;
   return (
     <div className="space-y-1 text-sm">
-      <div className="font-medium">加入后自动获得的访问组</div>
+      <div className="font-medium">
+        <Trans>Access groups granted on joining</Trans>
+      </div>
       <div className="flex flex-wrap gap-3">
         {groups.data.items.map((g) => (
           <label key={g.id} className="flex items-center gap-1.5">
@@ -48,7 +62,9 @@ function TagPicker({ value, onChange }: { value: string[]; onChange: (ids: strin
   if (!tags.data?.items.length) return null;
   return (
     <div className="space-y-1 text-sm">
-      <div className="font-medium">加入后自动获得的成员标签</div>
+      <div className="font-medium">
+        <Trans>Member tags given on joining</Trans>
+      </div>
       <div className="flex flex-wrap gap-3">
         {tags.data.items.map((t) => (
           <label key={t.id} className="flex items-center gap-1.5">
@@ -62,6 +78,7 @@ function TagPicker({ value, onChange }: { value: string[]; onChange: (ids: strin
 }
 
 function InviteLinks() {
+  const { t, i18n } = useLingui();
   const queryClient = useQueryClient();
   const links = useQuery(orpc.invites.list.queryOptions());
   const [label, setLabel] = useState("");
@@ -80,34 +97,37 @@ function InviteLinks() {
 
   return (
     <section className="space-y-4">
-      <h2 className="text-h2 font-semibold">邀请链接</h2>
+      <h2 className="text-h2 font-semibold">
+        <Trans>Invite links</Trans>
+      </h2>
       <div className="space-y-3 rounded-xl border p-4">
-        <input className={inputClass} placeholder="名称（可选），例如：春季班" maxLength={100} value={label} onChange={(e) => setLabel(e.target.value)} />
+        <Field label={t`Name`}>
+          <input className={inputClass} placeholder={t`Name (optional), for example: Spring cohort`} maxLength={100} value={label} onChange={(e) => setLabel(e.target.value)} />
+        </Field>
         <div className="flex flex-wrap gap-3 text-sm">
           <label className="flex items-center gap-2">
-            有效期
+            <Trans>Expires after</Trans>
             <select
-              className="h-8 rounded-md border border-input bg-transparent px-2"
+              className="h-8 rounded-lg border border-input bg-transparent px-2"
               value={expiresInDays ?? ""}
               onChange={(e) => setExpiresInDays(e.target.value ? Number(e.target.value) : null)}
             >
-              <option value="1">1 天</option>
-              <option value="7">7 天</option>
-              <option value="30">30 天</option>
-              <option value="">永久</option>
+              <option value="1">{t`1 day`}</option>
+              <option value="7">{t`7 days`}</option>
+              <option value="30">{t`30 days`}</option>
+              <option value="">{t`Never`}</option>
             </select>
           </label>
           <label className="flex items-center gap-2">
-            最多使用
+            <Trans>Max uses</Trans>
             <input
-              className="h-8 w-24 rounded-md border border-input bg-transparent px-2"
+              className="h-8 w-24 rounded-lg border border-input bg-transparent px-2"
               type="number"
               min={1}
-              placeholder="不限"
+              placeholder={t`No limit`}
               value={maxUses}
               onChange={(e) => setMaxUses(e.target.value)}
             />
-            次
           </label>
         </div>
         <GroupPicker value={groupIds} onChange={setGroupIds} />
@@ -119,47 +139,65 @@ function InviteLinks() {
             disabled={create.isPending}
             onClick={() => create.mutate({ label: label || null, accessGroupIds: groupIds, tagIds, expiresInDays, maxUses: maxUses ? Number(maxUses) : null })}
           >
-            <Link2 /> 生成链接
+            <Link2 /> <Trans>Create link</Trans>
           </Button>
         </div>
       </div>
 
-      {links.isSuccess && links.data.items.length === 0 && <p className="text-sm text-muted-foreground">还没有邀请链接。</p>}
+      {!links.data && <QueryState query={links} />}
+      {links.isSuccess && links.data.items.length === 0 && <EmptyState compact title={t`No invite links yet`} noAction="The create form is on this page" />}
       <div className="space-y-2">
-        {links.data?.items.map((l) => (
+        {links.data?.items.map((l) => {
+          const used = l.useCount;
+          const max = l.maxUses;
+          const expires = l.expiresAt ? formatDate(l.expiresAt) : null;
+          const groups = list(l.accessGroups.map((g) => g.name));
+          const tags = list(l.tags.map((tag) => `${tag.emoji ?? ""}${tag.name}`));
+          return (
           <div key={l.id} className={`space-y-1 rounded-lg border p-3 text-sm ${l.problem ? "text-muted-foreground" : ""}`}>
-            <div className="flex items-center justify-between gap-2">
-              <span className="font-medium">
-                {l.label ?? "未命名链接"}
-                {l.problem && <span className="ml-2 rounded-sm bg-muted px-1.5 py-0.5 text-xs font-normal">{problemLabels[l.problem]}</span>}
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="min-w-0 font-medium break-words">
+                {l.label ?? t`Untitled link`}
+                {l.problem && <Badge className="ml-2">{i18n._(problemLabels[l.problem])}</Badge>}
               </span>
-              <span className="flex shrink-0 gap-1">
+              <span className="flex shrink-0 flex-wrap gap-1">
                 {!l.problem && (
                   <>
                     <Button size="sm" variant="ghost" onClick={() => copy(l.token)}>
-                      <Copy /> {copied === l.token ? "已复制" : "复制"}
+                      <Copy /> {copied === l.token ? t`Copied` : t`Copy`}
                     </Button>
                     <Button
                       size="sm"
                       variant="ghost"
                       disabled={revoke.isPending}
-                      onClick={() => confirm("撤销后链接立即失效，已加入的人不受影响。") && revoke.mutate({ inviteLinkId: l.id })}
+                      onClick={async () => (await askToConfirm({ title: t`Revoke this invite link?`, description: t`The link stops working right away. People who already joined are not affected.`, action: t`Revoke link` })) && revoke.mutate({ inviteLinkId: l.id })}
                     >
-                      撤销
+                      <Trans>Revoke</Trans>
                     </Button>
                   </>
                 )}
               </span>
             </div>
-            {!l.problem && <code className="block truncate text-xs text-muted-foreground">{inviteUrl(l.token)}</code>}
-            <div className="text-xs text-muted-foreground">
-              已使用 {l.useCount}
-              {l.maxUses !== null && ` / ${l.maxUses}`} 次 · {l.expiresAt ? `${l.expiresAt.toLocaleDateString("zh-CN")} 过期` : "永久有效"}
-              {l.accessGroups.length > 0 && ` · 访问组：${l.accessGroups.map((g) => g.name).join("、")}`}
-              {l.tags.length > 0 && ` · 标签：${l.tags.map((t) => `${t.emoji ?? ""}${t.name}`).join("、")}`}
+            {!l.problem && <code className="block truncate text-meta text-muted-foreground">{inviteUrl(l.token)}</code>}
+            <div className="text-meta text-muted-foreground">
+              {max !== null ? <Trans>Used {used} / {max}</Trans> : <Plural value={used} one="Used # time" other="Used # times" />} ·{" "}
+              {expires ? <Trans>Expires {expires}</Trans> : <Trans>Never expires</Trans>}
+              {l.accessGroups.length > 0 && (
+                <>
+                  {" · "}
+                  <Trans>Access groups: {groups}</Trans>
+                </>
+              )}
+              {l.tags.length > 0 && (
+                <>
+                  {" · "}
+                  <Trans>Tags: {tags}</Trans>
+                </>
+              )}
             </div>
           </div>
-        ))}
+          );
+        })}
       </div>
     </section>
   );
@@ -178,44 +216,64 @@ function parseCsv(text: string) {
   return rows;
 }
 
-const reasonLabels = { invalid: "邮箱格式不对", duplicate: "重复", exists: "已是成员或已邀请" } as const;
+const reasonLabels = { invalid: msg`Invalid email address`, duplicate: msg`Duplicate`, exists: msg`Already a member or already invited` } as const;
 
 function EmailInvites() {
+  const { t, i18n } = useLingui();
   const queryClient = useQueryClient();
   const [text, setText] = useState("");
   const [groupIds, setGroupIds] = useState<string[]>([]);
   const [tagIds, setTagIds] = useState<string[]>([]);
   const send = useMutation(orpc.invites.email.mutationOptions({ onSuccess: () => (setText(""), queryClient.invalidateQueries()) }));
   const rows = parseCsv(text);
+  const undelivered = list(send.data?.undelivered ?? []);
 
   return (
     <section className="space-y-4">
-      <h2 className="text-h2 font-semibold">邮件邀请（CSV）</h2>
+      <h2 className="text-h2 font-semibold">
+        <Trans>Email invites (CSV)</Trans>
+      </h2>
       <div className="space-y-3 rounded-xl border p-4">
-        <p className="text-sm text-muted-foreground">每行一位：邮箱，名字（可选）。被邀请的人会收到邮件，用该邮箱获取验证码即可登录，无需审批。</p>
-        <textarea className={`${inputClass} font-mono`} rows={5} placeholder={"ann@example.com, Ann\nbo@example.com"} value={text} onChange={(e) => setText(e.target.value)} />
+        <p className="text-sm text-muted-foreground">
+          <Trans>One person per line: email, name (optional). Invitees get an email and can sign in with a verification code sent to that address, without approval.</Trans>
+        </p>
+        <textarea aria-label={t`Email addresses and names`} className={`${inputClass} font-mono`} rows={5} placeholder={"ann@example.com, Ann\nbo@example.com"} value={text} onChange={(e) => setText(e.target.value)} />
         <label className="inline-flex cursor-pointer items-center gap-2 text-sm text-accent-foreground hover:underline">
-          <Upload className="size-4" /> 选择 CSV 文件
+          <Upload className="size-4 shrink-0" /> <Trans>Choose a CSV file</Trans>
           <input type="file" accept=".csv,text/csv,text/plain" className="hidden" onChange={async (e) => setText((await e.target.files?.[0]?.text()) ?? "")} />
         </label>
         <GroupPicker value={groupIds} onChange={setGroupIds} />
         <TagPicker value={tagIds} onChange={setTagIds} />
         {send.error && <p className="text-sm text-destructive">{send.error.message}</p>}
-        <div className="flex items-center justify-end gap-3">
-          <span className="text-sm text-muted-foreground">识别到 {rows.length} 个邮箱</span>
+        <div className="flex flex-wrap items-center justify-end gap-3">
+          <span className="text-sm text-muted-foreground">
+            <Plural value={rows.length} one="# email found" other="# emails found" />
+          </span>
           <Button size="sm" disabled={rows.length === 0 || rows.length > 500 || send.isPending} onClick={() => send.mutate({ invitees: rows, accessGroupIds: groupIds, tagIds })}>
-            发送邀请
+            <Trans>Send invites</Trans>
           </Button>
         </div>
         {send.data && (
           <div className="space-y-1 rounded-lg bg-muted p-3 text-sm">
-            <div>已邀请 {send.data.invited.length} 人。</div>
-            {send.data.skipped.map((s) => (
-              <div key={s.email} className="text-muted-foreground">
-                跳过 {s.email}：{reasonLabels[s.reason]}
+            <div>
+              <Plural value={send.data.invited.length} one="Invited # person." other="Invited # people." />
+            </div>
+            {send.data.skipped.map((s) => {
+              const email = s.email;
+              const reason = i18n._(reasonLabels[s.reason]);
+              return (
+                <div key={s.email} className="break-words text-muted-foreground">
+                  <Trans>
+                    Skipped {email}: {reason}
+                  </Trans>
+                </div>
+              );
+            })}
+            {send.data.undelivered.length > 0 && (
+              <div className="break-words text-destructive">
+                <Trans>Couldn't send email to: {undelivered}</Trans>
               </div>
-            ))}
-            {send.data.undelivered.length > 0 && <div className="text-destructive">邮件发送失败：{send.data.undelivered.join("、")}</div>}
+            )}
           </div>
         )}
       </div>

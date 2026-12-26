@@ -1,6 +1,7 @@
 import type { Language as SupportedLanguage } from "@terminus/contract";
 import { and, asc, count, desc, eq, exists, gte, inArray, isNotNull, isNull, lt, ne, or, sql } from "drizzle-orm";
 import { schema, type Conn } from "@terminus/db";
+import { clipExcerpt, postExcerpt, previewText } from "@terminus/contract/richtext";
 import { DomainError, type Ctx } from "./context";
 import { loadActorSummaries } from "./actors";
 import { audit, notify } from "./audit";
@@ -8,8 +9,10 @@ import { blockPairs, dmRestriction, loadDmCommunity, loadDmProfiles } from "./dm
 import { onlineStatus } from "./directory";
 import { isTimeZone } from "./event-calendar";
 import { levelDefs } from "./gamification";
+import { viewerLanguage } from "./email-language";
 import { seesAdminOnly } from "./member-tags";
 import { assertAdmin, assertScope, isStaff } from "./permissions";
+import { authorVisible } from "./post-privacy";
 
 const { actors, agents, comments, communities, memberFollows, memberPoints, posts, profileFields, profileFieldValues, spaceMembers, spaces } = schema;
 
@@ -506,7 +509,8 @@ async function memberLevel(ctx: Ctx, actorId: string) {
     ctx.db.select({ levels: communities.levels }).from(communities).where(eq(communities.id, ctx.viewer.communityId)),
   ]);
   const level = row?.level ?? 1;
-  return { level, name: levelDefs(community?.levels ?? [])[level - 1]!.name, points: row?.points ?? 0 };
+  const { name, renamed } = levelDefs(community?.levels ?? [], await viewerLanguage(ctx))[level - 1]!;
+  return { level, name, renamed, points: row?.points ?? 0 };
 }
 
 async function messageHint(ctx: Ctx, otherId: string) {
@@ -584,14 +588,14 @@ function readableSpaces(ctx: Ctx) {
     );
 }
 
-/** Published posts by the member that the viewer may see on their profile (a hidden author stays hidden). */
+/** Published posts by the member that the viewer may see on their profile (listing one there tells who wrote it). */
 const visiblePosts = (ctx: Ctx, actorId: string) =>
   and(
     eq(posts.authorId, actorId),
     eq(posts.status, "published"),
     isNull(posts.deletedAt),
     inArray(posts.spaceId, readableSpaces(ctx)),
-    isStaff(ctx) ? undefined : eq(posts.authorHidden, false),
+    authorVisible(ctx),
   );
 
 /** Published comments by the member on posts the viewer may see (not in hidden comment sections). */
@@ -616,19 +620,22 @@ const visibleComments = (ctx: Ctx, actorId: string) =>
     ),
   );
 
+/** The opening of what they wrote, as a feed card cuts it; a text with no prose (a picture, code) falls back to its plain text. */
+const activityExcerpt = (body: unknown, bodyText: string) => postExcerpt(body as { content?: unknown[] }).text || clipExcerpt(previewText(bodyText)).text;
+
 /** The member's posts and comments the viewer can see, newest first. Content in spaces the viewer cannot read never shows. */
 export async function memberActivity(ctx: Ctx, input: { actorId: string; cursor?: string; limit: number }) {
   assertScope(ctx, "members.directory");
   const actor = await loadProfileActor(ctx, input.actorId);
   const [postRows, commentRows] = await Promise.all([
     ctx.db
-      .select({ id: posts.id, spaceId: posts.spaceId, title: posts.title, bodyText: posts.bodyText, at: sql<Date>`coalesce(${posts.publishedAt}, ${posts.createdAt})` })
+      .select({ id: posts.id, spaceId: posts.spaceId, title: posts.title, body: posts.body, bodyText: posts.bodyText, at: sql<Date>`coalesce(${posts.publishedAt}, ${posts.createdAt})` })
       .from(posts)
       .where(and(visiblePosts(ctx, actor.id), input.cursor ? lt(posts.id, input.cursor) : undefined))
       .orderBy(desc(posts.id))
       .limit(input.limit + 1),
     ctx.db
-      .select({ id: comments.id, postId: comments.postId, bodyText: comments.bodyText, at: comments.createdAt, spaceId: posts.spaceId, postTitle: posts.title, postText: posts.bodyText })
+      .select({ id: comments.id, postId: comments.postId, body: comments.body, bodyText: comments.bodyText, at: comments.createdAt, spaceId: posts.spaceId, postTitle: posts.title, postText: posts.bodyText })
       .from(comments)
       .innerJoin(posts, eq(posts.id, comments.postId))
       .where(and(visibleComments(ctx, actor.id), input.cursor ? lt(comments.id, input.cursor) : undefined))
@@ -636,8 +643,8 @@ export async function memberActivity(ctx: Ctx, input: { actorId: string; cursor?
       .limit(input.limit + 1),
   ]);
   const merged = [
-    ...postRows.map((p) => ({ kind: "post" as const, id: p.id, spaceId: p.spaceId, at: new Date(p.at), excerpt: p.bodyText.slice(0, 200), post: { id: p.id, title: p.title ?? p.bodyText.slice(0, 60) } })),
-    ...commentRows.map((c) => ({ kind: "comment" as const, id: c.id, spaceId: c.spaceId, at: c.at, excerpt: c.bodyText.slice(0, 200), post: { id: c.postId, title: c.postTitle ?? c.postText.slice(0, 60) } })),
+    ...postRows.map((p) => ({ kind: "post" as const, id: p.id, spaceId: p.spaceId, at: new Date(p.at), excerpt: activityExcerpt(p.body, p.bodyText), post: { id: p.id, title: p.title ?? activityExcerpt(p.body, p.bodyText).slice(0, 60) } })),
+    ...commentRows.map((c) => ({ kind: "comment" as const, id: c.id, spaceId: c.spaceId, at: c.at, excerpt: activityExcerpt(c.body, c.bodyText), post: { id: c.postId, title: c.postTitle ?? previewText(c.postText).slice(0, 60) } })),
   ].sort((a, b) => (a.id < b.id ? 1 : -1));
   const page = merged.slice(0, input.limit);
   const spaceRows = page.length

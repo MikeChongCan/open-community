@@ -105,6 +105,7 @@ describe("live mesh", () => {
       },
       rtc: { RTCPeerConnection: FakePC, MediaStream: class {}, getUserMedia: async () => null },
       setSpeaker: () => {},
+      joinedElsewhere: () => "You joined this live room somewhere else",
     };
     const session = new LiveSessionCore(room, deps);
     await session.start();
@@ -120,11 +121,50 @@ describe("live mesh", () => {
       payload: { description: { type: "answer", sdp: "answer" } },
     });
     await session.heartbeat();
-    expect(session.error).toBe("你在别处进入了这场直播，这里已断开");
+    expect(session.error).toBe("You joined this live room somewhere else");
     expect(peers.every((p) => p.closed)).toBe(true);
     const another = new LiveSessionCore(room, deps);
     await another.start();
     await another.sync({ ...room, state: "ended" });
+    expect(peers.every((p) => p.closed)).toBe(true);
+  });
+  test("heartbeat NOT_FOUND ends and closes the session", async () => {
+    const peers: { closed: boolean }[] = [];
+    class FakePC {
+      signalingState = "stable";
+      localDescription: any = null;
+      iceConnectionState = "new";
+      closed = false;
+      constructor() {
+        peers.push(this);
+      }
+      addEventListener() {}
+      getSenders() {
+        return [];
+      }
+      close() {
+        this.closed = true;
+      }
+    }
+    const deps: any = {
+      api: {
+        heartbeat: async () => {
+          throw Object.assign(new Error("Event not found"), { code: "NOT_FOUND" });
+        },
+        signals: async () => ({ participantId: "viewer", items: [] }),
+        events: async () => ({ async *[Symbol.asyncIterator]() {} }),
+      },
+      rtc: { RTCPeerConnection: FakePC, MediaStream: class {}, getUserMedia: async () => null },
+      setSpeaker: () => {},
+      joinedElsewhere: () => "elsewhere",
+    };
+    const session = new LiveSessionCore(room, deps);
+    await session.start();
+    expect(peers.length).toBeGreaterThan(0);
+    expect(peers.every((p) => !p.closed)).toBe(true);
+    await session.heartbeat();
+    expect(session.room.state).toBe("ended");
+    expect(session.room.me).toBeNull();
     expect(peers.every((p) => p.closed)).toBe(true);
   });
 });

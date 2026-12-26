@@ -2,20 +2,22 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Check, ExternalLink, TriangleAlert } from "lucide-react";
 import { useState } from "react";
-import { contrastRatio, DEFAULT_BRAND_COLOR, HEX_COLOR, MIN_BRAND_CONTRAST, type Client } from "@terminus/client";
+import { Trans, useLingui } from "@lingui/react/macro";
+import { LOCALE_NAMES, LOCALES } from "@terminus/i18n";
+import { brandContrast, DEFAULT_BRAND_COLOR, HEX_COLOR, MIN_BRAND_CONTRAST, type Client, deviceTimeZone } from "@terminus/client";
 import { CommunityMark } from "@/components/actor";
 import { JoinSettings } from "@/components/join-settings";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { inputClass, selectClass } from "@/components/ui/input";
-import { ErrorState, Skeleton } from "@/components/ui/states";
+import { Skeleton, QueryState } from "@/components/ui/states";
 import { toast } from "@/components/ui/toast";
 import { ImageUploadField } from "@/components/uploads";
 import { orpc } from "@/lib/api";
-import { allTimeZones, browserTimeZone } from "@/lib/events";
+import { allTimeZones } from "@/lib/events";
+import { brandVars } from "@/lib/theme";
 
 export const Route = createFileRoute("/_app/admin/community")({ component: CommunitySettingsPage });
 
-const LANGUAGES = { "zh-CN": "简体中文", en: "English" } as const;
 type Settings = Awaited<ReturnType<Client["community"]["settings"]>>;
 
 /** Admin: logo, name, address, brand colour (with a contrast check), default language, the top bar's pinned space, and how people join. */
@@ -24,16 +26,23 @@ function CommunitySettingsPage() {
   return (
     <div className="space-y-8">
       <div>
-        <h1 className="text-title">社区设置</h1>
-        <p className="mt-1 text-sm text-muted-foreground">名称、Logo、品牌色和加入方式。空间与空间组在「空间与空间组」里管理。</p>
+        <h1 className="text-title">
+          <Trans>Community settings</Trans>
+        </h1>
+        <p className="mt-1 text-sm text-muted-foreground">
+          <Trans>Name, logo, brand color and how people join. Manage spaces and space groups under "Spaces and space groups".</Trans>
+        </p>
       </div>
-      {settings.isPending && <Skeleton className="h-96 rounded-2xl" />}
-      {settings.error && <ErrorState error={settings.error} onRetry={() => settings.refetch()} />}
+      {!settings.data && <QueryState query={settings} skeleton={<Skeleton className="h-96 rounded-xl" />} />}
       {settings.data && <SettingsForm key={settings.dataUpdatedAt} initial={settings.data} />}
-      <section className="space-y-4 rounded-2xl border p-6">
+      <section className="space-y-4 rounded-xl border p-6">
         <div>
-          <h2 className="text-h2 font-semibold">加入方式与入群问题</h2>
-          <p className="text-sm text-muted-foreground">需审批时，申请人回答问题后进入「入群审批」队列。</p>
+          <h2 className="text-h2 font-semibold">
+            <Trans>How people join and join questions</Trans>
+          </h2>
+          <p className="text-sm text-muted-foreground">
+            <Trans>When approval is required, applicants answer the questions and then wait in the "Join requests" queue.</Trans>
+          </p>
         </div>
         <JoinSettings />
       </section>
@@ -42,6 +51,7 @@ function CommunitySettingsPage() {
 }
 
 function SettingsForm({ initial }: { initial: Settings }) {
+  const { t } = useLingui();
   const queryClient = useQueryClient();
   const spaces = useQuery(orpc.spaces.list.queryOptions());
   const [name, setName] = useState(initial.name);
@@ -54,83 +64,107 @@ function SettingsForm({ initial }: { initial: Settings }) {
     orpc.community.updateSettings.mutationOptions({
       onSuccess: () => {
         queryClient.invalidateQueries({ queryKey: orpc.community.key() });
-        toast({ message: "社区设置已保存" });
+        toast({ message: t`Community settings saved` });
       },
     }),
   );
   const validHex = HEX_COLOR.test(brand);
-  const ratio = validHex ? contrastRatio(brand, "#FFFFFF") : 0;
+  const ratio = validHex ? brandContrast(brand) : 0;
   const readable = ratio >= MIN_BRAND_CONTRAST;
+  // Only a new colour is checked: one saved under an older rule stays, and is darkened wherever it would not read.
+  const brandChanged = brand.toUpperCase() !== (initial.brandColor ?? DEFAULT_BRAND_COLOR).toUpperCase();
   const isDefault = brand.toUpperCase() === DEFAULT_BRAND_COLOR;
   const address = `${window.location.origin}/about`;
+  const slug = initial.slug;
+  const ratioText = ratio.toFixed(1);
 
   return (
     <form
-      className="space-y-6 rounded-2xl border p-6"
+      className="space-y-6 rounded-xl border p-6"
       onSubmit={(e) => {
         e.preventDefault();
         save.mutate({
           name: name.trim(),
           logoUrl: logoUrl.trim() || null,
-          brandColor: isDefault ? null : brand.toUpperCase(),
+          brandColor: !brandChanged ? undefined : isDefault ? null : brand.toUpperCase(),
           defaultLanguage: language,
           timezone: timezone || null,
           topBarSpaceId: topBarSpaceId || null,
         });
       }}
     >
-      <h2 className="text-h2 font-semibold">基本信息</h2>
-      <div className="flex items-start gap-4">
+      <h2 className="text-h2 font-semibold">
+        <Trans>Basics</Trans>
+      </h2>
+      <div className="flex flex-col items-start gap-4 sm:flex-row">
         <CommunityMark name={name || "?"} logoUrl={logoUrl.trim() || null} size={56} />
-        <div className="grid flex-1 gap-4 sm:grid-cols-2">
+        <div className="grid w-full min-w-0 flex-1 gap-4 sm:grid-cols-2">
           <label className="space-y-1.5 text-sm">
-            <span className="font-medium">社区名称</span>
+            <span className="font-medium">
+              <Trans>Community name</Trans>
+            </span>
             <input className={inputClass} required maxLength={80} value={name} onChange={(e) => setName(e.target.value)} />
           </label>
           <div className="space-y-1.5 text-sm">
-            <span className="font-medium">Logo</span>
-            <ImageUploadField value={logoUrl} onChange={setLogoUrl} target={{ purpose: "community_logo" }} hint="正方形，至少 128×128，最大 2 MB" />
+            <span className="font-medium">
+              <Trans>Logo</Trans>
+            </span>
+            <ImageUploadField value={logoUrl} onChange={setLogoUrl} target={{ purpose: "community_logo" }} hint={t`Square, at least 128×128, up to 2 MB`} />
           </div>
         </div>
       </div>
       <div className="space-y-1.5 text-sm">
-        <span className="font-medium">网址</span>
+        <span className="font-medium">
+          <Trans>Address</Trans>
+        </span>
         <div className="flex flex-wrap items-center gap-2 rounded-lg border border-input bg-muted/50 px-3 py-2">
           <span className="min-w-0 flex-1 truncate font-mono text-meta">{address}</span>
           <a href="/about" target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-meta text-primary hover:underline">
-            打开关于页 <ExternalLink className="size-3.5" />
+            <Trans>Open the about page</Trans> <ExternalLink className="size-3.5 shrink-0" />
           </a>
         </div>
-        <p className="text-xs text-muted-foreground">社区地址（{initial.slug}）和自定义域名在部署设置里配置，这里修改后登录和公开链接会失效，所以不在页面上开放。</p>
+        <p className="text-meta text-muted-foreground">
+          <Trans>The community address ({slug}) and custom domain are set in the deployment settings. Changing them would break sign-in and public links, so they can't be edited here.</Trans>
+        </p>
       </div>
       <div className="grid gap-4 sm:grid-cols-2">
         <label className="space-y-1.5 text-sm">
-          <span className="font-medium">默认语言</span>
+          <span className="font-medium">
+            <Trans>Default language</Trans>
+          </span>
           <select className={`${selectClass} w-full`} value={language} onChange={(e) => setLanguage(e.target.value as typeof language)}>
-            {Object.entries(LANGUAGES).map(([value, label]) => (
+            {LOCALES.map((value) => (
               <option key={value} value={value}>
-                {label}
+                {LOCALE_NAMES[value]}
               </option>
             ))}
           </select>
-          <span className="block text-xs text-muted-foreground">新成员和邮件使用的语言，成员可以自己改。</span>
+          <span className="block text-meta text-muted-foreground">
+            <Trans>The language for new members and emails. Members can change their own.</Trans>
+          </span>
         </label>
         <label className="space-y-1.5 text-sm">
-          <span className="font-medium">社区时区</span>
+          <span className="font-medium">
+            <Trans>Community time zone</Trans>
+          </span>
           <select className={`${selectClass} w-full`} value={timezone} onChange={(e) => setTimezone(e.target.value)}>
-            <option value="">未设置</option>
-            {allTimeZones([timezone, browserTimeZone()]).map((z) => (
+            <option value="">{t`Not set`}</option>
+            {allTimeZones([timezone, (deviceTimeZone() ?? "UTC")]).map((z) => (
               <option key={z} value={z}>
                 {z}
               </option>
             ))}
           </select>
-          <span className="block text-xs text-muted-foreground">活动页会同时显示「社区时间」和成员自己的时间。</span>
+          <span className="block text-meta text-muted-foreground">
+            <Trans>Event pages show both the community time and each member's own time.</Trans>
+          </span>
         </label>
         <label className="space-y-1.5 text-sm">
-          <span className="font-medium">顶栏置顶空间</span>
+          <span className="font-medium">
+            <Trans>Space pinned to the top bar</Trans>
+          </span>
           <select className={`${selectClass} w-full`} value={topBarSpaceId} onChange={(e) => setTopBarSpaceId(e.target.value)}>
-            <option value="">不置顶</option>
+            <option value="">{t`None`}</option>
             {spaces.data?.spaces
               .filter((s) => s.visibility !== "secret")
               .map((s) => (
@@ -140,48 +174,62 @@ function SettingsForm({ initial }: { initial: Settings }) {
                 </option>
               ))}
           </select>
-          <span className="block text-xs text-muted-foreground">显示在顶栏「首页 / 课程 / 活动 / 成员」之后，例如「新人必读」。</span>
+          <span className="block text-meta text-muted-foreground">
+            <Trans>Shown in the top bar after Home / Courses / Events / Members, for example "Start here".</Trans>
+          </span>
         </label>
       </div>
 
       <div className="space-y-3 border-t pt-6">
-        <h2 className="text-h2 font-semibold">品牌色</h2>
-        <p className="text-sm text-muted-foreground">用于按钮、链接和选中的导航。按钮上是白色文字，所以颜色要足够深（与白色对比度至少 {MIN_BRAND_CONTRAST}:1）。</p>
+        <h2 className="text-h2 font-semibold">
+          <Trans>Brand color</Trans>
+        </h2>
+        <p className="text-sm text-muted-foreground">
+          <Trans>Used for buttons, links and the selected navigation item. It is read as text on the page and behind white button text, so it must be dark enough (a contrast ratio of at least {MIN_BRAND_CONTRAST}:1).</Trans>
+        </p>
         <div className="flex flex-wrap items-center gap-3">
-          <input type="color" aria-label="选择品牌色" className="size-10 cursor-pointer rounded-lg border border-input bg-transparent p-1" value={validHex ? brand : DEFAULT_BRAND_COLOR} onChange={(e) => setBrand(e.target.value.toUpperCase())} />
-          <input className={`${inputClass} w-32 font-mono uppercase`} maxLength={7} value={brand} onChange={(e) => setBrand(e.target.value.trim())} aria-label="品牌色（#RRGGBB）" />
+          <input type="color" aria-label={t`Pick a brand color`} className="size-10 cursor-pointer rounded-lg border border-input bg-transparent p-1" value={validHex ? brand : DEFAULT_BRAND_COLOR} onChange={(e) => setBrand(e.target.value.toUpperCase())} />
+          <input className={`${inputClass} w-32 font-mono uppercase`} maxLength={7} value={brand} onChange={(e) => setBrand(e.target.value.trim())} aria-label={t`Brand color (#RRGGBB)`} />
           {!isDefault && (
             <Button type="button" variant="ghost" size="sm" onClick={() => setBrand(DEFAULT_BRAND_COLOR)}>
-              恢复默认
+              <Trans>Restore default</Trans>
             </Button>
           )}
         </div>
-        <div role="status" className={`flex items-center gap-2 text-sm ${readable ? "text-success" : "text-destructive"}`}>
-          {readable ? <Check className="size-4" /> : <TriangleAlert className="size-4" />}
-          {!validHex ? "请输入 #RRGGBB 格式的颜色" : readable ? `对比度 ${ratio.toFixed(1)}:1，白色文字清晰可读` : `对比度只有 ${ratio.toFixed(1)}:1，白色文字看不清，请选深一些的颜色`}
+        <div role="status" className={`flex items-center gap-2 text-sm ${readable ? "text-success" : brandChanged ? "text-destructive" : "text-muted-foreground"}`}>
+          {readable ? <Check className="size-4 shrink-0" /> : <TriangleAlert className="size-4 shrink-0" />}
+          <span className="min-w-0">
+            {!validHex
+              ? t`Enter a color in #RRGGBB format`
+              : readable
+                ? t`Contrast ${ratioText}:1, easy to read`
+                : brandChanged
+                  ? t`Contrast is only ${ratioText}:1, hard to read. Pick a darker color.`
+                  : t`Contrast is only ${ratioText}:1, so this color is shown darker than saved. The preview shows how it looks.`}
+          </span>
         </div>
         {validHex && (
-          <div className="flex flex-wrap items-center gap-3 rounded-xl bg-sidebar p-4" aria-label="预览">
-            <span className="inline-flex h-9 items-center rounded-md px-4 text-sm font-medium text-white" style={{ background: brand }}>
-              发布
+          <div data-brand="" style={brandVars(brand)} className="flex flex-wrap items-center gap-3 rounded-xl bg-sidebar p-4" role="group" aria-label={t`Preview`}>
+            <span className={buttonVariants()}>
+              <Trans context="verb">Post</Trans>
             </span>
-            <span className="inline-flex h-9 items-center rounded-md px-3 text-sm font-semibold" style={{ background: `color-mix(in oklab, ${brand} 12%, white)`, color: `color-mix(in oklab, ${brand} 78%, black)` }}>
-              # 综合讨论
+            <span className="inline-flex h-9 items-center rounded-md bg-accent px-3 text-sm font-semibold text-accent-foreground">
+              # <Trans>General</Trans>
             </span>
-            <span className="text-sm font-medium" style={{ color: brand }}>
-              一个链接
+            <span className="text-sm font-medium text-primary">
+              <Trans>A link</Trans>
             </span>
           </div>
         )}
       </div>
 
       {save.error && <p className="text-sm text-destructive">{save.error.message}</p>}
-      <div className="flex justify-end gap-2 border-t pt-6">
+      <div className="flex flex-wrap justify-end gap-2 border-t pt-6">
         <Button type="button" variant="ghost" nativeButton={false} render={<Link to="/admin/spaces" search={{ spaceId: undefined }} />}>
-          管理空间与空间组
+          <Trans>Manage spaces and space groups</Trans>
         </Button>
-        <Button type="submit" disabled={save.isPending || !name.trim() || !validHex || !readable}>
-          保存
+        <Button type="submit" disabled={save.isPending || !name.trim() || (brandChanged && !readable)}>
+          <Trans>Save</Trans>
         </Button>
       </div>
     </form>

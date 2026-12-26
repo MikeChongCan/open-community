@@ -1,34 +1,39 @@
-import { highlightParts } from "@terminus/client";
+import { Badge } from "@/components/ui";
+import { formatTime, highlightParts } from "@terminus/client";
 import { router, type Href } from "expo-router";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useColors } from "@/lib/colors";
 import type { SearchHit } from "@/lib/types";
+import { RADIUS } from "@/lib/style";
 import { ActorAvatar } from "@/components/actor";
 import { Symbol } from "@/components/symbol";
+import { t } from "@lingui/core/macro";
+import { Trans } from "@lingui/react/macro";
 
 const ios = process.env.EXPO_OS === "ios";
 
 export type SearchType = SearchHit["type"];
 /** The search tabs; `icon` is the SF Symbol of a hit of that type (Ionicons off iOS, through Symbol). */
-export const SEARCH_TABS: { type: SearchType; label: string; icon: string }[] = [
-  { type: "posts", label: "帖子", icon: "doc.text" },
-  { type: "comments", label: "评论", icon: "bubble.left" },
-  { type: "messages", label: "消息", icon: "bubble.left.and.bubble.right" },
-  { type: "members", label: "成员", icon: "person" },
-  { type: "spaces", label: "空间", icon: "square.grid.2x2" },
-  { type: "events", label: "活动", icon: "calendar" },
-  { type: "lessons", label: "课时", icon: "book" },
+export const SEARCH_TABS: { type: SearchType; readonly label: string; icon: string }[] = [
+  { type: "posts", get label() { return t`Posts`; }, icon: "doc.text" },
+  { type: "comments", get label() { return t`Comments`; }, icon: "bubble.left" },
+  { type: "messages", get label() { return t`Messages`; }, icon: "bubble.left.and.bubble.right" },
+  { type: "members", get label() { return t`Members`; }, icon: "person" },
+  { type: "spaces", get label() { return t`Spaces`; }, icon: "square.grid.2x2" },
+  { type: "events", get label() { return t`Events`; }, icon: "calendar" },
+  { type: "lessons", get label() { return t`Lessons`; }, icon: "book" },
 ];
 
 /** The fixed line under every answer (design v0.4 §5 rule 8). */
-export const ONLY_VISIBLE = "只基于你能看到的内容";
+export const ONLY_VISIBLE = <Trans>Based only on content you can see</Trans>;
 
 /** Where a hit (or a citation) opens. */
 export function hitHref(hit: Pick<SearchHit, "type" | "id" | "postId"> & { spaceId?: string | null; roomId?: string | null }): Href {
   switch (hit.type) {
     case "posts":
-    case "comments":
       return { pathname: "/posts/[postId]", params: { postId: hit.postId ?? hit.id } };
+    case "comments":
+      return { pathname: "/posts/[postId]", params: hit.postId ? { postId: hit.postId, comment: hit.id } : { postId: hit.id } };
     case "messages":
       // A chat space's conversation lives in the space; a DM opens as itself.
       return hit.spaceId ? { pathname: "/spaces/[spaceId]", params: { spaceId: hit.spaceId } } : { pathname: "/messages/[roomId]", params: { roomId: hit.roomId ?? "" } };
@@ -43,22 +48,7 @@ export function hitHref(hit: Pick<SearchHit, "type" | "id" | "postId"> & { space
   }
 }
 
-const ICONS = Object.fromEntries(SEARCH_TABS.map((t) => [t.type, t.icon])) as Record<SearchType, string>;
-
-/** A small grey tag after a hit's title (私密, 相关). */
-function Tag({ children }: { children: string }) {
-  const c = useColors();
-  if (ios) {
-    return (
-      <View style={{ borderRadius: 5, borderCurve: "continuous", backgroundColor: c.tertiarySystemFill, paddingHorizontal: 5 }}>
-        <Text dynamicTypeRamp="caption1" style={{ fontSize: 12, color: c.secondaryLabel }}>
-          {children}
-        </Text>
-      </View>
-    );
-  }
-  return <Text className="rounded-sm bg-muted px-1.5 text-xs text-muted-foreground">{children}</Text>;
-}
+const ICONS = Object.fromEntries(SEARCH_TABS.map((tab) => [tab.type, tab.icon])) as Record<SearchType, string>;
 
 /** `children` (plain text) with the words of the search `q` marked; a plain string without a query. */
 function Marked({ children, q }: { children: string; q?: string }) {
@@ -85,15 +75,16 @@ export function HitRow({ hit, q, separator = true }: { hit: SearchHit; q?: strin
   const line = [
     hit.type === "posts" || hit.type === "comments" || hit.type === "messages" ? hit.actor?.displayName : null,
     where,
-    hit.startsAt ? new Date(hit.startsAt).toLocaleString("zh-CN", { month: "long", day: "numeric", hour: "2-digit", minute: "2-digit" }) : null,
+    hit.startsAt ? formatTime(new Date(hit.startsAt)) : null,
   ]
     .filter(Boolean)
     .join(" · ");
-  const avatar = hit.actor && (hit.type === "members" || hit.type === "comments" || hit.type === "messages");
+  // Who wrote it (or who it is) comes first; without one (hidden authors, events, lessons) the type's symbol.
+  const avatar = hit.actor && hit.type !== "spaces";
   const tags = (
     <>
-      {hit.visibility === "private" && !hit.isMember && <Tag>私密</Tag>}
-      {hit.semantic && <Tag>相关</Tag>}
+      {hit.visibility === "private" && !hit.isMember && <Badge>{t`Private`}</Badge>}
+      {hit.semantic && <Badge>{t({ message: "Related", comment: "Tag on a search result found by meaning, not by its words" })}</Badge>}
     </>
   );
   if (ios) {
@@ -103,8 +94,8 @@ export function HitRow({ hit, q, separator = true }: { hit: SearchHit; q?: strin
         onPress={() => router.push(hitHref(hit))}
         style={({ pressed }) => ({ flexDirection: "row", gap: 12, paddingLeft: 16, paddingRight: 14, paddingVertical: 11, backgroundColor: pressed ? c.systemFill : c.secondarySystemGroupedBackground })}
       >
-        <View style={{ width: 30, alignItems: "center", paddingTop: 1 }}>
-          {avatar ? <ActorAvatar actor={hit.actor!} size={30} showLevel={false} /> : <Symbol name={ICONS[hit.type]} size={20} color={c.tint} />}
+        <View style={{ width: 32, alignItems: "center", paddingTop: 1 }}>
+          {avatar ? <ActorAvatar actor={hit.actor!} size={32} /> : <Symbol name={ICONS[hit.type]} size={20} color={c.secondaryLabel} />}
         </View>
         <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
           <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
@@ -124,13 +115,13 @@ export function HitRow({ hit, q, separator = true }: { hit: SearchHit; q?: strin
             </Text>
           )}
         </View>
-        {separator && <View style={{ position: "absolute", right: 0, bottom: 0, left: 58, height: StyleSheet.hairlineWidth, backgroundColor: c.separator }} />}
+        {separator && <View style={{ position: "absolute", right: 0, bottom: 0, left: 60, height: StyleSheet.hairlineWidth, backgroundColor: c.separator }} />}
       </Pressable>
     );
   }
   return (
     <Pressable accessibilityRole="link" onPress={() => router.push(hitHref(hit))} className="flex-row gap-3 rounded-xl px-3 py-2.5 active:bg-muted">
-      <View className="mt-0.5 w-7 items-center">{avatar ? <ActorAvatar actor={hit.actor!} size={28} /> : <Symbol name={ICONS[hit.type]} size={18} color={c.secondaryLabel} />}</View>
+      <View className="mt-0.5 w-8 items-center">{avatar ? <ActorAvatar actor={hit.actor!} size={32} /> : <Symbol name={ICONS[hit.type]} size={18} color={c.secondaryLabel} />}</View>
       <View className="min-w-0 flex-1 gap-0.5">
         <View className="flex-row items-center gap-2">
           <Text numberOfLines={1} className="shrink text-sm font-medium text-foreground">
@@ -163,7 +154,7 @@ export function Citations({ citations, snippets = false }: { citations: Citation
           accessibilityRole="link"
           onPress={() => router.push(hitHref({ ...ci, postId: ci.postId ?? null }))}
           className={ios ? undefined : "flex-row gap-2 rounded-lg px-2 py-1.5 active:bg-muted"}
-          style={ios ? ({ pressed }) => ({ flexDirection: "row", gap: 8, paddingHorizontal: 8, paddingVertical: 6, borderRadius: 8, borderCurve: "continuous", backgroundColor: pressed ? c.systemFill : undefined }) : undefined}
+          style={ios ? ({ pressed }) => ({ flexDirection: "row", gap: 8, paddingHorizontal: 8, paddingVertical: 6, borderRadius: RADIUS.control, borderCurve: "continuous", backgroundColor: pressed ? c.systemFill : undefined }) : undefined}
         >
           <Text className="text-meta text-muted-foreground" style={ios ? { fontSize: 15, color: c.tint, fontVariant: ["tabular-nums"] } : undefined}>
             [{ci.n}]

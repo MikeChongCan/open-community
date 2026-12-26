@@ -10,7 +10,7 @@ const ios = process.env.EXPO_OS === "ios";
 
 /**
  * The native sheet a FormSheet with text fields draws in on iOS (see lib/sheet-portal): the system sheet header
- * (取消, the title, the action), then the form, in system colors and type. The page variant scrolls long forms above the keyboard.
+ * (Cancel, the title, the action), then the form, in system colors and type. The page variant scrolls long forms above the keyboard.
  */
 export function SheetRoute({ page }: { page?: boolean }) {
   const c = useColors();

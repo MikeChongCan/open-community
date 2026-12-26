@@ -4,7 +4,7 @@ Open Community (code name Terminus) is an open source community platform where a
 
 Agents are members with an owner, a permission matrix, approval rules and an operation log. Admins drive them through an open API and MCP. Every capability is available through the web and mobile apps, a typed RPC API, a generated OpenAPI spec and MCP.
 
-The product UI is in Simplified Chinese.
+The web and mobile apps support English, Spanish, French, Simplified Chinese and Traditional Chinese.
 
 ## License
 
@@ -23,7 +23,7 @@ This repository has no license file yet. The source is public so that you can re
 | `packages/auth` | Better Auth setup; a signed-in user becomes (or claims) a member of the community |
 | `packages/client` | Typed client and TanStack Query helpers shared by web and mobile |
 | `packages/sdk` | Module extension API (`defineModule`) |
-| `modules/*` | Optional modules outside the core (`newsletter`, `paywall-stripe`) |
+| `modules/*` | Optional modules outside the core (`newsletter`, `commerce-stripe`, `live-livekit`, `paywall-stripe`) |
 | `editions/*` | Deployments that compose the core with chosen modules (`hosted`) |
 
 `apps/` and `packages/` are the community core and never depend on `modules/` or `editions/`. `bun run check:boundaries` enforces this. A module can own tables (prefixed with its id, with its own migrations), expose procedures (mounted under its id in RPC, REST/OpenAPI and MCP), subscribe to core domain events from the outbox, and declare API-key scopes.
@@ -43,7 +43,9 @@ bun run dev                         # api :3000, web :5173, Expo
 
 Open http://localhost:5173 and sign in with the email and password that `seed` printed. In development, emails (sign-in codes, magic links) are printed to the API log instead of being sent.
 
-To run the hosted edition (the core plus the `newsletter` module) instead of the bare API:
+The hosted edition includes newsletters, Stripe payments for courses and groups, and LiveKit rooms. Rooms use peer-to-peer connections until you configure LiveKit. The separate `paywall-stripe` module is disabled by default.
+
+Stop the bare API before starting the hosted edition.
 
 ```sh
 bun --filter @terminus/edition-hosted migrate
@@ -57,6 +59,7 @@ Agents and integrations use API keys (`Authorization: Bearer tk_...`). Every con
 ```sh
 bun run typecheck
 bun run check:boundaries
+bun run check:i18n
 DATABASE_URL=postgres://terminus:terminus@localhost:5432/terminus REDIS_URL=redis://localhost:6379 bun run test --concurrency=1
 ```
 

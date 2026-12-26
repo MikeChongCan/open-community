@@ -1,4 +1,4 @@
-import { Button as NativeButton, Host, Picker, Text as NativeText } from "@expo/ui/swift-ui";
+import { Button as NativeButton, Picker, Text as NativeText } from "@expo/ui/swift-ui";
 import { buttonBorderShape, buttonStyle, controlSize, disabled as disabledModifier, fixedSize, pickerStyle, tag, tint } from "@expo/ui/swift-ui/modifiers";
 import { Stack } from "expo-router";
 import type { ComponentProps } from "react";
@@ -6,6 +6,7 @@ import { useColors } from "@/lib/colors";
 import { haptics } from "@/lib/haptics";
 import type { CapsuleProps, ScreenToolbarProps, SegmentedProps } from "./screen-controls";
 import { useHostColorScheme } from "@/lib/theme";
+import { InlineHost } from "@/components/inline-host";
 
 
 type ToolbarIcon = ComponentProps<typeof Stack.Toolbar.Button>["icon"];
@@ -22,7 +23,7 @@ export function ScreenToolbar({ items = [], menu }: ScreenToolbarProps) {
   return (
     <Stack.Toolbar placement="right">
       {menu && (
-        <Stack.Toolbar.Menu icon={menu.icon as ToolbarIcon} accessibilityLabel={menu.label} title={menu.title} tintColor={c.tint}>
+        <Stack.Toolbar.Menu icon={menu.icon as ToolbarIcon} accessibilityLabel={menu.label} title={menu.title} tintColor={c.label}>
           {menu.options.map((o) => (
             <Stack.Toolbar.MenuAction
               key={o.label}
@@ -46,7 +47,7 @@ export function ScreenToolbar({ items = [], menu }: ScreenToolbarProps) {
             accessibilityLabel={i.label}
             disabled={i.disabled}
             variant={i.prominent ? "prominent" : undefined}
-            tintColor={c.tint}
+            tintColor={i.prominent ? c.tint : c.label}
             onPress={() => {
               haptics.selection();
               i.onPress();
@@ -57,7 +58,7 @@ export function ScreenToolbar({ items = [], menu }: ScreenToolbarProps) {
             key={i.label}
             disabled={i.disabled}
             variant={i.prominent ? "prominent" : undefined}
-            tintColor={i.prominent ? undefined : c.tint}
+            tintColor={i.prominent ? undefined : c.label}
             onPress={() => {
               haptics.selection();
               i.onPress();
@@ -75,7 +76,7 @@ export function ScreenToolbar({ items = [], menu }: ScreenToolbarProps) {
 export function Segmented<T extends string>({ options, value, onChange, label, style }: SegmentedProps<T>) {
   const hostScheme = useHostColorScheme();
   return (
-    <Host matchContents={{ vertical: true }} style={style ?? { alignSelf: "stretch" }} colorScheme={hostScheme}>
+    <InlineHost matchContents={{ vertical: true }} style={style ?? { alignSelf: "stretch" }} colorScheme={hostScheme}>
       <Picker
         label={label}
         selection={value}
@@ -91,7 +92,7 @@ export function Segmented<T extends string>({ options, value, onChange, label, s
           </NativeText>
         ))}
       </Picker>
-    </Host>
+    </InlineHost>
   );
 }
 
@@ -103,7 +104,7 @@ export function Capsule({ label, icon, onPress, prominent, plain, disabled, smal
   const c = useColors();
   const hostScheme = useHostColorScheme();
   return (
-    <Host matchContents colorScheme={hostScheme}>
+    <InlineHost matchContents colorScheme={hostScheme}>
       <NativeButton
         label={label}
         systemImage={icon as ButtonIcon}
@@ -116,12 +117,12 @@ export function Capsule({ label, icon, onPress, prominent, plain, disabled, smal
           buttonStyle(prominent ? "borderedProminent" : plain ? "borderless" : "bordered"),
           buttonBorderShape("capsule"),
           controlSize(small ? "small" : (size ?? "large")),
-          tint((tintColor ?? (destructive ? "red" : c.tint)) as string),
+          tint((tintColor ?? (destructive ? "red" : prominent ? c.tint : c.label)) as string),
           disabledModifier(!!disabled),
           fixedSize(),
         ]}
       />
-    </Host>
+    </InlineHost>
   );
 }
 
@@ -130,14 +131,14 @@ export function MenuPicker<T extends string>({ options, value, onChange }: Segme
   const c = useColors();
   const hostScheme = useHostColorScheme();
   return (
-    <Host matchContents colorScheme={hostScheme}>
+    <InlineHost matchContents colorScheme={hostScheme}>
       <Picker
         selection={value}
         onSelectionChange={(v) => {
           haptics.selection();
           onChange(v as T);
         }}
-        modifiers={[pickerStyle("menu"), tint(c.tint as string)]}
+        modifiers={[pickerStyle("menu"), tint(c.label as string)]}
       >
         {options.map(([v, label]) => (
           <NativeText key={v} modifiers={[tag(v)]}>
@@ -145,6 +146,6 @@ export function MenuPicker<T extends string>({ options, value, onChange }: Segme
           </NativeText>
         ))}
       </Picker>
-    </Host>
+    </InlineHost>
   );
 }

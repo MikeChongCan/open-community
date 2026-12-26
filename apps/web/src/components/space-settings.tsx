@@ -1,3 +1,6 @@
+import type { MessageDescriptor } from "@lingui/core";
+import { msg, plural } from "@lingui/core/macro";
+import { Plural, Trans, useLingui } from "@lingui/react/macro";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { Trash2 } from "lucide-react";
@@ -9,17 +12,18 @@ import { Dialog } from "@/components/ui/dialog";
 import { orpc } from "@/lib/api";
 import { RSVP_MODE_LABELS } from "@/lib/events";
 import { COMMENT_SORTS, POST_SORTS, type PostSort, type SpaceDetail, type Topic } from "@/lib/posts";
+import { askToConfirm } from "@/components/ui/confirm-dialog";
 
 const MAX_TOPICS = 10;
 
 type Settings = SpaceDetail["postSettings"];
-const TOGGLES: { key: keyof Settings; label: string; hint?: string }[] = [
-  { key: "membersCanPost", label: "允许成员发帖", hint: "关闭后是公告空间：只有管理员和版主发帖，成员仍可评论" },
-  { key: "allowTitles", label: "帖子可以有标题" },
-  { key: "allowCover", label: "帖子可以有封面图" },
-  { key: "excludeFromFeed", label: "不进首页动态和摘要", hint: "帖子只在这个空间里出现" },
-  { key: "membersCanChooseSort", label: "允许成员自选排序", hint: "关闭后成员看到的是默认排序（或话题的默认排序）" },
-  { key: "topicRequired", label: "发帖必须选话题" },
+const TOGGLES: { key: keyof Settings; label: MessageDescriptor; hint?: MessageDescriptor }[] = [
+  { key: "membersCanPost", label: msg`Members can post`, hint: msg`When off, this is an announcement space: only admins and moderators post, and members can still comment` },
+  { key: "allowTitles", label: msg`Posts can have titles` },
+  { key: "allowCover", label: msg`Posts can have a cover image` },
+  { key: "excludeFromFeed", label: msg`Keep out of the home feed and digests`, hint: msg`Posts appear only in this space` },
+  { key: "membersCanChooseSort", label: msg`Members can choose the sort order`, hint: msg`When off, members see the default sort (or the topic's default sort)` },
+  { key: "topicRequired", label: msg`Posts must have a topic` },
 ];
 
 /**
@@ -28,6 +32,7 @@ const TOGGLES: { key: keyof Settings; label: string; hint?: string }[] = [
  */
 export function SpaceSettingsDialog({ space, isAdmin, open, onOpenChange }: { space: SpaceDetail; isAdmin: boolean; open: boolean; onOpenChange: (open: boolean) => void }) {
   const queryClient = useQueryClient();
+  const { t } = useLingui();
   const [error, setError] = useState<string | null>(null);
   const update = useMutation(orpc.spaces.update.mutationOptions({ onSuccess: () => queryClient.invalidateQueries(), onError: (e) => setError(e.message) }));
   const s = space.postSettings;
@@ -35,13 +40,15 @@ export function SpaceSettingsDialog({ space, isAdmin, open, onOpenChange }: { sp
 
   if (space.type === "chat") {
     return (
-      <Dialog open={open} onOpenChange={onOpenChange} title="空间设置" className="w-[36rem]">
+      <Dialog open={open} onOpenChange={onOpenChange} title={t`Space settings`} className="w-[36rem]">
         {isAdmin && (
           <section className="space-y-3">
-            <div className="flex items-center justify-between">
-              <h3 className="text-sm font-semibold">聊天</h3>
+            <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+              <h3 className="text-sm font-semibold">
+                <Trans>Chat</Trans>
+              </h3>
               <Link to="/admin/spaces" search={{ spaceId: space.id }} className="text-sm text-accent-foreground hover:underline">
-                名称、可见性和成员
+                <Trans>Name, visibility and members</Trans>
               </Link>
             </div>
             <label className="flex items-start gap-2 text-sm">
@@ -53,21 +60,22 @@ export function SpaceSettingsDialog({ space, isAdmin, open, onOpenChange }: { sp
                 onChange={(e) => update.mutate({ spaceId: space.id, chatSettings: { historyVisibleToNewMembers: e.target.checked } })}
               />
               <span>
-                新成员可以看到历史消息
-                <span className="block text-xs text-muted-foreground">关闭后，新成员只看到加入之后的消息；管理员和版主始终看到全部。</span>
+                <Trans>New members can see message history</Trans>
+                <span className="block text-meta text-muted-foreground">
+                  <Trans>When off, new members only see messages from after they joined; admins and moderators always see everything.</Trans>
+                </span>
               </span>
             </label>
-            <label className="block space-y-1 text-sm">
-              <span className="text-muted-foreground">谁可以发消息（管理员和版主不受限制）</span>
-              <LevelSelect className={inputClass} value={space.writeMinLevel} disabled={update.isPending} onChange={(level) => update.mutate({ spaceId: space.id, writeMinLevel: level })} />
-            </label>
+            <LevelSelect label={<Trans>Who can send messages (admins and moderators are not restricted)</Trans>} value={space.writeMinLevel} disabled={update.isPending} onChange={(level) => update.mutate({ spaceId: space.id, writeMinLevel: level })} />
             {error && <p className="text-sm text-destructive">{error}</p>}
           </section>
         )}
-        <p className="text-xs text-muted-foreground">置顶消息和 @everyone / @all / @space 只有管理员和版主可以使用，且只能用在主消息里，不能用在线程中。</p>
+        <p className="text-meta text-muted-foreground">
+          <Trans>Only admins and moderators can pin messages and use @everyone / @all / @space, and only in top-level messages, not in threads.</Trans>
+        </p>
         <div className="flex justify-end">
           <Button variant="ghost" onClick={() => onOpenChange(false)}>
-            完成
+            <Trans>Done</Trans>
           </Button>
         </div>
       </Dialog>
@@ -75,27 +83,31 @@ export function SpaceSettingsDialog({ space, isAdmin, open, onOpenChange }: { sp
   }
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange} title="空间设置" className="w-[36rem]">
+    <Dialog open={open} onOpenChange={onOpenChange} title={t`Space settings`} className="w-[36rem]">
       {isAdmin && (
         <section className="space-y-3">
-          <div className="flex items-center justify-between">
-            <h3 className="text-sm font-semibold">发帖</h3>
+          <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+            <h3 className="text-sm font-semibold">
+              <Trans>Posting</Trans>
+            </h3>
             <Link to="/admin/spaces" search={{ spaceId: space.id }} className="text-sm text-accent-foreground hover:underline">
-              名称、可见性和成员
+              <Trans>Name, visibility and members</Trans>
             </Link>
           </div>
-          {TOGGLES.map((t) => (
-            <label key={t.key} className="flex items-start gap-2 text-sm">
-              <input type="checkbox" className="mt-1" checked={s[t.key] as boolean} disabled={update.isPending} onChange={(e) => save({ [t.key]: e.target.checked })} />
+          {TOGGLES.map((toggle) => (
+            <label key={toggle.key} className="flex items-start gap-2 text-sm">
+              <input type="checkbox" className="mt-1" checked={s[toggle.key] as boolean} disabled={update.isPending} onChange={(e) => save({ [toggle.key]: e.target.checked })} />
               <span>
-                {t.label}
-                {t.hint && <span className="block text-xs text-muted-foreground">{t.hint}</span>}
+                {t(toggle.label)}
+                {toggle.hint && <span className="block text-meta text-muted-foreground">{t(toggle.hint)}</span>}
               </span>
             </label>
           ))}
           <div className="grid gap-3 sm:grid-cols-2">
             <label className="space-y-1 text-sm">
-              <span className="text-muted-foreground">帖子默认排序</span>
+              <span className="text-muted-foreground">
+                <Trans>Default post sort</Trans>
+              </span>
               <select className={inputClass} value={s.defaultSort} onChange={(e) => save({ defaultSort: e.target.value as PostSort })}>
                 {Object.entries(POST_SORTS).map(([v, label]) => (
                   <option key={v} value={v}>
@@ -105,7 +117,9 @@ export function SpaceSettingsDialog({ space, isAdmin, open, onOpenChange }: { sp
               </select>
             </label>
             <label className="space-y-1 text-sm">
-              <span className="text-muted-foreground">评论默认排序</span>
+              <span className="text-muted-foreground">
+                <Trans>Default comment sort</Trans>
+              </span>
               <select className={inputClass} value={s.defaultCommentSort} onChange={(e) => save({ defaultCommentSort: e.target.value as Settings["defaultCommentSort"] })}>
                 {Object.entries(COMMENT_SORTS).map(([v, label]) => (
                   <option key={v} value={v}>
@@ -117,7 +131,9 @@ export function SpaceSettingsDialog({ space, isAdmin, open, onOpenChange }: { sp
           </div>
           {space.type === "events" && (
             <div className="space-y-1.5 text-sm">
-              <span className="text-muted-foreground">谁参加这个空间的活动</span>
+              <span className="text-muted-foreground">
+                <Trans>Who attends events in this space</Trans>
+              </span>
               {(Object.keys(RSVP_MODE_LABELS) as (keyof typeof RSVP_MODE_LABELS)[]).map((mode) => (
                 <label key={mode} className="flex items-start gap-2">
                   <input
@@ -130,24 +146,23 @@ export function SpaceSettingsDialog({ space, isAdmin, open, onOpenChange }: { sp
                   />
                   <span>
                     {RSVP_MODE_LABELS[mode].label}
-                    <span className="block text-xs text-muted-foreground">{RSVP_MODE_LABELS[mode].hint}</span>
+                    <span className="block text-meta text-muted-foreground">{RSVP_MODE_LABELS[mode].hint}</span>
                   </span>
                 </label>
               ))}
-              <p className="text-xs text-muted-foreground">邀请只在活动发布时发出；离开空间的成员，邀请和报名会自动撤回。</p>
+              <p className="text-meta text-muted-foreground">
+                <Trans>Invitations go out only when an event is published; members who leave the space have their invitations and registrations withdrawn automatically.</Trans>
+              </p>
             </div>
           )}
-          <label className="block space-y-1 text-sm">
-            <span className="text-muted-foreground">谁可以发帖（按等级解锁；管理员和版主不受限制）</span>
-            <LevelSelect className={inputClass} value={space.writeMinLevel} disabled={update.isPending} onChange={(level) => update.mutate({ spaceId: space.id, writeMinLevel: level })} />
-          </label>
+          <LevelSelect label={<Trans>Who can post (unlocked by level; admins and moderators are not restricted)</Trans>} value={space.writeMinLevel} disabled={update.isPending} onChange={(level) => update.mutate({ spaceId: space.id, writeMinLevel: level })} />
           {error && <p className="text-sm text-destructive">{error}</p>}
         </section>
       )}
       <TopicsSection spaceId={space.id} />
       <div className="flex justify-end">
         <Button variant="ghost" onClick={() => onOpenChange(false)}>
-          完成
+          <Trans>Done</Trans>
         </Button>
       </div>
     </Dialog>
@@ -162,23 +177,33 @@ function TopicsSection({ spaceId }: { spaceId: string }) {
   const topics = useQuery(orpc.topics.list.queryOptions({ input: { spaceId } }));
   const create = useMutation(orpc.topics.create.mutationOptions({ ...opts, onSuccess: () => (setName(""), queryClient.invalidateQueries()) }));
   const items = topics.data?.items ?? [];
+  const { t } = useLingui();
+  const max = MAX_TOPICS;
   return (
     <section className="space-y-3 border-t pt-4">
       <div>
-        <h3 className="text-sm font-semibold">话题</h3>
-        <p className="text-xs text-muted-foreground">每个空间最多 {MAX_TOPICS} 个，每篇帖子最多 5 个。删除话题前要把它的帖子移到另一个话题。</p>
+        <h3 className="text-sm font-semibold">
+          <Trans>Topics</Trans>
+        </h3>
+        <p className="text-meta text-muted-foreground">
+          <Trans>Up to {max} per space and 5 per post. Before deleting a topic, move its posts to another topic.</Trans>
+        </p>
       </div>
       <div className="divide-y rounded-xl border">
-        {items.map((t) => (
-          <TopicRow key={t.id} topic={t} others={items.filter((x) => x.id !== t.id)} onError={setError} />
+        {items.map((topic) => (
+          <TopicRow key={topic.id} topic={topic} others={items.filter((x) => x.id !== topic.id)} onError={setError} />
         ))}
-        {items.length === 0 && <p className="p-3 text-sm text-muted-foreground">还没有话题。</p>}
+        {items.length === 0 && (
+          <p className="p-3 text-sm text-muted-foreground">
+            <Trans>No topics yet.</Trans>
+          </p>
+        )}
       </div>
       {items.length < MAX_TOPICS && (
         <div className="flex gap-2">
-          <input className={inputClass} placeholder="新话题名称" value={name} maxLength={50} onChange={(e) => setName(e.target.value)} />
-          <Button disabled={!name.trim() || create.isPending} onClick={() => create.mutate({ spaceId, name })}>
-            添加
+          <input aria-label={t`New topic name`} className={inputClass} placeholder={t`New topic name`} value={name} maxLength={50} onChange={(e) => setName(e.target.value)} />
+          <Button className="shrink-0" disabled={!name.trim() || create.isPending} onClick={() => create.mutate({ spaceId, name })}>
+            <Trans>Add</Trans>
           </Button>
         </div>
       )}
@@ -194,23 +219,27 @@ function TopicRow({ topic, others, onError }: { topic: Topic; others: Topic[]; o
   const remove = useMutation(orpc.topics.delete.mutationOptions(opts));
   const [moving, setMoving] = useState(false);
   const [moveTo, setMoveTo] = useState("");
+  const { t } = useLingui();
+  const topicName = topic.name;
   return (
     <div className="space-y-2 p-3 text-sm">
-      <div className="flex items-center gap-2">
-        <span className="min-w-0 flex-1 truncate font-medium">
-          {topic.name} <span className="text-xs font-normal text-muted-foreground">{topic.postCount} 篇</span>
+      <div className="flex flex-wrap items-center gap-2">
+        <span className="min-w-0 flex-1 basis-32 truncate font-medium">
+          {topic.name} <span className="text-meta font-normal text-muted-foreground">
+            <Plural value={topic.postCount} one="# post" other="# posts" />
+          </span>
         </span>
-        <label className="flex items-center gap-1 text-xs text-muted-foreground">
+        <label className="flex items-center gap-1 text-meta text-muted-foreground">
           <input type="checkbox" checked={topic.adminOnly} onChange={(e) => update.mutate({ topicId: topic.id, adminOnly: e.target.checked })} />
-          仅管理员
+          <Trans>Admins only</Trans>
         </label>
         <select
-          className="rounded-md border border-input bg-transparent px-1.5 py-1 text-xs"
-          aria-label="话题默认排序"
+          className="rounded-lg border border-input bg-transparent px-1.5 py-1 text-meta"
+          aria-label={t`Topic default sort`}
           value={topic.defaultSort ?? ""}
           onChange={(e) => update.mutate({ topicId: topic.id, defaultSort: (e.target.value || null) as PostSort | null })}
         >
-          <option value="">跟随空间排序</option>
+          <option value="">{t`Same as the space`}</option>
           {Object.entries(POST_SORTS).map(([v, label]) => (
             <option key={v} value={v}>
               {label}
@@ -220,16 +249,19 @@ function TopicRow({ topic, others, onError }: { topic: Topic; others: Topic[]; o
         <Button
           size="icon"
           variant="ghost"
-          aria-label="删除话题"
-          onClick={() => (topic.postCount > 0 ? setMoving((v) => !v) : confirm(`删除话题「${topic.name}」？`) && remove.mutate({ topicId: topic.id }))}
+          aria-label={t`Delete topic`}
+          onClick={async () => {
+            if (topic.postCount > 0) return setMoving((v) => !v);
+            if (await askToConfirm({ title: t`Delete the topic "${topicName}"?`, action: t`Delete topic` })) remove.mutate({ topicId: topic.id });
+          }}
         >
           <Trash2 />
         </Button>
       </div>
       {moving && (
-        <div className="flex items-center gap-2">
-          <select className={inputClass} value={moveTo} onChange={(e) => setMoveTo(e.target.value)} aria-label="移到话题">
-            <option value="">把 {topic.postCount} 篇帖子移到…</option>
+        <div className="flex flex-wrap items-center gap-2">
+          <select className={inputClass} value={moveTo} onChange={(e) => setMoveTo(e.target.value)} aria-label={t`Move to topic`}>
+            <option value="">{plural(topic.postCount, { one: "Move # post to…", other: "Move # posts to…" })}</option>
             {others.map((o) => (
               <option key={o.id} value={o.id}>
                 {o.name}
@@ -237,7 +269,7 @@ function TopicRow({ topic, others, onError }: { topic: Topic; others: Topic[]; o
             ))}
           </select>
           <Button size="sm" variant="destructive" disabled={!moveTo || remove.isPending} onClick={() => remove.mutate({ topicId: topic.id, moveToTopicId: moveTo })}>
-            移动并删除
+            <Trans>Move and delete</Trans>
           </Button>
         </div>
       )}

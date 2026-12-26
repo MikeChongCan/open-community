@@ -76,12 +76,12 @@ export function RowSeparator({ inset = 16 }: { inset?: number }) {
   return <View style={{ position: "absolute", right: 0, bottom: 0, left: inset, height: StyleSheet.hairlineWidth, backgroundColor: c.separator }} />;
 }
 
-/** A footnote line above a group with a trailing control ("最近搜索 · 清除"). */
+/** A footnote line above a group with a trailing control ("Recent searches · Clear"). */
 export function GroupLabel({ children, right }: { children: ReactNode; right?: ReactNode }) {
   const c = useColors();
   return (
     <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8, paddingLeft: 32, paddingRight: 24, minHeight: 28 }}>
-      <Text accessibilityRole="header" dynamicTypeRamp="footnote" style={{ fontSize: 13, color: c.secondaryLabel }}>
+      <Text accessibilityRole="header" dynamicTypeRamp="footnote" style={{ flexShrink: 1, fontSize: 13, color: c.secondaryLabel }}>
         {children}
       </Text>
       {right}
@@ -104,6 +104,7 @@ export function Cell({
   onLongPress,
   chevron,
   muted,
+  here,
   inset = 16,
   separator = true,
   accessibilityLabel,
@@ -117,6 +118,8 @@ export function Cell({
   onLongPress?: () => void;
   chevron?: boolean;
   muted?: boolean;
+  /** You are here (the next lesson of an outline): the brand's tint with accent text. */
+  here?: boolean;
   inset?: number;
   separator?: boolean;
   accessibilityLabel?: string;
@@ -126,15 +129,16 @@ export function Cell({
     <Pressable
       accessibilityRole={onPress ? "button" : undefined}
       accessibilityLabel={accessibilityLabel}
+      accessibilityState={here ? { selected: true } : undefined}
       disabled={!onPress && !onLongPress}
       onPress={onPress}
       onLongPress={onLongPress}
-      style={({ pressed }) => ({ minHeight: 44, flexDirection: "row", alignItems: "center", gap: 12, paddingLeft: 16, paddingRight: 14, backgroundColor: pressed ? c.systemFill : c.secondarySystemGroupedBackground })}
+      style={({ pressed }) => ({ minHeight: 44, flexDirection: "row", alignItems: "center", gap: 12, paddingLeft: 16, paddingRight: 14, backgroundColor: pressed ? c.systemFill : here ? c.hereBg : c.secondarySystemGroupedBackground })}
     >
       {leading}
       <View style={{ flex: 1, minWidth: 0, gap: 2, paddingVertical: 11 }}>
         {typeof title === "string" ? (
-          <Text dynamicTypeRamp="body" style={{ fontSize: 17, color: muted ? c.secondaryLabel : c.label }}>
+          <Text dynamicTypeRamp="body" style={{ fontSize: 17, color: here ? c.hereFg : muted ? c.secondaryLabel : c.label, fontWeight: here ? "600" : "400" }}>
             {title}
           </Text>
         ) : (
@@ -162,18 +166,18 @@ export function EmojiTile({ emoji, size = 29 }: { emoji: string; size?: number }
   const c = useColors();
   return (
     <View style={{ width: size, height: size, borderRadius: size * 0.24, borderCurve: "continuous", alignItems: "center", justifyContent: "center", backgroundColor: c.tertiarySystemFill }}>
-      <Text style={{ fontSize: Math.round(size * 0.6) }}>{emoji}</Text>
+      <Text allowFontScaling={false} style={{ fontSize: Math.round(size * 0.6) }}>{emoji}</Text>
     </View>
   );
 }
 
-/** A thin progress bar in system green on a system fill track (course and lesson progress). */
-export function ProgressBar({ percent, label }: { percent: number; label?: string }) {
+/** A 4 pt progress bar with brand fill on the muted track (course and lesson progress). */
+export function ProgressBar({ percent, label, style }: { percent: number; label?: string; style?: ViewStyle }) {
   const c = useColors();
   const value = Math.max(0, Math.min(100, percent));
   return (
-    <View accessibilityRole="progressbar" accessibilityLabel={label} accessibilityValue={{ min: 0, max: 100, now: value }} style={{ height: 4, borderRadius: 2, overflow: "hidden", backgroundColor: c.systemFill }}>
-      <View style={{ height: 4, width: `${value}%`, borderRadius: 2, backgroundColor: c.systemGreen }} />
+    <View accessibilityRole="progressbar" accessibilityLabel={label} accessibilityValue={{ min: 0, max: 100, now: value }} style={[{ height: 4, borderRadius: 2, overflow: "hidden", backgroundColor: c.surfaceSecondary }, style]}>
+      <View style={{ height: 4, width: `${value}%`, borderRadius: 2, backgroundColor: c.tint }} />
     </View>
   );
 }

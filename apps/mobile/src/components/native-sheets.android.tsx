@@ -4,8 +4,7 @@ import { clickable, fillMaxWidth, padding } from "@expo/ui/jetpack-compose/modif
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { View } from "react-native";
 import { haptics } from "@/lib/haptics";
-import { SEED } from "@/lib/material";
-import { useHostColorScheme, useM3 } from "@/lib/theme";
+import { useHostColorScheme, useM3, useSeedColor } from "@/lib/theme";
 
 type Action = { label: string; onPress: () => void; danger?: boolean };
 
@@ -19,15 +18,17 @@ const afterDismiss = (fn: () => void) => setTimeout(fn, 300);
 function Sheet({ open, onClose, sheet, children }: { open: boolean; onClose: () => void; sheet: React.RefObject<ModalBottomSheetRef | null>; children: ReactNode }) {
   const m = useM3()!;
   const scheme = useHostColorScheme();
+  const seed = useSeedColor();
   const [mounted, setMounted] = useState(open);
+  if (open && !mounted) setMounted(true);
   useEffect(() => {
-    if (open) setMounted(true);
-    else if (sheet.current) void sheet.current.hide().finally(() => setMounted(false));
+    if (open) return;
+    if (sheet.current) void sheet.current.hide().finally(() => setMounted(false));
     else setMounted(false);
   }, [open, sheet]);
   if (!mounted) return null;
   return (
-    <Host matchContents seedColor={SEED} colorScheme={scheme} style={{ position: "absolute" }}>
+    <Host matchContents seedColor={seed} colorScheme={scheme} style={{ position: "absolute" }}>
       <ModalBottomSheet ref={sheet} onDismissRequest={onClose} skipPartiallyExpanded containerColor={m.surfaceContainerLow}>
         {children}
       </ModalBottomSheet>

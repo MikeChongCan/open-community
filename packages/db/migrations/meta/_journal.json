@@ -274,6 +274,97 @@
       "when": 1793537142279,
       "tag": "0038_languages_zh_en",
       "breakpoints": true
+    },
+    {
+      "idx": 39,
+      "version": "7",
+      "when": 1796043124967,
+      "tag": "0039_course_purchases",
+      "breakpoints": true
+    },
+    {
+      "idx": 40,
+      "version": "7",
+      "when": 1796046781882,
+      "tag": "0040_lesson_videos",
+      "breakpoints": true
+    },
+    {
+      "idx": 41,
+      "version": "7",
+      "when": 1796048583083,
+      "tag": "0041_settings_oauth_mcp",
+      "breakpoints": true
+    },
+    {
+      "idx": 42,
+      "version": "7",
+      "when": 1796143729948,
+      "tag": "0042_chat_saved_messages_thread_follows",
+      "breakpoints": true
+    },
+    {
+      "idx": 43,
+      "version": "7",
+      "when": 1796149520353,
+      "tag": "0043_live_transport",
+      "breakpoints": true
+    },
+    {
+      "idx": 44,
+      "version": "7",
+      "when": 1796218358499,
+      "tag": "0044_group_access_sources",
+      "breakpoints": true
+    },
+    {
+      "idx": 45,
+      "version": "7",
+      "when": 1796272732622,
+      "tag": "0045_push_tickets",
+      "breakpoints": true
+    },
+    {
+      "idx": 46,
+      "version": "7",
+      "when": 1796276574267,
+      "tag": "0046_outbox_handlers_done",
+      "breakpoints": true
+    },
+    {
+      "idx": 47,
+      "version": "7",
+      "when": 1796601635237,
+      "tag": "0047_landing_waitlist",
+      "breakpoints": true
+    },
+    {
+      "idx": 48,
+      "version": "7",
+      "when": 1796648423358,
+      "tag": "0048_audit_log_operator",
+      "breakpoints": true
+    },
+    {
+      "idx": 49,
+      "version": "7",
+      "when": 1796741668128,
+      "tag": "0049_amusing_squadron_supreme",
+      "breakpoints": true
+    },
+    {
+      "idx": 50,
+      "version": "7",
+      "when": 1797606614785,
+      "tag": "0050_waitlist_client",
+      "breakpoints": true
+    },
+    {
+      "idx": 51,
+      "version": "7",
+      "when": 1798112455783,
+      "tag": "0051_client_keys",
+      "breakpoints": true
     }
   ]
 }

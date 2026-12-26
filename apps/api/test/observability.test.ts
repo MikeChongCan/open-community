@@ -61,7 +61,7 @@ test("every response carries a request id; a sane incoming one is kept", async (
 
 test("request logs are JSON lines without query strings, cookies or secret tokens", async () => {
   const { lines } = await captureLogs(async () => {
-    await app.fetch(new Request("http://test/api/public/calendar/secret-feed-token?space=x&token=abc", { headers: { cookie: "session=s3cret" } }));
+    await app.fetch(new Request("http://test/api/public/calendar/secret-feed-token?space=x&token=qrs-query-secret", { headers: { cookie: "session=s3cret" } }));
     await app.fetch(new Request("http://test/health"));
   });
   expect(lines).toHaveLength(1); // a passing liveness probe is not logged
@@ -70,7 +70,7 @@ test("request logs are JSON lines without query strings, cookies or secret token
   expect(typeof line.requestId).toBe("string");
   expect(typeof line.durationMs).toBe("number");
   const raw = JSON.stringify(line);
-  for (const secret of ["secret-feed-token", "abc", "s3cret", "space="]) expect(raw).not.toContain(secret);
+  for (const secret of ["secret-feed-token", "qrs-query-secret", "s3cret", "space="]) expect(raw).not.toContain(secret);
   expect(redactPath("/api/public/invites/tok123")).toBe("/api/public/invites/:token");
   expect(redactPath("/api/auth/reset-password/tok123")).toBe("/api/auth/reset-password/:token");
   expect(redactPath("/api/v1/posts/abc")).toBe("/api/v1/posts/abc");

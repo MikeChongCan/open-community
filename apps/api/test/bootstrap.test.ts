@@ -27,10 +27,28 @@ test("bootstrap creates the community once and the admin claims it on sign-up", 
   expect(owner).toMatchObject({ role: "admin", email: adminEmail.toLowerCase() });
   expect(await db.select().from(schema.spaceMembers).where(eq(schema.spaceMembers.actorId, guides[0]!.actor.id))).toHaveLength(1);
 
-  const auth = createAuth({ db, baseURL: "http://test", secret: "test-secret-test-secret-test-secret", trustedOrigins: [], communitySlug: slug });
-  const { user } = await auth.api.signUpEmail({ body: { email: adminEmail.toLowerCase(), password: "password123", name: "Owner" } });
-  const member = await ensureMember(db, { ...user, image: user.image ?? null }, await defaultCommunity(db, slug));
-  expect(member).toMatchObject({ role: "admin", communityId: first.communityId });
+  const mails: { text: string }[] = [];
+  const auth = createAuth({ db, baseURL: "http://test", secret: "test-secret-test-secret-test-secret", trustedOrigins: ["http://web.test"], communitySlug: slug, sendEmail: (m) => void mails.push(m) });
+  // Typing the admin's email with a password proves nothing: refused, and the admin profile stays unclaimed.
+  const signUp = await auth.handler(new Request("http://test/api/auth/sign-up/email", { method: "POST", headers: { "content-type": "application/json", origin: "http://web.test" }, body: JSON.stringify({ email: adminEmail.toLowerCase(), password: "password123", name: "Mallory" }) }));
+  expect(signUp.status).toBe(403);
+  expect(((await signUp.json()) as any).code).toBe("EMAIL_VERIFICATION_REQUIRED");
+  expect(await db.select().from(schema.users).where(eq(schema.users.email, adminEmail.toLowerCase()))).toHaveLength(0);
+  const [untouched] = await db.select().from(schema.actors).where(eq(schema.actors.id, owner!.id));
+  expect(untouched).toMatchObject({ role: "admin", userId: null });
+  // A fresh email still signs up with a password, as a plain member.
+  const fresh = await auth.api.signUpEmail({ body: { email: `someone@${slug}.test`, password: "password123", name: "Someone" } });
+  const [freshMember] = await db.select().from(schema.actors).where(eq(schema.actors.userId, fresh.user.id));
+  expect(freshMember).toMatchObject({ role: "member", communityId: first.communityId });
+
+  // The real admin verifies the email with a sign-in link: the profile is theirs.
+  await auth.api.signInMagicLink({ body: { email: adminEmail.toLowerCase(), callbackURL: "http://web.test/" }, headers: new Headers({ origin: "http://web.test" }) });
+  const link = mails.at(-1)!.text.match(/https?:\/\/\S+/)![0];
+  await auth.handler(new Request(link, { headers: { origin: "http://web.test" } }));
+  const [user] = await db.select().from(schema.users).where(eq(schema.users.email, adminEmail.toLowerCase()));
+  expect(user!.emailVerified).toBe(true);
+  const member = await ensureMember(db, { ...user!, image: user!.image ?? null }, await defaultCommunity(db, slug));
+  expect(member).toMatchObject({ id: owner!.id, role: "admin", communityId: first.communityId, userId: user!.id });
   const joined = await db.select().from(schema.spaceMembers).where(eq(schema.spaceMembers.actorId, member!.id));
   expect(joined).toHaveLength(1);
 });

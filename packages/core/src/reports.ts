@@ -7,6 +7,7 @@ import { audit, notify } from "./audit";
 import { actOnReport, type ModerationAction } from "./moderation";
 import { messageForReport } from "./chat";
 import { getPostRow } from "./posts";
+import { namingHiddenAuthor } from "./post-privacy";
 
 const { actors, comments, reports } = schema;
 type ReportRow = typeof reports.$inferSelect;
@@ -19,13 +20,13 @@ async function resolveSubject(ctx: Ctx, type: Subject, id: string): Promise<{ au
     case "message":
       return messageForReport(ctx, id);
     case "post": {
-      const post = await getPostRow(ctx, id);
+      const post = await getPostRow(ctx, id, { includeBlocked: true });
       return { authorId: post.authorId, snapshot: { title: post.title, excerpt: post.bodyText.slice(0, 2000), spaceId: post.spaceId } };
     }
     case "comment": {
       const [comment] = await ctx.db.select().from(comments).where(eq(comments.id, id));
       if (!comment || comment.deletedAt) throw new DomainError("NOT_FOUND", "Comment not found", "COMMENT_NOT_FOUND");
-      const post = await getPostRow(ctx, comment.postId);
+      const post = await getPostRow(ctx, comment.postId, { includeBlocked: true });
       return { authorId: comment.authorId, snapshot: { excerpt: comment.bodyText.slice(0, 2000), postId: post.id, spaceId: post.spaceId } };
     }
     case "member": {
@@ -40,6 +41,8 @@ async function resolveSubject(ctx: Ctx, type: Subject, id: string): Promise<{ au
 }
 
 export async function hydrateReports(ctx: Ctx, rows: ReportRow[], forStaff: boolean) {
+  // Reporting a post whose author is hidden must not answer who wrote it.
+  const secret = await namingHiddenAuthor(ctx, rows.map((r) => ({ id: r.id, actorId: r.subjectActorId, subjectType: r.subjectType, subjectId: r.subjectId })));
   const people = await loadActorSummaries(ctx, rows.flatMap((r) => [r.reporterId, r.subjectActorId, r.reviewedById]));
   return rows.map((r) => ({
     id: r.id,
@@ -49,7 +52,7 @@ export async function hydrateReports(ctx: Ctx, rows: ReportRow[], forStaff: bool
     note: r.note,
     status: r.status,
     reporter: people.get(r.reporterId)!,
-    subjectActor: r.subjectActorId ? (people.get(r.subjectActorId) ?? null) : null,
+    subjectActor: r.subjectActorId && !secret.has(r.id) ? (people.get(r.subjectActorId) ?? null) : null,
     // The copy of what was reported is for the people who review it.
     snapshot: forStaff ? r.snapshot : {},
     reviewedBy: r.reviewedById ? (people.get(r.reviewedById) ?? null) : null,

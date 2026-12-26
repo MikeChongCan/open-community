@@ -1,0 +1,7 @@
+{
+  "ios": {
+    "NSCameraUsageDescription": "Autorisez Terminus à utiliser l’appareil photo pour apparaître en vidéo dans les salles en direct des événements.",
+    "NSMicrophoneUsageDescription": "Autorisez Terminus à utiliser le micro pour prendre la parole dans les salles en direct des événements.",
+    "NSPhotoLibraryUsageDescription": "Autorisez Terminus à accéder à vos photos pour importer un avatar et des images dans vos publications."
+  }
+}

@@ -1,8 +1,9 @@
-import { languageForEmail } from "./email-language";
+import { translate } from "@terminus/i18n/server";
+import { communityLanguage, languageForEmail } from "./email-language";
 import { and, desc, eq, gt, inArray, isNull, lt, or, sql } from "drizzle-orm";
 import { schema, type Conn } from "@terminus/db";
 import { DomainError, type Ctx } from "./context";
-import { logTransport, type EmailMessage } from "./email";
+import { actionLine, logTransport, type EmailMessage } from "./email";
 import { absoluteWebLink } from "./web-links";
 import { addToAccessGroup, admitMember, type AccessChange } from "./access";
 import { loadActorSummaries } from "./actors";
@@ -29,7 +30,11 @@ export function inviteProblem(link: InviteLink, now = new Date()): InviteProblem
   return null;
 }
 
-const newToken = () => Buffer.from(crypto.getRandomValues(new Uint8Array(18))).toString("base64url");
+/** An invite link's secret token (the `/invite/<token>` part). */
+export const newInviteToken = () => Buffer.from(crypto.getRandomValues(new Uint8Array(18))).toString("base64url");
+
+/** Whether the link may be used by an account with `email`: links bound to an email (waitlist invitations) only by that one. */
+export const inviteFitsEmail = (link: Pick<InviteLink, "email">, email: string | null | undefined) => !link.email || link.email === email?.trim().toLowerCase();
 
 async function assertGroups(ctx: Ctx, ids: string[]) {
   if (ids.length === 0) return;
@@ -61,6 +66,7 @@ async function present(ctx: Ctx, rows: InviteLink[]) {
     id: r.id,
     token: r.token,
     label: r.label,
+    email: r.email,
     accessGroups: groups.filter((g) => g.inviteLinkId === r.id).map(({ id, name }) => ({ id, name })),
     tags: tags.filter((t) => t.inviteLinkId === r.id).map(({ id, name, emoji }) => ({ id, name, emoji })),
     expiresAt: r.expiresAt,
@@ -99,7 +105,7 @@ export async function createInviteLink(
       .insert(inviteLinks)
       .values({
         communityId: ctx.viewer.communityId,
-        token: newToken(),
+        token: newInviteToken(),
         label: input.label?.trim() || null,
         expiresAt: input.expiresInDays ? new Date(Date.now() + input.expiresInDays * 86_400_000) : null,
         maxUses: input.maxUses ?? null,
@@ -142,13 +148,16 @@ export async function previewInvite(db: Conn, token: string) {
   return { valid: !problem, problem, community: { name: row.name, logoUrl: row.logoUrl } };
 }
 
-/** For the sign-up hook of invite-only communities: is this a working link of the community? */
-export async function isUsableInvite(db: Conn, communityId: string, token: string) {
+/**
+ * For the sign-up hook (invite-only communities, waitlist mode) and joining another community: is this a working link of
+ * the community for an account with `email`?
+ */
+export async function isUsableInvite(db: Conn, communityId: string, token: string, email: string | null | undefined) {
   const [link] = await db
     .select()
     .from(inviteLinks)
     .where(and(eq(inviteLinks.token, token), eq(inviteLinks.communityId, communityId)));
-  return !!link && !inviteProblem(link);
+  return !!link && !inviteProblem(link) && inviteFitsEmail(link, email);
 }
 
 /**
@@ -165,6 +174,7 @@ export async function redeemInvite(ctx: Ctx, token: string) {
   if (!link) throw new DomainError("NOT_FOUND", "Invite link not found", "INVITE_LINK_NOT_FOUND");
   const problem = inviteProblem(link);
   if (problem) throw new DomainError("FORBIDDEN", `This invite link is ${problem.replace("_", " ")}`, INVITE_PROBLEM_REASONS[problem]);
+  if (!inviteFitsEmail(link, ctx.session?.user.email)) throw new DomainError("FORBIDDEN", "This invitation is for another email address", "INVITE_LINK_OTHER_EMAIL");
   const pending = ctx.viewer.status === "pending";
   if (pending) {
     const [last] = await ctx.db
@@ -219,7 +229,7 @@ export async function redeemInvite(ctx: Ctx, token: string) {
       gained.push(...(await admitMember(tx, { id: ctx.viewer.id, communityId: ctx.viewer.communityId })).gainedSpaceIds);
       await tx
         .update(joinRequests)
-        .set({ status: "approved", reviewNote: "通过邀请链接加入", reviewedAt: new Date() })
+        .set({ status: "approved", reviewNote: translate(await communityLanguage(ctx.db, ctx.viewer.communityId), /* i18n */ { id: "Joined with an invite link", comment: "Review note on a join request approved by an invite link" }), reviewedAt: new Date() })
         .where(and(eq(joinRequests.actorId, ctx.viewer.id), eq(joinRequests.status, "pending")));
     }
     for (const g of missing) {
@@ -309,11 +319,17 @@ export async function inviteByEmail(ctx: Ctx, input: { invitees: { email: string
       const url = absoluteWebLink(ctx.webUrl, `/login?mode=otp&email=${encodeURIComponent(email)}`);
       try {
         const language = await languageForEmail(ctx.db, email, community?.slug);
+        const name = community?.name ?? translate(language, /* i18n */ { id: "the community", comment: "Stands in for a community whose name is unknown, inside a sentence" });
         await send({
           to: email,
           language,
-          subject: language === "en" ? `You're invited to join ${community?.name ?? "the community"}` : `邀请你加入 ${community?.name ?? "社区"}`,
-          text: language === "en" ? `You are invited to join ${community?.name ?? "the community"} without approval.${url ? `\n\nAccept invitation: ${url}` : ""}\n\nGet a code using this email address to sign in.` : `你被邀请加入 ${community?.name ?? "社区"}，无需审批。${url ? `\n\n接受邀请：${url}` : ""}\n\n用这个邮箱获取验证码即可登录。`,
+          subject: translate(language, /* i18n */ { id: "You're invited to join {community}" }, { community: name }),
+          text: [
+            translate(language, /* i18n */ { id: "You are invited to join {community} without approval." }, { community: name }),
+            ...(url ? ["", actionLine(language, translate(language, /* i18n */ { id: "Accept invitation", comment: "Email button" }), url)] : []),
+            "",
+            translate(language, /* i18n */ { id: "Get a code using this email address to sign in." }),
+          ].join("\n"),
           communityId: ctx.viewer.communityId,
         });
       } catch (e) {

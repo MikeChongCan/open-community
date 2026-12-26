@@ -1,23 +1,20 @@
 import { useQuery } from "@tanstack/react-query";
 import { router, Stack } from "expo-router";
-import { Platform, Pressable, Text, View } from "react-native";
+import { Platform, Pressable, View } from "react-native";
 import { orpc } from "@/lib/api";
 import { serif, useTokens } from "@/lib/theme";
 import { ActorAvatar } from "@/components/actor";
+import { useLingui } from "@lingui/react/macro";
 
-/** 问知了 (the members' single entry, design v0.4) and the avatar that opens 我的, on the right of every tab. */
-function HeaderActions() {
+/** Avatar button opening Me on the right of every tab (Ask AI lives in Me). */
+export function HeaderActions({ children }: { children?: React.ReactNode }) {
+  const { t } = useLingui();
   const me = useQuery(orpc.me.get.queryOptions());
   return (
     <View className="flex-row items-center gap-1">
-      <Pressable accessibilityRole="button" accessibilityLabel="问知了" onPress={() => router.push("/assistant")} className="h-9 flex-row items-center gap-1.5 rounded-full px-2">
-        <View className="size-5 items-center justify-center rounded-[6px] bg-foreground">
-          <Text className="text-xs font-semibold text-background">知</Text>
-        </View>
-        <Text className="text-sm text-foreground">问知了</Text>
-      </Pressable>
-      <Pressable accessibilityRole="button" accessibilityLabel="我的" onPress={() => router.push("/me")} className="size-9 items-center justify-center">
-        {me.data && <ActorAvatar actor={me.data} size={30} showLevel={false} />}
+      {children}
+      <Pressable accessibilityRole="button" accessibilityLabel={t`Me`} onPress={() => router.push("/me")} style={{ width: 44, height: 44, alignItems: "center", justifyContent: "center" }}>
+        {me.data && <ActorAvatar actor={me.data} size={32} />}
       </Pressable>
     </View>
   );
@@ -25,7 +22,7 @@ function HeaderActions() {
 
 /**
  * The native stack inside each tab: an iOS large title that collapses into the bar as the list scrolls (the bar is
- * Liquid Glass on iOS 26), serif titles from the v0.4 design, and 问知了 + 我的 on the right.
+ * Liquid Glass on iOS 26), serif titles from the v0.4 design, and Ask AI + Me on the right.
  */
 export function TabStack({ screen, title }: { screen: string; title: string }) {
   const t = useTokens();

@@ -30,7 +30,7 @@ export type WelcomeDmSettings = {
   senderId: string | null;
   /** Minutes after admission, 1–5. */
   delayMinutes: number;
-  /** Plain text; `{名字}` and `{社区名}` are replaced with the member's and the community's name. */
+  /** Plain text; `{name}` and `{community}` (or the legacy `{名字}` / `{社区名}`) are replaced with the member's and the community's name. */
   template: string;
 };
 

@@ -7,6 +7,8 @@ import { events } from "./events";
 /** A room exists once its event has gone live; before that the event's live state reads as scheduled. */
 export const liveRoomState = pgEnum("live_room_state", ["live", "ended"]);
 export const liveRole = pgEnum("live_role", ["host", "guest", "viewer"]);
+/** How media flows: `mesh` (browsers connect to each other, built in) or a media server a module provides (`livekit`). */
+export const liveTransport = pgEnum("live_transport", ["mesh", "livekit"]);
 
 export const liveRooms = pgTable("live_rooms", {
   id: id(),
@@ -21,6 +23,8 @@ export const liveRooms = pgTable("live_rooms", {
     .notNull()
     .references(() => actors.id, { onDelete: "cascade" }),
   state: liveRoomState().notNull().default("live"),
+  /** Chosen each time the room goes live: the configured media server, else the mesh. */
+  transport: liveTransport().notNull().default("mesh"),
   startedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
   endedAt: timestamp({ withTimezone: true }),
   createdAt: createdAt(),

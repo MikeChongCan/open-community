@@ -1,6 +1,9 @@
+import { nodeText, type RichNode } from "@terminus/contract/richtext";
+
+export { postExcerpt, type RichNode } from "@terminus/contract/richtext";
+
 /** ProseMirror JSON as the API stores it (see @terminus/contract/richtext for the allowed nodes). */
 export type Doc = { type: "doc"; content?: unknown[] };
-export type RichNode = { type?: string; text?: string; content?: RichNode[]; attrs?: Record<string, unknown>; marks?: { type: string; attrs?: Record<string, unknown> }[] };
 
 export const EMPTY_DOC: Doc = { type: "doc", content: [] };
 
@@ -28,20 +31,8 @@ export function textToDoc(text: string, mentions: MentionPick[] = []): Doc {
   return { type: "doc", content: text.split("\n").map((line) => ({ type: "paragraph", content: lineNodes(line, mentions) })) };
 }
 
-// Mentions read back as "@handle".
-const textOf = (node: RichNode): string =>
-  node.type === "text"
-    ? (node.text ?? "")
-    : node.type === "mention"
-      ? `@${String(node.attrs?.label ?? "")}`
-      : node.type === "hardBreak"
-        ? "\n"
-        : node.type === "linkCard"
-          ? [node.attrs?.title, node.attrs?.description].filter((value): value is string => typeof value === "string" && !!value.trim()).join("\n") || String(node.attrs?.url ?? "")
-        : (node.content ?? []).map(textOf).join(node.type === "bulletList" || node.type === "orderedList" ? "\n" : "");
-
 /** ProseMirror JSON → plain text, one line per top-level block. */
-export const docToText = (doc: { content?: unknown[] }) => ((doc.content ?? []) as RichNode[]).map(textOf).join("\n");
+export const docToText = (doc: { content?: unknown[] }) => ((doc.content ?? []) as RichNode[]).map(nodeText).join("\n");
 
 const MEDIA = new Set(["image", "file", "embed", "linkCard", "mention"]);
 

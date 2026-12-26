@@ -1,7 +1,11 @@
 import { dehydrate, hydrate, type DehydratedState, type Query, type QueryClient } from "@tanstack/react-query";
+import { isGone } from "./screen-state";
 
-/** Bump when a cached shape changes incompatibly: older files are then ignored. */
-export const CACHE_VERSION = 1;
+/**
+ * Bump when a cached shape changes incompatibly, or when the app stops hiding something the server now leaves out: older
+ * files are then ignored. 2: a hidden author's name, which version 1 kept and the app itself hid.
+ */
+export const CACHE_VERSION = 2;
 /** A saved cache older than this is dropped instead of shown. */
 export const MAX_AGE = 7 * 24 * 60 * 60 * 1000;
 
@@ -15,9 +19,35 @@ const PERSISTED_ROOTS = new Set(["me", "communities", "bookmarks", "directory", 
 const rootOf = (key: readonly unknown[]) => (Array.isArray(key[0]) ? String(key[0][0]) : undefined);
 
 export function shouldPersist(query: Pick<Query, "queryKey" | "state">): boolean {
-  if (query.state.status !== "success") return false;
+  // What is on screen is worth keeping even when the last refetch failed.
+  if (query.state.status === "pending" || query.state.data === undefined || isGone(query.state.error)) return false;
   const root = rootOf(query.queryKey);
   return !!root && PERSISTED_ROOTS.has(root);
+}
+
+/**
+ * Run `save` once, `delay` after the first change that is not yet saved. Waiting for a quiet moment instead never
+ * saved: polls and live events keep arriving.
+ */
+export function throttled(save: () => void, delay: number) {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const cancel = () => {
+    clearTimeout(timer);
+    timer = undefined;
+  };
+  return {
+    schedule: () => {
+      timer ??= setTimeout(() => {
+        timer = undefined;
+        save();
+      }, delay);
+    },
+    flush: () => {
+      cancel();
+      save();
+    },
+    cancel,
+  };
 }
 
 /** The device counts as offline only when the OS says there is no connection at all (a captive or LAN-only network still works). */
@@ -64,7 +94,7 @@ type Saved = { version: number; savedAt: number; state: DehydratedState };
 export function serializeCache(client: QueryClient, now = Date.now()): string | null {
   const state = dehydrate(client, { shouldDehydrateQuery: shouldPersist, shouldDehydrateMutation: () => false });
   if (state.queries.length === 0) return null;
-  for (const q of state.queries) q.state.data = trimPages(q.state.data);
+  for (const q of state.queries) q.state = { ...q.state, data: trimPages(q.state.data), status: "success", error: null, fetchStatus: "idle" };
   return JSON.stringify({ version: CACHE_VERSION, savedAt: now, state } satisfies Saved, replacer);
 }
 

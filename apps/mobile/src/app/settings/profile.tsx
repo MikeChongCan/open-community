@@ -1,10 +1,13 @@
+import { useLingui } from "@lingui/react/macro";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { LOCALE_NAMES, LOCALES, type Locale } from "@terminus/i18n";
 import { router, Stack } from "expo-router";
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useEffect, useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import { Image } from "@/components/photo";
 import { fileSource, orpc } from "@/lib/api";
 import { notice } from "@/lib/confirm";
+import { chooseLocale, clearLocale } from "@/lib/i18n";
 import { pickAndUploadImage } from "@/lib/upload";
 import {
   SettingsChoice,
@@ -25,8 +28,6 @@ import { zonePick } from "@/lib/zone-pick";
 
 const ios = process.env.EXPO_OS === "ios";
 
-const LANGUAGES = { "zh-CN": "简体中文", en: "English" } as const;
-type Language = keyof typeof LANGUAGES;
 const deviceZone = () => Intl.DateTimeFormat().resolvedOptions().timeZone;
 
 type MyProfile = Awaited<ReturnType<typeof import("@/lib/api").client.me.profile>>;
@@ -39,10 +40,12 @@ const geolocation = typeof navigator !== "undefined" ? (navigator as { geolocati
 
 /** One profile field as a form row of its type (text, number, link, dropdown, multi-select, location). */
 function FieldInput({ row, value, onChange }: { row: FieldRow; value: Value; onChange: (v: Value) => void }) {
+  const { t } = useLingui();
   const f = row.field;
-  const label = `${f.label}${f.required ? " *" : ""}${f.adminOnly ? " · 仅管理员可见" : ""}`;
+  const label = `${f.label}${f.required ? " *" : ""}${f.adminOnly ? ` · ${t`Visible to admins only`}` : ""}`;
   if (!row.editable) {
-    return <SettingsValue label={label} note="由管理员填写" value={value === null ? "—" : isLocation(value) ? value.label : Array.isArray(value) ? value.join("、") : String(value)} />;
+    const sep = t({ message: ", ", context: "list separator", comment: "Between items of a list, e.g. the options picked in a multi-select field" });
+    return <SettingsValue label={label} note={t`Filled in by an admin`} value={value === null ? "—" : isLocation(value) ? value.label : Array.isArray(value) ? value.join(sep) : String(value)} />;
   }
   if (f.type === "dropdown") {
     return <SettingsMenu label={label} options={f.options} value={typeof value === "string" ? value : null} onChange={onChange} hint={f.description} />;
@@ -57,19 +60,19 @@ function FieldInput({ row, value, onChange }: { row: FieldRow; value: Value; onC
         <SettingsTextField
           label={label}
           value={loc?.label ?? ""}
-          placeholder="城市，例如：上海"
-          onChange={(t) => onChange(t ? { label: t, lat: loc?.lat ?? null, lng: loc?.lng ?? null } : null)}
-          hint={`${f.description ? `${f.description} ` : ""}${loc?.lat != null ? "已记录坐标，会出现在「附近的人」里。" : "没有坐标时不会出现在「附近的人」里。"}`}
+          placeholder={t`City, e.g. London`}
+          onChange={(text) => onChange(text ? { label: text, lat: loc?.lat ?? null, lng: loc?.lng ?? null } : null)}
+          hint={`${f.description ? `${f.description} ` : ""}${loc?.lat != null ? t`Coordinates saved. You'll appear in People nearby.` : t`Without coordinates you won't appear in People nearby.`}`}
         />
         {geolocation && (
           <SettingsLink
-            label="用当前位置的坐标"
+            label={t`Use my current location's coordinates`}
             icon="location"
             iconColor="blue"
             onPress={() =>
               geolocation.getCurrentPosition(
-                (p) => onChange({ label: loc?.label || "我的位置", lat: Math.round(p.coords.latitude * 100) / 100, lng: Math.round(p.coords.longitude * 100) / 100 }),
-                () => notice("没有拿到位置。请允许定位后再试。"),
+                (p) => onChange({ label: loc?.label || t`My location`, lat: Math.round(p.coords.latitude * 100) / 100, lng: Math.round(p.coords.longitude * 100) / 100 }),
+                () => notice(t`Couldn't get your location. Allow location access and try again.`),
               )
             }
           />
@@ -86,48 +89,57 @@ function FieldInput({ row, value, onChange }: { row: FieldRow; value: Value; onC
       autoCapitalize={f.type === "link" ? "none" : "sentences"}
       placeholder={f.type === "link" ? "https://" : undefined}
       hint={f.description}
-      onChange={(t) => onChange(t === "" ? null : f.type === "number" && !Number.isNaN(Number(t)) && !t.endsWith(".") ? Number(t) : t)}
+      onChange={(text) => onChange(text === "" ? null : f.type === "number" && !Number.isNaN(Number(text)) && !text.endsWith(".") ? Number(text) : text)}
     />
   );
 }
 
-/** 编辑资料: avatar (from the photo library), name, headline, bio, directory visibility and profile fields. */
+/**
+ * Edit profile: avatar (from the photo library), name, headline, bio, directory visibility, time zone, language and
+ * profile fields.
+ */
 export default function EditProfile() {
+  const { t } = useLingui();
   const queryClient = useQueryClient();
   const profile = useQuery(orpc.me.profile.queryOptions());
-  const [draft, setDraft] = useState<{ displayName: string; headline: string; bio: string; avatarUrl: string | null; showInDirectory: boolean; /** null: follow the device. */ timezone: string | null; /** null: the community default. */ language: Language | null; values: Record<string, Value> } | null>(null);
+  const [draft, setDraft] = useState<{ displayName: string; headline: string; bio: string; avatarUrl: string | null; showInDirectory: boolean; /** null: follow the device. */ timezone: string | null; /** null: the community default. */ language: Locale | null; values: Record<string, Value> } | null>(null);
   const [uploading, setUploading] = useState(false);
   const [uploadError, setUploadError] = useState<string | null>(null);
   const c = useColors();
   const p = profile.data;
-  // The 选择时区 screen hands its choice back through zonePick.
-  const pickedZone = useSyncExternalStore(zonePick.subscribe, zonePick.get);
+  // The "Choose time zone" screen hands its choice back through zonePick.
   useEffect(() => {
-    if (pickedZone) {
-      setDraft((d) => (d ? { ...d, timezone: pickedZone } : d));
+    const take = () => {
+      const zone = zonePick.get();
+      if (!zone) return;
       zonePick.set(null);
-    }
-  }, [pickedZone]);
-  useEffect(() => {
-    if (p && !draft)
-      setDraft({
-        displayName: p.displayName,
-        headline: p.headline ?? "",
-        bio: p.bio ?? "",
-        avatarUrl: p.avatarUrl,
-        showInDirectory: p.showInDirectory,
-        timezone: p.timezoneAuto ? null : p.timezone,
-        language: p.language,
-        values: Object.fromEntries(p.fields.map((r) => [r.field.id, r.value])),
-      });
-  }, [p, draft]);
+      setDraft((d) => (d ? { ...d, timezone: zone } : d));
+    };
+    take();
+    return zonePick.subscribe(take);
+  }, []);
+  // The form starts from the saved profile once it loads.
+  if (p && !draft)
+    setDraft({
+      displayName: p.displayName,
+      headline: p.headline ?? "",
+      bio: p.bio ?? "",
+      avatarUrl: p.avatarUrl,
+      showInDirectory: p.showInDirectory,
+      timezone: p.timezoneAuto ? null : p.timezone,
+      language: p.language,
+      values: Object.fromEntries(p.fields.map((r) => [r.field.id, r.value])),
+    });
   const save = useMutation(
     orpc.me.updateProfile.mutationOptions({
-      onSuccess: async (next) => {
+      onSuccess: async (next, input) => {
+        // The member's own language wins; "follow community" forgets this device's pick too.
+        if (input.language) await chooseLocale(input.language);
+        else await clearLocale(next.defaultLanguage);
         queryClient.setQueryData(orpc.me.profile.queryKey(), next);
         await queryClient.invalidateQueries({ queryKey: orpc.me.key() });
         void queryClient.invalidateQueries({ queryKey: orpc.members.key() });
-        notice("资料已保存");
+        notice(t`Profile saved`);
         router.back();
       },
     }),
@@ -135,8 +147,8 @@ export default function EditProfile() {
   if (!p || !draft) {
     return (
       <View className="flex-1 bg-background" style={ios ? { backgroundColor: c.systemGroupedBackground } : undefined}>
-        <Stack.Screen options={{ headerShown: true, title: "编辑资料" }} />
-        <SkeletonRows />
+        <Stack.Screen options={{ headerShown: true, title: t`Edit profile` }} />
+        <SkeletonRows of={profile} />
       </View>
     );
   }
@@ -169,6 +181,9 @@ export default function EditProfile() {
       fields: p.fields.filter((r) => r.editable).map((r) => ({ fieldId: r.field.id, value: draft.values[r.field.id] ?? null })),
     });
   const canSave = !!draft.displayName.trim() && !uploading && !save.isPending;
+  const zone = p.timezoneAuto && p.timezone ? p.timezone : deviceZone();
+  const communityLanguage = LOCALE_NAMES[p.defaultLanguage];
+  const missingList = missing.map((r) => r.field.label).join(t({ message: ", ", context: "list separator", comment: "Between items of a list, e.g. the options picked in a multi-select field" }));
   const multi = p.fields.filter((r) => r.editable && r.field.type === "multi_select");
   const rest = p.fields.filter((r) => !multi.includes(r));
   const fieldRow = (r: FieldRow) => <FieldInput key={r.field.id} row={r} value={draft.values[r.field.id] ?? null} onChange={(v) => set({ values: { ...draft.values, [r.field.id]: v } })} />;
@@ -177,14 +192,14 @@ export default function EditProfile() {
       <Stack.Screen
         options={{
           headerShown: true,
-          title: "编辑资料",
+          title: t`Edit profile`,
           headerRight: () => (
-            <Pressable accessibilityRole="button" accessibilityState={{ disabled: !canSave }} disabled={!canSave} onPress={submit} className="h-9 justify-center px-3">
+            <Pressable accessibilityRole="button" accessibilityState={{ disabled: !canSave }} disabled={!canSave} onPress={submit} className="h-11 justify-center px-3">
               <Text
                 className={`text-body font-semibold ${canSave ? "text-primary" : "text-muted-foreground"}`}
                 style={ios ? { fontSize: 17, fontWeight: "600", color: canSave ? c.tint : c.tertiaryLabel } : undefined}
               >
-                {save.isPending ? "保存中…" : "保存"}
+                {save.isPending ? t`Saving…` : t`Save`}
               </Text>
             </Pressable>
           ),
@@ -197,7 +212,7 @@ export default function EditProfile() {
             <View style={{ alignItems: "center", gap: 12, paddingVertical: 8 }}>
               <Pressable
                 accessibilityRole="button"
-                accessibilityLabel="更换头像"
+                accessibilityLabel={t`Change avatar`}
                 onPress={pickAvatar}
                 style={{ width: 96, height: 96, borderRadius: 48, overflow: "hidden", alignItems: "center", justifyContent: "center", backgroundColor: c.systemFill }}
               >
@@ -207,22 +222,22 @@ export default function EditProfile() {
                   <Text style={{ fontSize: 40, fontWeight: "600", color: c.label }}>{draft.displayName.slice(0, 1)}</Text>
                 )}
               </Pressable>
-              <View style={{ flexDirection: "row", gap: 10 }}>
+              <View style={{ flexDirection: "row", flexWrap: "wrap", justifyContent: "center", gap: 10 }}>
                 {/* Pure-RN capsules: a SwiftUI Host inside the SwiftUI Form's RN header gets a bad proposed size. */}
-                <Button small variant="secondary" icon="camera" label={uploading ? "上传中…" : "更换头像"} disabled={uploading} onPress={pickAvatar} />
-                {draft.avatarUrl && <Button small variant="ghost" label="移除头像" onPress={() => set({ avatarUrl: null })} />}
+                <Button small variant="secondary" icon="camera" label={uploading ? t`Uploading…` : t`Change avatar`} disabled={uploading} onPress={pickAvatar} />
+                {draft.avatarUrl && <Button small variant="ghost" label={t`Remove avatar`} onPress={() => set({ avatarUrl: null })} />}
               </View>
               {uploadError && <Text style={{ fontSize: 13, color: c.systemRed, textAlign: "center" }}>{uploadError}</Text>}
             </View>
           ) : (
             <>
               <View className="flex-row items-center gap-4 py-2">
-                <Pressable accessibilityRole="button" accessibilityLabel="更换头像" onPress={pickAvatar} className="size-20 items-center justify-center overflow-hidden rounded-full bg-accent">
+                <Pressable accessibilityRole="button" accessibilityLabel={t`Change avatar`} onPress={pickAvatar} className="size-20 items-center justify-center overflow-hidden rounded-full bg-accent">
                   {draft.avatarUrl ? <Image source={fileSource(draft.avatarUrl)} className="size-20" /> : <Text className="text-title font-semibold text-accent-foreground">{draft.displayName.slice(0, 1)}</Text>}
                 </Pressable>
                 <View className="flex-1 gap-1.5">
-                  <Button small variant="outline" className="self-start" label={uploading ? "上传中…" : "更换头像"} disabled={uploading} onPress={pickAvatar} />
-                  {draft.avatarUrl && <Button small variant="ghost" className="self-start" label="移除头像" onPress={() => set({ avatarUrl: null })} />}
+                  <Button small variant="outline" className="self-start" label={uploading ? t`Uploading…` : t`Change avatar`} disabled={uploading} onPress={pickAvatar} />
+                  {draft.avatarUrl && <Button small variant="ghost" className="self-start" label={t`Remove avatar`} onPress={() => set({ avatarUrl: null })} />}
                 </View>
               </View>
               {uploadError && <Text className="text-sm text-destructive">{uploadError}</Text>}
@@ -230,22 +245,22 @@ export default function EditProfile() {
           )}
         </SettingsHeader>
         <SettingsSection footer={`@${p.handle}`}>
-          <SettingsTextField label="名字" value={draft.displayName} maxLength={100} onChange={(t) => set({ displayName: t })} />
-          <SettingsTextField label="一句话介绍" value={draft.headline} maxLength={255} placeholder="例如：独立开发者，在做一款记账 App" onChange={(t) => set({ headline: t })} />
-          <SettingsTextField label="关于我" value={draft.bio} multiline maxLength={5000} onChange={(t) => set({ bio: t })} />
+          <SettingsTextField label={t`Name`} value={draft.displayName} maxLength={100} onChange={(text) => set({ displayName: text })} />
+          <SettingsTextField label={t`Headline`} value={draft.headline} maxLength={255} placeholder={t`e.g. Indie developer building a budgeting app`} onChange={(text) => set({ headline: text })} />
+          <SettingsTextField label={t`About me`} value={draft.bio} multiline maxLength={5000} onChange={(text) => set({ bio: text })} />
         </SettingsSection>
-        <SettingsSection footer="关闭后不会出现在成员目录、成员搜索和排行榜里。">
-          <SettingsToggle label="在成员目录中显示我" value={draft.showInDirectory} onChange={(v) => set({ showInDirectory: v })} />
+        <SettingsSection footer={t`When off, you won't appear in the member directory, member search or the leaderboard.`}>
+          <SettingsToggle label={t`Show me in the member directory`} value={draft.showInDirectory} onChange={(v) => set({ showInDirectory: v })} />
         </SettingsSection>
-        <SettingsSection title="时区与语言" footer="活动时间和提醒按这个时区显示；语言是你自己的显示语言。">
+        <SettingsSection title={t`Time zone and language`} footer={t`Event times and reminders use this time zone. The language is what the app shows you.`}>
           <SettingsChoice
-            options={[["device", `跟随设备（${p.timezoneAuto && p.timezone ? p.timezone : deviceZone()}）`], ["pick", "自己选择"]]}
+            options={[["device", t`Follow device (${zone})`], ["pick", t`Choose myself`]]}
             value={draft.timezone ? "pick" : "device"}
             onChange={(v) => set({ timezone: v === "pick" ? (p.timezone ?? deviceZone()) : null })}
           />
           {draft.timezone && (
             <SettingsLink
-              label="时区"
+              label={t`Time zone`}
               icon="globe"
               iconColor="blue"
               value={draft.timezone}
@@ -255,15 +270,15 @@ export default function EditProfile() {
             />
           )}
           <SettingsMenu
-            label="语言"
-            options={Object.values(LANGUAGES)}
-            emptyLabel={`跟随社区（${LANGUAGES[p.defaultLanguage]}）`}
-            value={draft.language ? LANGUAGES[draft.language] : null}
-            onChange={(v) => set({ language: (Object.keys(LANGUAGES) as Language[]).find((k) => LANGUAGES[k] === v) ?? null })}
-            hint={ios ? undefined : `不选择时跟随社区（${LANGUAGES[p.defaultLanguage]}）`}
+            label={t`Language`}
+            options={LOCALES.map((l) => LOCALE_NAMES[l])}
+            emptyLabel={t`Follow community (${communityLanguage})`}
+            value={draft.language ? LOCALE_NAMES[draft.language] : null}
+            onChange={(v) => set({ language: LOCALES.find((l) => LOCALE_NAMES[l] === v) ?? null })}
+            hint={ios ? undefined : t`With none selected, follows the community (${communityLanguage})`}
           />
         </SettingsSection>
-        {rest.length > 0 && <SettingsSection title="资料">{rest.map(fieldRow)}</SettingsSection>}
+        {rest.length > 0 && <SettingsSection title={t`Profile`}>{rest.map(fieldRow)}</SettingsSection>}
         {multi.map((r) => (
           <SettingsSection key={r.field.id} title={`${r.field.label}${r.field.required ? " *" : ""}`} footer={r.field.description}>
             {fieldRow(r)}
@@ -271,7 +286,7 @@ export default function EditProfile() {
         ))}
         {(missing.length > 0 || save.error) && (
           <SettingsSection>
-            {missing.length > 0 && <SettingsText>{`还有必填项没填：${missing.map((r) => r.field.label).join("、")}`}</SettingsText>}
+            {missing.length > 0 && <SettingsText>{t`Some required fields are still empty: ${missingList}`}</SettingsText>}
             {save.error && <SettingsText danger>{save.error.message}</SettingsText>}
           </SettingsSection>
         )}

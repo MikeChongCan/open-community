@@ -96,7 +96,8 @@ test("claiming lists a member hidden only for unknown visibility; an explicit 'h
   const claim = async (name: string) => {
     const userId = Bun.randomUUIDv7();
     const email = `${name.toLowerCase()}-${Date.now()}@import.test`;
-    await db.insert(schema.users).values({ id: userId, name, email });
+    // A verified email (a sign-in link or code): accounts made by a payment, unverified, never claim.
+    await db.insert(schema.users).values({ id: userId, name, email, emailVerified: true });
     const res = await call(importer, "POST", "/import/members", { name, email, ...(name === "Shy" ? { showInDirectory: false } : {}) });
     const [community] = await db.select().from(schema.communities).where(eq(schema.communities.id, s.communityId));
     const actor = await ensureMember(db, { id: userId, name, email, image: null }, community!);

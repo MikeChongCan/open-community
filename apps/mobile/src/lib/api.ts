@@ -6,6 +6,8 @@ import { createAuthClient } from "better-auth/react";
 import { fetch as expoFetch } from "expo/fetch";
 import * as SecureStore from "expo-secure-store";
 import { Platform } from "react-native";
+import { t } from "@lingui/core/macro";
+import { isOwnOrigin } from "./files";
 
 export const baseUrl = process.env.EXPO_PUBLIC_API_URL ?? "http://localhost:3000";
 /** The web app (links people share, certificate pages): the API serves it on its own origin unless set apart. */
@@ -25,7 +27,7 @@ export const authClient = createAuthClient({
 let sessionCookie = "";
 const headers = async (): Promise<Record<string, string>> => {
   // No connection at all: fail the call now with a clear message (queries wait for the network instead; see onlineManager).
-  if (!onlineManager.isOnline()) throw Object.assign(new Error("当前没有网络连接，请连接后重试"), { code: "OFFLINE" });
+  if (!onlineManager.isOnline()) throw Object.assign(new Error(t`No internet connection. Connect and try again.`), { code: "OFFLINE" });
   if (Platform.OS === "web") return {};
   sessionCookie = await authClient.getCookie();
   return { cookie: sessionCookie };
@@ -46,7 +48,7 @@ export function fileUrl(uri: string): string {
  */
 export function fileSource(src: string) {
   const uri = fileUrl(src);
-  if (Platform.OS === "web" || !uri.startsWith(baseUrl)) return { uri };
+  if (Platform.OS === "web" || !isOwnOrigin(uri, baseUrl)) return { uri };
   return { uri, headers: { cookie: sessionCookie } };
 }
 

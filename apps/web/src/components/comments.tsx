@@ -1,22 +1,35 @@
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { CircleCheck, MoreHorizontal } from "lucide-react";
-import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { AlertCircle, CircleCheck, MoreHorizontal, X } from "lucide-react";
+import { createContext, useContext, useEffect, useImperativeHandle, useLayoutEffect, useRef, useState, type ReactNode, type Ref } from "react";
+import { flushSync } from "react-dom";
+import { Plural, Trans, useLingui } from "@lingui/react/macro";
 import { flatPages, pageOptions, type Client } from "@terminus/client";
+import { ActorAvatar, AgentBadge } from "@/components/actor";
 import { ReportDialog } from "@/components/chat";
 import { RichTextEditor, type RichTextEditorHandle } from "@/components/editor";
-import { AuthorLine } from "@/components/post-card";
+import { MemberHoverCard, MemberTags } from "@/components/members";
 import { RichText } from "@/components/rich-text";
-import { ReactionBar } from "@/components/reactions";
+import { useReactionSet } from "@/components/reactions";
 import { Button } from "@/components/ui/button";
 import { LoadMore } from "@/components/ui/load-more";
 import { Menu, MenuItem } from "@/components/ui/menu";
 import { useSaved } from "@/components/saved";
-import { ErrorState, SendFailed, SkeletonList } from "@/components/ui/states";
+import { SendFailed, SkeletonList, QueryState } from "@/components/ui/states";
 import { toast } from "@/components/ui/toast";
 import { client, orpc } from "@/lib/api";
-import { COMMENT_SORTS } from "@/lib/posts";
-import { docToText, EMPTY_DOC, isEmptyDoc, textToDoc, type Doc } from "@/lib/richtext";
-import { cn } from "@/lib/utils";
+import { commentPlace, discardMessage, isSending, readMessageDraft, resendMessage, sendMessage, unsent, useMessageDraft, writeMessage } from "@/lib/message-draft";
+import { newKey } from "@/lib/new-key";
+import { COMMENT_SORTS, formatFull, formatRelative } from "@/lib/posts";
+import { docToText, isEmptyDoc, textToDoc, type Doc } from "@/lib/richtext";
+import { usePress } from "@/lib/optimistic";
+import { commentsChanged } from "@/lib/refresh";
+import { useReact } from "@/lib/toggles";
+import { useViewerId } from "@/lib/viewer";
+import { useVisibleViewport } from "@/lib/viewport";
+import { cn, scrollBehavior } from "@/lib/utils";
+import { textActionClass } from "@/components/ui/text-action";
+import { Badge } from "@/components/ui/badge";
+import { askToConfirm } from "@/components/ui/confirm-dialog";
 
 type Comment = Awaited<ReturnType<Client["comments"]["create"]>>;
 
@@ -27,60 +40,61 @@ const useImageUploads = () => {
   return spaceId ? { image: { purpose: "post_image" as const, spaceId } } : undefined;
 };
 
-function CommentForm({ postId, parentId, onDone, autoFocus }: { postId: string; parentId?: string; onDone?: () => void; autoFocus?: boolean }) {
+function CommentForm({ postId, parentId, onDone, autoFocus, ref }: { postId: string; parentId?: string; onDone?: () => void; autoFocus?: boolean; ref?: Ref<RichTextEditorHandle> }) {
+  const { t } = useLingui();
   const queryClient = useQueryClient();
   const uploads = useImageUploads();
   const editor = useRef<RichTextEditorHandle>(null);
-  const [body, setBody] = useState<Doc>(EMPTY_DOC);
+  useImperativeHandle(ref, () => ({ clear: () => editor.current?.clear(), focus: () => editor.current?.focus(), setContent: (doc) => editor.current?.setContent(doc) }), []);
+  const place = commentPlace(useViewerId(), postId, parentId);
+  const draft = useMessageDraft(place);
+  const { body } = draft;
   const [uploading, setUploading] = useState(false);
-  // A comment that did not go out stays in place with 重发 / 删除 (design system §5.1).
-  const [failed, setFailed] = useState<Doc | null>(null);
-  const create = useMutation(
-    orpc.comments.create.mutationOptions({
-      onSuccess: () => {
-        setFailed(null);
-        queryClient.invalidateQueries();
-        onDone?.();
-      },
-      onError: (_e, input) => setFailed(input.body),
-    }),
-  );
-  const send = (doc: Doc) => create.mutate({ postId, parentId, body: doc });
+  const create = useMutation(orpc.comments.create.mutationOptions({ onSuccess: () => commentsChanged(queryClient) }));
+  const send = async (doc: Doc, clientKey: string) => {
+    const comment = await create.mutateAsync({ postId, parentId, body: doc, clientKey });
+    // It had arrived before, and someone took it down since: without a word it would just vanish.
+    if (comment.deleted) toast({ message: t`This comment was deleted` });
+  };
+  // The form goes away once nothing in it is left to send: not under the next comment, or beside one that failed.
+  const finish = (sent: boolean) => {
+    const left = readMessageDraft(place);
+    if (sent && isEmptyDoc(left.body) && left.outgoing.length === 0) onDone?.();
+  };
   return (
     <div className="space-y-2">
-      {failed && (
+      {/* A comment that did not go out stays in place with Resend / Delete (design system §5.1). */}
+      {unsent(draft).map((comment) => (
         <SendFailed
-          text={docToText(failed)}
-          error={create.error}
-          pending={create.isPending}
-          onRetry={() => send(failed)}
-          onDiscard={() => {
-            setFailed(null);
-            create.reset();
-          }}
+          key={comment.id}
+          text={docToText(comment.body)}
+          error={comment.error}
+          pending={comment.sending}
+          onRetry={() => void resendMessage(place, comment.id, send).then(finish)}
+          onDiscard={() => discardMessage(place, comment.id)}
         />
-      )}
+      ))}
       <RichTextEditor
         ref={editor}
         compact
-        label={parentId ? "回复" : "写评论"}
-        placeholder={parentId ? "回复……" : "写评论……"}
+        label={parentId ? t({ message: "Reply", context: "noun" }) : t`Write a comment`}
+        placeholder={parentId ? t`Reply…` : t`Write a comment…`}
         autoFocus={autoFocus}
-        onChange={setBody}
+        value={body}
+        onChange={(doc) => writeMessage(place, doc)}
         onUploadingChange={setUploading}
         uploads={uploads}
         contentClassName={parentId ? "min-h-6" : "min-h-12"}
         actions={
           <Button
             size="sm"
-            disabled={isEmptyDoc(body) || uploading || create.isPending}
+            disabled={isEmptyDoc(body) || uploading || isSending(draft)}
             onClick={() => {
-              send(body);
-              setBody(EMPTY_DOC);
+              void sendMessage(place, send).then(finish);
               editor.current?.clear();
             }}
           >
-            发送
+            <Trans>Send</Trans>
           </Button>
         }
       />
@@ -92,14 +106,15 @@ function CommentForm({ postId, parentId, onDone, autoFocus }: { postId: string; 
 function HeldTag({ comment }: { comment: Comment }) {
   if (comment.status === "published") return null;
   return (
-    <span className={cn("rounded-sm px-1.5 py-0.5 text-xs font-medium", comment.status === "pending" ? "bg-muted text-muted-foreground" : "bg-destructive/10 text-destructive")}>
-      {comment.status === "pending" ? "等待审核，暂时只有你能看到" : "未通过审核"}
-    </span>
+    <Badge tone={comment.status === "pending" ? "neutral" : "danger"} className="min-w-0 shrink whitespace-normal">
+      {comment.status === "pending" ? <Trans>Waiting for review. Only you can see it for now.</Trans> : <Trans>Not approved</Trans>}
+    </Badge>
   );
 }
 
 /** Its author edits a comment in place, in the same editor. */
 function EditCommentForm({ comment, onDone }: { comment: Comment; onDone: () => void }) {
+  const { t } = useLingui();
   const queryClient = useQueryClient();
   const uploads = useImageUploads();
   const [body, setBody] = useState<Doc>(comment.body);
@@ -107,35 +122,36 @@ function EditCommentForm({ comment, onDone }: { comment: Comment; onDone: () => 
   const save = useMutation(
     orpc.comments.update.mutationOptions({
       onSuccess: () => {
-        queryClient.invalidateQueries();
+        void commentsChanged(queryClient);
         onDone();
       },
     }),
   );
   return (
     <div className="space-y-2">
-      <RichTextEditor compact label="编辑评论" value={comment.body} autoFocus onChange={setBody} onUploadingChange={setUploading} uploads={uploads} contentClassName="min-h-12" />
+      <RichTextEditor compact label={t`Edit comment`} value={comment.body} autoFocus onChange={setBody} onUploadingChange={setUploading} uploads={uploads} contentClassName="min-h-12" />
       {save.error && <p className="text-sm text-destructive">{save.error.message}</p>}
-      <div className="flex justify-end gap-2">
+      <div className="flex flex-wrap justify-end gap-2">
         <Button size="sm" variant="ghost" onClick={onDone}>
-          取消
+          <Trans>Cancel</Trans>
         </Button>
         <Button size="sm" disabled={isEmptyDoc(body) || uploading || save.isPending} onClick={() => save.mutate({ commentId: comment.id, body })}>
-          保存
+          <Trans>Save</Trans>
         </Button>
       </div>
     </div>
   );
 }
 
-/** The comment's "更多" menu: edit (its author), delete (its author, admins and moderators), report (everyone else). */
+/** The comment's "More" menu: edit (its author), delete (its author, admins and moderators), report (everyone else). */
 function CommentMenu({ comment, meId, onEdit, onReport }: { comment: Comment; meId?: string; onEdit: () => void; onReport: () => void }) {
+  const { t } = useLingui();
   const queryClient = useQueryClient();
   const remove = useMutation(
     orpc.comments.delete.mutationOptions({
       onSuccess: () => {
-        queryClient.invalidateQueries();
-        toast({ message: "评论已删除" });
+        void commentsChanged(queryClient);
+        toast({ message: t`Comment deleted` });
       },
       onError: (e) => toast({ message: e.message, tone: "error" }),
     }),
@@ -144,28 +160,32 @@ function CommentMenu({ comment, meId, onEdit, onReport }: { comment: Comment; me
   const mine = !!meId && comment.author?.id === meId;
   if (!meId) return null;
   return (
-    <Menu label="更多" trigger={<MoreHorizontal className="size-4" />}>
-      <MenuItem onClick={saved.toggle}>{saved.on ? "取消收藏" : "收藏"}</MenuItem>
-      {comment.canEdit && <MenuItem onClick={onEdit}>编辑</MenuItem>}
+    <Menu label={t`More`} trigger={<MoreHorizontal className="size-4" aria-hidden />}>
+      <MenuItem onClick={saved.toggle}>{saved.on ? t`Unsave` : t({ message: "Save", context: "bookmark" })}</MenuItem>
+      {comment.canEdit && <MenuItem onClick={onEdit}>{t`Edit`}</MenuItem>}
       {comment.canDelete && (
         <MenuItem
           danger
-          hint={mine ? undefined : "以版主身份删除，记入审核记录，可以恢复"}
-          onClick={() => confirm(comment.parentId ? "确定删除这条回复？" : "确定删除这条评论？有回复时会显示「该评论已删除」。") && remove.mutate({ commentId: comment.id })}
+          hint={mine ? undefined : t`Deleting as a moderator. It's recorded in the moderation log and can be restored.`}
+          onClick={async () => (await askToConfirm({ ...(comment.parentId ? { title: t`Delete this reply?`, action: t`Delete reply` } : { title: t`Delete this comment?`, description: t`If it has replies, it will show "This comment was deleted".`, action: t`Delete comment` }) })) && remove.mutate({ commentId: comment.id })}
         >
-          删除
+          <Trans>Delete</Trans>
         </MenuItem>
       )}
       {!mine && (
         <MenuItem danger onClick={onReport}>
-          举报评论
+          <Trans>Report comment</Trans>
         </MenuItem>
       )}
     </Menu>
   );
 }
 
-/** A long comment is cut at about eight lines with 展开 (and 收起 again); short ones are untouched. */
+/** Text action under a comment (Like, Reply): 14px, at least 24px tall, hover fill, not a solid button. */
+const commentAction =
+  "inline-flex min-h-6 items-center rounded-md px-1.5 text-sm font-medium text-muted-foreground outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50";
+
+/** A long comment is cut at about eight lines with "Show more" (and "Show less" again); short ones are untouched. */
 const CLAMP_PX = 176;
 function ClampedBody({ children }: { children: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -187,10 +207,91 @@ function ClampedBody({ children }: { children: ReactNode }) {
         {children}
       </div>
       {long && (
-        <button type="button" aria-expanded={expanded} className="mt-1 text-meta font-medium text-accent-foreground hover:underline" onClick={() => setExpanded((v) => !v)}>
-          {expanded ? "收起" : "展开"}
+        <button type="button" aria-expanded={expanded} className={cn("mt-1 inline-flex min-h-6 items-center text-sm", textActionClass)} onClick={() => setExpanded((v) => !v)}>
+          {expanded ? <Trans>Show less</Trans> : <Trans>Show more</Trans>}
         </button>
       )}
+    </>
+  );
+}
+
+/** The comment header: 32px avatar, name and relative time on one line. */
+function CommentHeader({ comment, meId, onEdit, onReport }: { comment: Comment; meId?: string; onEdit: () => void; onReport: () => void }) {
+  const { t } = useLingui();
+  const author = comment.author;
+  if (!author) return null;
+  const editedOn = comment.editedAt ? formatFull(comment.editedAt) : "";
+  const agentName = comment.viaAgent?.displayName;
+  return (
+    <div className="flex items-start gap-2.5">
+      <ActorAvatar actor={author} size={32} viaAgent={comment.viaAgent} />
+      <div className="min-w-0 flex-1 pt-0.5">
+        <div className="flex items-start gap-1">
+          <p className="flex min-w-0 flex-1 flex-wrap items-center gap-x-1.5 text-sm leading-5">
+            <MemberHoverCard actorId={author.id} className="rounded-sm font-medium focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none">
+              {author.displayName}
+            </MemberHoverCard>
+            {comment.createdAt && (
+              <>
+                <span aria-hidden className="text-muted-foreground">
+                  ·
+                </span>
+                <time dateTime={comment.createdAt.toISOString()} title={formatFull(comment.createdAt)} className="text-muted-foreground">
+                  {formatRelative(comment.createdAt)}
+                </time>
+              </>
+            )}
+            {author.kind === "agent" && <AgentBadge />}
+            <MemberTags tags={author.tags} max={1} />
+            {comment.editedAt && (
+              <span title={t`Edited ${editedOn}`} className="text-meta text-muted-foreground">
+                · <Trans>Edited</Trans>
+              </span>
+            )}
+            {comment.viaAgent && (
+              <span className="text-meta text-muted-foreground">
+                · <Trans>via {agentName}</Trans>
+              </span>
+            )}
+            <HeldTag comment={comment} />
+          </p>
+          <CommentMenu comment={comment} meId={meId} onEdit={onEdit} onReport={onReport} />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/** Like as a text action. Same toggle as the reaction bar: the community's like, or its first enabled reaction. */
+function CommentLike({ comment }: { comment: Comment }) {
+  const { t } = useLingui();
+  const set = useReactionSet();
+  const react = useReact("comment", comment.id);
+  const enabled = set.data?.reactions.filter((r) => r.enabled);
+  const primary = enabled?.find((r) => r.key === "like") ?? enabled?.[0] ?? (set.data ? undefined : { emoji: "👍", label: t({ message: "Like", context: "reaction" }) });
+  if (!primary) return null;
+  const mine = comment.reactions.find((r) => r.emoji === primary.emoji);
+  const on = !!mine?.reactedByMe;
+  const others = comment.reactions.filter((r) => r.emoji !== primary.emoji);
+  return (
+    <>
+      <button type="button" aria-pressed={on} onClick={() => void react(primary.emoji, !on)} className={cn(commentAction, on && "font-semibold text-primary")}>
+        {primary.label}
+        {!!mine?.count && <span className="ml-1 tabular-nums">{mine.count}</span>}
+      </button>
+      {others.map((r) => (
+        <button
+          key={r.emoji}
+          type="button"
+          aria-pressed={r.reactedByMe}
+          title={set.data?.reactions.find((x) => x.emoji === r.emoji)?.label ?? r.emoji}
+          onClick={() => void react(r.emoji, !r.reactedByMe)}
+          className={cn(commentAction, "gap-1", r.reactedByMe && "font-semibold text-primary")}
+        >
+          <span>{r.emoji}</span>
+          <span className="tabular-nums">{r.count}</span>
+        </button>
+      ))}
     </>
   );
 }
@@ -200,15 +301,15 @@ function CommentBody({ comment, meId, actions }: { comment: Comment; meId?: stri
   const [editing, setEditing] = useState(false);
   // Deleted, kept in place because replies hang under it.
   if (comment.deleted || !comment.author)
-    return <p className="rounded-lg bg-muted px-3 py-2 text-sm text-muted-foreground">该评论已删除</p>;
+    return (
+      <p className="text-sm text-muted-foreground">
+        <Trans>This comment was deleted</Trans>
+      </p>
+    );
   return (
     <>
-      <div className="flex items-start gap-2">
-        <AuthorLine author={comment.author} date={comment.createdAt} viaAgent={comment.viaAgent} editedAt={comment.editedAt} />
-        <HeldTag comment={comment} />
-        <CommentMenu comment={comment} meId={meId} onEdit={() => setEditing(true)} onReport={() => setReporting(true)} />
-      </div>
-      <div className="pl-[46px]">
+      <CommentHeader comment={comment} meId={meId} onEdit={() => setEditing(true)} onReport={() => setReporting(true)} />
+      <div className="mt-1 pl-[42px]">
         {editing ? (
           <EditCommentForm comment={comment} onDone={() => setEditing(false)} />
         ) : (
@@ -216,14 +317,14 @@ function CommentBody({ comment, meId, actions }: { comment: Comment; meId?: stri
             <ClampedBody>
               <RichText doc={comment.body} compact />
             </ClampedBody>
-            <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1">
-              {comment.status === "published" && <ReactionBar subjectType="comment" subjectId={comment.id} reactions={comment.reactions} compact />}
+            <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
+              {comment.status === "published" && <CommentLike comment={comment} />}
               {actions}
             </div>
           </>
         )}
       </div>
-      {reporting && <ReportDialog subject={{ type: "comment", id: comment.id, label: "评论" }} open onOpenChange={setReporting} />}
+      {reporting && <ReportDialog subject={{ type: "comment", id: comment.id }} open onOpenChange={setReporting} />}
     </>
   );
 }
@@ -233,60 +334,63 @@ export type AnswerState = { acceptedCommentId: string | null; canAccept: boolean
 
 function AcceptAnswer({ postId, comment, answer }: { postId: string; comment: Comment; answer?: AnswerState }) {
   const queryClient = useQueryClient();
-  const accept = useMutation(orpc.comments.acceptAnswer.mutationOptions({ onSuccess: () => queryClient.invalidateQueries() }));
+  const accept = useMutation(orpc.comments.acceptAnswer.mutationOptions({ onSuccess: () => commentsChanged(queryClient) }));
   const accepted = answer?.acceptedCommentId === comment.id;
   if (accepted)
     return (
-      <span className="inline-flex items-center gap-1.5 text-xs font-medium text-success">
-        <CircleCheck className="size-3.5" /> 已采纳为答案
+      <span className="inline-flex min-h-6 items-center gap-1.5 text-meta font-medium text-success">
+        <CircleCheck className="size-3.5 shrink-0" /> <Trans>Accepted answer</Trans>
         {answer.canAccept && (
-          <button type="button" className="font-normal text-muted-foreground hover:underline" disabled={accept.isPending} onClick={() => accept.mutate({ postId, commentId: null })}>
-            取消
+          <button type="button" className={cn(commentAction, "font-normal")} disabled={accept.isPending} onClick={() => accept.mutate({ postId, commentId: null })}>
+            <Trans>Undo</Trans>
           </button>
         )}
       </span>
     );
   if (!answer?.canAccept || comment.status !== "published") return null;
   return (
-    <Button variant="link" size="sm" className="h-auto p-0 text-muted-foreground" disabled={accept.isPending} onClick={() => accept.mutate({ postId, commentId: comment.id })}>
-      采纳为答案
-    </Button>
+    <button type="button" className={commentAction} disabled={accept.isPending} onClick={() => accept.mutate({ postId, commentId: comment.id })}>
+      <Trans>Accept as answer</Trans>
+    </button>
   );
 }
 
 function CommentItem({ comment, postId, replies, meId, highlightId, answer }: { comment: Comment; postId: string; replies: Comment[]; meId?: string; highlightId?: string; answer?: AnswerState }) {
-  const [replying, setReplying] = useState(false);
+  const [writing, setReplying] = useState(false);
+  // A reply that did not go out stays in view, whether its form was closed or its page left.
+  const replying = unsent(useMessageDraft(commentPlace(meId, postId, comment.id))).length > 0 || writing;
   const [showAll, setShowAll] = useState(false);
-  // Two replies show; the rest fold behind 查看另外 N 条回复 (a linked-to reply opens them).
+  // Two replies show; the rest fold behind "View N more replies" (a linked-to reply opens them).
   const FOLDED = 2;
   const open = showAll || replies.length <= FOLDED || replies.slice(FOLDED).some((r) => r.id === highlightId);
   const shown = open ? replies : replies.slice(0, FOLDED);
+  const more = replies.length - FOLDED;
   return (
-    <div id={`comment-${comment.id}`} className={cn("space-y-1.5", highlightId === comment.id && "-mx-3 rounded-xl bg-accent/50 px-3 py-2")}>
+    <div id={`comment-${comment.id}`} className={cn("border-t border-border py-4 first:border-t-0 first:pt-0", highlightId === comment.id && "-mx-3 rounded-xl bg-accent/50 px-3")}>
       <CommentBody
         comment={comment}
         meId={meId}
         actions={
           comment.deleted ? undefined : (
           <>
-            <Button variant="ghost" size="sm" className="h-8 px-2 text-muted-foreground" onClick={() => setReplying((v) => !v)}>
-              回复
-            </Button>
+            <button type="button" aria-expanded={replying} className={commentAction} onClick={() => setReplying(!replying)}>
+              <Trans context="verb">Reply</Trans>
+            </button>
             <AcceptAnswer postId={postId} comment={comment} answer={answer} />
           </>
           )
         }
       />
       {(replies.length > 0 || replying) && (
-        <div className="ml-[46px] space-y-4 border-l pt-2 pl-4">
+        <div className="mt-3 ml-[42px] space-y-4 border-l border-border pl-3">
           {shown.map((r) => (
-            <div key={r.id} id={`comment-${r.id}`} className={cn("space-y-1", highlightId === r.id && "-mx-3 rounded-xl bg-accent/50 px-3 py-2")}>
+            <div key={r.id} id={`comment-${r.id}`} className={cn(highlightId === r.id && "-mx-2 rounded-xl bg-accent/50 px-2 py-1")}>
               <CommentBody comment={r} meId={meId} />
             </div>
           ))}
           {!open && (
-            <button type="button" className="text-sm font-medium text-accent-foreground hover:underline" onClick={() => setShowAll(true)}>
-              查看另外 {replies.length - FOLDED} 条回复
+            <button type="button" className={cn("inline-flex min-h-6 items-center text-sm", textActionClass)} onClick={() => setShowAll(true)}>
+              <Plural value={more} one="View # more reply" other="View # more replies" />
             </button>
           )}
           {replying && <CommentForm postId={postId} parentId={comment.id} autoFocus onDone={() => setReplying(false)} />}
@@ -296,9 +400,33 @@ function CommentItem({ comment, postId, replies, meId, highlightId, answer }: { 
   );
 }
 
-/** Comments, oldest or latest first (the space's default until the reader picks). Closed: no form, the banner above explains. */
-export function Comments({ postId, spaceId, disabled, highlightId, answer }: { postId: string; spaceId?: string; disabled: boolean; highlightId?: string; answer?: AnswerState }) {
-  const [sort, setSort] = useState<"oldest" | "latest" | undefined>();
+/**
+ * Comments, oldest or latest first (the space's default until the reader picks). Closed: no form, the banner above
+ * explains. On the post's page (`anchor` set, null for the top) the box stays within reach below lg, as a bar at the
+ * bottom of the window. Each post gets its own, so neither the box nor the sort follows the reader to another one.
+ */
+export const Comments = (props: Parameters<typeof Thread>[0]) => <Thread key={props.postId} {...props} />;
+
+function Thread({
+  postId,
+  spaceId,
+  disabled,
+  highlightId,
+  answer,
+  anchor,
+  ref,
+}: {
+  postId: string;
+  spaceId?: string;
+  disabled: boolean;
+  highlightId?: string;
+  answer?: AnswerState;
+  /** The post's page: `write` arrives at the comment box, `comments` at the newest comment. */
+  anchor?: "write" | "comments" | null;
+  ref?: Ref<CommentBoxHandle>;
+}) {
+  const { t } = useLingui();
+  const [sort, setSort] = useState<"oldest" | "latest" | undefined>(anchor === "comments" ? "latest" : undefined);
   const list = useInfiniteQuery(orpc.comments.list.infiniteOptions({ input: (cursor) => ({ postId, limit: 100, sort, cursor }), ...pageOptions, select: flatPages }));
   const me = useQuery(orpc.me.get.queryOptions());
   const items = list.data?.items ?? [];
@@ -306,32 +434,125 @@ export function Comments({ postId, spaceId, disabled, highlightId, answer }: { p
   const count = items.filter((c) => !c.deleted).length;
   const current = list.data?.sort ?? sort ?? "oldest";
   const highlighted = items.some((c) => c.id === highlightId);
+  const section = useRef<HTMLElement>(null);
+  const box = useRef<CommentBoxHandle>(null);
+  useImperativeHandle(ref, () => ({ write: () => (box.current ? box.current.write() : section.current?.scrollIntoView({ block: "start", behavior: scrollBehavior() })) }), []);
   useEffect(() => {
-    if (highlighted) document.getElementById(`comment-${highlightId}`)?.scrollIntoView({ block: "center", behavior: "smooth" });
+    if (highlighted) document.getElementById(`comment-${highlightId}`)?.scrollIntoView({ block: "center", behavior: scrollBehavior() });
   }, [highlighted, highlightId]);
+  // Arriving at an anchor: once the list is there to scroll to, and after the router has put the page at its top.
+  useEffect(() => {
+    if (!anchor || !list.isSuccess) return;
+    const frame = requestAnimationFrame(() => (anchor === "write" ? box.current?.write() : section.current?.scrollIntoView({ block: "start" })));
+    return () => cancelAnimationFrame(frame);
+  }, [anchor, list.isSuccess]);
   return (
     <CommentSpace value={spaceId}>
-    <section className="space-y-6">
-      <div className="flex items-center justify-between">
-        <h2 className="text-h2 font-semibold">评论 {count > 0 && <span className="text-muted-foreground">{count}{list.hasNextPage ? "+" : ""}</span>}</h2>
-        <div className="flex gap-1" role="group" aria-label="评论排序">
-          {(Object.keys(COMMENT_SORTS) as (keyof typeof COMMENT_SORTS)[]).map((v) => (
-            <Button key={v} size="sm" variant={current === v ? "secondary" : "ghost"} onClick={() => setSort(v)}>
-              {COMMENT_SORTS[v]}
-            </Button>
+      <section ref={section} id="comments" className="scroll-mt-20 space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="text-h2 font-semibold">
+            <Trans>Comments</Trans>{" "}
+            {count > 0 && (
+              <span className="text-muted-foreground">
+                {count}
+                {list.hasNextPage ? "+" : ""}
+              </span>
+            )}
+          </h2>
+          {count >= 3 && (
+            <div className="flex gap-1" role="group" aria-label={t`Sort comments`}>
+              {(Object.keys(COMMENT_SORTS) as (keyof typeof COMMENT_SORTS)[]).map((v) => (
+                <Button key={v} size="sm" variant={current === v ? "selected" : "ghost"} onClick={() => setSort(v)}>
+                  {COMMENT_SORTS[v]}
+                </Button>
+              ))}
+            </div>
+          )}
+        </div>
+        {!list.data && <QueryState compact query={list} skeleton={<SkeletonList className="border-0 bg-transparent" count={2} />} />}
+        {list.isSuccess && topLevel.length === 0 && !disabled && (
+          <p className="text-sm text-muted-foreground">
+            <Trans>No comments yet. Be the first to say something.</Trans>
+          </p>
+        )}
+        <div>
+          {topLevel.map((c) => (
+            <CommentItem key={c.id} comment={c} postId={postId} replies={items.filter((r) => r.parentId === c.id)} meId={me.data?.id} highlightId={highlightId} answer={answer} />
           ))}
         </div>
-      </div>
-      {list.isPending && <SkeletonList className="border-0" count={2} />}
-      {list.error && <ErrorState compact error={list.error} onRetry={() => list.refetch()} />}
-      {list.isSuccess && topLevel.length === 0 && !disabled && <p className="text-sm text-muted-foreground">还没有评论，来说第一句吧。</p>}
-      {topLevel.map((c) => (
-        <CommentItem key={c.id} comment={c} postId={postId} replies={items.filter((r) => r.parentId === c.id)} meId={me.data?.id} highlightId={highlightId} answer={answer} />
-      ))}
-      <LoadMore query={list} />
-      {!disabled && <CommentForm postId={postId} />}
-    </section>
+        <LoadMore query={list} />
+        {!disabled && (anchor === undefined ? <CommentForm postId={postId} /> : <CommentBox postId={postId} ref={box} />)}
+      </section>
     </CommentSpace>
+  );
+}
+
+export type CommentBoxHandle = { write: () => void };
+
+/**
+ * The post page's comment box. From lg it is the form at the end of the thread. Below lg it is a bar fixed to the bottom:
+ * one line until pressed, then the editor, above the on-screen keyboard and the safe area. The form is the same one in
+ * both, so nothing typed is lost when the window changes.
+ */
+function CommentBox({ postId, ref }: { postId: string; ref?: Ref<CommentBoxHandle> }) {
+  const me = useQuery(orpc.me.get.queryOptions());
+  const [open, setOpen] = useState(false);
+  const editor = useRef<RichTextEditorHandle>(null);
+  const form = useRef<HTMLDivElement>(null);
+  const bar = useRef<HTMLButtonElement>(null);
+  const failed = unsent(useMessageDraft(commentPlace(useViewerId(), postId))).length > 0;
+  const visible = useVisibleViewport();
+  const keyboard = visible ? Math.max(0, window.innerHeight - visible.top - visible.height) : 0;
+  const { t } = useLingui();
+  const write = () => {
+    // Shown before it is focused, inside the press, so a phone raises its keyboard.
+    flushSync(() => setOpen(true));
+    form.current?.scrollIntoView({ block: "center", behavior: scrollBehavior() });
+    editor.current?.focus();
+  };
+  useImperativeHandle(ref, () => ({ write }), []);
+  const close = () => {
+    flushSync(() => setOpen(false));
+    bar.current?.focus();
+  };
+  return (
+    <>
+      {/* Room for the bar, so the last comment can scroll clear of it. */}
+      <div className="h-12 shell:hidden" aria-hidden />
+      <div
+        data-comment-bar
+        className="max-shell:fixed max-shell:inset-x-0 max-shell:bottom-0 max-shell:z-30 max-shell:m-0 max-shell:border-t max-shell:bg-background max-shell:max-h-dvh max-shell:overflow-y-auto max-shell:px-4 max-shell:pt-1.5 max-shell:pb-[calc(env(safe-area-inset-bottom)+0.375rem)]"
+        style={keyboard ? { bottom: keyboard, maxHeight: visible?.height } : undefined}
+        onKeyDown={(e) => e.key === "Escape" && close()}
+      >
+        <div className="mx-auto max-w-[680px]">
+          <div role="status" className="shell:hidden">
+            {!open && (
+              <button
+                ref={bar}
+                type="button"
+                onClick={write}
+                className={cn(
+                  "flex min-h-11 w-full items-center gap-2.5 rounded-full border border-input bg-card pr-4 pl-2 text-left text-sm text-muted-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+                  failed && "border-destructive text-destructive",
+                )}
+              >
+                {failed ? <AlertCircle className="mx-1 size-5 shrink-0" aria-hidden /> : me.data && <ActorAvatar actor={me.data} size={28} />}
+                <span className={cn("min-w-0 flex-1", !failed && "truncate")}>{failed ? <Trans>Your comment was not sent</Trans> : <Trans>Write a comment</Trans>}</span>
+              </button>
+            )}
+          </div>
+          <div ref={form} className={cn(!open && "max-shell:hidden")}>
+            <div className="flex justify-end shell:hidden">
+              <Button size="touch" variant="ghost" aria-label={t`Close`} onClick={close}>
+                <X />
+              </Button>
+            </div>
+            <CommentForm postId={postId} ref={editor} onDone={() => setOpen(false)} />
+          </div>
+        </div>
+      </div>
+    </>
   );
 }
 
@@ -340,41 +561,58 @@ export function Comments({ postId, spaceId, disabled, highlightId, answer }: { p
  * highlighted below, and quick responses: a heart, a short thanks, following them.
  */
 export function FirstReplyBanner({ postId, commentId }: { postId: string; commentId: string }) {
+  const { t } = useLingui();
   const queryClient = useQueryClient();
   const list = useQuery(orpc.comments.list.queryOptions({ input: { postId, limit: 100 } }));
   const me = useQuery(orpc.me.get.queryOptions());
-  const [done, setDone] = useState<string[]>([]);
+  const react = useReact("comment", commentId);
+  const press = usePress();
+  const [following, setFollowing] = useState(false);
   const reply = list.data?.items.find((c) => c.id === commentId);
-  const act = useMutation({
-    mutationFn: async (kind: "heart" | "thanks" | "follow") => {
-      if (kind === "heart") await client.reactions.toggle({ subjectType: "comment", subjectId: commentId, emoji: "❤️" });
-      if (kind === "thanks") await client.comments.create({ postId, parentId: commentId, body: textToDoc("谢谢欢迎！") });
-      if (kind === "follow") await client.members.follow({ actorId: reply!.author!.id });
-      return kind;
-    },
-    onSuccess: (kind) => {
-      setDone((d) => [...d, kind]);
-      queryClient.invalidateQueries();
-    },
-  });
+  const thanks = t`Thanks for the welcome!`;
+  // One thanks, however often the button is pressed until it gets across.
+  const [thanksKey] = useState(newKey);
+  const thank = useMutation(
+    orpc.comments.create.mutationOptions({
+      onSuccess: () => commentsChanged(queryClient),
+      onError: (e) => toast({ message: e.message, tone: "error" }),
+    }),
+  );
   if (!reply?.author || reply.author.id === me.data?.id) return null;
+  const author = reply.author;
+  const name = author.displayName;
+  const hearted = reply.reactions.some((r) => r.emoji === "❤️" && r.reactedByMe);
+  const replied = thank.isPending || thank.isSuccess;
+  const follow = () =>
+    press(
+      {
+        key: `follow-member:${author.id}`,
+        shown: false,
+        show: setFollowing,
+        write: (on: boolean) => (on ? client.members.follow({ actorId: author.id }) : client.members.unfollow({ actorId: author.id })),
+        settled: () => queryClient.invalidateQueries({ queryKey: orpc.members.key() }),
+        failed: (e) => toast({ message: e.message, tone: "error" }),
+      },
+      true,
+    );
   return (
-    <div role="status" className="flex flex-wrap items-center gap-2 rounded-2xl border border-accent bg-accent/40 px-4 py-3 text-sm">
+    <div role="status" className="flex flex-wrap items-center gap-2 rounded-xl border border-accent bg-accent/40 px-4 py-3 text-sm">
       <span className="mr-auto">
-        <span className="font-medium">{reply.author.displayName}</span> 回复了你的第一篇帖子
+        <Trans>
+          <span className="font-medium">{name}</span> replied to your first post
+        </Trans>
       </span>
-      <Button size="sm" variant="outline" disabled={act.isPending || done.includes("heart")} onClick={() => act.mutate("heart")}>
-        ❤️ 谢谢
+      <Button size="sm" variant="outline" disabled={hearted} onClick={() => void react("❤️", true)}>
+        ❤️ <Trans>Thanks</Trans>
       </Button>
-      <Button size="sm" variant="outline" disabled={act.isPending || done.includes("thanks")} onClick={() => act.mutate("thanks")}>
-        {done.includes("thanks") ? "已回复" : "回复「谢谢欢迎！」"}
+      <Button size="sm" variant="outline" disabled={replied} onClick={() => thank.mutate({ postId, parentId: commentId, body: textToDoc(thanks), clientKey: thanksKey })}>
+        {replied ? <Trans>Replied</Trans> : <Trans>Reply "{thanks}"</Trans>}
       </Button>
-      {reply.author.kind === "human" && (
-        <Button size="sm" variant="ghost" disabled={act.isPending || done.includes("follow")} onClick={() => act.mutate("follow")}>
-          {done.includes("follow") ? "已关注" : `关注${reply.author.displayName}`}
+      {author.kind === "human" && (
+        <Button size="sm" variant="ghost" disabled={following} onClick={() => void follow()}>
+          {following ? <Trans>Following</Trans> : <Trans>Follow {name}</Trans>}
         </Button>
       )}
-      {act.error && <span className="w-full text-destructive">{act.error.message}</span>}
     </div>
   );
 }

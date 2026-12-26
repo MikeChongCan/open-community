@@ -5,7 +5,7 @@ import { communitiesWithUnread } from "./space-unread";
 import { DomainError, type Ctx, type SessionUser } from "./context";
 import { isUsableInvite, redeemInvite } from "./invites";
 
-const { actors, communities, inviteLinks } = schema;
+const { actors, communities, inviteLinks, users } = schema;
 
 export type Community = typeof communities.$inferSelect;
 type Actor = typeof actors.$inferSelect;
@@ -26,24 +26,38 @@ export async function defaultCommunity(db: Conn, slug?: string) {
 }
 
 /**
+ * Whether the account may claim a pre-created member (invited, imported, or the bootstrap admin) by its email: only
+ * once the email is verified (magic link, code, verification link). Typing an email (a password sign-up, a payment)
+ * is not proof of owning it.
+ */
+export async function mayClaimByEmail(db: Conn, userId: string) {
+  const [row] = await db.select({ verified: users.emailVerified }).from(users).where(eq(users.id, userId));
+  return !!row?.verified;
+}
+
+/**
  * The user's member (actor) in the community: their own, else an invited or imported member with their email (claimed),
  * else a new one, active in open communities and pending otherwise. A banned member with the same email is returned as is,
- * so a ban sticks to the email.
+ * so a ban sticks to the email. `claimByEmail` (default: `mayClaimByEmail`) decides whether a pre-created member with
+ * the email may be claimed; when not, a new member is made and the pre-created one stays for the email's owner.
  */
-export async function ensureMember(db: Db, user: SessionUser, community: Community): Promise<Actor> {
+export async function ensureMember(db: Db, user: SessionUser, community: Community, opts: { claimByEmail?: boolean } = {}): Promise<Actor> {
   const [existing] = await db
     .select()
     .from(actors)
     .where(and(eq(actors.communityId, community.id), eq(actors.userId, user.id)));
   if (existing) return existing;
   const email = user.email.toLowerCase();
+  const claimByEmail = opts.claimByEmail ?? (await mayClaimByEmail(db, user.id));
   // Claiming lists a member hidden only because the import could not tell (an explicit "hidden" from the source stays);
   // from here on their own directory switch decides.
-  const [claimed] = await db
-    .update(actors)
-    .set({ userId: user.id, showInDirectory: sql`${actors.showInDirectory} or ${actors.directoryVisibilityUnknown}`, directoryVisibilityUnknown: false })
-    .where(and(eq(actors.communityId, community.id), eq(actors.email, email), isNull(actors.userId)))
-    .returning();
+  const [claimed] = claimByEmail
+    ? await db
+        .update(actors)
+        .set({ userId: user.id, showInDirectory: sql`${actors.showInDirectory} or ${actors.directoryVisibilityUnknown}`, directoryVisibilityUnknown: false })
+        .where(and(eq(actors.communityId, community.id), eq(actors.email, email), isNull(actors.userId)))
+        .returning()
+    : [];
   if (claimed) return claimed;
   const [sameEmail] = await db
     .select()
@@ -177,7 +191,11 @@ export async function joinCommunity(ctx: Ctx, input: { slug?: string; inviteToke
     .where(and(eq(actors.communityId, community.id), eq(actors.userId, session.user.id)));
   const removed = new DomainError("FORBIDDEN", "You have been removed from this community", "COMMUNITY_REMOVED_YOU");
   if (sameEmail.some((a) => a.status === "banned") || (mine && !usable(mine))) throw removed;
-  const invite = input.inviteToken && (await isUsableInvite(ctx.db, community.id, input.inviteToken)) ? input.inviteToken : null;
+  // A member waiting for this email is claimed only with a verified email: verify it first (sign in with a link or code).
+  if (!mine && sameEmail.some((a) => a.userId === null) && !(await mayClaimByEmail(ctx.db, session.user.id))) {
+    throw new DomainError("FORBIDDEN", "Verify your email first: sign in with a link or code sent to it", "EMAIL_VERIFICATION_REQUIRED");
+  }
+  const invite = input.inviteToken && (await isUsableInvite(ctx.db, community.id, input.inviteToken, ctx.session?.user.email)) ? input.inviteToken : null;
   if (!mine && community.joinPolicy === "invite" && !invite && !sameEmail.some((a) => a.userId === null)) {
     throw new DomainError("FORBIDDEN", "This community is invite-only", "COMMUNITY_INVITE_ASK_ADMIN_INVITE_LINK");
   }

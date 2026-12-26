@@ -1,4 +1,4 @@
-import { and, eq, inArray, isNull, or } from "drizzle-orm";
+import { and, eq, inArray, isNull, or, sql } from "drizzle-orm";
 import { schema, type Conn } from "@terminus/db";
 import { scheduleWelcomeDm } from "./onboarding";
 
@@ -21,12 +21,21 @@ export async function accessGroupSpaceIds(db: Conn, accessGroupIds: string[]) {
 /** One member's change in space access, recorded in the audit payload (`access`) for their Access history. */
 export type AccessChange = { actorId: string; gained: string[]; lost: string[] };
 
+/**
+ * How lasting a grant source is. A member holds one row per group, so a weaker source is replaced by a stronger one
+ * (a buyer later added by an admin keeps the group when the subscription ends), never the reverse: self-joined (free) <
+ * bought (`purchase`, `paywall`: ends with the payment) < given (manual, default, invite, import).
+ */
+const SOURCE_RANK = sql`(case ${accessGroupMembers.source} when 'self' then 0 when 'purchase' then 1 when 'paywall' then 1 else 2 end)`;
+const sourceRank = (source: GrantSource) => (source === "self" ? 0 : source === "purchase" || source === "paywall" ? 1 : 2);
+
 /** Adds a member to an access group and to its spaces. Spaces they already belong to keep their source. */
 export async function addToAccessGroup(db: Conn, input: { accessGroupId: string; actorId: string; source?: GrantSource }) {
+  const source = input.source ?? "manual";
   await db
     .insert(accessGroupMembers)
-    .values({ accessGroupId: input.accessGroupId, actorId: input.actorId, source: input.source ?? "manual" })
-    .onConflictDoNothing();
+    .values({ accessGroupId: input.accessGroupId, actorId: input.actorId, source })
+    .onConflictDoUpdate({ target: [accessGroupMembers.accessGroupId, accessGroupMembers.actorId], set: { source }, setWhere: sql`${SOURCE_RANK} < ${sourceRank(source)}` });
   const spaceIds = await accessGroupSpaceIds(db, [input.accessGroupId]);
   const gained = spaceIds.length
     ? await db

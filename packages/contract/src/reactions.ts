@@ -1,14 +1,16 @@
 /**
  * The fixed reaction set for posts and comments (design v0.4). Admins turn single
  * reactions off; chat messages and DMs keep the full emoji picker. Stored by emoji in `reactions.emoji`.
+ * `label` is the English name (what the API sends); `message` is the same name as a Lingui descriptor for callers to
+ * translate with their own `i18n`.
  */
 export const REACTIONS = [
-  { key: "like", emoji: "👍", label: "赞" },
-  { key: "celebrate", emoji: "🎉", label: "庆祝" },
-  { key: "support", emoji: "🙌", label: "支持" },
-  { key: "love", emoji: "❤️", label: "喜欢" },
-  { key: "insightful", emoji: "💡", label: "学到了" },
-  { key: "funny", emoji: "😂", label: "好笑" },
+  { key: "like", emoji: "👍", label: "Like", message: /* i18n */ { id: "Like", comment: "Reaction name" } },
+  { key: "celebrate", emoji: "🎉", label: "Celebrate", message: /* i18n */ { id: "Celebrate", comment: "Reaction name" } },
+  { key: "support", emoji: "🙌", label: "Support", message: /* i18n */ { id: "Support", comment: "Reaction name" } },
+  { key: "love", emoji: "❤️", label: "Love", message: /* i18n */ { id: "Love", comment: "Reaction name" } },
+  { key: "insightful", emoji: "💡", label: "Insightful", message: /* i18n */ { id: "Insightful", comment: "Reaction name" } },
+  { key: "funny", emoji: "😂", label: "Funny", message: /* i18n */ { id: "Funny", comment: "Reaction name" } },
 ] as const;
 
 export type ReactionKey = (typeof REACTIONS)[number]["key"];
